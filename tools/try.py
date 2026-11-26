@@ -43,6 +43,10 @@ The % here is objdiff's for the compiled object; the honest report
 record.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import hashlib
 import json
 import re
@@ -102,15 +106,15 @@ def ninja(*targets):
 
 def build(arg):
     # dtk re-splits only when config.json goes (CLAUDE.md: rm it after editing splits/symbols)
-    cfg = Path("build/G4SE01/config.json")
-    if cfg.exists() and any(Path(f"config/G4SE01/{n}").stat().st_mtime > cfg.stat().st_mtime
+    cfg = Path(f"build/{FSA_VERSION}/config.json")
+    if cfg.exists() and any(Path(f"config/{FSA_VERSION}/{n}").stat().st_mtime > cfg.stat().st_mtime
                             for n in ("splits.txt", "symbols.txt")):
         cfg.unlink()
     units = load_units()
     unit = find_unit(units, arg) if units else None
     if unit is None or "base_path" not in unit:
         # a new source file (or a fresh worktree): split and configure first
-        rc, out = ninja("build/G4SE01/config.json")
+        rc, out = ninja(f"build/{FSA_VERSION}/config.json")
         if rc:
             die("split failed:\n" + "\n".join(out.splitlines()[-10:]))
         subprocess.run(["python3", "configure.py"], capture_output=True)
@@ -119,7 +123,7 @@ def build(arg):
         die(f"no unit matches {arg!r}")
     if "base_path" not in unit:
         die(f"{unit['name']}: no source file yet (create src/{unit['name'].split('/', 1)[-1]}.cpp, then rerun)")
-    rc, out = ninja("build/G4SE01/config.json", unit["base_path"])
+    rc, out = ninja(f"build/{FSA_VERSION}/config.json", unit["base_path"])
     if rc:
         lines = [l for l in out.splitlines() if l.strip() and not l.startswith(("[", "ninja:", "FAILED:", "build/tools/", "User break"))]
         die("compile failed:\n" + "\n".join(lines[-14:]))

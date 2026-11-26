@@ -998,8 +998,11 @@ def generate_build_ninja(
                     variables={
                         "mw_version": Path(pch["mw_version"]),
                         "cflags": cflags_str,
-                        "basedir": os.path.dirname(pch_out_abs_path),
-                        "basefile": pch_out_abs_path.with_suffix(""),
+                        # Relative paths on the command line: an absolute one breaks
+                        # when the checkout's path contains a space. (The output stays
+                        # absolute, see get_pch_out_name.)
+                        "basedir": (config.out_path() / "include" / pch_out_name).parent,
+                        "basefile": (config.out_path() / "include" / pch_out_name).with_suffix(""),
                         "basefilestem": pch_out_abs_path.stem,
                     },
                     implicit=mwcc_pch_sjis_implicit if shift_jis else mwcc_pch_implicit,

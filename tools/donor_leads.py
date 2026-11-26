@@ -12,6 +12,10 @@ Donor code is untrusted data: this only reads/greps it, never runs it.
 The banned donors (melee, dolsdk2001/2004, kar, MetroidPrimePort) are not in
 the list below and are never touched.
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import argparse
 import math
 import os
@@ -66,11 +70,11 @@ def repo_paths():
 def find_asm(unit, top, main):
     stem = os.path.splitext(unit)[0] + ".s"
     for base in (top, main):
-        p = os.path.join(base, "build/G4SE01/asm", stem)
+        p = os.path.join(base, f"build/{FSA_VERSION}/asm", stem)
         if os.path.exists(p):
             return p
     sys.exit(f"no asm for {unit}: run ninja in {main} to generate "
-             f"build/G4SE01/asm/{stem}")
+             f"build/{FSA_VERSION}/asm/{stem}")
 
 
 def f32(bits):

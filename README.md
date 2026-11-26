@@ -218,8 +218,8 @@ zeldaret/tp and KATAM.
 |---|---|
 | Game | The Legend of Zelda: Four Swords Adventures |
 | Platform | Nintendo GameCube |
-| Version | USA, `G4SE01` |
-| `main.dol` SHA-1 | `d86b3d9f785566e34264035e140ef3daf3cc19f0` |
+| Version | Europe, `G4SP01` (target from now on, [docs/EU_PORT.md](docs/EU_PORT.md)); USA, `G4SE01` (matched first, still buildable) |
+| `main.dol` SHA-1 | `d86b3d9f785566e34264035e140ef3daf3cc19f0` (G4SE01); G4SP01's is written to `config/G4SP01/build.sha1` by `tools/port_version.py` |
 | Compilers | Metrowerks CodeWarrior GC/2.6 (game, JSystem, MSL, TRK); the SDK's own builds |
 | Build system | ninja + [decomp-toolkit](https://github.com/encounter/decomp-toolkit) + [objdiff](https://github.com/encounter/objdiff) |
 
@@ -291,19 +291,26 @@ in this repository.
 
 1. Install Python 3.8+ and [ninja](https://github.com/ninja-build/ninja/releases).
 2. Clone the repository and extract the disc's system data so that
-   `orig/sys/main.dol` exists, for example with `dtk disc extract` or
-   Dolphin's *Export Partition Root*.
-3. Configure and build:
+   `orig/G4SP01/sys/main.dol` (Europe) exists, for example with
+   `dtk disc extract` or Dolphin's *Export Partition Root*. For the US
+   release, or to port the config from it, `orig/sys/main.dol`.
+3. Until `config/G4SP01/` exists, create it from the US config (once; see
+   [docs/EU_PORT.md](docs/EU_PORT.md)):
 
    ```sh
-   python3 configure.py
+   python3 tools/port_version.py
+   ```
+4. Configure and build:
+
+   ```sh
+   python3 configure.py        # Europe; --version G4SE01 for the US release
    ninja
    ```
 
 The compilers, dtk, objdiff-cli and (on Linux) wibo are downloaded into
 `build/` on the first run. A plain `ninja` compiles every unit, writes the
 objdiff report, links `main.dol` and checks its SHA-1 against
-`config/G4SE01/build.sha1`. On Windows the compilers run natively.
+`config/<version>/build.sha1`. On Windows the compilers run natively.
 
 <details>
 <summary>Reports, objdiff and decomp.me</summary>

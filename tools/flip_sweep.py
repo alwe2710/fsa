@@ -14,6 +14,10 @@ units flipped on 2026-11-22 only needed this trial link (docs/analysis/UNIT_FLIP
 It never edits configure.py: flip a ready unit by hand, then `ninja` (SHA-1) and
 `tools/gate.py --all-units`.
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import argparse
 import json
 import re
@@ -22,7 +26,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / "build/G4SE01/report_honest.json"
+REPORT = ROOT / f"build/{FSA_VERSION}/report_honest.json"
 
 
 def candidates():
@@ -59,7 +63,7 @@ def main():
     for unit, _ in cands:
         r = subprocess.run([sys.executable, "tools/link_check.py", "--unit", unit], cwd=ROOT, capture_output=True, text=True)
         print(f"trial link {unit}: " + ((r.stdout + r.stderr).strip().splitlines() or ["(no output)"])[-1][:160])
-    subprocess.run(["ninja", "build/G4SE01/report_honest.json"], cwd=ROOT, capture_output=True)
+    subprocess.run(["ninja", f"build/{FSA_VERSION}/report_honest.json"], cwd=ROOT, capture_output=True)
     ready = [u for u, bad in candidates() if not bad]
     print(f"\nready to flip ({len(ready)}):")
     for u in ready:

@@ -67,6 +67,10 @@ it while another ninja runs in the same worktree.
 Exit status 0 when everything passes.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import hashlib
 import json
@@ -76,19 +80,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-APPROVALS = Path("config/G4SE01/approved_symbol_changes.txt")
+APPROVALS = Path(f"config/{FSA_VERSION}/approved_symbol_changes.txt")
 PROTECTED = [
-    "config/G4SE01/approved_symbol_changes.txt", "config/G4SE01/provenance_reviewed.txt",
+    f"config/{FSA_VERSION}/approved_symbol_changes.txt", f"config/{FSA_VERSION}/provenance_reviewed.txt",
     "tools/gate.py", "tools/fdiff.py", "tools/progress.py", "tools/project.py",
     "tools/honest_report.py", "tools/link_check.py", "tools/try.py",
     # The SHA-1 the link is checked against, and config.yml's hash: of the original DOL.
-    "config/G4SE01/build.sha1", "config/G4SE01/config.yml",
+    f"config/{FSA_VERSION}/build.sha1", f"config/{FSA_VERSION}/config.yml",
     # Approved binary blobs (and large literal arrays), coordinator-only.
-    "config/G4SE01/blobs.txt",
+    f"config/{FSA_VERSION}/blobs.txt",
     "tools/data_splits.py", "orig/",
     # The template generator and its member list: --check is the per-member
     # review of generated code (GAME_PLAN G3).
-    "tools/gen_game.py", "config/G4SE01/gen_game.tsv",
+    "tools/gen_game.py", f"config/{FSA_VERSION}/gen_game.tsv",
     # Build artifacts (maps, weak-dedup evidence, objects) are never committed.
     "build/",
 ]
@@ -223,7 +227,7 @@ def check_provenance(base, changed, problems):
     """A changed source whose distinctive identifiers (those no licensed donor's
     same-named file has) mostly come from an unlicensed donor's file was copied."""
     new_headers = {p for p in changed if p.endswith((".h", ".hpp")) and base and not file_at(base, p)}
-    reviewed = Path("config/G4SE01/provenance_reviewed.txt")
+    reviewed = Path(f"config/{FSA_VERSION}/provenance_reviewed.txt")
     cleared = {l.split()[0] for l in reviewed.read_text().splitlines() if l.strip() and not l.startswith("#")} if reviewed.exists() else set()
     for path in changed:
         if not SOURCE.search(path) or not Path(path).exists() or path in cleared:
@@ -273,7 +277,7 @@ def check_sources(base, changed, problems):
                 problems.append(f"{path}: new {what} not in the file before or its donor: {line.strip()}")
 
 
-GEN_MANIFEST = "config/G4SE01/gen_game.tsv"
+GEN_MANIFEST = f"config/{FSA_VERSION}/gen_game.tsv"
 
 
 def rows_only_deleted(base, path):
@@ -330,7 +334,7 @@ def parse_symbols(text):
 
 
 def check_symbols(base, changed, problems):
-    path = "config/G4SE01/symbols.txt"
+    path = f"config/{FSA_VERSION}/symbols.txt"
     if path not in changed:
         return
     approved = set()
@@ -375,8 +379,8 @@ def check_fakematch(problems):
                     break
 
 
-CONFIG_YML = Path("config/G4SE01/config.yml")
-BLOBS = Path("config/G4SE01/blobs.txt")
+CONFIG_YML = Path(f"config/{FSA_VERSION}/config.yml")
+BLOBS = Path(f"config/{FSA_VERSION}/blobs.txt")
 BLOB_SECTIONS = {".data", ".rodata", ".sdata", ".sdata2"}  # initialized data only, never code
 BLOB_MAX = 0x2000  # a larger blob needs this cap raised, on the record
 # Larger blobs raised on the record, by symbol, at exactly this size. Each is a
@@ -470,7 +474,7 @@ def _yaml_extracts(problems):
 def _split_ranges(unit):
     """{section: (start, end)} of the splits.txt stanza for this source path."""
     stanzas, cur = {}, None
-    for line in Path("config/G4SE01/splits.txt").read_text().splitlines():
+    for line in Path(f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
         if line and not line[0].isspace() and line.rstrip().endswith(":"):
             cur = stanzas.setdefault(line.rstrip()[:-1], {})
         elif cur is not None and line.strip():
@@ -496,7 +500,7 @@ def check_blobs(problems):
     if len(set(extracts)) != len(extracts) or len({h for _, h in extracts}) != len(extracts):
         problems.append(f"{CONFIG_YML}: a symbol or header is extracted twice")
     symbols = {}
-    for line in Path("config/G4SE01/symbols.txt").read_text().splitlines():
+    for line in Path(f"config/{FSA_VERSION}/symbols.txt").read_text().splitlines():
         m = SYMBOL_LINE.match(line)
         if m:
             attrs = dict(a.split(":", 1) for a in m.group(4).split() if ":" in a)
@@ -594,7 +598,7 @@ def _blob_relocations(b):
     if not target:
         return f"no objdiff unit for {b['unit']}"
     if not Path(target).is_file():
-        ninja("build/G4SE01/config.json")
+        ninja(f"build/{FSA_VERSION}/config.json")
     try:
         elf = Elf(target)
     except (OSError, ValueError, StopIteration) as err:
@@ -783,10 +787,10 @@ def check_configure(problems):
 
 
 def check_report(problems):
-    report = Path("build/G4SE01/report_honest.json")
+    report = Path(f"build/{FSA_VERSION}/report_honest.json")
     out = ninja(str(report))
     if out.returncode != 0:
-        problems.append("ninja build/G4SE01/report_honest.json failed:\n" + (out.stdout + out.stderr)[-3000:])
+        problems.append(f"ninja build/{FSA_VERSION}/report_honest.json failed:\n" + (out.stdout + out.stderr)[-3000:])
         return
     units = {u["name"]: u for u in json.loads(report.read_text())["units"]}
     for unit in json.loads(Path("objdiff.json").read_text())["units"]:
@@ -816,7 +820,7 @@ def check_report(problems):
         check_weakdedup(problems)
     except (KeyError, TypeError, ValueError, AttributeError, IndexError, OSError, struct.error) as err:
         # A malformed manifest or evidence field fails the gate with a message, not a traceback.
-        problems.append(f"build/G4SE01/weakdedup_manifest.json or its evidence is malformed: {type(err).__name__}: {err}")
+        problems.append(f"build/{FSA_VERSION}/weakdedup_manifest.json or its evidence is malformed: {type(err).__name__}: {err}")
 
 
 class Elf:
@@ -878,7 +882,7 @@ def _map_section(lines, n):
 
 def _main_link_inputs():
     text = Path("build.ninja").read_text().replace("$\n", "")
-    m = re.search(r"^build build/G4SE01/fsa_game_code\.elf(?: \|[^:]*)?:\s+link\s+(.*?)(?:\||$)", text, re.M)
+    m = re.search(fr"^build build/{FSA_VERSION}/fsa_game_code\.elf(?: \|[^:]*)?:\s+link\s+(.*?)(?:\||$)", text, re.M)
     return m.group(1).split() if m else []
 
 
@@ -892,7 +896,7 @@ def check_link_record(key, rec, expected):
     if not Path(rec.get("map", "")).is_file() or _sha1(rec["map"]) != rec.get("map_sha1"):
         return f"map {rec.get('map')} missing or changed since the report", [], None
     if key == "main":
-        mp, elf, dol = (Path("build/G4SE01/fsa_game_code" + x) for x in (".elf.MAP", ".elf", ".dol"))
+        mp, elf, dol = (Path(f"build/{FSA_VERSION}/fsa_game_code" + x) for x in (".elf.MAP", ".elf", ".dol"))
         inputs = _main_link_inputs()
         if rec["map"] != str(mp) or rec.get("dol") != str(dol):
             return "the main link record doesn't name ninja's map and DOL", inputs, None
@@ -904,8 +908,8 @@ def check_link_record(key, rec, expected):
             return f"{mp} is not from the link that wrote {dol}", inputs, None
     else:
         ev = Path(key)
-        if ev.parent != Path("build/G4SE01/weakdedup_evidence") or not ev.is_file():
-            return f"trial evidence {key} missing or outside build/G4SE01/weakdedup_evidence", [], None
+        if ev.parent != Path(f"build/{FSA_VERSION}/weakdedup_evidence") or not ev.is_file():
+            return f"trial evidence {key} missing or outside build/{FSA_VERSION}/weakdedup_evidence", [], None
         if _tracked(ev) or _tracked(rec["map"]):
             return f"trial evidence {key} is tracked by git", [], None
         try:
@@ -1312,12 +1316,12 @@ def check_dead_layout(elf, sec, rem, mp, name, entries):
 
 def check_weakdedup(problems):
     """Re-verify every extab entry the honest report left out (tools/honest_report.py)."""
-    path = Path("build/G4SE01/weakdedup_manifest.json")
+    path = Path(f"build/{FSA_VERSION}/weakdedup_manifest.json")
     if not path.is_file():
         problems.append(f"{path} missing: the honest report didn't run tools/honest_report.py's weak-duplicate check")
         return
     man = json.loads(path.read_text())
-    expected = Path("config/G4SE01/build.sha1").read_text().split()[0]
+    expected = Path(f"config/{FSA_VERSION}/build.sha1").read_text().split()[0]
     entries = man.get("entries", [])
     links = {}
     for key, rec in man.get("links", {}).items():
@@ -1449,7 +1453,7 @@ def check_weakdedup(problems):
         by_stripped[(e["unit"], obj, e["stripped_object"])].append((etb[5], etb[1], etb[2]))
     # Every unit diffed against another object than its compiled one is in the
     # manifest, and that copy is the compiled object less exactly those entries.
-    honest = Path("build/G4SE01/honest/objdiff.json")
+    honest = Path(f"build/{FSA_VERSION}/honest/objdiff.json")
     if not honest.is_file():
         problems.append(f"{honest} missing")
         return
@@ -1485,7 +1489,7 @@ def check_gen_game(problems):
     --check, the scripted identifier-only check the approved review policy
     puts in place of a per-member review. Needs the split and compiled
     objects, so it runs after check_report."""
-    if not Path("config/G4SE01/gen_game.tsv").exists():
+    if not Path(f"config/{FSA_VERSION}/gen_game.tsv").exists():
         return
     out = subprocess.run([sys.executable, "tools/gen_game.py", "--check"], capture_output=True, text=True)
     if out.returncode != 0:
@@ -1506,7 +1510,7 @@ def check_asm_else(problems):
 
 def check_link(problems):
     """Every Matching unit must link: main.dol's SHA-1 must equal build.sha1."""
-    out = ninja("build/G4SE01/ok")
+    out = ninja(f"build/{FSA_VERSION}/ok")
     if out.returncode == 0:
         return
     tail = (out.stdout + out.stderr)[-1500:]

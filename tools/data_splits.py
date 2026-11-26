@@ -20,6 +20,10 @@ Usage:
   python3 tools/data_splits.py [--write] [--only PREFIX ...]
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION, ORIG_DOL_REL  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import bisect
 import json
@@ -29,9 +33,9 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-DOL = Path("orig/sys/main.dol")
-SPLITS = Path("config/G4SE01/splits.txt")
-SYMBOLS = Path("config/G4SE01/symbols.txt")
+DOL = Path(ORIG_DOL_REL)
+SPLITS = Path(f"config/{FSA_VERSION}/splits.txt")
+SYMBOLS = Path(f"config/{FSA_VERSION}/symbols.txt")
 DATA_SECTIONS = [".ctors", ".dtors", ".rodata", ".data", ".bss", ".sdata", ".sbss", ".sdata2", ".sbss2"]
 BSS_SECTIONS = {".bss", ".sbss", ".sbss2"}
 

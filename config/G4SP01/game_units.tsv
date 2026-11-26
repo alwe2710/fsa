@@ -1,0 +1,529 @@
+unit	text_start	text_end	confidence	sections	name_evidence
+game/tu_80021840.cpp	0x800219A0	0x80021EC0	med	.text,extab,extabindex,.ctors,.bss	
+game/tu_800F39EC.cpp	0x800F4578	0x800F479C	high	.text,extab,extabindex,.ctors,.bss	
+game/act_rat.cpp	0x800F479C	0x800F524C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: NZMI (vtable 8049C400 set by ctor 80202EEC); actors.tsv
+game/act_boulder_800F46C0.cpp	0x800F524C	0x800F73AC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: IWAG (vtable 8049C46C set by ctor 80202E74); OIWA (vtable 8049C4C0 set by ctor 80202EB0); not named (several or low-confidence actors)
+game/act_force_like.cpp	0x800F73AC	0x800F8B58	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: LPLK (vtable 8049C578 set by ctor 80202E38); actors.tsv
+game/act_stone_arrghus_800F7FCC.cpp	0x800F8B58	0x800FDFC4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: WRTC (vtable 8049C678 set by ctor 80202CC8); not named (several or low-confidence actors)
+game/RailBase.cpp	0x800FDFC4	0x800FF44C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	"string ""RailBase.cpp"" referenced by the unit; actors RAIL"
+game/anim_frame_seq_800FE8C0.cpp	0x800FF44C	0x800FF95C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_boss_display_test_npc.cpp	0x800FF95C	0x800FFBEC	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: BOTS (vtable 8049C7F0 set by ctor 802020F0); actors.tsv
+game/act_hammer_shop_minigame_800FF060.cpp	0x800FFBEC	0x80101428	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: HAYA (vtable 8049C858 set by ctor 802017E4); not named (several or low-confidence actors)
+game/act_whack_a_mole_shop_8010089C.cpp	0x80101428	0x80102E04	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: MGYA (vtable 8049C8EC set by ctor 802015F4); not named (several or low-confidence actors)
+game/act_digging_game.cpp	0x80102E04	0x80103C08	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: ANHO (vtable 8049C970 set by ctor 8020148C); actors.tsv
+game/act_debug_warp_settings.cpp	0x80103C08	0x80103ED4	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: DWAP (vtable 8049C9E8 set by ctor 80200310); actors.tsv
+game/act_tower_collapse_effect.cpp	0x80103ED4	0x80104E5C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TWEV (vtable 8049CA40 set by ctor 802002D4); actors.tsv
+game/act_temple_bti_display.cpp	0x80104E5C	0x801057C8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SIBT (vtable 8049CB04 set by ctor 801FFB3C); actors.tsv
+game/act_logic_switch_control_80104C3C.cpp	0x801057C8	0x80105EF4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	
+game/act_cloud.cpp	0x80105EF4	0x80106BCC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: CLOD (ctor 80105BEC); actors.tsv
+game/act_room_transfer_lift.cpp	0x80106BCC	0x80107668	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: WLFT (ctor 8010673C); actors.tsv
+game/act_wind_environment.cpp	0x80107668	0x80107EEC	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: WIND (ctor 801070B4); actors.tsv
+game/act_cannon.cpp	0x80107EEC	0x80108FA0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: CNON (ctor 80108168); actors.tsv
+game/act_merchant.cpp	0x80108FA0	0x801095F8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: DEAL (ctor 801087F4); actors.tsv
+game/act_shop_item.cpp	0x801095F8	0x8010A0C0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SITM (ctor 801092B0); actors.tsv
+game/act_princess_zelda.cpp	0x8010A0C0	0x8010BE10	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: ZLDA (ctor 8010AFC4); actors.tsv
+game/act_icicle.cpp	0x8010BE10	0x8010CE20	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: ICCL (ctor 8010C00C); actors.tsv
+game/act_snowball.cpp	0x8010CE20	0x8010E5F8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: SNBL (ctor 8010D7A0); actors.tsv
+game/act_message_check_npc.cpp	0x8010E5F8	0x8010EAD0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: DBMS (ctor 8010DCDC); actors.tsv
+game/demo_actor_base_8010DF44.cpp	0x8010EAD0	0x8010EE60	med	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_princess_zelda_demo.cpp	0x8010EE60	0x80113B3C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: DMZL (ctor 80112070); actors.tsv
+game/act_maiden_demo.cpp	0x80113B3C	0x80115484	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DMMD (ctor 801134DC); actors.tsv
+game/act_crystal_cutscene_80113788.cpp	0x80115484	0x80117730	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/act_vaati_demo.cpp	0x80117730	0x8011935C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: DMGF (ctor 80116BE8); actors.tsv
+game/act_four_sword_demo.cpp	0x8011935C	0x8011AED4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DMSW (ctor 801180D0); actors.tsv
+game/tu_80118384.cpp	0x8011AED4	0x8011CC48	med	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata,.sbss,.sdata2	
+game/act_story_demo_control_npc_8011A0F8.cpp	0x8011CC48	0x8011D00C	high	.text,extab,extabindex,.ctors,.data,.bss	
+game/act_opening_goal.cpp	0x8011D00C	0x8011E22C	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: DMGL (ctor 8011B0DC); actors.tsv
+game/act_shadow_link_demo.cpp	0x8011E22C	0x80120800	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DMLK (ctor 8011CC2C); actors.tsv
+game/act_after_goal_opening_8011CEC8.cpp	0x80120800	0x801217E4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/act_ice_wall.cpp	0x801217E4	0x80122730	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: ICWL (ctor 8011E6E0); actors.tsv
+game/act_random_toggle_switch_8011E96C.cpp	0x80122730	0x80122CB0	high	.text,extab,extabindex,.ctors,.data,.bss	
+game/act_hyrule_castle_barrier.cpp	0x80122CB0	0x80123D7C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: BARI (ctor 8011FD28); actors.tsv
+game/act_zora_escort.cpp	0x80123D7C	0x801251B0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FAZR (ctor 80121164); actors.tsv
+game/escort_base_801213EC.cpp	0x801251B0	0x8012889C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_escort_woman.cpp	0x8012889C	0x8012991C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: OPGL (ctor 801258D8); actors.tsv
+game/act_escorted_woman_arrival_point_80125B58.cpp	0x8012991C	0x8012A560	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_vaati_buster.cpp	0x8012A560	0x8012A810	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: GFBS (vtable 8049E3A8 set by ctor 80201630); actors.tsv
+game/act_zora_escort_goal.cpp	0x8012A810	0x8012BBE4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FZRA (ctor 80127B48); actors.tsv
+game/zora_escort_goal_list_80127E20.cpp	0x8012BBE4	0x8012C484	med	.text,extab,extabindex,.ctors,.bss,.sbss,.sdata2	
+game/act_opening_narration_801286C0.cpp	0x8012C484	0x8012D45C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/act_crystal_ball_generator_801291A0.cpp	0x8012D45C	0x8012DDC8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_rainbow_bridge.cpp	0x8012DDC8	0x8012E94C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: RNBW (ctor 8012A364); actors.tsv
+game/act_tower_appearance_demo_8012A5EC.cpp	0x8012E94C	0x801313C4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/act_blizzard_battle.cpp	0x801313C4	0x80131F28	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: BTBZ (ctor 8012D848); actors.tsv
+game/act_coloured_floor_toggle_8012DAC0.cpp	0x80131F28	0x801323D8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_snow_wall.cpp	0x801323D8	0x80132E68	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: SNWL (ctor 8012E780); actors.tsv
+game/act_room_warp_for_l72_8012EA00.cpp	0x80132E68	0x80133470	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_ice_floor_check_npc.cpp	0x80133470	0x8013384C	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: IFCK (ctor 8012F178); actors.tsv
+game/ice_floor_check_list_8012F3E4.cpp	0x8013384C	0x80133D14	high	.text,extab,extabindex,.ctors,.bss,.sbss	
+game/act_ice_floor_check_npc_monitor_8012F8AC.cpp	0x80133D14	0x80134034	high	.text,extab,extabindex,.ctors,.data,.bss	
+game/act_keeps_escorted_girl_from_going_8012FBCC.cpp	0x80134034	0x80134404	high	.text,extab,extabindex,.ctors,.data,.bss	
+game/tu_8012FF9C.cpp	0x80134404	0x80134778	high	.text,extab,extabindex,.ctors,.bss,.sbss	
+game/act_malon_and_talon_controller_80130310.cpp	0x80134778	0x80135414	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_warp_cannon.cpp	0x80135414	0x80136200	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: WPCN (ctor 80131AF0); actors.tsv
+game/escort_actor_list_80131D98.cpp	0x80136200	0x80136644	high	.text,extab,extabindex,.ctors,.bss,.sbss	
+game/act_great_fairy_spfr.cpp	0x80136644	0x80138044	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SPFR (ctor 801336B4); actors.tsv
+game/act_navi_after_crystal_cutscene_8013394C.cpp	0x80138044	0x80138BB8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/tu_801344C0.cpp	0x80138BB8	0x801393C4	high	.text,extab,extabindex,.ctors,.bss	
+game/game_root_80134C04.cpp	0x801393C4	0x8013F7E4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/game_root_sub_04_80139BE8.cpp	0x8013F7E4	0x801406D0	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/tu_8013AAD4.cpp	0x801406D0	0x80142210	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/effect_system_8013C5C8.cpp	0x80142210	0x801455F0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/act_octorok.cpp	0x801455F0	0x80146A6C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: OKTA (vtable 8049F208 set by ctor 8020425C); actors.tsv
+game/act_armos.cpp	0x80146A6C	0x8014826C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: AMOS (vtable 8049F260 set by ctor 80204220); actors.tsv
+game/act_poe.cpp	0x8014826C	0x801494BC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: POOH (vtable 8049F330 set by ctor 802041E4); actors.tsv
+game/act_sand_crab.cpp	0x801494BC	0x80149D7C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PEAC (vtable 8049F3B0 set by ctor 80204004); actors.tsv
+game/act_buzz_blob.cpp	0x80149D7C	0x8014AEE4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BZBR (vtable 8049F444 set by ctor 80203F8C); actors.tsv
+game/act_deadrock.cpp	0x8014AEE4	0x8014BBA8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DDRK (vtable 8049F498 set by ctor 80203F50); actors.tsv
+game/act_recovery_heart.cpp	0x8014BBA8	0x8014C810	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: HART (vtable 8049F4F0 set by ctor 80203ED8); actors.tsv
+game/act_octorok_rock.cpp	0x8014C810	0x8014D798	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: OKTM (vtable 8049F5D8 set by ctor 80203E9C); actors.tsv
+game/act_big_moldorm_80147B50.cpp	0x8014D798	0x80150974	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/act_bomb.cpp	0x80150974	0x8015391C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: HBMB (vtable 8049F784 set by ctor 80203D1C); actors.tsv
+game/act_hinox.cpp	0x8015391C	0x801559A4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: HINO (vtable 8049F9B4 set by ctor 80203D58); actors.tsv
+game/act_sword_soldier.cpp	0x801559A4	0x8015A5F8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: SLR1 (vtable 8049FCA0 set by ctor 80203CA4); actors.tsv
+game/act_tektite.cpp	0x8015A5F8	0x8015B220	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TKTA (vtable 8049FD50 set by ctor 80203C2C); actors.tsv
+game/act_bow_soldier_801555D8.cpp	0x8015B220	0x8015E26C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/shadow_circle_80158624.cpp	0x8015E26C	0x8015F400	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_liftable_item.cpp	0x8015F400	0x801615D4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: IMUP (vtable 804A01D0 set by ctor 80203BB4); actors.tsv
+game/act_bumper.cpp	0x801615D4	0x80162470	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BOYO (vtable 804A0260 set by ctor 80203B78); actors.tsv
+game/act_keese.cpp	0x80162470	0x80163A58	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: KETH (vtable 804A02B8 set by ctor 80203B3C); actors.tsv
+game/act_flame.cpp	0x80163A58	0x8016509C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: FLME (vtable 804A0330 set by ctor 80203B00); actors.tsv
+game/tu_8015F454.cpp	0x8016509C	0x80166298	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_fairy.cpp	0x80166298	0x80167518	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FARY (vtable 804A03B8 set by ctor 802039D4); actors.tsv
+game/act_big_poe_801618D0.cpp	0x80167518	0x8016A00C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/act_blade_trap.cpp	0x8016A00C	0x8016B0A4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TRAP (vtable 804A04D8 set by ctor 8020382C); actors.tsv
+game/act_arrow.cpp	0x8016B0A4	0x8016C818	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ARRW (vtable 804A05E0 set by ctor 802037F0); actors.tsv
+game/act_mojamoja_unidentified_enemy_80166BD0.cpp	0x8016C818	0x8016D580	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: MOZO (vtable 804A0668 set by ctor 8020373C); not named (several or low-confidence actors)
+game/act_hardhat_beetle.cpp	0x8016D580	0x8016E4F4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: Poon (vtable 804A06C0 set by ctor 802036C4); actors.tsv
+game/act_unknown_bome_801688AC.cpp	0x8016E4F4	0x8016FEFC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/game_root_sub_24_8016A2B4.cpp	0x8016FEFC	0x80175C50	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_ball_and_chain_soldier_80170008.cpp	0x80175C50	0x80177DB8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_popo.cpp	0x80177DB8	0x801784DC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: POPO (vtable 804A0868 set by ctor 80203234); actors.tsv
+game/act_chief_soldier.cpp	0x801784DC	0x8017B2CC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: SLR4 (vtable 804A0B90 set by ctor 80203090); actors.tsv
+game/act_stalfos.cpp	0x8017B2CC	0x8017C620	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: STAL (vtable 804A0CD8 set by ctor 80202C8C); actors.tsv
+game/act_wizzrobe.cpp	0x8017C620	0x8017ED98	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: WIZR (vtable 804A0EDC set by ctor 80202B80); actors.tsv
+game/act_searchlight.cpp	0x8017ED98	0x80180094	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: SHLT (vtable 804A0FF8 set by ctor 802028A4); actors.tsv
+game/act_unknown_swbm_8017A44C.cpp	0x80180094	0x80180D88	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SWBM (vtable 804A1160 set by ctor 80202550); not named (several or low-confidence actors)
+game/act_cheep_cheep.cpp	0x80180D88	0x80181C64	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PUKU (vtable 804A11B8 set by ctor 80202514); actors.tsv
+game/act_phantom_ganon_8017C01C.cpp	0x80181C64	0x80184C54	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/act_helmaroc_king_8017EF40.cpp	0x80184C54	0x80188628	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/act_leever_80182914.cpp	0x80188628	0x80189258	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_geldman_80183544.cpp	0x80189258	0x80189D54	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_pengator.cpp	0x80189D54	0x8018AA78	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FAGN (vtable 804A1888 set by ctor 8020221C); actors.tsv
+game/act_chain_chomp_80184D64.cpp	0x8018AA78	0x8018CE58	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_phantom_ganon_2.cpp	0x8018CE58	0x801906BC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: FGN2 (vtable 804A1A98 set by ctor 80201F14); actors.tsv
+game/act_big_poe_2_8018A8D8.cpp	0x801906BC	0x80194978	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/act_big_moldorm_tail_8018EB94.cpp	0x80194978	0x801960A4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/game_root_sub_20_801902C0.cpp	0x801960A4	0x80197E1C	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/act_ganon.cpp	0x80197E1C	0x8019CE54	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: GNON (vtable 804A25F0 set by ctor 80201A88); actors.tsv
+game/act_princess_zelda_ganon_battle_80197070.cpp	0x8019CE54	0x801A3158	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/act_all_enemies_defeated.cpp	0x801A3158	0x801A44A4	high	.text,extab,extabindex,.ctors,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: ALCE (vtable 804A2AB0 set by ctor 80201540); actors.tsv
+game/act_shooting_gallery.cpp	0x801A44A4	0x801A6838	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SYKY (vtable 804A2B18 set by ctor 80201450); actors.tsv
+game/act_tennis_shop_801A0710.cpp	0x801A6838	0x801A96D4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: TENN (vtable 804A2BF4 set by ctor 80201294); not named (several or low-confidence actors)
+game/act_enemy_spawn_area.cpp	0x801A96D4	0x801A9D78	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: ENBZ (vtable 804A2CB0 set by ctor 802010C4); actors.tsv
+game/actor_base_801A3C50.cpp	0x801A9D78	0x801AC7B8	high	.text,extab,extabindex,.ctors,.data,.bss,.sbss,.sdata2	
+game/act_zora_fish_herder.cpp	0x801AC7B8	0x801AE2BC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SAYA (vtable 804A2E30 set by ctor 80201010); actors.tsv
+game/act_keese_swarm_801A8194.cpp	0x801AE2BC	0x801AF1B4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_manhandla_801A908C.cpp	0x801AF1B4	0x801B0DB4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/act_gohma.cpp	0x801B0DB4	0x801B2A14	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: GOMA (vtable 804A307C set by ctor 80200D68); actors.tsv
+game/act_dodongo.cpp	0x801B2A14	0x801B4AEC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	actor spawner fn_801F9484: DDGO (vtable 804A3334 set by ctor 80200DA4); actors.tsv
+game/act_okame_san_801AE9C4.cpp	0x801B4AEC	0x801B5C60	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: OKAM (vtable 804A3448 set by ctor 80200CD4); not named (several or low-confidence actors)
+game/act_eyegore.cpp	0x801B5C60	0x801B6B28	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: EGOL (vtable 804A3548 set by ctor 80200870); actors.tsv
+game/act_princess_zelda_spawner_801B0A00.cpp	0x801B6B28	0x801B8904	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_princess_zelda_spawner_escape_801B27DC.cpp	0x801B8904	0x801BA088	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_princess_zelda_motion_spawner.cpp	0x801BA088	0x801BAE34	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: ZDCO (vtable 804A375C set by ctor 80200728); actors.tsv
+game/act_tingles_tower_warp_801B4D0C.cpp	0x801BAE34	0x801BC75C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/act_tingle_wallet.cpp	0x801BC75C	0x801BCD78	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SAFU (vtable 804A3948 set by ctor 80200248); actors.tsv
+game/act_goal_warp_801B6C50.cpp	0x801BCD78	0x801BD8AC	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_rope.cpp	0x801BD8AC	0x801BE1E8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ROPE (ctor 801B7DE0); actors.tsv
+game/act_terrorpin.cpp	0x801BE1E8	0x801BF858	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: PAME (ctor 801B94C8); actors.tsv
+game/act_gibdo.cpp	0x801BF858	0x801C0784	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: MIRA (ctor 801BA3FC); actors.tsv
+game/act_zora.cpp	0x801C0784	0x801C1740	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ZORA (ctor 801BB3B0); actors.tsv
+game/act_wallmaster.cpp	0x801C1740	0x801C3230	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FALL (ctor 801BCCF0); actors.tsv
+game/act_fire_bar.cpp	0x801C3230	0x801C39E8	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: FBMR (ctor 801BD640); actors.tsv
+game/tu_801BD8C0.cpp	0x801C39E8	0x801C3F84	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: FBOB (ctor 801BDBF0); not named (several or low-confidence actors)
+game/act_beamos.cpp	0x801C3F84	0x801C4EE4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: BMST (ctor 801BEB44); actors.tsv
+game/act_unknown_lnbm_801BEDBC.cpp	0x801C4EE4	0x801C5938	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: LNBM (ctor 801BF5A8); not named (several or low-confidence actors)
+game/act_vulture.cpp	0x801C5938	0x801C6E98	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: TNDR (ctor 801C0AD8); actors.tsv
+game/shadow_link_fight_801C0D70.cpp	0x801C6E98	0x801C7890	med	.text,extab,extabindex,.ctors,.bss,.sbss,.sdata2	
+game/act_shadow_link_generator.cpp	0x801C7890	0x801C8A6C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: SLGE (ctor 801C2414); actors.tsv
+game/act_shadow_link_2.cpp	0x801C8A6C	0x801CBE9C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SLK2 (ctor 801C573C); actors.tsv
+game/act_shadow_link_2_801C5B08.cpp	0x801CBE9C	0x801CCDE0	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_shadow_link_2_801C6A4C.cpp	0x801CCDE0	0x801CD550	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_shadow_link_2_801C71BC.cpp	0x801CD550	0x801CFE8C	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_shadow_link_2_801C9AF8.cpp	0x801CFE8C	0x801D1604	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/tu_801CB270.cpp	0x801D1604	0x801D4020	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/enemy_base_801CDC8C.cpp	0x801D4020	0x801D7590	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/tu_801D11FC.cpp	0x801D7590	0x801D7FAC	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/sprite_anim_801D1C18.cpp	0x801D7FAC	0x801D8CAC	med	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_801D2918.cpp	0x801D8CAC	0x801D8FF4	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_801D2C60.cpp	0x801D8FF4	0x801D96B4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/act_shadow_link_2_801D3320.cpp	0x801D96B4	0x801DA050	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_shadow_link_2_801D3CBC.cpp	0x801DA050	0x801DAA90	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/act_vaati_boss.cpp	0x801DAA90	0x801DD0F0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: BOGF (ctor 801D686C); actors.tsv
+game/tu_801D6CEC.cpp	0x801DD0F0	0x801DDF00	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_unknown_bgbl_801D7AFC.cpp	0x801DDF00	0x801DE804	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: BGBL (ctor 801D8194); not named (several or low-confidence actors)
+game/tu_801D8400.cpp	0x801DE804	0x801E0BC4	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/sequencer_801DA7C0.cpp	0x801E0BC4	0x801E1070	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/singleton_801DAC6C.cpp	0x801E1070	0x801E1590	med	.text,extab,extabindex,.ctors,.bss,.sbss,.sdata2	
+game/act_frostare_child_frosteye_801DB18C.cpp	0x801E1590	0x801E2668	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: ICHL (ctor 801DBFB0); not named (several or low-confidence actors)
+game/act_frostare_tail.cpp	0x801E2668	0x801E309C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: BOIT (ctor 801DCA30); actors.tsv
+game/tu_801DCC98.cpp	0x801E309C	0x801E35B0	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: BOIB (ctor 801DCF40); not named (several or low-confidence actors)
+game/tu_801DD1AC.cpp	0x801E35B0	0x801E4B18	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/tu_801DE714.cpp	0x801E4B18	0x801E8944	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TINK (ctor 801E22A4); not named (several or low-confidence actors)
+game/tu_801E2540.cpp	0x801E8944	0x801E95C4	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_tingle_buster.cpp	0x801E95C4	0x801E9A1C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: TINB (ctor 801E33B8); actors.tsv
+game/act_vaati_boss_801E3618.cpp	0x801E9A1C	0x801EAE1C	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_801E4A18.cpp	0x801EAE1C	0x801EB158	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_vaati_boss_801E4D54.cpp	0x801EB158	0x801EC3CC	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_801E5FC8.cpp	0x801EC3CC	0x801ECA80	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_801E667C.cpp	0x801ECA80	0x801ED14C	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata,.sdata2	
+game/act_iron_pot_801E6D48.cpp	0x801ED14C	0x801EDFF8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: IPOT (ctor 801E78F0); not named (several or low-confidence actors)
+game/act_fuse_point.cpp	0x801EDFF8	0x801EE420	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: FSPO (ctor 801E7DBC); actors.tsv
+game/act_unknown_fsob_801E801C.cpp	0x801EE420	0x801EFF00	high	.text,extab,extabindex,.ctors,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: FSOB (ctor 801E9850); not named (several or low-confidence actors)
+game/tu_801E9AFC.cpp	0x801EFF00	0x801F0F10	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/actor_sub_1_dc_801EAB0C.cpp	0x801F0F10	0x801F1410	high	.text,extab,extabindex,.ctors,.bss	
+game/tu_801EB00C.cpp	0x801F1410	0x801F2088	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_horse_race_man.cpp	0x801F2088	0x801F37E0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: HRMN (ctor 801ED144); actors.tsv
+game/stopwatch_801ED3DC.cpp	0x801F37E0	0x801F3FA8	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_vaati_boss_801EDBA4.cpp	0x801F3FA8	0x801F4708	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/actor_base_801EE24C.cpp	0x801F4708	0x801FC514	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/actor_manager_801F6058.cpp	0x801FC514	0x801FF940	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/tu_801F9484.cpp	0x801FF940	0x8020AAF4	med	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/tu_80204638.cpp	0x8020AAF4	0x8020B200	high	.text,extab,extabindex,.ctors,.bss,.sbss,.sdata2	
+game/act_thief.cpp	0x8020B200	0x8020CFEC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: TZOK (ctor 80206810); actors.tsv
+game/act_thief_80206B30.cpp	0x8020CFEC	0x8020DA04	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_80207548.cpp	0x8020DA04	0x8020E240	med	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_slime_manager.cpp	0x8020E240	0x8020F318	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SLMN (ctor 80208BE0); actors.tsv
+game/act_bird_manager.cpp	0x8020F318	0x802100D0	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: BRMN (ctor 802095C4); actors.tsv
+game/act_slime_formation_80209C14.cpp	0x802100D0	0x80211810	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FOSL (ctor 8020B0B8); not named (several or low-confidence actors)
+game/act_bird_formation_8020B354.cpp	0x80211810	0x80212564	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: FOBR (ctor 8020BE40); not named (several or low-confidence actors)
+game/act_zol_small_slime_8020C0A8.cpp	0x80212564	0x80213164	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: ZASL (ctor 8020CA34); not named (several or low-confidence actors)
+game/tu_8020CCA8.cpp	0x80213164	0x80213A48	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/collision_box_list_8020D58C.cpp	0x80213A48	0x80214030	med	.text,extab,extabindex,.ctors,.bss,.sbss,.sdata2	
+game/act_floormaster.cpp	0x80214030	0x80215C54	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FLOR (ctor 8020F510); actors.tsv
+game/act_thief_8020F798.cpp	0x80215C54	0x8021630C	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/act_unknown_ibbm_8020FE50.cpp	0x8021630C	0x80216AEC	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: IBBM (ctor 802103C0); not named (several or low-confidence actors)
+game/tu_80210630.cpp	0x80216AEC	0x8021724C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_quicksand.cpp	0x8021724C	0x80218F7C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: RUSA (ctor 80212800); actors.tsv
+game/tu_80212AC0.cpp	0x80218F7C	0x802192F8	high	.text,extab,extabindex,.ctors,.bss,.sbss	
+game/act_antlion_80212E3C.cpp	0x802192F8	0x8021A2BC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ARIJ (ctor 80213BA0); not named (several or low-confidence actors)
+game/act_unknown_slef_80213E00.cpp	0x8021A2BC	0x8021A700	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: SLEF (ctor 80213FE4); not named (several or low-confidence actors)
+game/tu_80214244.cpp	0x8021A700	0x8021A9AC	high	.text,extab,extabindex,.ctors,.bss	
+game/tu_802144F0.cpp	0x8021A9AC	0x8021B864	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/tu_802153A8.cpp	0x8021B864	0x8021BC74	high	.text,extab,extabindex,.ctors,.bss	
+game/tu_802157B8.cpp	0x8021BC74	0x8021BF50	high	.text,extab,extabindex,.ctors,.data,.bss	
+game/horse_race_table_80215A94.cpp	0x8021BF50	0x8021CDF8	med	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/sword_hit_box_8021693C.cpp	0x8021CDF8	0x8021D830	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/wander_turn_timer_80217374.cpp	0x8021D830	0x8021DC18	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/vaati_emitters_8021775C.cpp	0x8021DC18	0x8021E738	med	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/tu_8021827C.cpp	0x8021E738	0x8021ED6C	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/bomb_drop_timer_802188B0.cpp	0x8021ED6C	0x8021F1B0	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_kaepora_gaebora.cpp	0x8021F1B0	0x80220A58	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: KEPO (ctor 8021A2D0); actors.tsv
+game/head_sway_8021A570.cpp	0x80220A58	0x80221410	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_kaepora_gaebora_8021AF28.cpp	0x80221410	0x80221DEC	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/wander_steer_timer_8021B904.cpp	0x80221DEC	0x802221A4	high	.text,extab,extabindex,.ctors,.bss	
+game/tu_8021BCBC.cpp	0x802221A4	0x80222490	high	.text,extab,extabindex,.ctors,.rodata,.bss	
+game/tu_8021BFA8.cpp	0x80222490	0x8022279C	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/flying_pieces_8021C2B4.cpp	0x8022279C	0x80222D30	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/frame_count_seq_8021C848.cpp	0x80222D30	0x802232CC	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/act_shadow_link_2_8021CDE4.cpp	0x802232CC	0x80223754	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/act_fireball_generator.cpp	0x80223754	0x80223C1C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: FBGE (ctor 8021D4CC); actors.tsv
+game/act_navi.cpp	0x80223C1C	0x802255FC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: NAVI (ctor 8021EDC0); actors.tsv
+game/navi_list_8021F064.cpp	0x802255FC	0x80225A48	high	.text,extab,extabindex,.ctors,.bss,.sbss	
+game/emitter_move_seq_8021F4B0.cpp	0x80225A48	0x80226350	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_8021FDB8.cpp	0x80226350	0x80226770	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_unknown_fbal_802201D8.cpp	0x80226770	0x80226B78	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: FBAL (ctor 80220378); not named (several or low-confidence actors)
+game/act_shadow_link_jump.cpp	0x80226B78	0x802274EC	high	.text,extab,extabindex,.ctors,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: ZSLJ (ctor 80220C48); actors.tsv
+game/shadow_link_base_80220F54.cpp	0x802274EC	0x802280DC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_shadow_link_hammer_minor_80221B44.cpp	0x802280DC	0x80228994	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_shadow_link_bow.cpp	0x80228994	0x8022925C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: ZSLA (ctor 80222A58); actors.tsv
+game/act_shadow_link_fire_minor_80222CC4.cpp	0x8022925C	0x8022993C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_shadow_link_thwomp_minor_802233A4.cpp	0x8022993C	0x8022A88C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/tu_802242F4.cpp	0x8022A88C	0x8022ABB4	high	.text,extab,extabindex,.ctors,.bss,.sdata2	
+game/tu_8022461C.cpp	0x8022ABB4	0x8022D560	med	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/act_warp.cpp	0x8022D560	0x8022FD4C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: WARP (vtable 804A6DC8 set by ctor 802040B8); actors.tsv
+game/act_player_effect.cpp	0x8022FD4C	0x80231314	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PEFF (vtable 804A6E20 set by ctor 80203304); actors.tsv
+game/tu_8022AD64.cpp	0x80231314	0x802461A0	high	.text,extab,extabindex,.ctors,.data,.bss,.sbss,.sdata2	
+game/player_8023FBF0.cpp	0x802461A0	0x8025C4FC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_lift.cpp	0x8025C4FC	0x8025D224	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: LIFT (vtable 804A6F6C set by ctor 80203144); actors.tsv
+game/player_80256C74.cpp	0x8025D224	0x802650C8	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/player_8025EB18.cpp	0x802650C8	0x8026AF48	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/player_80264998.cpp	0x8026AF48	0x8026EA54	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/tu_802684A4.cpp	0x8026EA54	0x802761D0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/player_8026FC20.cpp	0x802761D0	0x80284B6C	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/player_8027E5BC.cpp	0x80284B6C	0x8028C408	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/player_80285E58.cpp	0x8028C408	0x8028FBF8	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_extending_lift.cpp	0x8028FBF8	0x802908EC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: LIF2 (vtable 804A78B0 set by ctor 802027F0); actors.tsv
+game/act_pull_switch.cpp	0x802908EC	0x8029112C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PLSW (vtable 804A7908 set by ctor 80202480); actors.tsv
+game/act_magic_circle.cpp	0x8029112C	0x80292618	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: CIRC (vtable 804A7960 set by ctor 802023CC); actors.tsv
+game/act_block.cpp	0x80292618	0x80294328	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BLCK (vtable 804A7A10 set by ctor 80203FC8); actors.tsv
+game/act_spiral_staircase_8028DD78.cpp	0x80294328	0x80296150	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/player_8028FBA0.cpp	0x80296150	0x8029BD7C	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sdata2	
+game/act_moving_house_802957CC.cpp	0x8029BD7C	0x802A1D10	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_push_switch.cpp	0x802A1D10	0x802A22CC	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: PSSW (vtable 804A7B38 set by ctor 80201980); actors.tsv
+game/act_burning_block.cpp	0x802A22CC	0x802A2B38	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BRBL (vtable 804A7B90 set by ctor 80201820); actors.tsv
+game/act_unknown_form_8029C584.cpp	0x802A2B38	0x802A39E4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FORM (vtable 804A7BE8 set by ctor 8020130C); not named (several or low-confidence actors)
+game/act_attack_hitbox_when_player_is_thrown.cpp	0x802A39E4	0x802A3E4C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: THCL (vtable 804A7C40 set by ctor 80200158); actors.tsv
+game/bg_rewrite_8029D898.cpp	0x802A3E4C	0x802AA66C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_heart_container.cpp	0x802AA66C	0x802AAC08	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BHRT (vtable 804A7E58 set by ctor 80203DEC); actors.tsv
+game/act_goal_802A4654.cpp	0x802AAC08	0x802AD15C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_switch.cpp	0x802AD15C	0x802AE44C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SWTH (vtable 804A7F38 set by ctor 80203CE0); actors.tsv
+game/act_explosion.cpp	0x802AE44C	0x802AE930	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: EXPL (vtable 804A7FB8 set by ctor 80203C68); actors.tsv
+game/act_force_gem_rain.cpp	0x802AE930	0x802AFD5C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: RYRN (vtable 804A8010 set by ctor 80203A4C); actors.tsv
+game/act_four_switch_monitor.cpp	0x802AFD5C	0x802B0A74	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SWT4 (vtable 804A80A0 set by ctor 80203A10); actors.tsv
+game/act_shutter.cpp	0x802B0A74	0x802B130C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SHTR (vtable 804A8118 set by ctor 80203998); actors.tsv
+game/act_spike_floor_check.cpp	0x802B130C	0x802B18E4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	actor spawner fn_801F9484: THRN (vtable 804A8170 set by ctor 80203868); actors.tsv
+game/act_point_check_npc.cpp	0x802B18E4	0x802B2384	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: PONT (vtable 804A81C8 set by ctor 802037B4); actors.tsv
+game/act_enemy_count_wipe_out_check.cpp	0x802B2384	0x802B274C	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: SKIL (vtable 804A8250 set by ctor 80203700); actors.tsv
+game/act_item_pedestal.cpp	0x802B274C	0x802B2C9C	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: ITMS (vtable 804A82A8 set by ctor 80203688); actors.tsv
+game/act_player_start_position.cpp	0x802B2C9C	0x802B2FBC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	actor spawner fn_801F9484: PLAS (vtable 804A8338 set by ctor 8020364C); actors.tsv
+game/black_fade_802AC8AC.cpp	0x802B2FBC	0x802B35C8	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_trick_floor.cpp	0x802B35C8	0x802B5A50	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TFLR (vtable 804A83A0 set by ctor 802035D4); actors.tsv
+game/act_pot_smoke.cpp	0x802B5A50	0x802B6134	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: KMRI (vtable 804A8418 set by ctor 80203598); actors.tsv
+game/act_arrow_marker.cpp	0x802B6134	0x802B6C80	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: YAJI (vtable 804A8470 set by ctor 802034E4); actors.tsv
+game/act_spotlight.cpp	0x802B6C80	0x802B73FC	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SPOT (vtable 804A84C8 set by ctor 802034A8); actors.tsv
+game/act_torch.cpp	0x802B73FC	0x802B7C7C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: TRCH (vtable 804A8520 set by ctor 80203430); actors.tsv
+game/tu_802B1558.cpp	0x802B7C7C	0x802B8AAC	med	.text,extab,extabindex,.ctors,.data,.bss	
+game/act_rotating_skull_802B214C.cpp	0x802B8AAC	0x802B9CAC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SKUL (vtable 804A8588 set by ctor 802033B8); not named (several or low-confidence actors)
+game/act_spotlight_se.cpp	0x802B9CAC	0x802B9FD4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	actor spawner fn_801F9484: SLSD (vtable 804A85E0 set by ctor 80203340); actors.tsv
+game/act_environment_switch_control_802B3674.cpp	0x802B9FD4	0x802BCB28	med	.text,extab,extabindex,.ctors,.data,.bss,.sdata,.sdata2	
+game/act_stone_disguised_npc.cpp	0x802BCB28	0x802BD3D0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SSTN (vtable 804A8750 set by ctor 8020337C); actors.tsv
+game/act_liftable_wood.cpp	0x802BD3D0	0x802BE1F0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: WOOD (vtable 804A87A8 set by ctor 80203270); actors.tsv
+game/act_switch_or.cpp	0x802BE1F0	0x802BE5D8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	actor spawner fn_801F9484: SWOR (vtable 804A8800 set by ctor 802031F8); actors.tsv
+game/act_reaper_shinigami_802B7C78.cpp	0x802BE5D8	0x802BF8DC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DETH (vtable 804A886C set by ctor 802031BC); not named (several or low-confidence actors)
+game/act_hammer_bulge.cpp	0x802BF8DC	0x802C060C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SWEL (vtable 804A88E8 set by ctor 80203108); actors.tsv
+game/act_thwomp_switch.cpp	0x802C060C	0x802C09A8	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: DOSN (vtable 804A8940 set by ctor 80203018); actors.tsv
+game/act_bg_rewrite_check_switch.cpp	0x802C09A8	0x802C0C94	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: BGWC (vtable 804A8998 set by ctor 80202FDC); actors.tsv
+game/tu_802BA334.cpp	0x802C0C94	0x802C0EB8	high	.text,extab,extabindex,.ctors,.bss	
+game/act_fire_rod_fire.cpp	0x802C0EB8	0x802C319C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FIRE (vtable 804A89F0 set by ctor 80202F64); actors.tsv
+game/act_spreading_fire.cpp	0x802C319C	0x802C4220	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BLZE (vtable 804A8A50 set by ctor 80202F28); actors.tsv
+game/act_all_enemies_defeated_check_switch.cpp	0x802C4220	0x802C4CFC	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: ZNSW (vtable 804A8AC8 set by ctor 80202DFC); actors.tsv
+game/act_wait_switch.cpp	0x802C4CFC	0x802C5258	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: WTSW (vtable 804A8B20 set by ctor 80202DC0); actors.tsv
+game/act_candlestick_switch.cpp	0x802C5258	0x802C599C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: LWSW (vtable 804A8B78 set by ctor 80202D04); actors.tsv
+game/act_check_switch.cpp	0x802C599C	0x802C5D70	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	actor spawner fn_801F9484: CKSW (vtable 804A8BD0 set by ctor 80202BF8); actors.tsv
+game/act_switch_related_npc.cpp	0x802C5D70	0x802C64DC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SWNP (vtable 804A8C28 set by ctor 80202BBC); actors.tsv
+game/act_dropped_item.cpp	0x802C64DC	0x802C7F74	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: LSTI (vtable 804A8C80 set by ctor 80202B44); actors.tsv
+game/act_small_key.cpp	0x802C7F74	0x802CC2B0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: KEY0 (vtable 804A8CD8 set by ctor 80202B08); actors.tsv
+game/act_door.cpp	0x802CC2B0	0x802CEE60	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DOOR (vtable 804A8D88 set by ctor 80202ACC); actors.tsv
+game/act_panel_rewrite_npc.cpp	0x802CEE60	0x802CFE54	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PNPC (vtable 804A8E40 set by ctor 802029D0); actors.tsv
+game/act_focus_npc.cpp	0x802CFE54	0x802D02A4	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: FOCS (vtable 804A8EA0 set by ctor 80202994); actors.tsv
+game/act_blindfold.cpp	0x802D02A4	0x802D0BE4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BLDF (vtable 804A8EF8 set by ctor 80202958); actors.tsv
+game/act_rank_display.cpp	0x802D0BE4	0x802D1B24	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: RANK (vtable 804A8F74 set by ctor 802028E0); actors.tsv
+game/act_on_off_switch.cpp	0x802D1B24	0x802D2B24	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ONOF (vtable 804A8FC8 set by ctor 8020273C); actors.tsv
+game/act_red_blue_switch.cpp	0x802D2B24	0x802D3810	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: RDBL (vtable 804A9020 set by ctor 80202700); actors.tsv
+game/act_falling_floor.cpp	0x802D3810	0x802D469C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: FLYK (vtable 804A9078 set by ctor 80202408); actors.tsv
+game/act_bti_npc.cpp	0x802D469C	0x802D54C0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BTIN (vtable 804A927C set by ctor 802021E0); actors.tsv
+game/act_grass.cpp	0x802D54C0	0x802D674C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GRAS (vtable 804A92D0 set by ctor 802041A8); actors.tsv
+game/act_spawner.cpp	0x802D674C	0x802D74A4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GENE (vtable 804A9328 set by ctor 8020416C); actors.tsv
+game/act_stone.cpp	0x802D74A4	0x802D7E5C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: STON (vtable 804A93D0 set by ctor 80204130); actors.tsv
+game/act_pot.cpp	0x802D7E5C	0x802D9424	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TUBO (vtable 804A9428 set by ctor 80204040); actors.tsv
+game/act_rock.cpp	0x802D9424	0x802D9B04	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ROCK (vtable 804A9480 set by ctor 8020407C); actors.tsv
+game/act_sign.cpp	0x802D9B04	0x802DA338	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BORD (vtable 804A94D8 set by ctor 802040F4); actors.tsv
+game/game_view_802D39B8.cpp	0x802DA338	0x802E6504	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	
+game/act_coconut.cpp	0x802E6504	0x802E6D94	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: YASI (vtable 804A9968 set by ctor 802021A4); actors.tsv
+game/act_gravestone.cpp	0x802E6D94	0x802E7438	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GRVE (vtable 804A99C0 set by ctor 80202168); actors.tsv
+game/act_view_mode.cpp	0x802E7438	0x802E7874	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: VWMD (vtable 804A9A18 set by ctor 80202078); actors.tsv
+game/act_ura_colour.cpp	0x802E7874	0x802E7B60	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: URAC (vtable 804A9A70 set by ctor 8020203C); actors.tsv
+game/act_particle_npc.cpp	0x802E7B60	0x802E8BEC	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: PRTC (vtable 804A9AC8 set by ctor 80201E80); actors.tsv
+game/act_off_switch.cpp	0x802E8BEC	0x802E9120	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: OFFS (vtable 804A9B70 set by ctor 80201BB4); actors.tsv
+game/act_enemy_generator_2_802E2074.cpp	0x802E9120	0x802E9A3C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/act_goal_2_802E2990.cpp	0x802E9A3C	0x802EB154	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_advance_notice_se.cpp	0x802EB154	0x802EB48C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SENP (vtable 804A9C78 set by ctor 802017A8); actors.tsv
+game/act_environment_control_2.cpp	0x802EB48C	0x802EBD20	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SEV2 (vtable 804A9CD0 set by ctor 80201714); actors.tsv
+game/act_inextinguishable_flame.cpp	0x802EBD20	0x802ECCF0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BLZ2 (vtable 804A9D28 set by ctor 802016D8); actors.tsv
+game/act_bgm_change_npc.cpp	0x802ECCF0	0x802ED9F8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BGMN (vtable 804A9DA0 set by ctor 802015B8); actors.tsv
+game/act_zoom.cpp	0x802ED9F8	0x802EDF70	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ZOOM (vtable 804A9DF8 set by ctor 8020157C); actors.tsv
+game/act_damage_npc_802E6EC4.cpp	0x802EDF70	0x802EE350	high	.text,extab,extabindex,.ctors,.data,.bss	
+game/act_wave_se.cpp	0x802EE350	0x802EE6E0	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: WAVE (vtable 804A9EA8 set by ctor 802012D0); actors.tsv
+game/act_play_specified_se.cpp	0x802EE6E0	0x802EE9F8	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SEN2 (vtable 804A9F00 set by ctor 802011F0); actors.tsv
+game/act_panel_rewrite_npc_2.cpp	0x802EE9F8	0x802EEE60	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: PNP2 (vtable 804A9F58 set by ctor 80201100); actors.tsv
+game/act_magic_circle_generator.cpp	0x802EEE60	0x802EFEA8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: MJGR (vtable 804A9FB0 set by ctor 8020104C); actors.tsv
+game/act_local_switch.cpp	0x802EFEA8	0x802F01B8	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: LCLS (vtable 804AA008 set by ctor 80200E1C); actors.tsv
+game/act_global_switch.cpp	0x802F01B8	0x802F04D4	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: GLBS (vtable 804AA060 set by ctor 80200E58); actors.tsv
+game/act_unknown_endm_802E9428.cpp	0x802F04D4	0x802F2454	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ENDM (vtable 804AA0FC set by ctor 80200DE0); not named (several or low-confidence actors)
+game/act_treasure_chest.cpp	0x802F2454	0x802F340C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: TKRA (vtable 804AA178 set by ctor 80200C98); actors.tsv
+game/act_enemy_generator_3.cpp	0x802F340C	0x802F3974	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GEN3 (vtable 804AA1D0 set by ctor 80200834); actors.tsv
+game/act_zoom_out_npc.cpp	0x802F3974	0x802F3D0C	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: ZOMO (vtable 804AA228 set by ctor 802006EC); actors.tsv
+game/act_sandstorm.cpp	0x802F3D0C	0x802F4378	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SDSM (vtable 804AA280 set by ctor 802005FC); actors.tsv
+game/act_stop_npc.cpp	0x802F4378	0x802F4770	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: STPN (vtable 804AA2D8 set by ctor 80200548); actors.tsv
+game/act_giant_generator_effect_802ED538.cpp	0x802F4770	0x802F5FBC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_chain_switch.cpp	0x802F5FBC	0x802F640C	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: CHSW (vtable 804AA3E8 set by ctor 80200388); actors.tsv
+game/act_gba_window.cpp	0x802F640C	0x802F67B4	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: AGBW (vtable 804AA440 set by ctor 80200194); actors.tsv
+game/act_ending_map_skipper.cpp	0x802F67B4	0x802F6AD8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	actor spawner fn_801F9484: EMSK (vtable 804AA498 set by ctor 801FFFE8); actors.tsv
+game/act_light_environment_control_802EF76C.cpp	0x802F6AD8	0x802F7698	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_player_sword_level_check_npc.cpp	0x802F7698	0x802F8C90	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SWDL (vtable 804AA590 set by ctor 801FFCE0); actors.tsv
+game/act_trick_floor_2.cpp	0x802F8C90	0x802FAFB8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TFL2 (vtable 804AA628 set by ctor 801FFA80); actors.tsv
+game/act_unknown_dmyk_802F3B74.cpp	0x802FAFB8	0x802FB3C0	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: DMYK (vtable 804AA6A0 set by ctor 801FF9CC); not named (several or low-confidence actors)
+game/act_pot_2_generator.cpp	0x802FB3C0	0x802FB804	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: TBGN (vtable 804AA6F8 set by ctor 801FF954); actors.tsv
+game/act_pot_2.cpp	0x802FB804	0x802FBC64	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TBO2 (vtable 804AA750 set by ctor 801FF918); actors.tsv
+game/act_stage_info_npc.cpp	0x802FBC64	0x802FBF30	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: STGN (vtable 804AA7A8 set by ctor 801FF7BC); actors.tsv
+game/act_unknown_gsck_802F4AEC.cpp	0x802FBF30	0x802FC504	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: GSCK (vtable 804AA800 set by ctor 801FF744); not named (several or low-confidence actors)
+game/tile_map_802F5040.cpp	0x802FC504	0x80307BAC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/tu_803006E8.cpp	0x80307BAC	0x80309194	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/tu_80301CD0.cpp	0x80309194	0x80310FF4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/tu_803099FC.cpp	0x80310FF4	0x8031247C	high	.text,extab,extabindex,.ctors,.data,.bss,.sbss,.sdata2	
+game/tu_8030AE84.cpp	0x8031247C	0x80313650	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/camera_8030C058.cpp	0x80313650	0x80315F98	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_somaria_block.cpp	0x80315F98	0x80317358	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SMRI (vtable 804AA9F0 set by ctor 80200B78); actors.tsv
+game/act_gambling_shop.cpp	0x80317358	0x803183E0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GMBL (vtable 804AAA70 set by ctor 80200940); actors.tsv
+game/act_gambling_chest.cpp	0x803183E0	0x80318D94	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GMTB (vtable 804AAAE8 set by ctor 80200904); actors.tsv
+game/act_shovel_old_timer.cpp	0x80318D94	0x80319C60	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SVTG (vtable 804AAB40 set by ctor 80200674); actors.tsv
+game/act_knight_of_hyrule.cpp	0x80319C60	0x8031B408	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: JWLK (vtable 804AABA8 set by ctor 8020041C); actors.tsv
+game/act_tingle_tower.cpp	0x8031B408	0x8031E61C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TWTG (ctor 80316A60); actors.tsv
+game/sound_effect_seq_80316E34.cpp	0x8031E61C	0x8031EAC4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_tingle_first.cpp	0x8031EAC4	0x8031F6A0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FTGL (ctor 80317C38); actors.tsv
+game/act_special_conversation_npc.cpp	0x8031F6A0	0x803219F8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: SNPC (vtable 804AAFB8 set by ctor 801FFC0C); actors.tsv
+game/act_force_gem_winged.cpp	0x803219F8	0x80323838	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: HNRY (vtable 804AB098 set by ctor 8020291C); actors.tsv
+game/act_force_gem_fleeing.cpp	0x80323838	0x8032592C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ESRY (vtable 804AB170 set by ctor 80202868); actors.tsv
+game/act_force_gem_wooden.cpp	0x8032592C	0x80326734	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: WDRY (vtable 804AB1F0 set by ctor 8020282C); actors.tsv
+game/act_force_gem_buried.cpp	0x80326734	0x80327548	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BRRY (vtable 804AB258 set by ctor 802027B4); actors.tsv
+game/act_fire_manager.cpp	0x80327548	0x80327B5C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: OCFR (vtable 804AB2B0 set by ctor 80202778); actors.tsv
+game/act_crystal_ball.cpp	0x80327B5C	0x8032B1E4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: CRTL (vtable 804AB308 set by ctor 802026C4); actors.tsv
+game/act_slingshot_seed.cpp	0x8032B1E4	0x8032C850	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PCDM (vtable 804AB3A8 set by ctor 80202688); actors.tsv
+game/act_bombchu.cpp	0x8032C850	0x8032E2D4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BMTY (vtable 804AB464 set by ctor 8020264C); actors.tsv
+game/act_fairy_invincible.cpp	0x8032E2D4	0x8032EF08	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: INFR (vtable 804AB4C0 set by ctor 8020258C); actors.tsv
+game/act_oshin_unidentified_803276C4.cpp	0x8032EF08	0x80330034	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_cactus.cpp	0x80330034	0x803305B0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SBTN (vtable 804AB580 set by ctor 80202390); actors.tsv
+game/act_thwomp.cpp	0x803305B0	0x80330CAC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DSIN (vtable 804AB5D8 set by ctor 802022E0); actors.tsv
+game/act_force_gem_spawner.cpp	0x80330CAC	0x803323C4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GOLD (vtable 804AB660 set by ctor 80203F14); actors.tsv
+game/act_force_gem.cpp	0x803323C4	0x803357D8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: RUPY (vtable 804AB6D8 set by ctor 80204298); actors.tsv
+game/act_force_gem_2.cpp	0x803357D8	0x8033698C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: RY02 (vtable 804AB850 set by ctor 80203180); actors.tsv
+game/act_cucco.cpp	0x8033698C	0x8033B19C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: NIWA (vtable 804AB8C0 set by ctor 80202FA0); actors.tsv
+game/act_iron_ball_80333958.cpp	0x8033B19C	0x8033BB5C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BALL (vtable 804AB968 set by ctor 802038E8); not named (several or low-confidence actors)
+game/act_iron_ball_homing_80334318.cpp	0x8033BB5C	0x8033D2C0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SBAL (vtable 804AB9C0 set by ctor 802030CC); not named (several or low-confidence actors)
+game/act_iron_ball_manager.cpp	0x8033D2C0	0x8033D884	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: TKYU (vtable 804ABA38 set by ctor 80203AC4); actors.tsv
+game/act_two_sword_motion.cpp	0x8033D884	0x8033EB14	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TSNO (vtable 804ABA90 set by ctor 8020212C); actors.tsv
+game/act_treasure_mark.cpp	0x8033EB14	0x8033EE94	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TKRM (vtable 804ABAE8 set by ctor 802020B4); actors.tsv
+game/act_thwomp_launch_npc.cpp	0x8033EE94	0x80340324	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: JPEN (vtable 804AC010 set by ctor 80201F8C); actors.tsv
+game/act_warp_pillar.cpp	0x80340324	0x80341004	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: WPPR (vtable 804AC0A8 set by ctor 80201F50); actors.tsv
+game/act_flying_tile.cpp	0x80341004	0x803438C4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FLYO (vtable 804AC100 set by ctor 80201DEC); actors.tsv
+game/act_post_warp_pillar_handling.cpp	0x803438C4	0x80343DC8	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: WPPA (vtable 804AC1F8 set by ctor 80201DB0); actors.tsv
+game/act_fairy_revival.cpp	0x80343DC8	0x80344528	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: RVFR (vtable 804AC250 set by ctor 80201D74); actors.tsv
+game/act_strange_block.cpp	0x80344528	0x80345E7C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: STBL (vtable 804AC2D8 set by ctor 80201C68); actors.tsv
+game/act_lotus.cpp	0x80345E7C	0x80346C8C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: LOTS (vtable 804AC330 set by ctor 80201C2C); actors.tsv
+game/act_blizzard_8033F448.cpp	0x80346C8C	0x803471E4	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/act_zora_lotus.cpp	0x803471E4	0x8034870C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: LTZR (ctor 80340C60); actors.tsv
+game/act_shadow_link_giant_bomb.cpp	0x8034870C	0x803494F4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BBSL (vtable 804AC4D0 set by ctor 80201B00); actors.tsv
+game/act_giant_bomb.cpp	0x803494F4	0x8034B2B4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BBMB (vtable 804AC588 set by ctor 80201AC4); actors.tsv
+game/act_bee_80343A70.cpp	0x8034B2B4	0x8034CC80	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_fish.cpp	0x8034CC80	0x8034E668	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FISH (vtable 804AC658 set by ctor 80201504); actors.tsv
+game/act_carrot.cpp	0x8034E668	0x8034F6D4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: NNJN (vtable 804AC6B0 set by ctor 80201414); actors.tsv
+game/act_zelda_scroll_lock.cpp	0x8034F6D4	0x8034F9FC	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: SZSC (vtable 804AC708 set by ctor 802013D8); actors.tsv
+game/act_special_bg_draw_object.cpp	0x8034F9FC	0x803501E8	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SPBG (vtable 804AC760 set by ctor 80201348); actors.tsv
+game/act_bee_formation_803489A4.cpp	0x803501E8	0x80351158	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: FOBE (vtable 804AC7B8 set by ctor 802011B4); not named (several or low-confidence actors)
+game/act_bee_manager.cpp	0x80351158	0x80351EF4	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: BEMN (vtable 804AC810 set by ctor 80201178); actors.tsv
+game/act_unknown_htmk_8034A6B0.cpp	0x80351EF4	0x80352284	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: HTMK (vtable 804AC868 set by ctor 80201088); not named (several or low-confidence actors)
+game/act_cucco_herding_npc_8034AA40.cpp	0x80352284	0x80354194	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_two_person_liftable_rock_8034C950.cpp	0x80354194	0x80355834	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_four_person_switch_8034DFF0.cpp	0x80355834	0x80356620	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_obj_lift.cpp	0x80356620	0x80359708	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: OBLF (vtable 804ACA00 set by ctor 802007F8); actors.tsv
+game/act_bandit_herding_npc.cpp	0x80359708	0x80359D0C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: TOOI (vtable 804ACB40 set by ctor 8020034C); actors.tsv
+game/act_side_view_gate_display_npc.cpp	0x80359D0C	0x8035A050	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: SVGT (vtable 804ACB98 set by ctor 802001D0); actors.tsv
+game/act_tingle_time_up_manager.cpp	0x8035A050	0x8035AF08	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: TUTM (vtable 804ACBF0 set by ctor 80200024); actors.tsv
+game/act_tingle_time_up_803536C4.cpp	0x8035AF08	0x8035B6B4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_vaati_time_up.cpp	0x8035B6B4	0x8035C288	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: TUGF (vtable 804ACCC0 set by ctor 8020009C); actors.tsv
+game/act_force_gem_shadow.cpp	0x8035C288	0x8035C5A8	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: RSNP (vtable 804ACD18 set by ctor 801FFF24); actors.tsv
+game/act_log_80354D64.cpp	0x8035C5A8	0x8035DFF0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_thwomp_launch_npc_2.cpp	0x8035DFF0	0x8035F11C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: JPE2 (vtable 804AD1C8 set by ctor 801FFA08); actors.tsv
+game/act_npc_ride_switch.cpp	0x8035F11C	0x8035F62C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: RINS (vtable 804AD220 set by ctor 801FF7F8); actors.tsv
+game/act_log_monitor_npc.cpp	0x8035F62C	0x8044DC38	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: MRTC (vtable 804AD278 set by ctor 801FF780); actors.tsv
+game/act_seesaw_lift.cpp	0x8044DC38	0x80450DC8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: SSLF (vtable 804AD348 set by ctor 8020113C); actors.tsv
+game/act_enemy_for_ending_control.cpp	0x80450DC8	0x80452498	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ENPC (vtable 804AD48C set by ctor 80200F24); actors.tsv
+game/act_maiden_ending.cpp	0x80452498	0x80453A5C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: EMIK (vtable 804AD5B8 set by ctor 80200E94); actors.tsv
+game/act_princess_zelda_ending.cpp	0x80453A5C	0x804544D0	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: EZLD (vtable 804AD6F0 set by ctor 80200EDC); actors.tsv
+game/act_link_ending.cpp	0x804544D0	0x8045510C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ELNK (vtable 804AD858 set by ctor 80200BB4); actors.tsv
+game/act_kaepora_gaebora_ending.cpp	0x8045510C	0x80458430	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: EOWL (vtable 804ADAC8 set by ctor 80200A88); actors.tsv
+game/act_other_characters_ending_80362634.cpp	0x80458430	0x8045D568	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/act_navi_maiden_crystal.cpp	0x8045D568	0x8045E22C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: DNAV (vtable 804ADFE8 set by ctor 802006B0); actors.tsv
+game/act_crystal_demo_2.cpp	0x8045E22C	0x80463008	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: DCR2 (ctor 8036C750); actors.tsv
+game/act_four_person_pull_switch.cpp	0x80463008	0x80463CA4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PSW2 (vtable 804AE230 set by ctor 802004B0); actors.tsv
+game/act_leaf_effect_npc_generator.cpp	0x80463CA4	0x80464218	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: LFGN (vtable 804AE288 set by ctor 8020011C); actors.tsv
+game/act_leaf_effect_npc.cpp	0x80464218	0x804649F0	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: LEAF (vtable 804AE2E0 set by ctor 802000E0); actors.tsv
+game/act_link_ending_2.cpp	0x804649F0	0x8046604C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	actor spawner fn_801F9484: ELK2 (vtable 804AE338 set by ctor 801FFE04); actors.tsv
+game/act_four_girls_control_8036FB60.cpp	0x8046604C	0x80469394	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/act_tutorial_old_man.cpp	0x80469394	0x80469624	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: TJIJ (vtable 804AE508 set by ctor 801FFC48); actors.tsv
+game/act_four_person_pull_switch_pswb.cpp	0x80469624	0x8046A0C4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PSWB (vtable 804AE574 set by ctor 801FFB78); actors.tsv
+game/act_four_person_pull_switch_pswk.cpp	0x8046A0C4	0x8046AC74	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PSWK (vtable 804AE5C8 set by ctor 801FFB00); actors.tsv
+game/act_colour_block.cpp	0x8046AC74	0x8046BE5C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BCK2 (vtable 804AE620 set by ctor 80200638); actors.tsv
+game/act_eyeball_switch.cpp	0x8046BE5C	0x8046C880	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: MEDM (vtable 804AE678 set by ctor 802005C0); actors.tsv
+game/act_invisible_npc_wall_tomi.cpp	0x8046C880	0x8046CD3C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: TOMI (vtable 804AE6D0 set by ctor 80200584); actors.tsv
+game/act_block_for_2_3_players.cpp	0x8046CD3C	0x8046D038	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: TMI2 (vtable 804AE728 set by ctor 8020020C); actors.tsv
+game/act_invisible_npc_wall.cpp	0x8046D038	0x8046D48C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: PTMI (vtable 804AE780 set by ctor 801FFE40); actors.tsv
+game/act_rock_dropped_into_the_river_11_80376FA0.cpp	0x8046D48C	0x8046E30C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_horse_race_end_area.cpp	0x8046E30C	0x8046E780	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: ENDR (vtable 804AE830 set by ctor 801FFA44); actors.tsv
+game/act_ice_melted_by_four_players.cpp	0x8046E780	0x8046F564	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: ICEB (vtable 804AE888 set by ctor 801FF990); actors.tsv
+game/act_push_switch_in_pyramid.cpp	0x8046F564	0x8046FD5C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: PSS2 (vtable 804AE8F4 set by ctor 801FF870); actors.tsv
+game/act_warp_entrance_wall.cpp	0x8046FD5C	0x8035FCA4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: WPWL (vtable 804AE948 set by ctor 801FF834); actors.tsv
+game/tu_80379F84.cpp	0x8035FCA4	0x803609E4	med	.text,extab,extabindex,.ctors,.data,.bss	
+game/tu_8037ACC4.cpp	0x803609E4	0x80361094	med	.text,extab,extabindex,.ctors,.data,.bss	
+game/act_old_man.cpp	0x80361094	0x803634A4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sdata2	actor spawner fn_801F9484: JIJI (ctor 8037CE00); actors.tsv
+game/act_magic_jar.cpp	0x803634A4	0x80363C88	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: MTBO (vtable 804AF018 set by ctor 80203A88); actors.tsv
+game/message_manager_8037DF68.cpp	0x80363C88	0x8037D284	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_great_fairy_bfry.cpp	0x8037D284	0x8037EE04	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: BFRY (vtable 804AF338 set by ctor 80203778); actors.tsv
+game/act_talking_sign.cpp	0x8037EE04	0x8037F44C	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: KNBN (vtable 804AF428 set by ctor 80203610); actors.tsv
+game/tu_8039003C.cpp	0x8037F44C	0x8037FC28	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	
+game/message_window_80390818.cpp	0x8037FC28	0x80381298	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_score.cpp	0x80381298	0x803838AC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: SCRE (vtable 804AF4C0 set by ctor 8020346C); actors.tsv
+game/act_talking_npc.cpp	0x803838AC	0x80383C40	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: TALK (vtable 804AF548 set by ctor 802033F4); actors.tsv
+game/tu_803944C8.cpp	0x80383C40	0x80397E68	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/title_803A3484.cpp	0x80397E68	0x8039B1F4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/tu_803A60E4.cpp	0x8039B1F4	0x8039E19C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/tu_803A85E4.cpp	0x8039E19C	0x8039E9B4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss	
+game/result_screen_803A8DFC.cpp	0x8039E9B4	0x803ADA54	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/tu_803B7DCC.cpp	0x803ADA54	0x803AE5F8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_talking_npc_2.cpp	0x803AE5F8	0x803AE8FC	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: TLK2 (vtable 804AFAD8 set by ctor 80203054); actors.tsv
+game/save_data_803B8C74.cpp	0x803AE8FC	0x803AF5C8	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss	
+game/card_mgr_803B9940.cpp	0x803AF5C8	0x803B0980	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss	
+game/tu_803BACF8.cpp	0x803B0980	0x803B2450	high	.text,extab,extabindex,.ctors,.rodata,.bss	
+game/file_select_803BC6F0.cpp	0x803B2450	0x803C8DAC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/save_screen_803D2C34.cpp	0x803C8DAC	0x803CC610	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_battle_royale_end_check.cpp	0x803CC610	0x803CD274	med	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	actor spawner fn_801F9484: BFIN (vtable 804B0380 set by ctor 80202D84); actors.tsv
+game/total_screen_803D7098.cpp	0x803CD274	0x803CFB70	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_tingle_803D9944.cpp	0x803CFB70	0x803D0934	high	.text,extab,extabindex,.ctors,.data,.bss,.sdata,.sdata2	
+game/press_start_overlay_803DA6B4.cpp	0x803D0934	0x803D1210	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/game_mode_803DAC3C.cpp	0x803D1210	0x803D825C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/adv_entry_screen_803E1668.cpp	0x803D825C	0x803E7880	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/connect_screen_803F0A54.cpp	0x803E7880	0x803F6750	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/boot_loader_803FF2C4.cpp	0x803F6750	0x803F80B8	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/tu_80400DC4.cpp	0x803F80B8	0x803F80B8	high	.text,extab,extabindex,.ctors,.rodata,.bss,.sbss,.sdata2	
+game/dvd_mount_aram_archive_command_80401848.cpp	0x803F80B8	0x803F972C	med	.text,extab,extabindex,.ctors,.data,.bss,.sdata,.sbss	
+game/pane_ctrl_804023D0.cpp	0x803F972C	0x803FB2F0	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/map_screen_80403D84.cpp	0x803FB2F0	0x8040C50C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/battle_stage_select_80414F6C.cpp	0x8040C50C	0x80410184	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/adventure_hud_80418B64.cpp	0x80410184	0x80418C7C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/battle_hud_8042165C.cpp	0x80418C7C	0x8041F34C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/thp_read_thread_80427D2C.cpp	0x8041F34C	0x80425FD0	low	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/warning_window_8042E964.cpp	0x80425FD0	0x80429DD4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/gba_window_80432638.cpp	0x80429DD4	0x8042BB0C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/rule_screen_80434370.cpp	0x8042BB0C	0x8042F744	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/act_gba_appear.cpp	0x8042F744	0x80430074	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: GBAO (vtable 804B16E0 set by ctor 80201B78); actors.tsv
+game/act_life_meter.cpp	0x80430074	0x8043079C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	actor spawner fn_801F9484: LIMT (vtable 804B174C set by ctor 8020185C); actors.tsv
+game/game_over_screen_80438C68.cpp	0x8043079C	0x80431C1C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/hud_mgr_8043A0E8.cpp	0x80431C1C	0x8043873C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/button_icons_80440BF4.cpp	0x8043873C	0x80438E60	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/player_window_select_80441318.cpp	0x80438E60	0x80439564	med	.text,extab,extabindex,.ctors,.data,.bss	
+game/gba_connect_error_window_80441A1C.cpp	0x80439564	0x8043A3B4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/audio_res_loader_80442810.cpp	0x8043A3B4	0x8043A808	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss	
+game/act_dummy_conversation.cpp	0x8043A808	0x8043AE80	high	.text,extab,extabindex,.ctors,.data,.bss	actor spawner fn_801F9484: DTLK (vtable 804B1A48 set by ctor 80200C5C); actors.tsv
+game/map_ed_overlay_804432DC.cpp	0x8043AE80	0x8043B6B0	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/map_yagura_window_80443B0C.cpp	0x8043B6B0	0x8043D25C	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/mg_horse_race_screen_804455E0.cpp	0x8043D25C	0x8043E234	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/mg_oni_screen_804465B8.cpp	0x8043E234	0x8043F294	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/mg_kokko_screen_80447618.cpp	0x8043F294	0x8043FC28	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/mg_shooting_screen_80447FAC.cpp	0x8043FC28	0x804405BC	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/tu_80448940.cpp	0x804405BC	0x80441608	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/mg_fishing_screen_8044998C.cpp	0x80441608	0x804424A4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/mg_volleyball_screen_8044A828.cpp	0x804424A4	0x80443488	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/staff_roll_loader_8044B80C.cpp	0x80443488	0x80443E58	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/prologue_overlay_8044C028.cpp	0x80443E58	0x80444670	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/collect_screen_8044C7F0.cpp	0x80444670	0x8044BA8C	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/pause_screen_80453AF8.cpp	0x8044BA8C	0x8044D5A0	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/rupee_digit_sprites_8045560C.cpp	0x8044D5A0	0x80470470	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata2	
+game/actor_sound_obj_80455CA4.cpp	0x80470470	0x804723DC	high	.text,extab,extabindex,.ctors,.data,.bss,.sbss,.sdata2	
+game/tu_80457C08.cpp	0x804723DC	0x804725C8	high	.text,extab,extabindex,.ctors,.bss	
+game/audio_mgr_80457DFC.cpp	0x804725C8	0x80474E0C	med	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sdata,.sbss,.sdata2	
+game/tu_8045A640.cpp	0x80474E0C	0x804757FC	med	.text,extab,extabindex,.ctors,.data,.bss,.sdata2	
+game/player_sound_obj_8045B010.cpp	0x804757FC	0x80475EC4	high	.text,extab,extabindex,.ctors,.rodata,.data,.bss,.sbss,.sdata2	
+game/tu_8045B6F0.cpp	0x80475EC4	0x80476250	high	.text,extab,extabindex,.ctors,.bss	
+game/tu_8045BA84.cpp	0x80476250	0x804764B0	high	.text,extab,extabindex,.ctors,.bss	

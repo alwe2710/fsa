@@ -34,6 +34,10 @@ every caller still inlines it (no new `bl`, no function that matched breaks). It
 comment that says the linker dropped its own copy.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import json
 import re
@@ -253,7 +257,7 @@ def survey(a):
     units = json.loads(Path("objdiff.json").read_text())["units"]
     st = {}
     try:
-        st = json.loads(Path("build/G4SE01/structural.json").read_text())["units"]
+        st = json.loads(Path(f"build/{FSA_VERSION}/structural.json").read_text())["units"]
     except OSError:
         pass
     rows = []

@@ -9,6 +9,10 @@ dtk's unsplit chunks count toward the library their address belongs to
 Usage: python3 tools/progress.py [build/G4SE01/report_honest.json]
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import json
 import sys
 from collections import defaultdict
@@ -21,8 +25,8 @@ import site_data  # noqa: E402
 def main() -> None:
     if len(sys.argv) > 1:
         site_data.REPORT = Path(sys.argv[1]).resolve()
-    elif (Path.cwd() / "build/G4SE01/report_honest.json").exists():
-        site_data.REPORT = (Path.cwd() / "build/G4SE01/report_honest.json").resolve()  # worktrees
+    elif (Path.cwd() / f"build/{FSA_VERSION}/report_honest.json").exists():
+        site_data.REPORT = (Path.cwd() / f"build/{FSA_VERSION}/report_honest.json").resolve()  # worktrees
     report, files, _ = site_data.build()
 
     m = report["measures"]

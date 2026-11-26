@@ -41,6 +41,10 @@ Measuring is untouched: this reads objdiff.json for the Matching flags and
 writes only under build/link_check/.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION, ORIG_DOL_REL  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import hashlib
 import json
@@ -52,12 +56,12 @@ from pathlib import Path
 
 from honest_report import trial_inputs, unit_slug  # the trial link's inputs, shared with the report
 
-VERSION = "G4SE01"
+VERSION = FSA_VERSION
 BUILD = Path("build") / VERSION
 OUT = Path("build") / "link_check"
 SPLITS = Path("config") / VERSION / "splits.txt"
 SHA1 = Path("config") / VERSION / "build.sha1"
-ORIG_DOL = Path("orig/sys/main.dol")
+ORIG_DOL = Path(ORIG_DOL_REL)
 
 
 def linker_cmd():
@@ -204,7 +208,7 @@ def run_trial(unit, cmd, objects):
     """The trial link of one unit: (inputs, object SHA-1, DOL SHA-1 or None, map path, log)."""
     base = unit["base_path"]
     if not Path(base).is_file():
-        sys.exit(f"{base} missing: run ninja build/G4SE01/report_honest.json first")
+        sys.exit(f"{base} missing: run ninja build/{FSA_VERSION}/report_honest.json first")
     inputs = trial_inputs(unit["name"], base, objects)
     if inputs is None:
         sys.exit(f"{unit['name']}: already linked from {base} (ninja's own map is the evidence), "
@@ -248,7 +252,7 @@ def trial_link(unit_arg, cmd, objects, cfg):
     tmp.write_text(json.dumps(rec, indent=1))
     tmp.replace(rec_path)
     print(f"{unit['name']}: links byte-identical with {base} (SHA-1 {sha}); "
-          f"evidence in {rec_path}\nnow run: ninja build/G4SE01/report_honest.json")
+          f"evidence in {rec_path}\nnow run: ninja build/{FSA_VERSION}/report_honest.json")
     return 0
 
 
@@ -263,11 +267,81 @@ def verify_unit(unit_arg, cmd, objects, cfg):
     return 0
 
 
+def trial_each(cmd, objects, cfg, jobs, write):
+    """Each unit with a compiled object that isn't linked yet, linked alone in
+    place of dtk's split: byte-identical ones are proven one by one, so a
+    size change in one can't hide the others (the whole-set rounds above can
+    cascade). Their union is what matching.txt gets; ninja's SHA-1 check of
+    the next build confirms it."""
+    from concurrent.futures import ThreadPoolExecutor
+    expected = SHA1.read_text().split()[0]
+    units = [u for u in cfg["units"] if u.get("base_path") and Path(u["base_path"]).is_file()
+             and trial_inputs(u["name"], u["base_path"], objects) is not None]
+
+    def one(u):
+        try:
+            _, _, sha, _, _ = run_trial(u, cmd, objects)
+        except SystemExit:
+            sha = None
+        return u, sha == expected
+
+    ok = []
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as ex:
+        for i, (u, good) in enumerate(ex.map(one, units), 1):
+            if good:
+                ok.append(u)
+            if i % 50 == 0:
+                print(f"{i}/{len(units)} tried, {len(ok)} byte-identical", file=sys.stderr)
+    names = sorted(str(Path(u["name"].split("/", 1)[1]).with_suffix(
+        Path(u.get("metadata", {}).get("source_path") or "").suffix)) for u in ok)
+    for n in names:
+        print(f"OK   {n}")
+    print(f"\n{len(ok)}/{len(units)} units link byte-identical on their own")
+    if write:
+        if VERSION == "G4SE01":
+            sys.exit("--write-matching is for the other versions; G4SE01's flags live in configure.py")
+        path = Path("config") / VERSION / "matching.txt"
+        old = []
+        if path.is_file():
+            old = [l.split("#", 1)[0].strip() for l in path.read_text().splitlines()]
+        names = sorted(set(names) | {o for o in old if o})
+        head = (f"# Units that link byte-identically into {VERSION}'s main.dol, written by\n"
+                f"# tools/link_check.py --write-matching (docs/EU_PORT.md). configure.py links\n"
+                f"# exactly these for {VERSION}; every other unit comes from dtk's split.\n")
+        path.write_text(head + "".join(n + "\n" for n in names), encoding="utf-8")
+        print(f"wrote {path}: {len(names)} units; now rerun configure.py and ninja (SHA-1 check)", file=sys.stderr)
+    return 0
+
+
+def write_matching(matching, swapped, sha_ok):
+    """config/<version>/matching.txt: the units configure.py links for this version."""
+    if VERSION == "G4SE01":
+        sys.exit("--write-matching is for the other versions; G4SE01's flags live in configure.py")
+    if not sha_ok:
+        sys.exit("final DOL doesn't match build.sha1; matching.txt not written")
+    names = sorted(m["object"] for p, m in matching.items() if p not in swapped)
+    path = Path("config") / VERSION / "matching.txt"
+    head = (f"# Units that link byte-identically into {VERSION}'s main.dol, written by\n"
+            f"# tools/link_check.py --write-matching (docs/EU_PORT.md). configure.py links\n"
+            f"# exactly these for {VERSION}; every other unit comes from dtk's split.\n")
+    path.write_text(head + "".join(n + "\n" for n in names), encoding="utf-8")
+    print(f"wrote {path}: {len(names)} units; now rerun configure.py (without --port-trial) and ninja",
+          file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--json", help="write per-unit results here")
     ap.add_argument("--unit", help="trial-link this unit's compiled object and record weak-dedup evidence")
     ap.add_argument("--verify-unit", help="re-run a unit's trial link and print its hashes (for gate.py)")
+    ap.add_argument("--trial-each", action="store_true",
+                    help="link each unit with a compiled object on its own into the current set (every "
+                         "other unit from dtk's split) and list those whose DOL matches build.sha1; with "
+                         "--write-matching, add them to config/<version>/matching.txt (docs/EU_PORT.md)")
+    ap.add_argument("--jobs", type=int, default=8, help="parallel trial links for --trial-each")
+    ap.add_argument("--write-matching", action="store_true",
+                    help="for a version other than G4SE01: write the units that link byte-identically "
+                         "to config/<version>/matching.txt (after configure.py --port-trial; docs/EU_PORT.md)")
     args = ap.parse_args()
 
     cmd = linker_cmd()
@@ -277,12 +351,16 @@ def main():
         return trial_link(args.unit, cmd, objects, cfg)
     if args.verify_unit:
         return verify_unit(args.verify_unit, cmd, objects, cfg)
+    if args.trial_each:
+        return trial_each(cmd, objects, cfg, args.jobs, args.write_matching)
     matching = {}  # compiled object path -> unit info
     for u in cfg["units"]:
         if u.get("metadata", {}).get("complete") and u.get("base_path"):
             matching[u["base_path"]] = {
                 "name": u["metadata"].get("source_path", u["name"]),
                 "unit": u["name"].split("/", 1)[1],
+                "object": str(Path(u["name"].split("/", 1)[1]).with_suffix(
+                    Path(u.get("metadata", {}).get("source_path") or "").suffix)),
                 "target": u["target_path"],
             }
     missing = [p for p in matching if p not in objects]
@@ -398,6 +476,8 @@ def main():
           f"final DOL sha1 {sha} {'== build.sha1' if sha == expected else '!= build.sha1 ' + expected}")
     if args.json:
         Path(args.json).write_text(json.dumps({"sha1": sha, "expected": expected, "units": rows}, indent=1))
+    if args.write_matching:
+        write_matching(matching, swapped, sha == expected)
     return 0 if ok == len(rows) and sha == expected else 1
 
 

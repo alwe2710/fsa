@@ -86,6 +86,10 @@ proven right by their 100 % but need a hand first: a real name for the local, or
 inline the original had where a value is now written out twice.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import difflib
 import hashlib
@@ -2751,9 +2755,9 @@ def main():
     ap.add_argument("--save", default="build/permute/bulk", help="with --bulk: where each result's diff is saved")
     ap.add_argument("--json")
     ap.add_argument("--list-kinds", action="store_true")
-    ap.add_argument("--bulk", action="store_true", help="every function of --class in build/G4SE01/structural.json")
+    ap.add_argument("--bulk", action="store_true", help=f"every function of --class in build/{FSA_VERSION}/structural.json")
     ap.add_argument("--class", dest="cls", default="regalloc-only,scheduling,scheduling+regalloc")
-    ap.add_argument("--structural", default="build/G4SE01/structural.json")
+    ap.add_argument("--structural", default=f"build/{FSA_VERSION}/structural.json")
     ap.add_argument("--units", help="comma-separated parts of unit names")
     ap.add_argument("--min-pct", type=float, default=0)
     ap.add_argument("--min-size", type=int, default=0)

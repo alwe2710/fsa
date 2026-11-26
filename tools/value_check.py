@@ -21,6 +21,10 @@ operands or arguments that register renaming alone would hide.
 Reports; changes nothing. Usage: python3 tools/value_check.py [--unit U] [--all-classes]
 (--all-classes also checks scheduling classes positionally, which flags reorderings too.)
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import argparse
 import importlib.util
 import json
@@ -274,7 +278,7 @@ def main():
     ap.add_argument("--all-classes", action="store_true")
     ap.add_argument("--top", type=int, default=40)
     args = ap.parse_args()
-    d = json.loads((ROOT / "build/G4SE01/structural.json").read_text())
+    d = json.loads((ROOT / f"build/{FSA_VERSION}/structural.json").read_text())
     classes = ("regalloc-only",) + (("scheduling", "scheduling+regalloc") if args.all_classes else ())
     want = {}
     for unit, fns in d["units"].items():

@@ -26,6 +26,10 @@ It reads the unit's compiled object, so build it first (tools/try.py <unit>).
 tools/grind.py imports unit_eval() as its judge's measure.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION, ORIG_DOL_REL  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import importlib.util
 import json
 import re
@@ -71,7 +75,7 @@ class Dol:
     def __init__(self, root):
         self.secs = []
         try:
-            d = (Path(root) / "orig/sys/main.dol").read_bytes()
+            d = (Path(root) / ORIG_DOL_REL).read_bytes()
         except OSError:
             return
         offs = struct.unpack_from(">18I", d, 0x00)
@@ -98,7 +102,7 @@ def sym_addr(root, name):
     if tab is None:
         tab = {}
         try:
-            for line in (Path(root) / "config/G4SE01/symbols.txt").read_text().splitlines():
+            for line in (Path(root) / f"config/{FSA_VERSION}/symbols.txt").read_text().splitlines():
                 m = re.match(r"^(\S+) = \.\w+:0x([0-9A-Fa-f]+);", line)
                 if m:
                     tab[m.group(1)] = int(m.group(2), 16)

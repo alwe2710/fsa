@@ -1,0 +1,5 @@
+# Hand corrections tools/port_version.py applies after its mapping (symbols.txt syntax).
+# The disc-error screen has five message files in G4SP01 (de, fr, es, it, en at
+# 0x80492400..0x80493000); the US one is the English file, the font follows.
+lbl_80479CA0 = .rodata:0x80492DA0; // type:object size:0x260
+lbl_80479F00 = .rodata:0x80493000; // type:object size:0x12260

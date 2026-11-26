@@ -1,9 +1,12 @@
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 # Build refs.json: for each function (text) the list of referenced symbol addresses; for each data symbol the refs it contains.
 import os,re,json
 from common import *
 syms=load_syms()
 byname={s['name']:s for s in syms}
-ASM=ROOT+'/build/G4SE01/asm'
+ASM=ROOT+f'/build/{FSA_VERSION}/asm'
 files=[]
 for dp,dn,fn in os.walk(ASM):
     for f in fn:

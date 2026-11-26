@@ -41,6 +41,10 @@ Usage: python3 tools/site_data.py [--subject "<commit subject>"] [--stage]
 site data, the README visuals and the README together.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import bisect
 import csv
@@ -55,9 +59,9 @@ from pathlib import Path
 import readme_assets  # tools/ is on sys.path when this file runs as a script
 
 ROOT = Path(__file__).resolve().parent.parent
-REPORT = ROOT / "build/G4SE01/report_honest.json"
-DOL = ROOT / "build/G4SE01/fsa_game_code.dol"
-SHA1 = ROOT / "config/G4SE01/build.sha1"
+REPORT = ROOT / f"build/{FSA_VERSION}/report_honest.json"
+DOL = ROOT / f"build/{FSA_VERSION}/fsa_game_code.dol"
+SHA1 = ROOT / f"config/{FSA_VERSION}/build.sha1"
 OUT = ROOT / "site/data"
 ROADMAP = ROOT / "docs/roadmap.yml"
 PREFIX = "fsa_game_code/"
@@ -207,7 +211,7 @@ def read_categories():
 def read_splits():
     """split path -> list of (section, start, end)."""
     units, cur = {}, None
-    for line in (ROOT / "config/G4SE01/splits.txt").read_text().splitlines():
+    for line in (ROOT / f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
         if line and not line[0].isspace() and line.endswith(":"):
             cur = line[:-1]
             units[cur] = []
@@ -220,7 +224,7 @@ def read_splits():
 
 def read_ranges(name, start_col, end_col):
     rows = []
-    with open(ROOT / "config/G4SE01" / name) as f:
+    with open(ROOT / f"config/{FSA_VERSION}" / name) as f:
         for row in csv.DictReader(f, delimiter="\t"):
             if not row[start_col].startswith("0x"):
                 continue
@@ -347,7 +351,7 @@ def build():
     # (BOOT_PARTS, the site's toggle): a pure regrouping, no number changes
     phases = boot_phases()
     actors = set()
-    with open(ROOT / "config/G4SE01/game_units.tsv") as f:
+    with open(ROOT / f"config/{FSA_VERSION}/game_units.tsv") as f:
         for row in csv.DictReader(f, delimiter="\t"):
             if "actor spawner" in (row.get("name_evidence") or ""):
                 actors.add(re.sub(r"\.[^.]*$", "", row["unit"].rsplit("/", 1)[-1]))

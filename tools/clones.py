@@ -48,6 +48,10 @@ constant argument (folded branches, a different immediate) only matches in the p
 constant did not touch; short helpers (< --min instructions) are not seen at all.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import hashlib
 import json
@@ -65,7 +69,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-ASM = Path("build/G4SE01/asm")
+ASM = Path(f"build/{FSA_VERSION}/asm")
 CACHE = Path("build/clones")
 VERSION = "1"
 SMALL = 60          # a "small" function, candidate helper (instructions in all)
@@ -617,7 +621,7 @@ def occ_by_fn(ix, nodes):
 def load(args, log):
     files = asm_files(args.units)
     if not files:
-        sys.exit("no .s files under build/G4SE01/asm/game (run ninja once)")
+        sys.exit(f"no .s files under build/{FSA_VERSION}/asm/game (run ninja once)")
     key = cache_key(files, args.min)
     path = CACHE / f"index-{key}.pkl"
     if path.exists():
@@ -665,7 +669,7 @@ def listing(ix, s, L, cap):
 # ---------------------------------------------------------------- our side: rows of the current objects
 
 def report_pct():
-    p = Path("build/G4SE01/report_honest.json")
+    p = Path(f"build/{FSA_VERSION}/report_honest.json")
     out = {}
     if not p.exists():
         return out

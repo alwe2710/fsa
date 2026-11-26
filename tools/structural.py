@@ -80,6 +80,10 @@ Run after `ninja build/G4SE01/report_honest.json` (ninja runs it as
 build/G4SE01/structural.json).
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import importlib.util
 import json
@@ -91,7 +95,7 @@ from collections import namedtuple
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-OUT = Path("build/G4SE01")
+OUT = Path(f"build/{FSA_VERSION}")
 HONEST = OUT / "honest"
 REPORT = OUT / "report_honest.json"
 CACHE = OUT / "structural_cache.json"
@@ -464,12 +468,12 @@ class Addresses:
             vals = {e.value for e in ents if e.bind in (1, 2) and e.shndx != 0}
             self.link[n] = vals.pop() if len(vals) == 1 else None
         self.symtxt = {}
-        for line in Path("config/G4SE01/symbols.txt").read_text().splitlines():
+        for line in Path(f"config/{FSA_VERSION}/symbols.txt").read_text().splitlines():
             m = re.match(r"(\S+) = [^:\s]+:0x([0-9A-Fa-f]+);", line)
             if m:
                 self.symtxt.setdefault(m.group(1), set()).add(int(m.group(2), 16))
         self.splits, cur = {}, None
-        for line in Path("config/G4SE01/splits.txt").read_text().splitlines():
+        for line in Path(f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
             if line and not line[0].isspace() and line.endswith(":"):
                 cur = self.splits.setdefault(re.sub(r"\.[A-Za-z]+$", "", line[:-1]), {})
             elif cur is not None:

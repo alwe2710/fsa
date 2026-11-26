@@ -26,6 +26,10 @@ Usage (after a full `ninja` that ended in SHA-1 OK):
 Then `rm build/G4SE01/config.json` and rebuild.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import json
 import re
@@ -38,10 +42,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from data_splits import Elf  # noqa: E402
 
-CONFIG = Path("config/G4SE01/config.yml")
-SYMBOLS = Path("config/G4SE01/symbols.txt")
-SPLITS = Path("config/G4SE01/splits.txt")
-ELF = Path("build/G4SE01/fsa_game_code.elf")
+CONFIG = Path(f"config/{FSA_VERSION}/config.yml")
+SYMBOLS = Path(f"config/{FSA_VERSION}/symbols.txt")
+SPLITS = Path(f"config/{FSA_VERSION}/splits.txt")
+ELF = Path(f"build/{FSA_VERSION}/fsa_game_code.elf")
 DTK = Path("build/tools/dtk")
 
 PLACEHOLDER = re.compile(r"^(fn_|lbl_)|_80[0-9A-Fa-f]{6}(?![0-9a-z])|cls_[0-9A-Fa-f]{8}|__sinit_tu_[0-9A-Fa-f]{8}")
@@ -194,7 +198,7 @@ def main():
     if args.write and accepted:
         lines = [accepted[l][0] if l in accepted else l for l in old_text.split("\n")]
         SYMBOLS.write_text("\n".join(lines))
-        print(f"wrote {SYMBOLS}; now rm build/G4SE01/config.json and rebuild", file=sys.stderr)
+        print(f"wrote {SYMBOLS}; now rm build/{FSA_VERSION}/config.json and rebuild", file=sys.stderr)
 
 
 if __name__ == "__main__":

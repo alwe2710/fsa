@@ -33,6 +33,10 @@ function mechanically:
     src:__fabsf (etc.)    the body calls a PPC intrinsic directly rather than through a header inline
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import difflib
 import json
 import re
@@ -271,7 +275,7 @@ def src_tags(src_path, name, demangled):
 
 def main():
     argv = sys.argv[1:]
-    st = json.loads(Path("build/G4SE01/structural.json").read_text())["units"]
+    st = json.loads(Path(f"build/{FSA_VERSION}/structural.json").read_text())["units"]
     sel = {u: {f: v for f, v in fs.items() if v[2].split(" + ")[0] in WANT} for u, fs in st.items()}
     sel = {u: fs for u, fs in sel.items() if fs}
     units = {u["name"]: u for u in load_units()}

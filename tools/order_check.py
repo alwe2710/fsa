@@ -9,6 +9,10 @@ the same test either way; for a unit out of order it prints the expected .text o
 the source order that gives it. Usage: python3 tools/order_check.py [unit...]
 (unit = game/X.cpp or X; default: every src/game/*.cpp). Exit 1 if any unit is out of order.
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import re
 import subprocess
 import sys
@@ -20,7 +24,7 @@ NM = ROOT / "build/binutils/powerpc-eabi-nm"
 
 def split_ranges():
     out, cur = {}, None
-    for l in (ROOT / "config/G4SE01/splits.txt").read_text().splitlines():
+    for l in (ROOT / f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
         if l and not l[0].isspace():
             cur = l.rstrip(":")
         elif cur:
@@ -32,7 +36,7 @@ def split_ranges():
 
 def symbols():
     syms = []
-    for l in (ROOT / "config/G4SE01/symbols.txt").read_text().splitlines():
+    for l in (ROOT / f"config/{FSA_VERSION}/symbols.txt").read_text().splitlines():
         m = re.match(r"(\S+) = \.text:0x([0-9A-Fa-f]+);", l)
         if m:
             syms.append((m.group(1), int(m.group(2), 16)))
@@ -43,7 +47,7 @@ def check(unit, ranges, syms):
     """Return (compiled_seq, expected_seq) when out of order, else None."""
     lo, hi = ranges.get(unit, (0, 0))
     addr = {n: a for n, a in syms if lo <= a < hi}
-    obj = ROOT / "build/G4SE01/src" / unit.replace(".cpp", ".o")
+    obj = ROOT / f"build/{FSA_VERSION}/src" / unit.replace(".cpp", ".o")
     if not obj.exists():
         return None
     nm = subprocess.run([str(NM), "-n", "--defined-only", str(obj)], capture_output=True, text=True).stdout.splitlines()

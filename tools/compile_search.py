@@ -12,11 +12,15 @@ Usage:
 Output: address + size for each matched function; "NO MATCH" if not found.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION, ORIG_DOL_REL  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse, struct, subprocess, sys, re, tempfile, os
 from pathlib import Path
 
 REPO      = Path(__file__).resolve().parent.parent
-DOL       = REPO / "orig/sys/main.dol"
+DOL       = REPO / ORIG_DOL_REL
 TEXT_OFF  = 0x2600
 TEXT_ADDR = 0x80021840
 TEXT_SIZE = 0x43A4A4
@@ -32,7 +36,7 @@ CFLAGS_BASE = [
     '-pragma "cats off"', '-pragma "warn_notinlined off"',
     "-maxerrors 1", "-nosyspath", "-RTTI off", "-fp_contract on",
     "-str reuse", "-multibyte",
-    f"-i {REPO}/include", f"-i {REPO}/build/G4SE01/include", f"-i {REPO}/src",
+    f"-i {REPO}/include", f"-i {REPO}/build/{FSA_VERSION}/include", f"-i {REPO}/src",
     "-DVERSION=0",
 ]
 CFLAGS_DOLPHIN  = [*CFLAGS_BASE, "-fp_contract off"]

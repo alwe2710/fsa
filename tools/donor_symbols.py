@@ -12,6 +12,10 @@ Usage:
   python3 tools/donor_symbols.py MATCH_JSON DONOR_OBJ_ROOT [--write]
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import bisect
 import json
@@ -26,7 +30,7 @@ from elftools.elf.relocation import RelocationSection
 sys.path.insert(0, str(Path(__file__).parent))
 from donor_match import FSA_OBJ_DIR  # noqa: E402
 
-SYMBOLS = Path("config/G4SE01/symbols.txt")
+SYMBOLS = Path(f"config/{FSA_VERSION}/symbols.txt")
 LINE_RE = re.compile(r"^(\S+) = (\.\w+):0x([0-9A-Fa-f]+);(.*)$")
 DTK_AUTO_RE = re.compile(r"^(?:fn|lbl|jumptable)_[0-9A-Fa-f]{8}$")
 AUTO_RE = re.compile(r"^(?:fn|lbl|jumptable|\w+?)_([0-9A-Fa-f]{8})$")
@@ -80,7 +84,7 @@ def load_symbols():
 def section_ranges():
     """FSA section address ranges, from dtk's auto unit names and splits.txt."""
     ranges = defaultdict(lambda: [1 << 32, 0])
-    config = json.loads(Path("build/G4SE01/config.json").read_text())
+    config = json.loads(Path(f"build/{FSA_VERSION}/config.json").read_text())
     for u in config["units"]:
         m = re.match(r"auto_\d+_([0-9A-F]{8})_(\w+)$", u["name"])
         if m:
@@ -88,7 +92,7 @@ def section_ranges():
             a = int(m.group(1), 16)
             ranges[sec][0] = min(ranges[sec][0], a)
             ranges[sec][1] = max(ranges[sec][1], a + 1)
-    for line in Path("config/G4SE01/splits.txt").read_text().splitlines():
+    for line in Path(f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
         m = re.match(r"\s+(\S+)\s+start:0x(\w+) end:0x(\w+)", line)
         if m:
             r = ranges[m.group(1)]
@@ -127,7 +131,7 @@ def main():
 
     text_ranges = {}
     cur = None
-    for line in Path("config/G4SE01/splits.txt").read_text().splitlines():
+    for line in Path(f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
         if line.endswith(":") and not line.startswith(("\t", " ", "Sections")):
             cur = line[:-1].rsplit(".", 1)[0]
         m = re.match(r"\s+\.text\s+start:0x(\w+) end:0x(\w+)", line)

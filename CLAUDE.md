@@ -1,9 +1,25 @@
 # CLAUDE.md: Four Swords Adventures decompilation
 
 A byte-matching decompilation of *The Legend of Zelda: Four Swords Adventures*
-(GameCube, USA, `G4SE01`), in the style of zeldaret/tp and KATAM: C/C++ that the
-original Metrowerks compilers turn back into the exact bytes of `main.dol`.
-Readable, correctly typed source is part of the goal, not an afterthought.
+(GameCube), in the style of zeldaret/tp and KATAM: C/C++ that the original
+Metrowerks compilers turn back into the exact bytes of `main.dol`. Readable,
+correctly typed source is part of the goal, not an afterthought.
+
+**Target version: Europe, `G4SP01`.** The US release (`G4SE01`) was matched
+first and stays buildable (`python3 configure.py --version G4SE01`); its
+config is the source `tools/port_version.py` ports to G4SP01. The move and
+its workflow (port, baseline, `--port-trial`, `matching.txt`,
+`FSA_VERSION_PAL` branches) are in docs/EU_PORT.md. configure.py builds
+G4SP01 by default and the tools follow the version configured last
+(`tools/fsa_version.py`, `FSA_VERSION=` overrides). Below, `G4SE01` in a
+path means the configured version; for G4SP01 the original is
+`orig/G4SP01/sys/main.dol`, and a unit is Matching there only when
+`config/G4SP01/matching.txt` lists it.
+
+G4SP01 status (2026-11-26, honest report): 8,378 / 11,585 functions, 35.37 %
+of code bytes; 221 units in `matching.txt`; `ninja` ends in SHA-1 OK. The
+port came from the EU disc alone (compiled US objects, `tools/source_objects.py`);
+the US numbers below are G4SE01's.
 
 The earlier static-recompilation, browser and web-streaming work lives outside
 this repo in `../recomp/` (fsa-recomp and its worktrees). The live remote-play
@@ -13,11 +29,12 @@ build, change or depend on them from here.
 ## Build (Linux)
 
 ```sh
-python3 configure.py
-ninja build/G4SE01/report_honest.json   # compile every unit and write the (honest) objdiff report
+python3 configure.py                    # G4SP01 (Europe); --version G4SE01 for the US build
+ninja build/G4SP01/report_honest.json   # compile every unit and write the (honest) objdiff report
 ```
 
-`orig/sys/main.dol` is the extracted original (never commit it). Tools (dtk,
+`orig/G4SP01/sys/main.dol` (Europe) and `orig/sys/main.dol` (USA) are the
+extracted originals (never commit them). Tools (dtk,
 objdiff-cli, wibo, compilers) are downloaded into `build/` on the first run.
 
 A plain `ninja` also links every `Matching` unit's compiled object (all other

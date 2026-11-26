@@ -7,7 +7,8 @@ the rules are the same.
 ## The project in brief
 
 A byte-matching decompilation of *The Legend of Zelda: Four Swords Adventures*
-(GameCube, USA, `G4SE01`). The task is C and C++ source that the original
+(GameCube; target Europe, `G4SP01`, after USA, `G4SE01`, was matched first:
+docs/EU_PORT.md; `G4SE01` paths below mean the configured version). The task is C and C++ source that the original
 Metrowerks compilers build into the exact bytes of `main.dol`, written the way
 the original programmers could have written it. A match obtained through
 constructs nobody would write does not count.

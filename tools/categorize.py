@@ -41,6 +41,10 @@ The automatic rules, in order (first match wins):
 tools/site_data.py reads the TSV; a unit without a row is shown under Game
 core, unconfirmed, and listed as a warning.
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import argparse
 import csv
 import re
@@ -50,8 +54,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs/names/categories.tsv"
-SPLITS = ROOT / "config/G4SE01/splits.txt"
-GAME_UNITS = ROOT / "config/G4SE01/game_units.tsv"
+SPLITS = ROOT / f"config/{FSA_VERSION}/splits.txt"
+GAME_UNITS = ROOT / f"config/{FSA_VERSION}/game_units.tsv"
 ACTORS = ROOT / "docs/names/actors.tsv"
 PLAYER_MD = ROOT / "docs/PLAYER.md"
 

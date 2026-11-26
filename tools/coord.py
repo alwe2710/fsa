@@ -26,6 +26,10 @@ Prompts come from docs/prompts/{unit,review}.md. Agents themselves are
 launched by the coordinator (a person or a Claude session) with those prompts.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import fcntl
 import json
@@ -67,8 +71,8 @@ def with_claims(update=None):
 
 def honest_units():
     """Units of the honest report (every unit diffed; see tools/honest_report.py), rebuilt first."""
-    run("timeout", "1800", "ninja", "build/G4SE01/report_honest.json")
-    return json.loads((REPO / "build/G4SE01/report_honest.json").read_text())["units"]
+    run("timeout", "1800", "ninja", f"build/{FSA_VERSION}/report_honest.json")
+    return json.loads((REPO / f"build/{FSA_VERSION}/report_honest.json").read_text())["units"]
 
 
 def unit_rows():
@@ -159,8 +163,8 @@ def asm_streams(path):
 def template_twins(unit, limit=6):
     """Lines for the worker prompt: the unit's open functions whose instruction
     stream equals a function already 100 % somewhere, with where to copy from."""
-    asm = REPO / "build/G4SE01/asm"
-    report = json.loads((REPO / "build/G4SE01/report_honest.json").read_text())["units"]
+    asm = REPO / f"build/{FSA_VERSION}/asm"
+    report = json.loads((REPO / f"build/{FSA_VERSION}/report_honest.json").read_text())["units"]
     pct = {}
     for u in report:
         name = u["name"].split("/", 1)[-1]

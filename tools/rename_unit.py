@@ -44,6 +44,10 @@ revert, a plain rename back, is exact) and no path may exist under it. Rows
 already applied are re-run for leftover old tokens (a merged branch's text).
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import collections
 import re
@@ -57,13 +61,13 @@ sys.path.insert(0, str(ROOT / "tools"))
 MANIFEST = ROOT / "docs/names/names.tsv"
 EXCLUDE_PREFIX = ("build/", "orig/", "site/", ".github/")
 EXCLUDE_FILES = {"docs/names/names.tsv", "docs/names/METHOD.md", "docs/names/LOW_CONFIDENCE.md",
-                 "config/G4SE01/tu_map.tsv", "config/G4SE01/lib_map.tsv",
-                 "config/G4SE01/approved_symbol_changes.txt", "config/G4SE01/provenance_reviewed.txt",
+                 f"config/{FSA_VERSION}/tu_map.tsv", f"config/{FSA_VERSION}/lib_map.tsv",
+                 f"config/{FSA_VERSION}/approved_symbol_changes.txt", f"config/{FSA_VERSION}/provenance_reviewed.txt",
                  "objdiff.json"}
 BLOCK_FILES = {"tools/gate.py", "tools/fdiff.py", "tools/progress.py", "tools/project.py",
                "tools/honest_report.py", "tools/link_check.py", "tools/try.py", "tools/data_splits.py",
-               "tools/gen_game.py", "config/G4SE01/gen_game.tsv", "config/G4SE01/config.yml",
-               "config/G4SE01/build.sha1"}
+               "tools/gen_game.py", f"config/{FSA_VERSION}/gen_game.tsv", f"config/{FSA_VERSION}/config.yml",
+               f"config/{FSA_VERSION}/build.sha1"}
 SELF = {"tools/rename_unit.py"}
 TEXT_SUFFIX = {".c", ".cpp", ".cp", ".h", ".hpp", ".inc", ".s", ".md", ".txt", ".tsv", ".py", ".yml",
                ".json", ".sh", ".toml", ""}
@@ -268,7 +272,7 @@ def suggest():
         for m in CLASS.finditer(p.read_text(errors="replace")):
             decl.setdefault(m[1], str(p.relative_to(ROOT)))
     units_ev = {}
-    for line in (ROOT / "config/G4SE01/game_units.tsv").read_text().splitlines():
+    for line in (ROOT / f"config/{FSA_VERSION}/game_units.tsv").read_text().splitlines():
         f = line.split("\t")
         if len(f) >= 6:
             units_ev[f[0]] = f[5]

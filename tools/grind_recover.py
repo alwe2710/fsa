@@ -8,6 +8,10 @@ Takes the unit's commits BASE..TIP (e.g. from the worker's reflog), applies thei
 current grind2 in g2-wN, judges it against the unit as it stands now, reviews it as one change
 (the reviewer reads every hunk) and integrates it when it survives.
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import argparse, json, subprocess, sys, types
 from pathlib import Path
 
@@ -49,8 +53,8 @@ def main():
             g.revert(wt)
             sys.exit("judge: " + why)
         desc = g.describe(base, ev, None)
-        g.sh(["git", "add", "-A", "--", "src", "include", "libs", "config/G4SE01/symbols.txt",
-              "config/G4SE01/splits.txt", "config/G4SE01/gen_game.tsv"], wt)
+        g.sh(["git", "add", "-A", "--", "src", "include", "libs", f"config/{FSA_VERSION}/symbols.txt",
+              f"config/{FSA_VERSION}/splits.txt", f"config/{FSA_VERSION}/gen_game.tsv"], wt)
         g.sh(["git", "commit", "-qm", f"{a.unit[:-4]}: {desc} (grind, reviewed after the reviewer's quota ran out)\n\n"
               + g.trailer(a.tier)], wt, check=True)
         old, new = g.by_addr(base), g.by_addr(ev)

@@ -13,6 +13,10 @@ Usage:
 Requires pyelftools. Results still need objdiff verification after splitting.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import hashlib
 import json
@@ -23,7 +27,7 @@ from pathlib import Path
 from elftools.elf.elffile import ELFFile
 from elftools.elf.relocation import RelocationSection
 
-FSA_OBJ_DIR = Path("build/G4SE01/obj")
+FSA_OBJ_DIR = Path(f"build/{FSA_VERSION}/obj")
 
 
 def load_functions(path):
@@ -66,7 +70,7 @@ def masked_key(code, rel):
 
 def current_objects():
     """Target objects of the current dtk split (the obj dir keeps stale ones)."""
-    config = json.loads(Path("build/G4SE01/config.json").read_text())
+    config = json.loads(Path(f"build/{FSA_VERSION}/config.json").read_text())
     return sorted(Path(u["object"]) for u in config["units"] if Path(u["object"]).exists())
 
 
@@ -74,7 +78,7 @@ def split_text_bases():
     """Map unit path (no extension) -> .text start address from splits.txt."""
     bases = {}
     cur = None
-    for line in Path("config/G4SE01/splits.txt").read_text().splitlines():
+    for line in Path(f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
         if line.endswith(":") and not line.startswith(("\t", " ", "Sections")):
             cur = line[:-1].rsplit(".", 1)[0]
         elif cur and line.strip().startswith(".text"):

@@ -21,6 +21,10 @@ no external references; the only motion is CSS inside the SVG, switched off
 under prefers-reduced-motion.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import math
 import re
 from pathlib import Path
@@ -260,7 +264,7 @@ def hero(summary):
 <rect width="{W}" height="{H}" fill="url(#lattice)" mask="url(#fadeMask)"/>
 </g>
 <rect x="0.5" y="0.5" width="{W - 1}" height="{H - 1}" rx="20" fill="none" stroke="{t['line2']}"/>
-<text x="64" y="92" class="mono" font-size="14" font-weight="600" letter-spacing="0.18em" fill="{t['ink3']}">GAMECUBE · G4SE01 · MAIN.DOL</text>
+<text x="64" y="92" class="mono" font-size="14" font-weight="600" letter-spacing="0.18em" fill="{t['ink3']}">GAMECUBE · {FSA_VERSION} · MAIN.DOL</text>
 <text x="60" y="178" font-size="82" font-weight="700" letter-spacing="-1.5" fill="url(#four)">Four Swords</text>
 <text x="66" y="224" font-size="30" font-weight="500" letter-spacing="0.12em" fill="{t['ink']}">ADVENTURES</text>
 <text x="66" y="262" font-size="19" fill="{t['ink2']}">A byte-matching decompilation, built with the original compilers</text>

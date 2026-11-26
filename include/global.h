@@ -60,6 +60,15 @@ extern int __rlwimi(int, int, int, int, int);
 extern void __dcbz(void*, int);
 extern void __sync();
 
+// Which release of Four Swords Adventures is built (configure.py --version,
+// -DFSA_VERSION). Release differences in FSA's own code go under these.
+#define FSA_VERSION_USA 0 /* G4SE01 */
+#define FSA_VERSION_JPN 1 /* G4SJ01 */
+#define FSA_VERSION_PAL 2 /* G4SP01 */
+
+// VERSION and VERSION_* are TWW's, kept for code taken from TWW. configure.py
+// passes VERSION=0 for every FSA release: FSA's JSystem matches the generation
+// TWW's demo build used.
 #define VERSION_DEMO 0
 #define VERSION_JPN 1
 #define VERSION_USA 2

@@ -68,6 +68,10 @@ name is unique. to_current() renames plainly too: the generator's records
 are actors of ActorBase / EnemyBase only.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import hashlib
 import re
@@ -77,8 +81,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "docs/names/names.tsv"
-SYMBOLS = "config/G4SE01/symbols.txt"
-SHA1_FILE = ROOT / "config/G4SE01/build.sha1"
+SYMBOLS = f"config/{FSA_VERSION}/symbols.txt"
+SHA1_FILE = ROOT / f"config/{FSA_VERSION}/build.sha1"
 
 KINDS = {"class", "function", "global", "member", "field"}
 SLOT = re.compile(r"_?(0x[0-9A-Fa-f]+)\Z")
@@ -93,9 +97,9 @@ TEXT_SUFFIX = {".c", ".cpp", ".cp", ".h", ".hpp", ".inc", ".s", ".md", ".txt", "
 
 # Blocking: an old name here means "do not rename" (generator / tooling / protected).
 BLOCK_PREFIX = ("tools/",)
-BLOCK_FILES = {"config/G4SE01/config.yml",
-               "config/G4SE01/approved_symbol_changes.txt", "config/G4SE01/provenance_reviewed.txt",
-               "config/G4SE01/splits.txt"}
+BLOCK_FILES = {f"config/{FSA_VERSION}/config.yml",
+               f"config/{FSA_VERSION}/approved_symbol_changes.txt", f"config/{FSA_VERSION}/provenance_reviewed.txt",
+               f"config/{FSA_VERSION}/splits.txt"}
 
 IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
 ADDR_SUFFIX = re.compile(r"_([0-9A-F]{8})\Z")
@@ -555,9 +559,9 @@ def main(argv):
             pass
     btexts = {}
     # blobs.txt: only a `blob` line's symbol column is functional (array lines are prose).
-    blobs = ROOT / "config/G4SE01/blobs.txt"
+    blobs = ROOT / f"config/{FSA_VERSION}/blobs.txt"
     if blobs.exists():
-        btexts["config/G4SE01/blobs.txt"] = "\n".join(
+        btexts[f"config/{FSA_VERSION}/blobs.txt"] = "\n".join(
             l.split()[1] for l in blobs.read_text().splitlines() if l.startswith("blob ") and len(l.split()) > 1)
     for f in block:
         try:

@@ -9,6 +9,10 @@ merged coverage_by_sym.jsonl (one line per symbol) is the input.
 Usage: python3 tools/port_diag.py [--coverage FILE] [--top N] [--tsv OUT]
 Default coverage: /bigdata/agent-tom/projects/fsaport/logs/diag/coverage/merged/coverage_by_sym.jsonl
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import argparse
 import json
 from collections import defaultdict
@@ -25,7 +29,7 @@ def main():
     ap.add_argument("--tsv", type=Path, help="write every live function below 100 %% here")
     args = ap.parse_args()
 
-    st = json.loads((ROOT / "build/G4SE01/structural.json").read_text())
+    st = json.loads((ROOT / f"build/{FSA_VERSION}/structural.json").read_text())
     sfns = st.get("struct_fns", {})
     calls, scene = {}, {}
     for line in args.coverage.read_text().splitlines():

@@ -40,6 +40,10 @@ where it dominates, unpaired bytes) and with --show N the N largest examples
 per dominant pattern.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import json
 import re
@@ -50,7 +54,7 @@ from pathlib import Path
 
 OBJDIFF = "build/tools/objdiff-cli"
 CONFIG = "functionRelocDiffs=all"
-CACHE = Path("build/G4SE01/structural_cache.json")
+CACHE = Path(f"build/{FSA_VERSION}/structural_cache.json")
 
 EXT = {"extsh", "extsb", "extsh.", "extsb.", "clrlwi", "clrlwi.", "rlwinm", "rlwinm.", "extrwi"}
 FLOAT = {"fmr", "frsp", "fctiwz", "lfd", "stfd", "lfdx", "stfdx", "fcmpu", "fcmpo", "fneg", "fabs",

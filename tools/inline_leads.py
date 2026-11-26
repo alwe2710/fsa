@@ -34,6 +34,10 @@ the expression, compiled (tools/try.py) and compared function by function (tools
 with gains and no losses at 100 %.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import json
 import re
@@ -43,7 +47,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "game"
-REPORT = ROOT / "build" / "G4SE01" / "report_honest.json"
+REPORT = ROOT / "build" / f"{FSA_VERSION}" / "report_honest.json"
 
 KEYWORDS = {"if", "for", "while", "switch", "return", "sizeof", "do", "else", "case", "new",
             "delete", "static_cast", "reinterpret_cast", "const_cast", "goto", "default"}
@@ -55,7 +59,7 @@ def report_status():
     """{(unit, short name): (pct, size)}; worst copy if a name repeats."""
     out = {}
     if not REPORT.exists():
-        sys.exit(f"{REPORT} missing (ninja build/G4SE01/report_honest.json)")
+        sys.exit(f"{REPORT} missing (ninja build/{FSA_VERSION}/report_honest.json)")
     for u in json.loads(REPORT.read_text()).get("units", []):
         name = u["name"].split("/", 1)[-1]
         if not name.startswith("game/"):

@@ -121,6 +121,10 @@ remaining rows). New rows come only from a generator batch merged by the
 coordinator.
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import json
 import re
 import struct
@@ -134,11 +138,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gate import Elf  # noqa: E402  (read-only reuse of the gate's ELF reader)
 from rename import to_current, fields_to_placeholders  # noqa: E402  (the names manifest, docs/names/METHOD.md)
 
-SYMBOLS = Path("config/G4SE01/symbols.txt")
-SPLITS = Path("config/G4SE01/splits.txt")
-UNITS_TSV = Path("config/G4SE01/game_units.tsv")
+SYMBOLS = Path(f"config/{FSA_VERSION}/symbols.txt")
+SPLITS = Path(f"config/{FSA_VERSION}/splits.txt")
+UNITS_TSV = Path(f"config/{FSA_VERSION}/game_units.tsv")
 ACTORS_TSV = Path("docs/names/actors.tsv")
-MANIFEST = Path("config/G4SE01/gen_game.tsv")
+MANIFEST = Path(f"config/{FSA_VERSION}/gen_game.tsv")
 OBJDIFF = "build/tools/objdiff-cli"
 TEMPLATE_UNIT = "act_vaati_buster"
 TEMPLATE_DTOR = "__dt__20VaatiBuster_8049E3A8Fv"
@@ -219,11 +223,11 @@ def unit_slug(arg):
 
 
 def target_obj(u):
-    return Path(f"build/G4SE01/obj/game/{u}.o")
+    return Path(f"build/{FSA_VERSION}/obj/game/{u}.o")
 
 
 def our_obj(u):
-    return Path(f"build/G4SE01/src/game/{u}.o")
+    return Path(f"build/{FSA_VERSION}/src/game/{u}.o")
 
 
 def src_path(u):
@@ -632,7 +636,7 @@ def class_name(unit, vt, ctors):
             return (to_current(f"{camel}_{vt:08X}"),
                     f"The {aid} actor (\"{eng}\", docs/names/actors.tsv, {conf} confidence):"
                     f" the spawner constructs it with fn_{c}, which stores this vtable"
-                    f" (config/G4SE01/game_units.tsv). Named after its vtable, 0x{vt:08X}.")
+                    f" (config/{FSA_VERSION}/game_units.tsv). Named after its vtable, 0x{vt:08X}.")
     return to_current(f"cls_{vt:08X}"), f"Named after its vtable, 0x{vt:08X}."
 
 
@@ -906,8 +910,8 @@ def ninja(*targets, keep_going=False):
 
 def resplit():
     """dtk re-splits only when config.json goes (CLAUDE.md)."""
-    Path("build/G4SE01/config.json").unlink(missing_ok=True)
-    out = ninja("build/G4SE01/config.json")
+    Path(f"build/{FSA_VERSION}/config.json").unlink(missing_ok=True)
+    out = ninja(f"build/{FSA_VERSION}/config.json")
     if out.returncode:
         die("split failed:\n" + (out.stdout + out.stderr)[-2000:])
     subprocess.run(["python3", "configure.py"], capture_output=True)
@@ -1615,7 +1619,7 @@ def missing_sinit_rows(rows):
 
 def check(units):
     if not MANIFEST.exists():
-        print("check: ok (no config/G4SE01/gen_game.tsv)")
+        print(f"check: ok (no config/{FSA_VERSION}/gen_game.tsv)")
         return True
     lines = MANIFEST.read_text().splitlines()
     if not lines or lines[0] != MANIFEST_HEAD:
@@ -1641,12 +1645,12 @@ def check(units):
             print(f"malformed manifest row: {r}")
             return False
         by_unit.setdefault(r[0], []).append(r)
-    cfg = Path("build/G4SE01/config.json")
+    cfg = Path(f"build/{FSA_VERSION}/config.json")
     if cfg.exists() and any(p.stat().st_mtime > cfg.stat().st_mtime for p in (SYMBOLS, SPLITS)):
         cfg.unlink()
-    out = ninja("build/G4SE01/config.json", *[str(our_obj(u)) for u in by_unit],
+    out = ninja(f"build/{FSA_VERSION}/config.json", *[str(our_obj(u)) for u in by_unit],
                 *[str(our_obj(t[0])) for t in DTORX_TEMPLATES], keep_going=True)
-    if not Path("build/G4SE01/config.json").exists():
+    if not Path(f"build/{FSA_VERSION}/config.json").exists():
         print("split failed:", (out.stdout + out.stderr)[-1000:])
         return False
     with ThreadPoolExecutor(16) as ex:
@@ -1717,7 +1721,7 @@ PLAYER_CLS = "Player_804A6F38"
 PLAYER_TEXT = (0x8023FBF0, 0x8027E5BC)
 FWD_MGR_AT = 0x8053AC90  # the player manager (.sbss); its name: fwd_mgr()
 FWD_ANCHOR_AT = 0x8023E724  # Player.h: new forwarders are declared after it
-ASM_DIR = Path("build/G4SE01/asm")
+ASM_DIR = Path(f"build/{FSA_VERSION}/asm")
 
 FWD_DEF = """\
 {ret} {name}({params}) {{

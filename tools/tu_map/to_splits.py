@@ -27,6 +27,10 @@ Names come from name_units(): a __FILE__-style source name in the
 unit's strings, or the actor table (docs/names/actors.tsv) through the actor
 spawner's vtables; otherwise game/tu_<addr>.cpp.
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import os, re, sys, json, bisect, struct
 from collections import defaultdict, Counter
 
@@ -68,7 +72,7 @@ MERGE = {
 
 def load_units():
     rows = []
-    path = ROOT + '/config/G4SE01/tu_map.tsv'
+    path = ROOT + f'/config/{FSA_VERSION}/tu_map.tsv'
     for l in open(path).read().split('\n')[1:]:
         if not l: continue
         c = l.split('\t')
@@ -548,7 +552,7 @@ def name_units(units, syms, byname, unit_of, out):
 
 
 def asm_fn(name):
-    asm = ROOT + '/build/G4SE01/asm'
+    asm = ROOT + f'/build/{FSA_VERSION}/asm'
     for dp, _, fs in os.walk(asm):
         for f in fs:
             p = os.path.join(dp, f)
@@ -681,7 +685,7 @@ def spawner_base():
 
 
 def apply_splits(names):
-    path = ROOT + '/config/G4SE01/splits.txt'
+    path = ROOT + f'/config/{FSA_VERSION}/splits.txt'
     txt = open(path).read()
     keep = []
     for block in re.split(r'\n(?=\S)', txt):
@@ -692,7 +696,7 @@ def apply_splits(names):
     new = '\n\n'.join(keep).rstrip('\n') + '\n\n' + open('game_splits.txt').read().rstrip('\n') + '\n'
     open(path, 'w').write(new)
     import shutil
-    shutil.copy('game_units.tsv', ROOT + '/config/G4SE01/game_units.tsv')
+    shutil.copy('game_units.tsv', ROOT + f'/config/{FSA_VERSION}/game_units.tsv')
 
 
 if __name__ == '__main__':

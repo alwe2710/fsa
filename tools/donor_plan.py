@@ -10,6 +10,10 @@ Usage:
   python3 tools/donor_plan.py MATCH_JSON [--min-coverage 1.0] [--splits out.txt]
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import json
 import re
@@ -19,7 +23,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from donor_match import FSA_OBJ_DIR, current_objects, fsa_address, load_functions, split_text_bases  # noqa: E402
 
-SPLITS = Path("config/G4SE01/splits.txt")
+SPLITS = Path(f"config/{FSA_VERSION}/splits.txt")
 
 
 def parse_splits():

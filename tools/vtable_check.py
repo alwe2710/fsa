@@ -12,6 +12,10 @@ config/G4SE01/symbols.txt, so a pure renaming (same address) is not reported. Re
   SIZE     one vtable has slots past the other's end (padding dtk counts is ignored)
 Usage: python3 tools/vtable_check.py [unit-substring...]   Exit 1 if anything is reported.
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import json
 import re
 import struct
@@ -19,7 +23,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-B = ROOT / "build/G4SE01"
+B = ROOT / f"build/{FSA_VERSION}"
 
 
 def read_elf(path):
@@ -63,7 +67,7 @@ def read_elf(path):
 
 def load_symbols():
     addr = {}
-    for l in (ROOT / "config/G4SE01/symbols.txt").read_text().splitlines():
+    for l in (ROOT / f"config/{FSA_VERSION}/symbols.txt").read_text().splitlines():
         m = re.match(r'(\S+) = \.\w+:0x([0-9A-Fa-f]+);', l)
         if m:
             addr[m.group(1)] = int(m.group(2), 16)

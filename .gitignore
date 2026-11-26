@@ -52,3 +52,13 @@ decomp-research-ai/
 orig
 objdiff.json
 progress/claims.json
+
+# Craft Anything app bookkeeping (not part of the decomp project)
+craft.json
+agent-session.jsonl
+build-activity.log
+capture/
+feed.json
+inbox/
+investigation.cany/
+usage.json

@@ -34,7 +34,9 @@ VERSIONS = [
     "G4SJ01",  # 1 - Japan
     "G4SP01",  # 2 - Europe
 ]
-DEFAULT_VERSION = VERSIONS.index("G4SE01")
+# Europe is the target from here on; the US work stays buildable with
+# `--version G4SE01` (docs/EU_PORT.md).
+DEFAULT_VERSION = VERSIONS.index("G4SP01")
 
 parser = argparse.ArgumentParser()
 parser.add_argument(
@@ -136,6 +138,23 @@ parser.add_argument(
     help="how to handle warnings",
 )
 parser.add_argument(
+    "--port-trial",
+    dest="port_trial",
+    action="store_true",
+    help="for a version other than G4SE01: link every unit that is Matching for "
+         "G4SE01 instead of only those config/<version>/matching.txt lists "
+         "(tools/link_check.py then finds which of them link byte-identically; docs/EU_PORT.md)",
+)
+parser.add_argument(
+    "--port-try",
+    dest="port_try",
+    metavar="UNIT",
+    action="append",
+    default=[],
+    help="for a version other than G4SE01: also link this unit (e.g. game/act_rat.cpp), "
+         "whatever its G4SE01 flag; repeatable (docs/EU_PORT.md)",
+)
+parser.add_argument(
     "--no-progress",
     dest="progress",
     action="store_false",
@@ -146,6 +165,14 @@ args = parser.parse_args()
 config = ProjectConfig()
 config.version = str(args.version)
 version_num = VERSIONS.index(config.version)
+
+if args.mode == "configure" and not (Path("config") / config.version / "config.yml").is_file():
+    sys.exit(f"config/{config.version}/ doesn't exist yet. Extract that version's main.dol and run "
+             f"tools/port_version.py (docs/EU_PORT.md), or configure another version with --version.")
+# The tools (tools/fsa_version.py) work on the version configured last.
+if args.mode == "configure":
+    args.build_dir.mkdir(parents=True, exist_ok=True)
+    (args.build_dir / "version.txt").write_text(config.version + "\n")
 
 # Apply arguments
 config.build_dir = args.build_dir
@@ -236,7 +263,12 @@ cflags_base = [
     "-i src/PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Include",
     "-i src/PowerPC_EABI_Support/MSL/MSL_C++/MSL_Common/Include",
     "-i src/PowerPC_EABI_Support/Runtime/Inc",
-    f"-DVERSION={version_num}",
+    # VERSION is the donors' (TWW's) macro, include/global.h: 0 selects the
+    # JSystem generation FSA uses (no do_freeFill vtable slot, ...) for every
+    # FSA release, so it must not follow --version. The release being built
+    # is FSA_VERSION (FSA_VERSION_USA/_JPN/_PAL, include/global.h).
+    "-DVERSION=0",
+    f"-DFSA_VERSION={version_num}",
 ]
 
 # Debug flags
@@ -1695,7 +1727,27 @@ config.progress_categories = [
 # tools/site_data.py places unsplit functions: config/G4SE01/lib_map.tsv's
 # library ranges, then the game region (and lib_map's "game" row), then the
 # library just before the address.
-GAME_TEXT = (0x800F39EC, 0x8045BD00)
+GAME_TEXT = (0x800F39EC, 0x8045BD00)  # G4SE01
+
+
+def _game_text():
+    """GAME_TEXT for another version, from its game_units.tsv (port_version.py
+    maps the address columns): the same first unit, and the last unit's end
+    rounded up to the 32-byte .text alignment, as in G4SE01."""
+    path = Path("config") / config.version / "game_units.tsv"
+    if config.version == "G4SE01" or not path.is_file():
+        return GAME_TEXT
+    import csv
+    with open(path, encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f, delimiter="\t") if r["text_start"].startswith("0x")]
+    start = next((int(r["text_start"], 16) for r in rows if r["unit"] == "game/tu_800F39EC.cpp"), None)
+    end = max((int(r["text_end"], 16) for r in rows), default=None)
+    if start is None or end is None:
+        return GAME_TEXT
+    return (start, (end + 0x1F) & ~0x1F)
+
+
+GAME_TEXT = _game_text()
 
 
 def _lib_map():
@@ -1800,6 +1852,28 @@ config.objdiff_options = {"functionRelocDiffs": "all"}
 config.progress_report_args = [
     "--config functionRelocDiffs=all",
 ]
+
+# A unit is Matching for G4SE01 when configure.py says so: that is what the
+# US work proved. Every other version starts from scratch: a unit counts
+# there only once config/<version>/matching.txt lists it, i.e. once it has
+# linked byte-identically against that version's main.dol (tools/link_check.py
+# with --port-trial finds them; docs/EU_PORT.md). Equivalent units follow
+# --non-matching as before.
+if config.version != "G4SE01":
+    _proven = set()
+    _matching_txt = Path("config") / config.version / "matching.txt"
+    if _matching_txt.is_file():
+        for _line in _matching_txt.read_text(encoding="utf-8").splitlines():
+            _line = _line.split("#", 1)[0].strip()
+            if _line:
+                _proven.add(str(Path(_line).with_suffix("")))
+    _tried = {str(Path(u).with_suffix("")) for u in args.port_try}
+    if not config.non_matching:
+        for lib in config.libs:
+            for obj in lib["objects"]:
+                _base = str(Path(obj.name).with_suffix(""))
+                obj.completed = ((obj.completed and args.port_trial)
+                                 or _base in _proven or _base in _tried)
 
 # Disable missing return type warnings for incomplete objects
 for lib in config.libs:

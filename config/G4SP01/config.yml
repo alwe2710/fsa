@@ -1,0 +1,43 @@
+# Written by tools/port_version.py from config/G4SE01/config.yml for G4SP01.
+# Comments below still name G4SE01 addresses.
+name: fsa_game_code
+object_base: orig/G4SP01
+object: sys/main.dol
+hash: 66dbc77f258a64d8bc8d7b0041c619ed70d0c00b
+
+splits: config/G4SP01/splits.txt
+symbols: config/G4SP01/symbols.txt
+
+mw_comment_version: 10
+symbols_known: false
+fill_gaps: true
+
+modules: []
+
+# Words dtk's analysis mistakes for pointers.
+block_relocations: []
+# Glyph bytes inside the disc-error font (lbl_80479F00 + 0x5A8, a blob in
+# tu_80400DC4.cpp) that happen to equal fprintf+0xC.
+# - source: .rodata:0x8047A4A8  # port_version.py: G4SE01 address, not placed in G4SP01
+
+# Binary blobs with no source form, extracted from orig/ at build time into
+# build/G4SP01/include/assets/ (never committed). Sources include them as
+# "assets/..."; tools/gate.py allows only the headers listed here.
+extract:
+# GBAKey.c: the GBA key-exchange DSP microcode (0x380 bytes of DSP code).
+- symbol: lbl_804985D0
+  header: assets/dolphin/gba/GBAKey_ucode.inc
+  header_type: raw
+# tu_80400DC4.cpp (disc-error screen): the message file (MESGbmg1, tp
+# d_error_msg msg_data) and the font (FONTbfn1, tp font_data).
+- symbol: lbl_80479CA0
+  header: assets/game/tu_80400DC4/msg_data.inc
+  header_type: raw
+- symbol: lbl_80479F00
+  header: assets/game/tu_80400DC4/font_data.inc
+  header_type: raw
+# JUTFontData_Ascfont_fix12.cpp (JUtility): the built-in ASCII font (FONTbfn1,
+# mkdd's JSystem/JUtility/FontData/Ascfont_fix12.bfn).
+- symbol: JUTResFONT_Ascfont_fix12
+  header: assets/JSystem/JUtility/Ascfont_fix12.inc
+  header_type: raw

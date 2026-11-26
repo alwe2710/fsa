@@ -14,6 +14,10 @@ Locals (scope:local, @NNN literals, name$NNN statics) are skipped: they have no 
 
 Usage: python3 tools/data_owner_check.py [unit ...]   (default: every unit with source)
 """
+
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
 import json
 import re
 import sys
@@ -33,7 +37,7 @@ SYM = re.compile(r"^(\S+) = (\.\w+):0x([0-9A-Fa-f]+);(.*)$")
 
 def read_splits():
     units, cur = {}, None
-    for line in (ROOT / "config/G4SE01/splits.txt").read_text().splitlines():
+    for line in (ROOT / f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
         if line and not line[0].isspace() and line.endswith(":"):
             cur = line[:-1]
             units[cur] = []
@@ -48,7 +52,7 @@ def read_splits():
 def main():
     splits = read_splits()
     syms = []
-    for line in (ROOT / "config/G4SE01/symbols.txt").read_text().splitlines():
+    for line in (ROOT / f"config/{FSA_VERSION}/symbols.txt").read_text().splitlines():
         m = SYM.match(line)
         if m and "type:function" not in m[4] and "scope:local" not in m[4]:
             name = m[1]

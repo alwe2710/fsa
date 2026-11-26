@@ -26,6 +26,10 @@ Usage:
   python3 tools/operand_patterns.py [unit ...] [--json out.json] [--fn NAME] [-v]
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import argparse
 import importlib.util
 import json
@@ -37,7 +41,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OUT = Path("build/G4SE01")
+OUT = Path(f"build/{FSA_VERSION}")
 HONEST = OUT / "honest"
 CACHE = OUT / "structural_cache.json"
 WANT = ("different", "operands", "same-text")
@@ -209,7 +213,7 @@ def main():
     ap.add_argument("-j", type=int, default=16)
     ap.add_argument("--fix-splits", action="store_true",
                     help="split target placeholders by our object's layout (symbols.txt); "
-                         "rebuild with rm build/G4SE01/config.json && ninja, then compare report_honest.json")
+                         f"rebuild with rm build/{FSA_VERSION}/config.json && ninja, then compare report_honest.json")
     args = ap.parse_args()
     cfg = json.loads((HONEST / "objdiff.json").read_text())
     byname = {u["name"]: u for u in cfg["units"] if u.get("base_path") and Path(u["base_path"]).exists()}
@@ -247,7 +251,7 @@ def main():
     if args.json:
         Path(args.json).write_text(json.dumps(results, indent=1))
     if args.fix_splits:
-        symtxt = Path("config/G4SE01/symbols.txt")
+        symtxt = Path(f"config/{FSA_VERSION}/symbols.txt")
         symlines, known = read_symlines(symtxt)
         plans = {}
         for unit, fns in results.items():

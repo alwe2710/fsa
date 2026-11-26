@@ -8,11 +8,15 @@ Usage:
   python tools/find_fn.py --addr 0x8007E6F4  # look up by address
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION, ORIG_DOL_REL  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import subprocess, sys, re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-DOL  = REPO / "orig/sys/main.dol"
+DOL  = REPO / ORIG_DOL_REL
 DTK  = REPO / "build/tools/dtk"
 
 def get_info():

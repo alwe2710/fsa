@@ -73,6 +73,10 @@ which tools/gate.py re-verifies. Everything else is diffed as compiled.
 Usage (ninja runs it): tools/honest_report.py <objdiff-cli> <output> [report args...]
 """
 
+import os as _os, sys as _sys  # noqa: E401
+_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
+from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
+
 import hashlib
 import json
 import re
@@ -82,7 +86,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-VERSION = "G4SE01"
+VERSION = FSA_VERSION
 BUILD = Path("build") / VERSION
 MAIN_ELF = BUILD / "fsa_game_code.elf"
 MAIN_MAP = BUILD / "fsa_game_code.elf.MAP"
