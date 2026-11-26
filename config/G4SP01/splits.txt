@@ -523,6 +523,7 @@ dolphin/os/OSTime.c:
 
 dolphin/os/init/__start.c:
 	.init       start:0x80003100 end:0x80003400
+	.sbss       start:0x805577E0 end:0x805577E8
 
 dolphin/os/init/__ppc_eabi_init.cpp:
 	.init       start:0x80003400 end:0x80003458

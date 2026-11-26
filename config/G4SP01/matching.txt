@@ -120,7 +120,6 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_asin.
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_atan2.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/w_sqrt.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c
-PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/critical_regions.c
 PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/math_ppc.c
 PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/uart_console_io_gcn.c
 PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp
@@ -220,5 +219,6 @@ dolphin/os/OSSync.c
 dolphin/os/OSThread.c
 dolphin/os/OSTime.c
 dolphin/os/init/__ppc_eabi_init.cpp
+dolphin/os/init/__start.c
 dolphin/pad/Padclamp.c
 dolphin/vi/vi.c
