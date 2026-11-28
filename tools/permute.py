@@ -129,7 +129,7 @@ TYPE_FAMILY = {b"s32": INT_TYPES, b"u32": INT_TYPES, b"s16": INT_TYPES, b"u16": 
                b"f32": FLOAT_TYPES, b"f64": FLOAT_TYPES, b"float": FLOAT_TYPES, b"double": FLOAT_TYPES}
 TIER = {"decl": "a", "commute": "a", "scope": "a", "compound": "a", "if": "a", "boolret": "a", "andif": "a", "early": "a",
         "ternary": "a", "stmt": "a", "const": "a", "loop": "a", "incr": "a", "cond": "a", "untemp": "a", "intlong": "a",
-        "type": "b", "temp": "b", "inline": "b", "swap": "b", "cast": "b", "loopform": "b", "retvar": "b", "nest": "b", "outline": "b", "outblock": "b", "outrun": "b", "callfirst": "b", "getter": "a", "setter": "a"}
+        "type": "b", "temp": "b", "inline": "b", "swap": "b", "cast": "b", "loopform": "b", "retvar": "b", "nest": "b", "outline": "b", "outblock": "b", "outrun": "b", "callfirst": "b", "getter": "a", "setter": "a", "subst": "a"}
 # results a person or a session has to finish before they go into the source: a local that needs a
 # real name, or a value written out twice that was probably a macro or an inline in the original
 NEEDS_HAND = {"callfirst", "temp", "inline", "retvar", "nest", "outline", "outblock", "outrun"}
@@ -2060,6 +2060,99 @@ def gen_setter(c):
                    n.extent.start.line)
 
 
+_HELPERS = {}
+_OPND = rb"(?:[A-Za-z_]\w*(?:\s*(?:->|\.)\s*\w+|\s*\[[^\[\]]+\])*|-?\d+(?:\.\d*)?f?|0x[0-9A-Fa-f]+)"
+
+
+def file_bytes(name, cache={}):
+    if name not in cache:
+        try:
+            with open(name, "rb") as fh:
+                cache[name] = fh.read()
+        except OSError:
+            cache[name] = b""
+    return cache[name]
+
+
+def tu_helpers(p):
+    """One-expression inline helpers visible in the file: [(name, class or None, regex, param count)]."""
+    key = (p.path, len(p.data))
+    if key in _HELPERS:
+        return _HELPERS[key]
+    out, seen = [], set()
+
+    def visit(cur, depth):
+        for n in cur.get_children():
+            if n.kind in (K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE, K.LINKAGE_SPEC) and depth < 4:
+                visit(n, depth + 1)
+                continue
+            if n.kind not in (K.FUNCTION_DECL, K.CXX_METHOD) or not n.is_definition():
+                continue
+            body = [k for k in n.get_children() if k.kind == K.COMPOUND_STMT]
+            if not body:
+                continue
+            st = list(body[0].get_children())
+            if len(st) != 1 or st[0].kind != K.RETURN_STMT:
+                continue
+            f = st[0].extent.start.file
+            if f is None:
+                continue
+            data = file_bytes(f.name)
+            e = data[st[0].extent.start.offset:st[0].extent.end.offset].strip()
+            if not e.startswith(b"return"):
+                continue
+            e = e[6:].strip().rstrip(b";").strip()
+            if len(e) < 10 or not re.search(rb"[\[\(\+\-\*/&|<>!=?]", e):
+                continue
+            params = [a.spelling.encode() for a in n.get_arguments()]
+            if any(not q or len(re.findall(rb"\b" + re.escape(q) + rb"\b", e)) != 1 for q in params):
+                continue
+            k = (n.spelling, e)
+            if k in seen:
+                continue
+            seen.add(k)
+            toks = re.findall(rb"\w+|->|::|&&|\|\||[<>=!]=|<<|>>|\S", e)
+            rx = b""
+            for t in toks:
+                if t in params:
+                    rx += b"(" + _OPND + b")"
+                else:
+                    rx += re.escape(t)
+                rx += rb"\s*"
+            order = [t for t in toks if t in params]
+            cls = n.semantic_parent.spelling if n.kind == K.CXX_METHOD and not n.is_static_method() else None
+            try:
+                out.append((n.spelling, cls, re.compile(rb"(?<![\w.>])(?:this->)?" + rx[:-3] + rb"(?![\w(\[.])"),
+                            [params.index(t) for t in order], len(params)))
+            except re.error:
+                pass
+    visit(p.tu.cursor, 0)
+    _HELPERS[key] = out
+    return out
+
+
+def gen_subst(c):
+    """An expression that is the body of a one-expression inline helper of this file or its headers,
+    written as a call of that helper (an inlined call is ordered and coloured as a call)."""
+    p, d = c.p, c.data
+    s0, e0 = ext(c.body)
+    own = c.fn.semantic_parent.spelling if c.fn.kind in (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR) else None
+    for name, cls, rx, order, n in tu_helpers(p):
+        if cls is not None and cls != own:
+            continue
+        if name == c.fn.spelling:
+            continue
+        for m in rx.finditer(d, s0, e0):
+            args = [None] * n
+            for gi, pi in enumerate(order):
+                args[pi] = m.group(gi + 1).strip()
+            if any(a is None for a in args):
+                continue
+            new = name.encode() + b"(" + b", ".join(args) + b")"
+            line = d.count(b"\n", 0, m.start()) + 1
+            yield Edit("subst", f"line {line}: `{D(m.group(0), 36)}` as `{name}()`", [(m.start(), m.end(), new)], line)
+
+
 def gen_swap(c):
     p, d = c.p, c.data
     for comp in c.compounds():
@@ -2091,7 +2184,7 @@ GENERATORS = {"decl": gen_decl, "commute": gen_commute, "scope": gen_scope, "com
               "const": gen_const, "loop": gen_loop, "incr": gen_incr, "cond": gen_cond, "untemp": gen_untemp,
               "type": gen_type, "temp": gen_temp, "inline": gen_inline, "swap": gen_swap, "cast": gen_cast,
               "loopform": gen_loopform, "retvar": gen_retvar, "nest": gen_nest, "outline": gen_outline, "outblock": gen_outblock, "outrun": gen_outrun,
-              "intlong": gen_intlong, "callfirst": gen_callfirst, "getter": gen_getter, "setter": gen_setter}
+              "intlong": gen_intlong, "callfirst": gen_callfirst, "getter": gen_getter, "setter": gen_setter, "subst": gen_subst}
 
 
 # ---------------------------------------------------------------- the slice of the file a function needs
