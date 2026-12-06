@@ -3,8 +3,17 @@
 #include "dolphin/hw_regs.h"
 #include "dolphin/os.h"
 
+// The SDK's own build-date string. FSA_VERSION_* is passed by configure.py
+// (not via include/global.h: libs/sdk keeps its own include roots, see
+// cflags_sdk) because Nintendo recompiled this library at a different time
+// for the European release (docs/EU_PORT.md).
+#if FSA_VERSION == FSA_VERSION_PAL
+static const char *__ARVersion =
+    "<< Dolphin SDK - AR\trelease build: Nov 26 2003 05:19:42 (0x2301) >>";
+#else
 static const char *__ARVersion =
     "<< Dolphin SDK - AR\trelease build: Apr 17 2003 12:33:55 (0x2301) >>";
+#endif
 
 static ARCallback __AR_Callback;
 static u32 __AR_Size;

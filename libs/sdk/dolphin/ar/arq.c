@@ -1,7 +1,12 @@
 #include "dolphin/ar/arq.h"
 #include "dolphin/os.h"
 
+// See dolphin/ar/ar.c: the SDK's own build-date string differs per release.
+#if FSA_VERSION == FSA_VERSION_PAL
+const char *__ARQVersion = "<< Dolphin SDK - ARQ\trelease build: Nov 26 2003 05:19:43 (0x2301) >>";
+#else
 const char *__ARQVersion = "<< Dolphin SDK - ARQ\trelease build: Apr 17 2003 12:33:56 (0x2301) >>";
+#endif
 static ARQRequest *__ARQRequestQueueHi;
 static ARQRequest *__ARQRequestTailHi;
 static ARQRequest *__ARQRequestQueueLo;

@@ -162,6 +162,8 @@ TRK_MINNOW_DOLPHIN/gamedev/cust_connection/utils/gc/MWCriticalSection_gc.c
 dolphin/OdemuExi2/DebuggerDriver.c
 dolphin/ai/ai.c
 dolphin/amcstubs/AmcExi2Stubs.c
+dolphin/ar/ar.c
+dolphin/ar/arq.c
 dolphin/base/PPCArch.c
 dolphin/card/CARDBlock.c
 dolphin/card/CARDCheck.c

@@ -21,6 +21,9 @@ GXData* const __GXData = &gxData;
 
 #if IS_MQ
 char* __GXVersion = "<< Dolphin SDK - GX\trelease build: Sep  5 2002 05:33:28 (0x2301) >>";
+#elif FSA_VERSION == FSA_VERSION_PAL
+// The SDK's own build-date string differs per release (see dolphin/ar/ar.c).
+char* __GXVersion = "<< Dolphin SDK - GX\trelease build: Nov 26 2003 05:19:07 (0x2301) >>";
 #else
 char* __GXVersion = "<< Dolphin SDK - GX\trelease build: Jul 23 2003 11:27:39 (0x2301) >>";
 #endif

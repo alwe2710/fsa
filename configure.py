@@ -334,7 +334,11 @@ cflags_dolphin = [
 ]
 
 # Dolphin SDK imported from doldecomp/mkdd (libs/sdk). Uses its own include
-# roots so its headers don't mix with the TWW-derived ones in include/.
+# roots so its headers don't mix with the TWW-derived ones in include/. A
+# handful of these files embed the SDK's own build-date string, which Nintendo
+# recompiled at a different time per release; FSA_VERSION is passed directly
+# as a define (not via include/global.h, to keep this include root isolated)
+# so such a file can branch on it without pulling in game headers.
 cflags_sdk = [
     "-nodefaults",
     "-proc gekko",
@@ -362,9 +366,15 @@ cflags_sdk = [
     "-str reuse",
     "-common off",
     "-O4,p",
+    f"-DFSA_VERSION={version_num}",
+    "-DFSA_VERSION_USA=0",
+    "-DFSA_VERSION_JPN=1",
+    "-DFSA_VERSION_PAL=2",
 ]
 
 # GX from zeldaret/oot-gc (libs/sdk_gx), CE build of the Jul 23 2003 SDK.
+# FSA_VERSION is passed directly (not via include/global.h, same reasoning as
+# cflags_sdk) so an embedded build-date string can branch on the release.
 cflags_sdk_gx = [
     "-Cpp_exceptions off",
     "-proc gekko",
@@ -383,6 +393,10 @@ cflags_sdk_gx = [
     "-i libs/sdk_gx/include",
     "-i libs/sdk_gx/libc",
     "-DVERSION=5",
+    f"-DFSA_VERSION={version_num}",
+    "-DFSA_VERSION_USA=0",
+    "-DFSA_VERSION_JPN=1",
+    "-DFSA_VERSION_PAL=2",
 ]
 
 # JSystem from doldecomp/mkdd (libs/jsystem), built with GC/2.6 like FSA's.
