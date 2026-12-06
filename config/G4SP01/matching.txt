@@ -15,8 +15,10 @@ JSystem/J3DGraphAnimator/J3DShapeTable.cpp
 JSystem/J3DGraphAnimator/J3DSkinDeform.cpp
 JSystem/J3DGraphLoader/J3DAnmLoader.cpp
 JSystem/J3DGraphLoader/J3DBinaryFormat.cpp
+JSystem/J3DGraphLoader/J3DModelLoader.cpp
 JSystem/J3DGraphLoader/J3DModelLoaderCalcSize.cpp
 JSystem/J3DGraphLoader/J3DModelSaver.cpp
+JSystem/J3DU/J3DUMotion.cpp
 JSystem/JAudio/Interface/JAISoundInfo.cpp
 JSystem/JAudio/Interface/JAISoundParams.cpp
 JSystem/JAudio/Interface/JAIStreamDataMgr.cpp
@@ -65,6 +67,7 @@ JSystem/JMessage/control.cpp
 JSystem/JMessage/processor.cpp
 JSystem/JMessage/resource.cpp
 JSystem/JParticle/JPAChildShape.cpp
+JSystem/JParticle/JPAEmitter.cpp
 JSystem/JParticle/JPAEmitterManager.cpp
 JSystem/JParticle/JPAExTexShape.cpp
 JSystem/JParticle/JPAFieldBlock.cpp
@@ -74,12 +77,17 @@ JSystem/JParticle/JPAResourceLoader.cpp
 JSystem/JParticle/JPAResourceManager.cpp
 JSystem/JParticle/JPATexture.cpp
 JSystem/JSupport/JSUList.cpp
+JSystem/JSupport/JSUMemoryStream.cpp
+JSystem/JSupport/JSUOutputStream.cpp
 JSystem/JUtility/JUTDirectFile.cpp
 JSystem/JUtility/JUTFader.cpp
+JSystem/JUtility/JUTFont.cpp
 JSystem/JUtility/JUTFontData_Ascfont_fix12.cpp
 JSystem/JUtility/JUTGraphFifo.cpp
+JSystem/JUtility/JUTNameTab.cpp
 JSystem/JUtility/JUTPalette.cpp
 JSystem/JUtility/JUTProcBar.cpp
+JSystem/JUtility/JUTResFont.cpp
 JSystem/JUtility/JUTResource.cpp
 JSystem/JUtility/JUTTexture.cpp
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/abort_exit.c
