@@ -16,7 +16,10 @@ JSystem/J2DGraph/J2DTextBox.cpp
 JSystem/J2DGraph/J2DTextBoxEx.cpp
 JSystem/J2DGraph/J2DWindowEx.cpp
 JSystem/J3DGraphAnimator/J3DCluster.cpp
+JSystem/J3DGraphAnimator/J3DMaterialAnm.cpp
+JSystem/J3DGraphAnimator/J3DMaterialAttach.cpp
 JSystem/J3DGraphAnimator/J3DModel.cpp
+JSystem/J3DGraphAnimator/J3DModelData.cpp
 JSystem/J3DGraphAnimator/J3DShapeTable.cpp
 JSystem/J3DGraphAnimator/J3DSkinDeform.cpp
 JSystem/J3DGraphBase/J3DMaterial.cpp
