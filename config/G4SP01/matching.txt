@@ -28,6 +28,7 @@ JSystem/J3DGraphBase/J3DDrawBuffer.cpp
 JSystem/J3DGraphBase/J3DMaterial.cpp
 JSystem/J3DGraphBase/J3DPacket.cpp
 JSystem/J3DGraphBase/J3DShape.cpp
+JSystem/J3DGraphBase/J3DShapeMtx.cpp
 JSystem/J3DGraphBase/J3DSys.cpp
 JSystem/J3DGraphBase/J3DVertex.cpp
 JSystem/J3DGraphLoader/J3DAnmLoader.cpp
@@ -243,6 +244,8 @@ dolphin/dvd/fstload.c
 dolphin/exi/EXIBios.c
 dolphin/exi/EXIUart.c
 dolphin/gba/GBAGetProcessStatus.c
+dolphin/gba/GBAJoyBoot.c
+dolphin/gba/GBAKey.c
 dolphin/gba/GBARead.c
 dolphin/gba/GBAWrite.c
 dolphin/gba/GBAXfer.c
