@@ -15,6 +15,7 @@ JSystem/J3DGraphAnimator/J3DModel.cpp
 JSystem/J3DGraphAnimator/J3DShapeTable.cpp
 JSystem/J3DGraphAnimator/J3DSkinDeform.cpp
 JSystem/J3DGraphBase/J3DMaterial.cpp
+JSystem/J3DGraphBase/J3DPacket.cpp
 JSystem/J3DGraphBase/J3DShape.cpp
 JSystem/J3DGraphBase/J3DVertex.cpp
 JSystem/J3DGraphLoader/J3DAnmLoader.cpp
@@ -22,6 +23,7 @@ JSystem/J3DGraphLoader/J3DBinaryFormat.cpp
 JSystem/J3DGraphLoader/J3DModelLoader.cpp
 JSystem/J3DGraphLoader/J3DModelLoaderCalcSize.cpp
 JSystem/J3DGraphLoader/J3DModelSaver.cpp
+JSystem/J3DGraphLoader/J3DShapeFactory.cpp
 JSystem/J3DU/J3DUMotion.cpp
 JSystem/JAudio/Interface/JAISoundInfo.cpp
 JSystem/JAudio/Interface/JAISoundParams.cpp
