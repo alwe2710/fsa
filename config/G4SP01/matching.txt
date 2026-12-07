@@ -1,11 +1,16 @@
 # Units that link byte-identically into G4SP01's main.dol, written by
 # tools/link_check.py --write-matching (docs/EU_PORT.md). configure.py links
 # exactly these for G4SP01; every other unit comes from dtk's split.
+JSystem/J2DGraph/J2DAnimation.cpp
+JSystem/J2DGraph/J2DAnmLoader.cpp
 JSystem/J2DGraph/J2DGrafContext.cpp
 JSystem/J2DGraph/J2DManage.cpp
+JSystem/J2DGraph/J2DMaterial.cpp
 JSystem/J2DGraph/J2DOrthoGraph.cpp
+JSystem/J2DGraph/J2DPane.cpp
 JSystem/J2DGraph/J2DPicture.cpp
 JSystem/J2DGraph/J2DPrint.cpp
+JSystem/J2DGraph/J2DScreen.cpp
 JSystem/J2DGraph/J2DTevs.cpp
 JSystem/J2DGraph/J2DTextBox.cpp
 JSystem/J2DGraph/J2DTextBoxEx.cpp
@@ -17,14 +22,17 @@ JSystem/J3DGraphAnimator/J3DSkinDeform.cpp
 JSystem/J3DGraphBase/J3DMaterial.cpp
 JSystem/J3DGraphBase/J3DPacket.cpp
 JSystem/J3DGraphBase/J3DShape.cpp
+JSystem/J3DGraphBase/J3DSys.cpp
 JSystem/J3DGraphBase/J3DVertex.cpp
 JSystem/J3DGraphLoader/J3DAnmLoader.cpp
 JSystem/J3DGraphLoader/J3DBinaryFormat.cpp
+JSystem/J3DGraphLoader/J3DMaterialFactory_v21.cpp
 JSystem/J3DGraphLoader/J3DModelLoader.cpp
 JSystem/J3DGraphLoader/J3DModelLoaderCalcSize.cpp
 JSystem/J3DGraphLoader/J3DModelSaver.cpp
 JSystem/J3DGraphLoader/J3DShapeFactory.cpp
 JSystem/J3DU/J3DUMotion.cpp
+JSystem/JAudio/Interface/JAISeqDataMgr.cpp
 JSystem/JAudio/Interface/JAISoundInfo.cpp
 JSystem/JAudio/Interface/JAISoundParams.cpp
 JSystem/JAudio/Interface/JAIStreamDataMgr.cpp
@@ -86,10 +94,14 @@ JSystem/JParticle/JPAResource.cpp
 JSystem/JParticle/JPAResourceLoader.cpp
 JSystem/JParticle/JPAResourceManager.cpp
 JSystem/JParticle/JPATexture.cpp
+JSystem/JSupport/JSUFileStream.cpp
+JSystem/JSupport/JSUInputStream.cpp
 JSystem/JSupport/JSUList.cpp
 JSystem/JSupport/JSUMemoryStream.cpp
 JSystem/JSupport/JSUOutputStream.cpp
+JSystem/JUtility/JUTConsole.cpp
 JSystem/JUtility/JUTDirectFile.cpp
+JSystem/JUtility/JUTDirectPrint.cpp
 JSystem/JUtility/JUTFader.cpp
 JSystem/JUtility/JUTFont.cpp
 JSystem/JUtility/JUTFontData_Ascfont_fix12.cpp
@@ -100,6 +112,9 @@ JSystem/JUtility/JUTProcBar.cpp
 JSystem/JUtility/JUTResFont.cpp
 JSystem/JUtility/JUTResource.cpp
 JSystem/JUtility/JUTTexture.cpp
+JSystem/JUtility/JUTVideo.cpp
+JSystem/JUtility/JUTXfb.cpp
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/FILE_POS.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/abort_exit.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/alloc.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ansi_files.c
@@ -107,6 +122,7 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/arith.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/buffer_io.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/ctype.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/direct_io.c
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/errno.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/file_io.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/float.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/mbstring.c
@@ -118,10 +134,12 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/qsort.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/scanf.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/signal.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/string.c
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/strtoul.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/wchar_io.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_asin.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_atan2.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_rem_pio2.c
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/e_sqrt.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_cos.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_rem_pio2.c
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Math/Double_precision/k_sin.c
