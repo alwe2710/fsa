@@ -11,8 +11,12 @@ JSystem/J2DGraph/J2DTextBox.cpp
 JSystem/J2DGraph/J2DTextBoxEx.cpp
 JSystem/J2DGraph/J2DWindowEx.cpp
 JSystem/J3DGraphAnimator/J3DCluster.cpp
+JSystem/J3DGraphAnimator/J3DModel.cpp
 JSystem/J3DGraphAnimator/J3DShapeTable.cpp
 JSystem/J3DGraphAnimator/J3DSkinDeform.cpp
+JSystem/J3DGraphBase/J3DMaterial.cpp
+JSystem/J3DGraphBase/J3DShape.cpp
+JSystem/J3DGraphBase/J3DVertex.cpp
 JSystem/J3DGraphLoader/J3DAnmLoader.cpp
 JSystem/J3DGraphLoader/J3DBinaryFormat.cpp
 JSystem/J3DGraphLoader/J3DModelLoader.cpp
@@ -23,9 +27,11 @@ JSystem/JAudio/Interface/JAISoundInfo.cpp
 JSystem/JAudio/Interface/JAISoundParams.cpp
 JSystem/JAudio/Interface/JAIStreamDataMgr.cpp
 JSystem/JAudio/System/JASAudioReseter.cpp
+JSystem/JAudio/System/JASBasicWaveBank.cpp
 JSystem/JAudio/System/JASCalc.cpp
 JSystem/JAudio/System/JASCallback.cpp
 JSystem/JAudio/System/JASDSPChannel.cpp
+JSystem/JAudio/System/JASDSPInterface.cpp
 JSystem/JAudio/System/JASDriverIF.cpp
 JSystem/JAudio/System/JASDvdThread.cpp
 JSystem/JAudio/System/JASHeapCtrl.cpp
@@ -35,9 +41,11 @@ JSystem/JAudio/System/JASRegisterParam.cpp
 JSystem/JAudio/System/JASReport.cpp
 JSystem/JAudio/System/JASResArcLoader.cpp
 JSystem/JAudio/System/JASSeqReader.cpp
+JSystem/JAudio/System/JASSimpleWaveBank.cpp
 JSystem/JAudio/System/JASSoundParams.cpp
 JSystem/JAudio/System/JASTaskThread.cpp
 JSystem/JAudio/System/JASTrackPort.cpp
+JSystem/JAudio/System/JASWSParser.cpp
 JSystem/JAudio/System/JASWaveArcLoader.cpp
 JSystem/JAudio/Task/dspproc.c
 JSystem/JAudio/Task/dsptask.c
@@ -137,6 +145,7 @@ PowerPC_EABI_Support/Runtime/Src/__init_cpp_exceptions.cpp
 PowerPC_EABI_Support/Runtime/Src/__mem.c
 PowerPC_EABI_Support/Runtime/Src/__va_arg.c
 PowerPC_EABI_Support/Runtime/Src/global_destructor_chain.c
+PowerPC_EABI_Support/Runtime/Src/ptmf.c
 PowerPC_EABI_Support/Runtime/Src/runtime.c
 TRK_MINNOW_DOLPHIN/MetroTRK/Export/mslsupp.c
 TRK_MINNOW_DOLPHIN/MetroTRK/Export/targsupp.s
