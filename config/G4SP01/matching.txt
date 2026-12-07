@@ -16,12 +16,15 @@ JSystem/J2DGraph/J2DTextBox.cpp
 JSystem/J2DGraph/J2DTextBoxEx.cpp
 JSystem/J2DGraph/J2DWindowEx.cpp
 JSystem/J3DGraphAnimator/J3DCluster.cpp
+JSystem/J3DGraphAnimator/J3DJoint.cpp
+JSystem/J3DGraphAnimator/J3DJointTree.cpp
 JSystem/J3DGraphAnimator/J3DMaterialAnm.cpp
 JSystem/J3DGraphAnimator/J3DMaterialAttach.cpp
 JSystem/J3DGraphAnimator/J3DModel.cpp
 JSystem/J3DGraphAnimator/J3DModelData.cpp
 JSystem/J3DGraphAnimator/J3DShapeTable.cpp
 JSystem/J3DGraphAnimator/J3DSkinDeform.cpp
+JSystem/J3DGraphBase/J3DDrawBuffer.cpp
 JSystem/J3DGraphBase/J3DMaterial.cpp
 JSystem/J3DGraphBase/J3DPacket.cpp
 JSystem/J3DGraphBase/J3DShape.cpp
@@ -62,6 +65,8 @@ JSystem/JAudio/System/JASWSParser.cpp
 JSystem/JAudio/System/JASWaveArcLoader.cpp
 JSystem/JAudio/Task/dspproc.c
 JSystem/JAudio/Task/dsptask.c
+JSystem/JAudio/Task/osdsp.c
+JSystem/JAudio/Task/osdsp_task.c
 JSystem/JAudio/Utility/JAUAudioArcInterpreter.cpp
 JSystem/JAudio/Utility/JAUBankTable.cpp
 JSystem/JAudio/Utility/JAUSeqCollection.cpp
@@ -71,8 +76,11 @@ JSystem/JFramework/JFWSystem.cpp
 JSystem/JGadget/binary.cpp
 JSystem/JGadget/linklist.cpp
 JSystem/JGadget/std-vector.cpp
+JSystem/JKernel/JKRAramArchive.cpp
 JSystem/JKernel/JKRAramBlock.cpp
 JSystem/JKernel/JKRAramStream.cpp
+JSystem/JKernel/JKRArchivePri.cpp
+JSystem/JKernel/JKRArchivePub.cpp
 JSystem/JKernel/JKRCompArchive.cpp
 JSystem/JKernel/JKRDecomp.cpp
 JSystem/JKernel/JKRDisposer.cpp
@@ -102,7 +110,9 @@ JSystem/JSupport/JSUInputStream.cpp
 JSystem/JSupport/JSUList.cpp
 JSystem/JSupport/JSUMemoryStream.cpp
 JSystem/JSupport/JSUOutputStream.cpp
+JSystem/JUtility/JUTAssert.cpp
 JSystem/JUtility/JUTConsole.cpp
+JSystem/JUtility/JUTDbPrint.cpp
 JSystem/JUtility/JUTDirectFile.cpp
 JSystem/JUtility/JUTDirectPrint.cpp
 JSystem/JUtility/JUTFader.cpp
@@ -162,6 +172,7 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common_Embedded/Src/ansi_fp.c
 PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/critical_regions.c
 PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/math_ppc.c
 PowerPC_EABI_Support/MSL/MSL_C/PPC_EABI/Src/uart_console_io_gcn.c
+PowerPC_EABI_Support/Runtime/Src/GCN_mem_alloc.c
 PowerPC_EABI_Support/Runtime/Src/Gecko_ExceptionPPC.cp
 PowerPC_EABI_Support/Runtime/Src/NMWException.cp
 PowerPC_EABI_Support/Runtime/Src/__init_cpp_exceptions.cpp
@@ -211,6 +222,8 @@ dolphin/card/CARDCreate.c
 dolphin/card/CARDDir.c
 dolphin/card/CARDFormat.c
 dolphin/card/CARDMount.c
+dolphin/card/CARDNet.c
+dolphin/card/CARDOpen.c
 dolphin/card/CARDRdwr.c
 dolphin/card/CARDRead.c
 dolphin/card/CARDStat.c
@@ -239,7 +252,9 @@ dolphin/gx/GXAttr.c
 dolphin/gx/GXBump.c
 dolphin/gx/GXDisplayList.c
 dolphin/gx/GXDraw.c
+dolphin/gx/GXFrameBuf.c
 dolphin/gx/GXGeometry.c
+dolphin/gx/GXInit.c
 dolphin/gx/GXLight.c
 dolphin/gx/GXMisc.c
 dolphin/gx/GXPerf.c
@@ -253,6 +268,7 @@ dolphin/mtx/mtxvec.c
 dolphin/mtx/vec.c
 dolphin/odenotstub/odenotstub.c
 dolphin/os/OSAlarm.c
+dolphin/os/OSAlloc.c
 dolphin/os/OSAudioSystem.c
 dolphin/os/OSCache.c
 dolphin/os/OSLink.c
@@ -264,5 +280,6 @@ dolphin/os/OSThread.c
 dolphin/os/OSTime.c
 dolphin/os/init/__ppc_eabi_init.cpp
 dolphin/os/init/__start.c
+dolphin/pad/Pad.c
 dolphin/pad/Padclamp.c
 dolphin/vi/vi.c
