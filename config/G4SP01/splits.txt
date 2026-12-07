@@ -1770,6 +1770,7 @@ JSystem/JParticle/JPAMath.cpp:
 
 JSystem/JParticle/JPAParticle.cpp:
 	.text       start:0x800EFEAC end:0x800F1408
+	.data       start:0x804B8F98 end:0x804B8FAC
 	.sdata2     start:0x80559158 end:0x80559180
 
 JSystem/JParticle/JPAResource.cpp:
