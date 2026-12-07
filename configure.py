@@ -492,6 +492,11 @@ cflags_game = [
     # Extracted blobs (config.yml extract:; the disc-error screen's message file and font).
     f"-i build/{config.version}/include",
     "-DNDEBUG=1",
+    # FSA_VERSION (FSA_VERSION_USA/_JPN/_PAL, include/global.h): game code had
+    # no use for it until the EU port needed one real branch
+    # (game/tu_80021840.cpp, docs/EU_PORT.md). Added here rather than via
+    # cflags_base so this list stays self-contained per its own comment above.
+    f"-DFSA_VERSION={version_num}",
 ]
 
 # TWW game code flags
