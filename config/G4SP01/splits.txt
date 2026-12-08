@@ -113,7 +113,7 @@ JSystem/JAudio/Interface/JAIAudible.cpp:
 	.text       start:0x800277B4 end:0x800278D0
 	.ctors      start:0x804764F4 end:0x804764F8
 	.data       start:0x804ADAE0 end:0x804ADAF8
-	.bss        start:0x804CF790 end:0x804CF7B8
+	.bss        start:0x804CF790 end:0x804CF7B4
 
 JSystem/JAudio/System/JASCalc.cpp:
 	.text       start:0x800278D0 end:0x80028024
@@ -126,6 +126,7 @@ JSystem/JAudio/System/JASCallback.cpp:
 JSystem/JAudio/System/JASCmdStack.cpp:
 	.text       start:0x80028248 end:0x80028420
 	.ctors      start:0x804764F8 end:0x804764FC
+	.bss        start:0x804CF7B4 end:0x804CF7D0
 
 JSystem/JAudio/System/JASDvdThread.cpp:
 	.text       start:0x80028420 end:0x800284D4
@@ -410,6 +411,7 @@ JSystem/JAudio/Utility/JAUAudience.cpp:
 	.text       start:0x8003CA38 end:0x8003D738
 	.ctors      start:0x8047655C end:0x80476560
 	.data       start:0x804B1738 end:0x804B17A0
+	.bss        start:0x804D1F48 end:0x804D1FB8
 	.sdata2     start:0x805585F0 end:0x80558630
 
 JSystem/JAudio/Utility/JAUSectionHeap.cpp:
@@ -1510,11 +1512,12 @@ JSystem/J2DGraph/J2DAnmLoader.cpp:
 JSystem/J2DGraph/J2DBloSaver.cpp:
 	.text       start:0x800A70E8 end:0x800A7460
 	.ctors      start:0x80476598 end:0x8047659C
+	.bss        start:0x804D77D0 end:0x804D77E0
 	.sbss       start:0x80557D00 end:0x80557D08
 
 JSystem/J2DGraph/J2DManage.cpp:
 	.text       start:0x800A7460 end:0x800A7724
-	.bss        start:0x804D77E0 end:0x804D78E8
+	.bss        start:0x804D77E0 end:0x804D78E4
 
 JSystem/J2DGraph/J2DMatBlock.cpp:
 	.text       start:0x800A7724 end:0x800AFAA8
@@ -1722,6 +1725,7 @@ JSystem/JFramework/JFWDisplay.cpp:
 	.ctors      start:0x804765AC end:0x804765B0
 	.rodata     start:0x8047DD48 end:0x8047DE20
 	.data       start:0x804B8C40 end:0x804B8CE0
+	.bss        start:0x804D78E4 end:0x804D7918
 	.sbss       start:0x80557D90 end:0x80557DB8
 	.sdata2     start:0x80559040 end:0x80559068
 
