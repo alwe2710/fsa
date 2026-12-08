@@ -113,6 +113,22 @@ void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::execute(JPABaseEmitter
 template<>
 void JPACallBackBase2<JPABaseEmitter*, JPABaseParticle*>::draw(JPABaseEmitter*, JPABaseParticle*) {}
 
+// A non-template emitter callback base, distinct from JPACallBackBase<T>
+// above (mangled __vt__18JPAEmitterCallBack at 0x80077CB0 in
+// JSystem/JStudio_JParticle/object-particle.cpp). Its destructor is pure
+// virtual (so its vtable slot is 0, never resolved: nothing ever deletes a
+// JPAEmitterCallBack* polymorphically), matching doldecomp/mkdd's
+// JPAEmitterCallBack (libs/sdk/include/JSystem/JParticle/JPAEmitter.h).
+class JPAEmitterCallBack {
+public:
+    JPAEmitterCallBack() {}
+    virtual ~JPAEmitterCallBack() = 0;
+    virtual void execute(JPABaseEmitter*) {}
+    virtual void executeAfter(JPABaseEmitter*) {}
+    virtual void draw(JPABaseEmitter*) {}
+    virtual void drawAfter(JPABaseEmitter*) {}
+};
+
 struct JPAEmitterInfo {
 public:
     JPAEmitterInfo() : mRandom(0) {}
