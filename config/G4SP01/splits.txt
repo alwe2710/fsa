@@ -331,6 +331,7 @@ JSystem/JAudio/System/JASVoiceBank.cpp:
 	.ctors      start:0x80476540 end:0x80476544
 	.rodata     start:0x80477B58 end:0x80477B70
 	.data       start:0x804AF8D0 end:0x804AF900
+	.bss        start:0x804CFCA0 end:0x804CFCC0 align:4
 	.sbss       start:0x805576D8 end:0x805576E0
 
 JSystem/JAudio/Task/dspproc.c:
