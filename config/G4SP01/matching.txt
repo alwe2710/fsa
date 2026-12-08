@@ -38,6 +38,7 @@ JSystem/J3DGraphLoader/J3DModelLoader.cpp
 JSystem/J3DGraphLoader/J3DModelLoaderCalcSize.cpp
 JSystem/J3DGraphLoader/J3DModelSaver.cpp
 JSystem/J3DGraphLoader/J3DShapeFactory.cpp
+JSystem/J3DU/J3DUDL.cpp
 JSystem/J3DU/J3DUMotion.cpp
 JSystem/JAudio/Interface/JAIAudible.cpp
 JSystem/JAudio/Interface/JAIAudience.cpp
