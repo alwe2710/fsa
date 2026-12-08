@@ -1387,6 +1387,7 @@ JSystem/JUtility/JUTException.cpp:
 	.ctors      start:0x80476588 end:0x8047658C
 	.rodata     start:0x80479038 end:0x80479570
 	.data       start:0x804B61B8 end:0x804B6250
+	.bss        start:0x804D74D0 end:0x804D77B8 align:4
 	.sdata      start:0x805570E0 end:0x805570E8
 	.sbss       start:0x80557C48 end:0x80557C68
 	.sdata2     start:0x80558B88 end:0x80558BD0
@@ -1402,6 +1403,7 @@ JSystem/JUtility/JUTGamePad.cpp:
 	.text       start:0x8008DAE0 end:0x8008F330
 	.ctors      start:0x8047658C end:0x80476590
 	.data       start:0x804B6298 end:0x804B62C8
+	.bss        start:0x804D77B8 end:0x804D77D0 align:4
 	.sdata      start:0x805570E8 end:0x80557100
 	.sbss       start:0x80557C68 end:0x80557CA0
 	.sdata2     start:0x80558BD0 end:0x80558C08
