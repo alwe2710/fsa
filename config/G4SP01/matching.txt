@@ -318,6 +318,7 @@ game/act_all_enemies_defeated_check_switch.cpp
 game/act_arrow_marker.cpp
 game/act_attack_hitbox_when_player_is_thrown.cpp
 game/act_bg_rewrite_check_switch.cpp
+game/act_blade_trap.cpp
 game/act_block_for_2_3_players.cpp
 game/act_boss_display_test_npc.cpp
 game/act_burning_block.cpp
@@ -333,6 +334,7 @@ game/act_enemy_count_wipe_out_check.cpp
 game/act_environment_control_2.cpp
 game/act_fireball_generator.cpp
 game/act_focus_npc.cpp
+game/act_force_gem_buried.cpp
 game/act_force_gem_shadow.cpp
 game/act_four_person_pull_switch_pswb.cpp
 game/act_four_person_pull_switch_pswk.cpp
@@ -388,6 +390,7 @@ game/act_talking_npc.cpp
 game/act_temple_bti_display.cpp
 game/act_thief_80206B30.cpp
 game/act_tingle_buster.cpp
+game/act_tingle_time_up_803536C4.cpp
 game/act_torch.cpp
 game/act_treasure_mark.cpp
 game/act_tutorial_old_man.cpp

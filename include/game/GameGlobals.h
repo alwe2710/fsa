@@ -321,11 +321,23 @@ struct GameRoot_8049EF20 {
     // their byte 0x4 and deletes them.
     /* 0xAC */ DvdMountMemArchiveCommand_804B0FC0* field_0xac;
     /* 0xB0 */ DvdMountMemArchiveCommand_804B0FC0* field_0xb0;
-    // Constructed with __ct__Q25JMath13TRandom_fast_FUl at this+0xB4 by the
-    // constructor fn_80139300 (0x8013932C-0x80139338). 132 units inline
-    // TRandom_fast_::get()/get_ufloat_1() on it (lwz 0xB4, mullw 0x19660D,
-    // + 0x3C6EF35F, stw, srwi 9, oris 0x3F80, - 1.0f), e.g. 0x803D6578.
-    /* 0xB4 */ JMath::TRandom_<JMath::TRandom_fast_> mRandom;
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    // PAL-only field (not present in the USA release): the EU/PAL retail
+    // binary reads mRandom's TRandom_fast_::get() pattern at this+0xB8, not
+    // +0xB4 as in USA (confirmed by disassembly of act_blade_trap.cpp,
+    // act_force_gem_buried.cpp, act_tingle_time_up_803536C4.cpp - all three
+    // inline the same lwz/mullw/stw sequence at a PAL-only +4 offset versus
+    // the USA retail binary and the still-unidentified USA source). Exact
+    // purpose unknown; likely a language-selection or similar PAL-specific
+    // member. Padding only until identified; TODO: name/type it for real.
+    /* 0xB4 */ u32 field_0xb4_pal_only;
+#endif
+    // Constructed with __ct__Q25JMath13TRandom_fast_FUl at this+0xB4 (USA)
+    // by the constructor fn_80139300 (0x8013932C-0x80139338). 132 units
+    // inline TRandom_fast_::get()/get_ufloat_1() on it (lwz 0xB4, mullw
+    // 0x19660D, + 0x3C6EF35F, stw, srwi 9, oris 0x3F80, - 1.0f), e.g.
+    // 0x803D6578 (USA address; see the PAL-only field above for PAL's +4).
+    /* 0xB4 (USA) / 0xB8 (PAL) */ JMath::TRandom_<JMath::TRandom_fast_> mRandom;
     /* 0xB8 */ J2DPicture* field_0xb8; // made from 'TIMG' resources by the constructor
     /* 0xBC */ J2DPicture* field_0xbc;
     // Two text boxes the constructor makes; resetGameState_80138C9C copies field_0xc8
