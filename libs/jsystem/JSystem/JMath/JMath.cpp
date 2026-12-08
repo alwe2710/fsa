@@ -84,6 +84,16 @@ void JMAFastVECNormalize(register const Vec *src, register Vec *dst)
 #endif
 }
 
+// pikmin2's JMALagrangeInterpolation is unused here and dead-stripped from
+// the final DOL, but its (lost) body referenced 1.0f before this function's
+// 0.0f - verified empirically: without some earlier use of 1.0f, the .sdata2
+// literal pool puts 0.0f first, the opposite of the retail order (orig has
+// @120=1.0f then @121=0.0f). A trivial static stand-in, never called,
+// reproduces the same constant-pool ordering.
+static f32 fn_JMALagrangeInterpolation_unused(f32 t) {
+    return (1.0f - t) * t;
+}
+
 // pikmin2's map has JMAFastVECMag(const Vec*) (0x2C bytes) at this place, right before
 // JMAFastVECNormalize; FSA's copy is called from game code under its provisional name
 // (include/game/GameGlobals.h). The magnitude: 0 for the zero vector, else sq * frsqrte(sq).

@@ -118,6 +118,7 @@ JSystem/JKernel/JKRFileFinder.cpp
 JSystem/JKernel/JKRHeap.cpp
 JSystem/JKernel/JKRMemArchive.cpp
 JSystem/JKernel/JKRSolidHeap.cpp
+JSystem/JMath/JMath.cpp
 JSystem/JMath/random.cpp
 JSystem/JMessage/control.cpp
 JSystem/JMessage/processor.cpp
