@@ -2131,23 +2131,23 @@ void ConnectScreen_804B0F10::fn_803F4120() {
             } else {
                 params.field_0x10.a = 255.0f * scale;
             }
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         } else {
             s32 count = field_0x210[i];
             params.field_0x10.a = 255.0f * scale;
             if (count <= 10) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xDB, &params, 1.0f, 1.0f);
             } else if (count <= 36) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, (count - 10) / 2 + 0xDB, &params, 1.0f, 1.0f);
             } else if (count < 100) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
             } else {
                 s32 frame = lbl_80478AA0[count - 100] + 0x10;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -2632,7 +2632,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.z = 0.0f;
                 params.field_0x0[7] = i + 12;
                 s32 frame = lbl_80478AA0[field_0x210[0] % 30] + 0x10;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -2665,7 +2665,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         }
     } else if (field_0x210[0] < 212) {
@@ -2686,7 +2686,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 params.field_0x0[7] = i + 12;
             }
             s32 frame = lbl_80478AA0[field_0x210[0] % 30] + 0x10;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
         }
     } else {
@@ -2718,7 +2718,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         }
     }

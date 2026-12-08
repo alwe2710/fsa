@@ -1095,9 +1095,9 @@ void GameView_804A9950::fn_802D92F0() {
     char scl[0x20];
     char gbScl[0x20];
     gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-        gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "bg_base_sch.szs"), 0, 0, 0x6000, 0);
+        gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_base_sch.szs"), 0, 0, 0x6000, 0);
     gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-        gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "bg_base_sch.szs"), 0, 1, 0x6000, 0);
+        gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_base_sch.szs"), 0, 1, 0x6000, 0);
     const char* name = getStageBgName_802D9C4C();
     if (name[0] == 'u') {
         getGameView_802D6A9C()->field_0x131f1 = 1;
@@ -1105,12 +1105,12 @@ void GameView_804A9950::fn_802D92F0() {
     sprintf(sch, "bg_%s_sch.szs", name);
     sprintf(scl, "bg_%s_scl.szs", name);
     sprintf(gbScl, "bg_%s_gb_scl.szs", name);
-    gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', sch), 0, 0, 0, 0);
+    gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', sch), 0, 0, 0, 0);
     if (name[0] == 'c') {
         gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-            gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "bg_c2_sch.szs"), 0, 1, 0, 0);
+            gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_c2_sch.szs"), 0, 1, 0, 0);
     } else {
-        gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', sch), 0, 1, 0, 0);
+        gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', sch), 0, 1, 0, 0);
     }
     gGameRoot2_8053AB10->field_0x20->fn_802F9DA8(gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', scl), 0, 0, 0, 0, false);
     gGameRoot2_8053AB10->field_0x20->fn_802F9DA8(gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', gbScl), 0, 1, 0, 0, false);
@@ -1118,28 +1118,28 @@ void GameView_804A9950::fn_802D92F0() {
     gGameRoot2_8053AB10->field_0x20->fn_802F9BE8(
         gGameRoot_8053AAF8->field_0xa4->getResource('SPL ', "bg_a_spl.szs"), 0, 0, 0);
     gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(
-        gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
+        gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gb_ch_obj_base_sch.szs"), 0, 0, 0, 0);
     sprintf(sch, "gb_ch_obj_tr_sch%s.szs", fn_802D9C1C());
-    gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', sch), 0, 0, 0x7000, 0);
+    gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', sch), 0, 0, 0x7000, 0);
     gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(
         gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs"), 0, 0, 0, 0, false);
     if (fn_802DEBA0() == true) {
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(
-            gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "ending_sch.szs"), 0, 1, 0, 0);
+            gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "ending_sch.szs"), 0, 1, 0, 0);
     } else {
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(
-            gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "enemy_sch.szs"), 0, 1, 0, 0);
+            gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "enemy_sch.szs"), 0, 1, 0, 0);
     }
     gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(
         gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs"), 0, 1, 0, 0, false);
     gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(
-        gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gals2_sch.szs"), 0, 2, 0, 0);
+        gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gals2_sch.szs"), 0, 2, 0, 0);
     gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(
-        gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
+        gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "player_sch.szs"), 0, 2, 0x4000, 0);
     gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(
         gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs"), 0, 2, 0, 0, false);
     gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(
-        gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
+        gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gals_sch.szs"), 0, 3, 0, 0);
     gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(
         gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs"), 0, 3, 0, 0, false);
     // Slots 4-11 one call each: the target has eight calls (a loop is not unrolled).
@@ -1954,12 +1954,12 @@ void GameView_804A9950::fn_802D4CCC(s32 layer) {
             }
         }
         gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-            gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "bg_tenso_sch.bin"), 0x180, 0, 0x40, 0xc0);
+            gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_tenso_sch.bin"), 0x180, 0, 0x40, 0xc0);
         if (getGameView_802D6A9C()->field_0x171 == 0) {
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "bg_tenso_sch.bin"), 0x2c0, 0, 0x5c0, 0x40);
+                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_tenso_sch.bin"), 0x2c0, 0, 0x5c0, 0x40);
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "bg_tenso_sch.bin"), 0x300, 0, 0x7c0, 0x40);
+                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_tenso_sch.bin"), 0x300, 0, 0x7c0, 0x40);
         }
     } else {
         s32 slot = layer - 7;

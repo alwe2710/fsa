@@ -487,7 +487,7 @@ void Goal_804A7EB0::draw() {
             pos.x = mPos.x + (f32)lbl_8046C658[field_0x234][i];
             pos.z = mPos.z;
             if (mLayer_0x4 < 8) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -500,7 +500,7 @@ void Goal_804A7EB0::draw() {
                 pos.y = field_0x264[i].y;
                 pos.z = field_0x264[i].z;
                 if (mLayer_0x4 < 8) {
-                    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                    void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
                 }
             }

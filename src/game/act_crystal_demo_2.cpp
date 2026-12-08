@@ -589,7 +589,7 @@ void CrystalCutscene5464_804AE088::fn_8036AC58(s32 arg) {
         JGeometry::TVec3f* pos = getPos();
         s32 frame = field_0x264 + 0x1B3;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
         }
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x264 + 0x1B3, 0, 1, -1, false, 0, 0);
@@ -597,7 +597,7 @@ void CrystalCutscene5464_804AE088::fn_8036AC58(s32 arg) {
         JGeometry::TVec3f* pos = getPos();
         s32 frame = arg + field_0x318.mCel;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
         }
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, arg + field_0x318.mCel, 0, 1, -1, false, 0, 0);
@@ -1317,7 +1317,7 @@ void CrystalCutscene5464_804AE088::fn_80368660() {
                     JGeometry::TVec3f* pos = getPos();
                     s32 frame = field_0x264 + lbl_80474DC4[i];
                     if (mLayer_0x4 < 8) {
-                        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
                     }
                     showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x264 + lbl_80474DC4[i], 0, 1, -1, false, 0, 0);

@@ -336,7 +336,7 @@ void UnknownBOME_804A0738::draw() {
     params.field_0x30 = 0x11;
     s32 frame = field_0x250 + 0x69;
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
     }
     showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x250 + 0x69, 0, 2, -1, false, 0, 0);

@@ -162,7 +162,7 @@ void VaatiBoss_804A4958::init() {
         queueGbaFile_80304C10(i, "gb_ch_obj_tr_sch5.szs", 0x6017000, 1, 0);
     }
 
-    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gb_ch_obj_tr_sch5.szs");
+    void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gb_ch_obj_tr_sch5.szs");
     gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 0, 0x7000, 0);
 }
 

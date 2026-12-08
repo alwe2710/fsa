@@ -14,7 +14,7 @@
 // Draws frame `frame` of the "SOB " sprite sheet `name` at pos.
 static inline void drawSob(const char* name, const JGeometry::TVec3f& pos, s32 frame,
                            SpriteParams_801F5AE0* params) {
-    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', name);
+    void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', name);
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, params, 1.0f, 1.0f);
 }
 
@@ -796,7 +796,7 @@ void Player_804A6F38::fn_80264998() {
         markParams.field_0x1c = 1;
         markParams.field_0x2d = 1;
         s32 counter = gGameRoot_8053AAF8->field_0x5c;
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mLastTvPos_0xcb0, res, 0x73 + index * 3 + counter / 6 % 3,
                                               &markParams, 1.0f, 1.0f);
     }

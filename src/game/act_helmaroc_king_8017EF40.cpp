@@ -206,7 +206,7 @@ void HelmarocKing_804A1630::init() {
             queueGbaFile_80304C10(i, "gb_ch_obj_tr_sch0.szs", 0x6017000, 1, 0);
         }
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(
-            gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gb_ch_obj_tr_sch0.szs"), 0, 0, 0x7000, 0);
+            gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gb_ch_obj_tr_sch0.szs"), 0, 0, 0x7000, 0);
         field_0xb0 = 0x9040004;
         mDir_0x98 = 1;
         mPos.z = 500.0f;

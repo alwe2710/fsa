@@ -1121,13 +1121,13 @@ void BowSoldier_804A00C8::draw() {
         } else if (field_0x29c == 0.0f) {
             s32 frame = field_0x274 + 0x4F;
             if (mLayer_0x4 < 8) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
             }
         } else {
             s32 frame = field_0x274 + 0x8F;
             if (mLayer_0x4 < 8) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -1167,7 +1167,7 @@ void BowSoldier_804A00C8::draw() {
         mtx[2][2] = 1.3f;
         params.mMtx = mtx;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, 0x6F, &params, 1.0f, 1.0f);
         }
     }

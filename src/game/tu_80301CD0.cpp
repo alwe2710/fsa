@@ -1682,16 +1682,16 @@ void fn_80302F9C(const GbaSprite_80506F88* sprite, f32 scale, u8 flag, bool set)
         } else if (id == 0x2A8 || id == 0x2A9) {
             id -= 3;
         }
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     } else if (sprite->f.mKind == 2) {
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both_sob.bin");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     } else {
         if (sprite->f.mKind & 4) {
             params.field_0x0[7] = (sprite->f.mKind & 3) + 12;
         }
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     }
 }
@@ -1743,7 +1743,7 @@ void fn_80302C34(const GbaSprite_80506F88* sprite, s32 record, s32 player, u8 ma
         params.field_0x1f = 0;
         params.field_0x38 = 0;
         params.mMtx = scale;
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     }
 }

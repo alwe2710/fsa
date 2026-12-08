@@ -615,7 +615,7 @@ void ForceGem_804AB6D8::draw() {
         params.field_0x10.a = 255.0f * (f32)field_0x24c / 30.0f;
         s32 frame = field_0x254 + lbl_80471948[field_0x268];
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', name);
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', name);
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
         }
         return;

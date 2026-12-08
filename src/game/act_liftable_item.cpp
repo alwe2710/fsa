@@ -537,7 +537,7 @@ void LiftableItem_804A01D0::draw() {
         JGeometry::TVec3f pos(mPos.x, mPos.y, mPos.z);
         s32 id = type + 0x1d;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
         }
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x234 + 0x1d, false, 2, -1, true, 0, 0);
@@ -568,7 +568,7 @@ void LiftableItem_804A01D0::draw() {
         JGeometry::TVec3f pos(mPos.x, mPos.y, mPos.z);
         s32 id = type + 0x11;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
         }
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x234 + 0x11, false, 2, -1, true, 0, 0);
@@ -576,7 +576,7 @@ void LiftableItem_804A01D0::draw() {
         JGeometry::TVec3f pos(mPos.x, mPos.y, mPos.z);
         s32 id = type + 0x1cd;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
         }
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x234 + 0x1cd, false, 2, -1, true, 0, 0);

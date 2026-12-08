@@ -190,7 +190,7 @@ void ArrowMarker_804A8470::draw() {
         params.field_0x10.a = 0x60;
         s32 frame = field_0x240 + 0x10;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
         }
         fn_80307AC8(mSerial, mLayer_0x4, &mPos, field_0x240 + 0x10, 0, 0, -1);
@@ -204,7 +204,7 @@ void ArrowMarker_804A8470::draw() {
         params.field_0x10.a = field_0x254;
         s32 frame = field_0x240 + 0x10;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both_sob.bin");
+            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
         }
         fn_80307AC8(mSerial, mLayer_0x4, &mPos, field_0x240 + 0x10, 0, 0, -1);

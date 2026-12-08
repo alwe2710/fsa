@@ -248,7 +248,7 @@ void FourSwordCutscene_8049DA0C::draw() {
     JGeometry::TVec3f pos = mPos;
     pos.y += 6.0f;
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x179, NULL, 1.0f, 1.0f);
     }
 }

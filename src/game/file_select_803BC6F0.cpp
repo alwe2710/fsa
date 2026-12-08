@@ -429,17 +429,17 @@ FileSelect_804AFF60::FileSelect_804AFF60() {
     if (!lbl_80529DEC.field_0x242) {
         lbl_80529DEC.field_0x242 = 1;
         gGameRoot2_8053AB10->field_0x20->fn_802FF798();
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gb_ch_obj_base_sch.szs");
+        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gb_ch_obj_base_sch.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 0, 0, 0);
-        res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gb_ch_obj_tr_schE.szs");
+        res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gb_ch_obj_tr_schE.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 0, 0x7000, 0);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 0, 0, 0, false);
-        res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "player_sch.szs");
+        res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "player_sch.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 2, 0x4000, 0);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 2, 0, 0, false);
-        res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gals_sch.szs");
+        res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gals_sch.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 3, 0, 0);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 3, 0, 0, false);
@@ -3595,23 +3595,23 @@ void FileSelect_804AFF60::fn_803BE3D8() {
             JGeometry::TBox2f box(0.0f, 0.0f, 360.0f, 270.0f);
             gGameRoot2_8053AB10->fn_8013B414(&box, true);
             if (i == 6) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&shadowPos, res, 0xAB, &shadow, 1.0f, 1.0f);
-                res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+                res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xAB, &params, 1.0f, 1.0f);
             } else if (i == 7) {
                 shadow.field_0x0[7] = 12;
                 params.field_0x0[7] = 12;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&shadowPos, res, 0x10, &shadow, 1.0f, 1.0f);
-                res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+                res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
             } else {
                 s32 frame = lbl_80476DE8[i] + 8;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&shadowPos, res, frame, &shadow, 1.0f, 1.0f);
                 frame = lbl_80476DE8[i] + 8;
-                res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -3627,14 +3627,14 @@ void FileSelect_804AFF60::fn_803BE3D8() {
                     JGeometry::TBox2f box(0.0f, 0.0f, 360.0f, 270.0f);
                     gGameRoot2_8053AB10->fn_8013B414(&box, true);
                     s32 frame = (field_0xdc % 27) / 9 + 0x21B;
-                    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                    void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
                 } else {
                     setSpritePos(this, &pos, &lbl_804769D0[i], 0.0f, 12.0f);
                     JGeometry::TBox2f box(0.0f, 0.0f, 360.0f, 270.0f);
                     gGameRoot2_8053AB10->fn_8013B414(&box, true);
                     s32 frame = field_0xdc / 9 + lbl_80476DE8[i];
-                    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                    void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
                     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
                 }
             }
