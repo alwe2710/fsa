@@ -1130,7 +1130,7 @@ dolphin/si/SISamplingRate.c:
 dolphin/gba/GBA.c:
 	.text       start:0x8007609C end:0x800763A8
 	.data       start:0x804B53B8 end:0x804B53C8
-	.bss        start:0x804D6DC0 end:0x804D72C0
+	.bss        start:0x804D6DC0 end:0x804D72BC
 	.sbss       start:0x80557AE4 end:0x80557AE8
 
 dolphin/gba/GBAGetProcessStatus.c:
@@ -1182,6 +1182,7 @@ JSystem/JKernel/JKRAram.cpp:
 	.ctors      start:0x80476568 end:0x8047656C
 	.rodata     start:0x80478888 end:0x804788B8
 	.data       start:0x804B5978 end:0x804B59B8
+	.bss        start:0x804D72BC end:0x804D72E8
 	.sdata      start:0x805570B0 end:0x805570B8
 	.sbss       start:0x80557AE8 end:0x80557B28
 	.sdata2     start:0x80558A08 end:0x80558A10
@@ -1200,11 +1201,13 @@ JSystem/JKernel/JKRAramHeap.cpp:
 	.text       start:0x8007BA3C end:0x8007BDD4
 	.ctors      start:0x8047656C end:0x80476570
 	.data       start:0x804B5A38 end:0x804B5A48
+	.bss        start:0x804D72E8 end:0x804D72F8
 
 JSystem/JKernel/JKRAramPiece.cpp:
 	.text       start:0x8007BDD4 end:0x8007C220
 	.ctors      start:0x80476570 end:0x80476574
 	.rodata     start:0x804788E0 end:0x80478950
+	.bss        start:0x804D72F8 end:0x804D7308
 	.sdata2     start:0x80558A18 end:0x80558A20
 
 JSystem/JKernel/JKRAramStream.cpp:
@@ -1242,11 +1245,13 @@ JSystem/JKernel/JKRDvdFile.cpp:
 	.ctors      start:0x80476574 end:0x80476578
 	.rodata     start:0x804789C0 end:0x804789E8
 	.data       start:0x804B5B88 end:0x804B5BB0
+	.bss        start:0x804D7308 end:0x804D7318
 	.sdata2     start:0x80558A30 end:0x80558A38
 
 JSystem/JKernel/JKRDvdAramRipper.cpp:
 	.text       start:0x8007F8F8 end:0x800806F4
 	.ctors      start:0x80476578 end:0x8047657C
+	.bss        start:0x804D7318 end:0x804D7340
 	.sdata      start:0x805570B8 end:0x805570C0
 	.sbss       start:0x80557B48 end:0x80557B90
 
@@ -1260,6 +1265,7 @@ JSystem/JKernel/JKRDvdRipper.cpp:
 	.text       start:0x80081300 end:0x80081FE0
 	.ctors      start:0x8047657C end:0x80476580
 	.rodata     start:0x80478A60 end:0x80478AC0
+	.bss        start:0x804D7340 end:0x804D7368
 	.sdata      start:0x805570C0 end:0x805570C8
 	.sbss       start:0x80557B90 end:0x80557BD0
 	.sdata2     start:0x80558A40 end:0x80558A48
@@ -1283,6 +1289,7 @@ JSystem/JKernel/JKRFileLoader.cpp:
 	.text       start:0x80083CAC end:0x800840C8
 	.ctors      start:0x80476580 end:0x80476584
 	.data       start:0x804B5C80 end:0x804B5CC0
+	.bss        start:0x804D7368 end:0x804D7378
 	.sdata      start:0x805570C8 end:0x805570D0
 	.sbss       start:0x80557BE8 end:0x80557BF0
 	.sdata2     start:0x80558A78 end:0x80558A80
@@ -1311,6 +1318,7 @@ JSystem/JKernel/JKRThread.cpp:
 	.text       start:0x80086000 end:0x8008659C
 	.ctors      start:0x80476584 end:0x80476588
 	.data       start:0x804B5DD0 end:0x804B5DE0
+	.bss        start:0x804D7378 end:0x804D7390
 	.sbss       start:0x80557C18 end:0x80557C20
 
 JSystem/JKernel/JKRUnitHeap.cpp:
