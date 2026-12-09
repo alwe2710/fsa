@@ -435,6 +435,7 @@ game/tu_801D2C60.cpp
 game/tu_801DCC98.cpp
 game/tu_801DD1AC.cpp
 game/tu_801E5FC8.cpp
+game/tu_801E667C.cpp
 game/tu_80212AC0.cpp
 game/tu_80214244.cpp
 game/tu_802153A8.cpp
