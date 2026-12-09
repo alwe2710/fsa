@@ -148,6 +148,7 @@ JSystem/JUtility/JUTConsole.cpp
 JSystem/JUtility/JUTDbPrint.cpp
 JSystem/JUtility/JUTDirectFile.cpp
 JSystem/JUtility/JUTDirectPrint.cpp
+JSystem/JUtility/JUTException.cpp
 JSystem/JUtility/JUTFader.cpp
 JSystem/JUtility/JUTFont.cpp
 JSystem/JUtility/JUTFontData_Ascfont_fix12.cpp
