@@ -40,11 +40,9 @@ VaatiEmitters_80217F80::~VaatiEmitters_80217F80() {
     mEmitters[5] = NULL;
 }
 
-// FIXME: 98.95 %, regalloc-only; behaviour clean.
-// Register allocation only.
 void VaatiEmitters_80217F80::fn_80217ED4() {
     VaatiBoss_804A4958* owner = mOwner;
-    const JGeometry::TVec3f* pos = &owner->mPos;
+    JGeometry::TVec3f* pos = owner->getPos();
     for (s32 i = 0; i < 6; i++) {
         JPABaseEmitter* emitter =
             spawnEmitter_8013CC50(owner->mLayer_0x4, pos, lbl_8046A5A0[i], 1, 1, NULL, NULL, true, 1.0f);
