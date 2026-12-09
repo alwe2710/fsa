@@ -420,6 +420,7 @@ game/act_zoom.cpp
 game/act_zoom_out_npc.cpp
 game/actor_sub_1_dc_801EAB0C.cpp
 game/bomb_drop_timer_802188B0.cpp
+game/card_mgr_803B9940.cpp
 game/demo_actor_base_8010DF44.cpp
 game/emitter_move_seq_8021F4B0.cpp
 game/escort_actor_list_80131D98.cpp
