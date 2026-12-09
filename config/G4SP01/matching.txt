@@ -82,6 +82,7 @@ JSystem/JAudio/System/JASSimpleWaveBank.cpp
 JSystem/JAudio/System/JASSoundParams.cpp
 JSystem/JAudio/System/JASTaskThread.cpp
 JSystem/JAudio/System/JASTrackPort.cpp
+JSystem/JAudio/System/JASVoiceBank.cpp
 JSystem/JAudio/System/JASWSParser.cpp
 JSystem/JAudio/System/JASWaveArcLoader.cpp
 JSystem/JAudio/Task/dspproc.c
