@@ -349,6 +349,7 @@ game/act_four_person_pull_switch_pswb.cpp
 game/act_four_person_pull_switch_pswk.cpp
 game/act_gambling_chest.cpp
 game/act_gba_window.cpp
+game/act_geldman_80183544.cpp
 game/act_global_switch.cpp
 game/act_gravestone.cpp
 game/act_heart_container.cpp
@@ -388,6 +389,7 @@ game/act_shadow_link_jump.cpp
 game/act_shutter.cpp
 game/act_side_view_gate_display_npc.cpp
 game/act_sign.cpp
+game/act_snowball.cpp
 game/act_special_bg_draw_object.cpp
 game/act_spike_floor_check.cpp
 game/act_spotlight.cpp
