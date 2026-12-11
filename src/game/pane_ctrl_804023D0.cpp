@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
+#include "dolphin/os.h"
 #include "game/tu_80379F84.h"
 #include "game/StageFlag.h"
 #include "JSystem/J2D/J2DPane.h"
@@ -75,6 +76,9 @@ GameState_804B0FE0::GameState_804B0FE0() {
     mClientThreadArchive_0x58 = NULL;
     field_0x5c = NULL;
     field_0x60 = NULL;
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    field_0x64_pal = 0;
+#endif
     field_0x1b0 = 0;
     field_0x214 = 0;
     field_0x215 = 0;
@@ -115,6 +119,9 @@ GameState_804B0FE0::GameState_804B0FE0() {
     field_0x12c = 0;
     field_0x237 = 0;
     field_0x238 = 0xFF;
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    field_0x238_pal = 0xFF;
+#endif
     field_0x23a[0] = 0;
     field_0x23a[1] = 0;
     field_0x23c = 0;
@@ -140,7 +147,11 @@ GameState_804B0FE0::GameState_804B0FE0() {
     field_0x23e[0] = 0;
     field_0x23e[1] = 0;
     field_0x240 = 0;
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    field_0x244 = OSGetEuRgb60Mode();
+#else
     field_0x244 = 0;
+#endif
     mSoundMode_0x245 = 0;
     field_0x246 = 1;
     field_0x247 = 0;

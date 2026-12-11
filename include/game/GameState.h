@@ -123,6 +123,11 @@ public:
     /* 0x058 */ JKRArchive* mClientThreadArchive_0x58;
     /* 0x05C */ cls_804AA8C8* field_0x5c; // GameRoot's destructor deletes it (vtable slot 0x8)
     /* 0x060 */ cls_804AA8B8* field_0x60; // the same
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    // PAL-only word before field_0x64: every offset from here on is +4 in the EU binary
+    // (the constructor zeroes it before field_0x1b0). Names keep the USA offsets.
+    /* 0x064 */ s32 field_0x64_pal;
+#endif
     /* 0x064 */ s32 field_0x64; // -1 after fn_80403680; 15 units
     // Per-player word tables, preset by fn_80403680. fn_80403414 /
     // fn_804033D4 / fn_8040336C read 0x68 / 0x78 / 0x88 when
@@ -192,6 +197,10 @@ public:
     /* 0x236 */ u8 field_0x236; // bit per player; fn_80402FBC
     /* 0x237 */ u8 field_0x237; // 24 units
     /* 0x238 */ u8 field_0x238; // 0xFF after fn_8040384C; fn_803FFAA8
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    // PAL-only byte (0xFF after the constructor); offsets after it are +5 in the EU binary.
+    /* 0x239 */ u8 field_0x238_pal;
+#endif
     /* 0x239 */ u8 field_0x239; // bit per player; Blizzard_804AC388::update ORs it
     /* 0x23A */ u8 field_0x23a[0x23C - 0x23A];
     // SHARED-EDIT (adv_entry_screen_803E1668 fn_803ED604): input slot 1 + this is polled by
