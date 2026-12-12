@@ -1591,7 +1591,7 @@ config.libs = [
         Object(NonMatching, "game/map_yagura_window_80443B0C.cpp"),
         Object(NonMatching, "game/mg_horse_race_screen_804455E0.cpp"),
         Object(NonMatching, "game/mg_oni_screen_804465B8.cpp"),
-        Object(NonMatching, "game/mg_kokko_screen_80447618.cpp"),
+        Object(Matching, "game/mg_kokko_screen_80447618.cpp"),
         Object(Matching, "game/mg_shooting_screen_80447FAC.cpp"),
         Object(NonMatching, "game/tu_80448940.cpp"),
         Object(NonMatching, "game/mg_fishing_screen_8044998C.cpp"),
