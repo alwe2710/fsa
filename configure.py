@@ -1429,7 +1429,7 @@ config.libs = [
         Object(NonMatching, "game/act_giant_generator_effect_802ED538.cpp"),
         Object(Matching, "game/act_chain_switch.cpp"),
         Object(Matching, "game/act_gba_window.cpp"),
-        Object(NonMatching, "game/act_ending_map_skipper.cpp"),
+        Object(Matching, "game/act_ending_map_skipper.cpp"),
         Object(Matching, "game/act_light_environment_control_802EF76C.cpp"),
         Object(NonMatching, "game/act_player_sword_level_check_npc.cpp"),
         Object(NonMatching, "game/act_trick_floor_2.cpp"),
