@@ -1281,7 +1281,7 @@ config.libs = [
         Object(NonMatching, "game/tu_8020CCA8.cpp"),
         Object(NonMatching, "game/collision_box_list_8020D58C.cpp"),
         Object(NonMatching, "game/act_floormaster.cpp"),
-        Object(NonMatching, "game/act_thief_8020F798.cpp"),
+        Object(Matching, "game/act_thief_8020F798.cpp"),
         Object(Matching, "game/act_unknown_ibbm_8020FE50.cpp"),
         Object(NonMatching, "game/tu_80210630.cpp"),
         Object(NonMatching, "game/act_quicksand.cpp"),

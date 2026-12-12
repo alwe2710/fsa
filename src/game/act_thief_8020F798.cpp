@@ -86,11 +86,9 @@ void Thief_804A5A30::fn_8020F80C(s32 frame) {
 }
 
 // The sprite is drawn at its own position and then put back.
-// FIXME: 99.31 %. Only the registers differ: the target keeps the table base in
-// r5 and the entry offset (mulli) in r4, this code the other way round.
 void Thief_804A5A30::draw() {
-    const Thief_804A5A30::TypeParams& type = lbl_8046A238[mType];
     JGeometry::TVec3f pos = mPos;
-    fn_8020F80C(type.mSpriteFrame + mAnim.mCel);
+    s32 baseFrame = lbl_8046A238[mType].mSpriteFrame;
+    fn_8020F80C(baseFrame + mAnim.mCel);
     mPos.set(pos.x, pos.y, pos.z);
 }
