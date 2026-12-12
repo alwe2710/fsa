@@ -5,6 +5,7 @@
 
 void ViewMode_804A9A18::init() {
     getGameView_802D6A9C()->fn_802D77E4(mLayer_0x4, (u16)mSpawnParam_0x90);
+    // Masked, then shifted (as in act_lift): a bare >> 27 swaps the two epilogue loads.
     field_0x230 = (mSpawnParam_0x90 & 0xF8000000) >> 27;
 }
 
