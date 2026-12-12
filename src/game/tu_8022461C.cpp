@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 
 #include "game/GameGlobals.h"
+#include "game/ViewLayer.h"
 #include "game/Map.h"
 #include "game/GameState.h"
 
@@ -16,13 +17,23 @@ static const u16 lbl_8046AAC8[10] = {
     0x03E, 0x000,
 };
 
-// Four lists, each ended by 0: 5 collision codes, then 13, 13 and 5 raw tile codes (by stage).
-static const u16 lbl_8046AADC[40] = {
+// Five collision codes and the 0 that ends them.
+static const u16 lbl_8046AADC[6] = {
     0x039, 0x058, 0x059, 0x05A, 0x05B, 0x000,
+};
+
+// Raw tile codes by stage, each list ended by 0: 13, 13 and 5.
+static const u16 lbl_8046AAE8[14] = {
     0x270, 0x271, 0x272, 0x274, 0x275, 0x27B, 0x27D,
     0x27F, 0x2A0, 0x2A1, 0x2A2, 0x2A5, 0x2A7, 0x000,
+};
+
+static const u16 lbl_8046AB04[14] = {
     0x270, 0x271, 0x272, 0x27D, 0x27F, 0x2A0, 0x2A1,
     0x2A2, 0x2A5, 0x2A7, 0x056, 0x057, 0x361, 0x000,
+};
+
+static const u16 lbl_8046AB20[6] = {
     0x262, 0x265, 0x267, 0x26A, 0x26D, 0x000,
 };
 
@@ -70,9 +81,22 @@ static inline bool inList(u16 code, const u16* list, s32 n) {
     return false;
 }
 
-// The raw tile code at pos in the layer's box (0xF outside), as fn_80226850 computes it.
+// inList for the two-entry lists: their callers keep the answer in a flag and leave the loop.
+static inline bool inListFlag(u16 code, const u16* list, s32 n) {
+    bool result = false;
+    for (s32 i = 0; i < n; i++) {
+        if (code == list[i]) {
+            result = true;
+            break;
+        }
+    }
+    return result;
+}
+
+// The raw tile code at pos in the layer's box (0xF outside), as getRawTile_80226850 computes it.
+// layer is an int here: the original copies it before handing it on as the tile map's s32.
 template <class V>
-static inline u16 rawTileAt(const V* pos, s32 layer) {
+static inline u16 rawTileAt(const V* pos, int layer) {
     GameView_804A9950* view = getGameView_802D6A9C();
     const JGeometry::TBox2f* src = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
     JGeometry::TBox2f box;
@@ -84,31 +108,33 @@ static inline u16 rawTileAt(const V* pos, s32 layer) {
     s32 y = (s32)(pos->y - box.i.y);
     clampCell(x);
     clampCell(y);
-    return gGameRoot2_8053AB10->field_0x20->fn_802F9908(layer, ((y & 0x100) << 1) | (x & 0x100) | (y & 0xF0) | ((x >> 4) & 0xF)) & 0x3FF;
+    return gGameRoot2_8053AB10->field_0x20->getTile_802F9908(layer, ((y & 0x100) << 1) | (x & 0x100) | (y & 0xF0) | ((x >> 4) & 0xF)) & 0x3FF;
 }
 
 // field_0x60[row][col] == value for the current screen.
 static inline bool screenValueIs(s32 value) {
-    return getGameView_802D6A9C()->field_0x60[getGameView_802D6A9C()->field_0x18][getGameView_802D6A9C()->field_0x14] == value;
+    // The original reads the column, fetches the view for the row, then the view for the table.
+    s32 col = getGameView_802D6A9C()->mScreenX_0x14;
+    GameView_804A9950* view = getGameView_802D6A9C();
+    return getGameView_802D6A9C()->field_0x60[view->mScreenY_0x18][col] == value;
 }
 
-// The tile's collision code: the raw tile code (as fn_80226850) through lbl_8046CB88, adjusted
+// The tile's collision code: the raw tile code (as getRawTile_80226850) through lbl_8046CB88, adjusted
 // when the layer's GameView byte 0x131DF + layer is set (0 -> 2, 0x61 -> 0) and on stage (7, 2) /
 // (7, 3) (0xE -> 0x51).
 template <class V>
-static inline u16 collisionCodeAt(const V* pos, s32 layer) {
-    u16 raw = rawTileAt(pos, layer);
-    u16 code = lbl_8046CB88[raw];
-    if (getGameView_802D6A9C()->field_0x131df[layer] != 0) {
+static inline int collisionCodeAt(const V* pos, int layer) {
+    u16 code = lbl_8046CB88[rawTileAt(pos, layer)];
+    if (viewLayerFlag(layer) != 0) {
         if (code == 0) {
             return 2;
-        }
-        if (code == 0x61) {
+        } else if (code == 0x61) {
             return 0;
         }
+        return code;
     } else if (code == 0xE && gGameRoot_8053AAF8->field_0x7f != 0) {
-        if ((getGameView_802D6A9C()->field_0x4 == 7 && getGameView_802D6A9C()->field_0x8 == 2) ||
-            (getGameView_802D6A9C()->field_0x4 == 7 && getGameView_802D6A9C()->field_0x8 == 3 &&
+        if ((getGameView_802D6A9C()->mStage_0x4 == 7 && getGameView_802D6A9C()->mLevel_0x8 == 2) ||
+            (getGameView_802D6A9C()->mStage_0x4 == 7 && getGameView_802D6A9C()->mLevel_0x8 == 3 &&
              screenValueIs(0x10) &&
              pos->y > 2470.0f)) {
             return 0x51;
@@ -117,23 +143,23 @@ static inline u16 collisionCodeAt(const V* pos, s32 layer) {
     return code;
 }
 
-// The corner of cell `index` (the inverse of fn_80226AE0); z is cleared.
-// FIXME(shotgun): 77.27 %, missing/extra; behaviour near.
-void fn_80226CA8(s32 index, s32 layer, JGeometry::TVec3f* out) {
+// The corner of cell `index` (the inverse of getCellIndexVec3_80226AE0); z is cleared.
+// FIXME(shotgun): 84.33 %, scheduling+regalloc; behaviour clean.
+void cellToPos_80226CA8(s32 index, s32 layer, JGeometry::TVec3f* out) {
+    JGeometry::TVec3f p = *out;
     GameView_804A9950* view = getGameView_802D6A9C();
     const JGeometry::TBox2f* src = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
+    s32 yOff = ((index >> 1) & 0x100) + (index & 0xF0);
+    s32 xOff = (index & 0x100) + ((index & 0xF) << 4);
     JGeometry::TBox2f box;
     box = *src;
-    s32 xOff = (index & 0x100) + ((index & 0xF) << 4);
-    s32 yOff = ((index >> 1) & 0x100) + (index & 0xF0);
-    JGeometry::TVec3f p;
-    p.set(box.i.x + (f32)xOff, box.i.y + (f32)yOff, 0.0f);
+    p.set((f32)xOff + box.i.x, (f32)yOff + box.i.y, 0.0f);
     *out = p;
 }
 
 // The packed cell index of pos (no lookup; clamped like the queries, no outside test).
 // The y term is written first to match the original's instruction order.
-s32 fn_80226BC4(const JGeometry::TVec2f* pos, s32 layer) {
+s32 getCellIndex_80226BC4(const JGeometry::TVec2f* pos, s32 layer) {
     GameView_804A9950* view = getGameView_802D6A9C();
     const JGeometry::TBox2f* src = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
     JGeometry::TBox2f box;
@@ -145,29 +171,49 @@ s32 fn_80226BC4(const JGeometry::TVec2f* pos, s32 layer) {
     return ((y & 0x100) << 1) | (x & 0x100) | (y & 0xF0) | ((x >> 4) & 0xF);
 }
 
-// The packed cell index of pos (as fn_80226BC4, on a Vec3).
-// FIXME(shotgun): 95.26 %, scheduling+regalloc; behaviour clean.
-// (forwards to fn_80226BC4)
-s32 fn_80226AE0(const JGeometry::TVec3f* pos, s32 layer) {
-    return fn_80226BC4((const JGeometry::TVec2f*)pos, layer);
+// The packed cell index of pos (as getCellIndex_80226BC4, on a Vec3).
+s32 getCellIndexVec3_80226AE0(const JGeometry::TVec3f* pos, s32 layer) {
+    GameView_804A9950* view = getGameView_802D6A9C();
+    const JGeometry::TBox2f* src = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
+    JGeometry::TBox2f box;
+    box = *src;
+    s32 x = (s32)(pos->x - box.i.x);
+    s32 y = (s32)(pos->y - box.i.y);
+    clampCell(x);
+    clampCell(y);
+    return ((y & 0x100) << 1) | (x & 0x100) | (y & 0xF0) | ((x >> 4) & 0xF);
 }
 
-// The same as fn_80226850 (only the register allocation differs in the original).
-// FIXME(shotgun): 96.10 %, scheduling+regalloc; behaviour clean.
-u16 fn_80226998(const JGeometry::TVec3f* pos, s32 layer) {
-    return rawTileAt(pos, layer);
+// The same as getRawTile_80226850 (only the register allocation differs in the original).
+// FIXME(shotgun): 99.15 %, regalloc-only; behaviour clean.
+u16 getTileAt_80226998(const JGeometry::TVec2f& pos, s32 layer) {
+    return rawTileAt(&pos, layer);
 }
 
 // The raw tile code at pos, 0xF outside the layer's box.
-// FIXME(shotgun): 96.95 %, scheduling+regalloc; behaviour clean.
-u16 fn_80226850(const JGeometry::TVec3f* pos, s32 layer) {
+u16 getRawTile_80226850(const JGeometry::TVec3f* pos, s32 layer) {
     return rawTileAt(pos, layer);
 }
 
-// The same result as fn_8022461C (compiled branch-free in the original).
-// FIXME(shotgun): 83.99 %, missing/extra; behaviour drift.
-u16 fn_802265FC(const JGeometry::TVec3f* pos, s32 layer) {
-    return fn_8022461C(pos, layer);
+// The same result as getTileCollisionCode_8022461C (compiled branch-free in the original).
+// FIXME: 96.07 %, scheduling+regalloc; behaviour clean.
+u16 getTileCollisionCodeAlt_802265FC(const JGeometry::TVec3f* pos, s32 layer) {
+    u16 raw = rawTileAt(pos, layer);
+    u16 code = lbl_8046CB88[raw];
+    if (viewLayerFlag(layer) != 0) {
+        if (code == 0) {
+            return 2;
+        }
+        return code == 0x61 ? 0 : code;
+    } else if (code == 0xE && gGameRoot_8053AAF8->field_0x7f != 0) {
+        if ((getGameView_802D6A9C()->mStage_0x4 == 7 && getGameView_802D6A9C()->mLevel_0x8 == 2) ||
+            (getGameView_802D6A9C()->mStage_0x4 == 7 && getGameView_802D6A9C()->mLevel_0x8 == 3 &&
+             screenValueIs(0x10) &&
+             pos->y > 2470.0f)) {
+            return 0x51;
+        }
+    }
+    return code;
 }
 
 bool fn_802265DC(const JGeometry::TVec3f* pos, s32 layer, bool flag) {
@@ -176,9 +222,9 @@ bool fn_802265DC(const JGeometry::TVec3f* pos, s32 layer, bool flag) {
 
 // Whether the tile at pos blocks, from its collision code (and the position inside the cell for
 // the half-cell codes); `flag` selects further cases.
-// FIXME(shotgun): 87.94 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 99.56 %, scheduling+regalloc; behaviour clean.
 bool fn_802260DC(const JGeometry::TVec2f* pos, s32 layer, bool flag) {
-    s32 code = collisionCodeAt(pos, layer);
+    s32 code = (u16)collisionCodeAt(pos, layer);
     if (code == 0 || code == 2 || code == 0x50) {
         return false;
     }
@@ -195,58 +241,57 @@ bool fn_802260DC(const JGeometry::TVec2f* pos, s32 layer, bool flag) {
         return false;
     }
     if (code == 0x25) {
-        return getGameView_802D6A9C()->field_0x171 == 0;
+        return (u8)!getGameView_802D6A9C()->field_0x171;
     }
     if (code == 0x26) {
-        return getGameView_802D6A9C()->field_0x171 == 1;
+        return (u8)(getGameView_802D6A9C()->field_0x171 == 1);
     }
     // Half and quarter cells: which 8-unit part of the 16-unit cell is solid.
-    if (code == 4) {
-        return ((s32)pos->y & 0xF) < 8;
+    if (code == 4 && ((s32)pos->y & 0xF) >= 8) {
+        return false;
     }
-    if (code == 5) {
-        return ((s32)pos->y & 0xF) >= 8;
+    if (code == 5 && ((s32)pos->y & 0xF) < 8) {
+        return false;
     }
-    if (code == 6) {
-        return ((s32)pos->x & 0xF) < 8;
+    if (code == 6 && ((s32)pos->x & 0xF) >= 8) {
+        return false;
     }
-    if (code == 7) {
-        return ((s32)pos->x & 0xF) >= 8;
+    if (code == 7 && ((s32)pos->x & 0xF) < 8) {
+        return false;
     }
-    if (code == 0x18) {
-        return ((s32)pos->x & 0xF) < 8 && ((s32)pos->y & 0xF) < 8;
+    if (code == 0x18 && (((s32)pos->x & 0xF) >= 8 || ((s32)pos->y & 0xF) >= 8)) {
+        return false;
     }
-    if (code == 0x19) {
-        return ((s32)pos->x & 0xF) >= 8 && ((s32)pos->y & 0xF) < 8;
+    if (code == 0x19 && (((s32)pos->x & 0xF) < 8 || ((s32)pos->y & 0xF) >= 8)) {
+        return false;
     }
-    if (code == 0x1A) {
-        return ((s32)pos->x & 0xF) < 8 && ((s32)pos->y & 0xF) >= 8;
+    if (code == 0x1A && (((s32)pos->x & 0xF) >= 8 || ((s32)pos->y & 0xF) < 8)) {
+        return false;
     }
-    if (code == 0x1B) {
-        return ((s32)pos->x & 0xF) >= 8 && ((s32)pos->y & 0xF) >= 8;
+    if (code == 0x1B && (((s32)pos->x & 0xF) < 8 || ((s32)pos->y & 0xF) < 8)) {
+        return false;
     }
     return true;
 }
 
 // Whether the raw tile at pos is one of the codes of lbl_8046AAB0.
-// FIXME(shotgun): 97.95 %, scheduling+regalloc; behaviour clean.
 bool fn_80225EF4(const JGeometry::TVec3f* pos, s32 layer) {
     return inList(rawTileAt(pos, layer), lbl_8046AAB0, 12);
 }
 
 // Whether the collision code at pos is one of the first nine of lbl_8046AAC8.
-// FIXME(shotgun): 90.15 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.62 %, scheduling+regalloc; behaviour clean.
 bool fn_80225BE4(const JGeometry::TVec3f* pos, s32 layer) {
     return inList(collisionCodeAt(pos, layer), lbl_8046AAC8, 9);
 }
 
-// FIXME(shotgun): 90.15 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.62 %, scheduling+regalloc; behaviour clean.
 bool fn_802258D4(const JGeometry::TVec3f* pos, s32 layer) {
     return inList(collisionCodeAt(pos, layer), lbl_8046AAC8, 9);
 }
 
 // Whether the collision code at pos is one of the first five of lbl_8046AADC.
-// FIXME(shotgun): 89.03 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.47 %, scheduling+regalloc; behaviour clean.
 bool fn_80225614(const JGeometry::TVec3f* pos, s32 layer) {
     return inList(collisionCodeAt(pos, layer), lbl_8046AADC, 5);
 }
@@ -255,70 +300,73 @@ bool fn_802255F4(const JGeometry::TVec3f* pos, s32 layer) {
     return fn_802252F4(pos, layer);
 }
 
-// Tests the raw tile at pos against the code lists of the current stage (lbl_8046AADC holds the
-// lists: entries 6.., 20.. and 34..).
-// FIXME(shotgun): 89.55 %, missing/extra; behaviour drift.
-bool fn_802252F4(const JGeometry::TVec3f* pos, s32 layer) {
+// Not auto-inlined: fn_802255F4 calls fn_802252F4 out of line in the original (docs/INLINING.md, pragma rule 1).
+#pragma auto_inline off
+// Tests the raw tile at pos against the code lists of the current stage.
+bool fn_802252F4(const JGeometry::TVec3f* pos, int layer) {
     u16 raw = rawTileAt(pos, layer);
     if (gGameRoot_8053AAF8->field_0x7f != 0) {
-        if (getGameView_802D6A9C()->field_0x4 == 7 && getGameView_802D6A9C()->field_0x8 == 0) {
-            return inList(raw, lbl_8046AADC + 6, 13);
+        if (getGameView_802D6A9C()->mStage_0x4 == 7 && getGameView_802D6A9C()->mLevel_0x8 == 0) {
+            return inList(raw, lbl_8046AAE8, 13);
         }
-        if (getGameView_802D6A9C()->field_0x4 == 7 && getGameView_802D6A9C()->field_0x8 == 2) {
-            if (getGameView_802D6A9C()->field_0x131df[layer] != 0) {
-                return inList(raw, lbl_8046AADC + 34, 5);
+        if (getGameView_802D6A9C()->mStage_0x4 == 7 && getGameView_802D6A9C()->mLevel_0x8 == 2) {
+            if (viewLayerFlag(layer) != 0) {
+                // Both loops are written out: a miss in either shares the `return false` below.
+                for (s32 i = 0; i < 5; i++) {
+                    if (raw == lbl_8046AB20[i]) {
+                        return true;
+                    }
+                }
+            } else {
+                for (s32 i = 0; i < 13; i++) {
+                    if (raw == lbl_8046AB04[i]) {
+                        return true;
+                    }
+                }
             }
-            return inList(raw, lbl_8046AADC + 20, 13);
+            return false;
         }
         return false;
     }
     if (lbl_80529DEC.field_0x12c + (lbl_80529DEC.field_0x128 << 2) == 4 ||
         lbl_80529DEC.field_0x12c + (lbl_80529DEC.field_0x128 << 2) == 9) {
-        return inList(raw, lbl_8046AADC + 6, 13);
+        return inList(raw, lbl_8046AAE8, 13);
+    }
+    return false;
+}
+#pragma auto_inline reset
+
+// Whether the raw tile at pos is one of the two codes of lbl_8053FF48.
+bool fn_8022517C(const JGeometry::TVec3f* pos, s32 layer) {
+    return inListFlag(rawTileAt(pos, layer), lbl_8053FF48, 2);
+}
+
+bool fn_80225000(const JGeometry::TVec3f* pos, s32 layer) {
+    u16 code = rawTileAt(pos, layer);
+    for (s32 i = 0; i < 2; i++) {
+        if (code == lbl_8053FF48[i]) {
+            return true;
+        }
     }
     return false;
 }
 
-// Whether the raw tile at pos is one of the two codes of lbl_8053FF48.
-// FIXME(shotgun): 95.10 %, scheduling+regalloc + reloc-name; behaviour clean.
-bool fn_8022517C(const JGeometry::TVec3f* pos, s32 layer) {
-    u16 code = rawTileAt(pos, layer);
-    bool result = false;
-    for (s32 i = 0; i < 2; i++) {
-        if (code == lbl_8053FF48[i]) {
-            result = true;
-            break;
-        }
-    }
-    return result;
-}
-
-// FIXME(shotgun): 93.78 %, missing/extra + reloc-name; behaviour clean.
-bool fn_80225000(const JGeometry::TVec3f* pos, s32 layer) {
-    return inList(rawTileAt(pos, layer), lbl_8053FF48, 2);
-}
-
 // Whether the raw tile at pos is one of the two codes of lbl_8053FF4C.
-// FIXME(shotgun): 95.10 %, scheduling+regalloc + reloc-name; behaviour clean.
 bool fn_80224E88(const JGeometry::TVec3f* pos, s32 layer) {
+    return inListFlag(rawTileAt(pos, layer), lbl_8053FF4C, 2);
+}
+
+bool fn_80224D0C(const JGeometry::TVec3f* pos, s32 layer) {
     u16 code = rawTileAt(pos, layer);
-    bool result = false;
     for (s32 i = 0; i < 2; i++) {
         if (code == lbl_8053FF4C[i]) {
-            result = true;
-            break;
+            return true;
         }
     }
-    return result;
-}
-
-// FIXME(shotgun): 93.78 %, missing/extra + reloc-name; behaviour clean.
-bool fn_80224D0C(const JGeometry::TVec3f* pos, s32 layer) {
-    return inList(rawTileAt(pos, layer), lbl_8053FF4C, 2);
+    return false;
 }
 
 // On the upper layers, whether the tile is 0x1B0 / 0x1BB while GameView byte 0x131F1 is set.
-// FIXME(shotgun): 97.42 %, scheduling+regalloc; behaviour clean.
 bool fn_80224B88(const JGeometry::TVec3f* pos, s32 layer) {
     u16 code = rawTileAt(pos, layer);
     if (layer < 8 && getGameView_802D6A9C()->field_0x131f1 != 0 && (code == 0x1B0 || code == 0x1BB)) {
@@ -327,7 +375,6 @@ bool fn_80224B88(const JGeometry::TVec3f* pos, s32 layer) {
     return false;
 }
 
-// FIXME(shotgun): 97.42 %, scheduling+regalloc; behaviour clean.
 bool fn_80224A04(const JGeometry::TVec3f* pos, s32 layer) {
     u16 code = rawTileAt(pos, layer);
     if (layer < 8 && getGameView_802D6A9C()->field_0x131f1 != 0 && (code == 0x1B0 || code == 0x1BB)) {
@@ -338,15 +385,14 @@ bool fn_80224A04(const JGeometry::TVec3f* pos, s32 layer) {
 
 // Whether the raw tile at pos is one of the 0x5E codes of lbl_8046AB2C (tile table in this
 // unit's data, not in the source).
-// FIXME(shotgun): 97.55 %, scheduling+regalloc; behaviour clean.
 bool fn_8022486C(const JGeometry::TVec3f* pos, s32 layer) {
     return inList(rawTileAt(pos, layer), lbl_8046AB2C, 0x5E);
 }
 
-// The tile's collision code: the raw tile code (as fn_80226850) through lbl_8046CB88, adjusted
+// The tile's collision code: the raw tile code (as getRawTile_80226850) through lbl_8046CB88, adjusted
 // when the layer's GameView byte 0x131DF + layer is set (0 -> 2, 0x61 -> 0) and on stage (7, 2) /
 // (7, 3) (0xE -> 0x51).
-// FIXME(shotgun): 87.59 %, missing/extra; behaviour near.
-u16 fn_8022461C(const JGeometry::TVec3f* pos, s32 layer) {
+// FIXME(shotgun): 97.30 %, missing/extra; behaviour near.
+u16 getTileCollisionCode_8022461C(const JGeometry::TVec3f* pos, s32 layer) {
     return collisionCodeAt(pos, layer);
 }

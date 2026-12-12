@@ -6,55 +6,95 @@
 #include "game/Player.h"
 #include "game/PlayerBit.h"
 #include "game/act/act_phantom_ganon_2.h"
+#include "game/act/act_phantom_ganon_8017C01C.h"
 #include "game/SpriteParams.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 
-// Tables of the FGN2 actor (.data 0x804A1960, not written as source here): the start
-// position and "FGAN" sprite names per player, emitter ids and sprite offsets.
-extern const f32 lbl_804A1960[][3];
-extern const s32 lbl_804A1990[];
-extern const s32 lbl_804A19A8[];
-extern const s32 lbl_804A19BC[];
-extern const s32 lbl_804A19DC[];
-extern const char* const lbl_804A1A10[];
-extern const f32 lbl_804A1A28[][2];
-extern const char* const lbl_804A1A50[];
-extern const char* const lbl_804A1A64[];
-extern const char* const lbl_804A1A84[];
-extern const u16 lbl_804A19F0[];
-extern const u16 lbl_804A1A00[];
-extern const u16 lbl_80539FC0[];
-u32 lbl_804C17A8[4];
-extern s32 lbl_80539FB8;
+// Tables of the FGN2 actor (.data 0x804A1960):
+static f32 lbl_804A1960[4][3] = {
+    { 0.0f, 255.0f, 0.0f },
+    { 255.0f, 0.0f, 0.0f },
+    { 0.0f, 128.0f, 255.0f },
+    { 200.0f, 0.0f, 200.0f },
+};
+static s32 lbl_804A1990[6] = { 4, 4, 4, 4, 2, 4 };
+static s32 lbl_804A19A8[5] = { 2, 2, 2, 2, 5 };
+static s32 lbl_804A19BC[8] = { 4, 4, 4, 4, 4, 4, 4, 4 };
+static s32 lbl_804A19DC[5] = { 4, 4, 4, 8, 4 };
+static u16 lbl_804A19F0[4][2] = {
+    { 0x0374, 0x0375 },
+    { 0x0378, 0x0379 },
+    { 0x0372, 0x0373 },
+    { 0x0376, 0x0377 },
+};
+static u16 lbl_804A1A00[8] = { 0x0368, 0x0369, 0x036C, 0x036D, 0x0366, 0x0367, 0x036A, 0x036B };
+static const char* lbl_804A1A10[6] = {
+    "dawn_00.bti",
+    "dawn_04.bti",
+    "dawn_08.bti",
+    "dawn_12.bti",
+    "dawn_16.bti",
+    "dawn_18.bti",
+};
+static f32 lbl_804A1A28[5][2] = {
+    { 0.0f, 0.0f },
+    { 0.0f, 0.0f },
+    { -21.0f, 0.0f },
+    { 21.0f, 0.0f },
+    { 21.0f, 0.0f },
+};
+static const char* lbl_804A1A50[5] = {
+    "kenhuri_05.bti",
+    "kenhuri_07.bti",
+    "kenhuri_09_l.bti",
+    "kenhuri_11_r.bti",
+    "kenhuri_13_r.bti",
+};
+static const char* lbl_804A1A64[8] = {
+    "wait_00_u.bti",
+    "wait_04_u.bti",
+    "wait_08_u.bti",
+    "wait_12_u.bti",
+    "wait_16_u.bti",
+    "wait_20_u.bti",
+    "wait_24_u.bti",
+    "wait_28_u.bti",
+};
+static const char* lbl_804A1A84[5] = {
+    "yarare_02.bti",
+    "yarare_06.bti",
+    "yarare_10.bti",
+    "yarare_14.bti",
+    "yarare_22.bti",
+};
+s32 lbl_804C17A8[4];
+s32 lbl_80539FB8 = 100;
+u8 lbl_80539FBC = 1;
+u16 lbl_80539FC0[4] = { 0x037D, 0x037F, 0x037C, 0x037E };
 s32 lbl_8053AB7C;
 s32 lbl_8053AB80;
-extern u8 lbl_80539FBC;
 u8 lbl_8053AB84;
 
-void fn_801546F4(JGeometry::TBox2f* dst, const JGeometry::TBox2f* src);
 void fn_80154718(const JGeometry::TVec3f* pos);
-void fn_801546BC(JGeometry::TVec3f* v);
+void zeroVec_801546BC(JGeometry::TVec3f* v);
 void fn_801545F0(JGeometry::TVec3f* a, const JGeometry::TVec3f* b);
-void fn_80154558(JGeometry::TVec2f* a, const JGeometry::TVec2f* b);
-void fn_80154590(JGeometry::TBox2f* box, f32 x0, f32 y0, f32 x1, f32 y1);
-void fn_801546D0(JGeometry::TVec3f* dst, const JGeometry::TVec3f* src);
-s32 fn_8015465C(f32 y, f32 x);
-f32 fn_801544FC(s16 angle);
-f32 fn_801544E4(s16 angle);
-f32 fn_80154378(f32 x);
-f32 fn_8015436C(f32 x);
-ActorBase_804A5770* fn_8015445C(s32 serial);
-s32 fn_80154310(u32 id, s32 layer, const JGeometry::TVec3f* pos, u32 arg, s32 a, s32 b);
+void addVec2_80154558(JGeometry::TVec2f* a, const JGeometry::TVec2f* b);
+void setBox_80154590(JGeometry::TBox2f* box, f32 x0, f32 y0, f32 x1, f32 y1);
+s32 atan2Short_8015465C(f32 y, f32 x);
+f32 sinShort_801544FC(s16 angle);
+f32 cosShort_801544E4(s16 angle);
+f32 sqrtf_80154378(f32 x);
+f32 fabsf_8015436C(f32 x);
+ActorBase_804A5770* findActorBySerial_8015445C(s32 serial);
+s32 spawnActor_80154310(u32 id, s32 layer, const JGeometry::TVec3f* pos, u32 arg, s32 a, s32 b);
 u8 fn_8017ECC0();
 u8 fn_8017EC70(const JGeometry::TVec3f* pos, f32 value);
 void fn_8017ED08();
-void fn_8017EC5C(JGeometry::TBox2f* box, f32 x0, f32 y0, f32 x1, f32 y1);
-void fn_8017EC38(JGeometry::TBox2f* dst, const JGeometry::TBox2f* src);
 bool fn_8017EB94(const JGeometry::TBox2f* box);
 u8 fn_8017EB44(const JGeometry::TVec3f* pos);
 bool fn_8017EB1C(f32 value);
 void fn_8017EACC(JPABaseEmitter* emitter, u8 r, u8 g, u8 b);
-void fn_8017EAB4(JPABaseEmitter* emitter);
+void invalidateEmitter_8017EAB4(JPABaseEmitter* emitter);
 
 // .sbss 0x8053AB78 (a mode word; update and init also use it).
 s32 lbl_8053AB78;
@@ -73,7 +113,7 @@ void fn_8018A6A0(JGeometry::TVec2f* v, f32 x, f32 y) {
 }
 
 // Out-of-line copy of TVec3<f32>::set(const TVec3&).
-void fn_8018A684(JGeometry::TVec3f* dst, const JGeometry::TVec3f* src) {
+void copyVec3_8018A684(JGeometry::TVec3f* dst, const JGeometry::TVec3f* src) {
     dst->set(*src);
 }
 
@@ -85,14 +125,8 @@ void fn_8018A63C() {
     getActorManager_801F856C()->fn_801F6884();
 }
 
-// Whether bit `player` of the game root's mPlayerMask is set (game/PlayerBit.h,
-// on gGameRoot_8053AAF8 itself).
-bool fn_8018A614(s32 player) {
-    return isPlayerBitSet(gGameRoot_8053AAF8, player);
-}
-
 // The effect system's particle emitter manager, fetched through a getter.
-JPAEmitterManager* fn_8018A5F0() {
+JPAEmitterManager* getEmitterManager_8018A5F0() {
     return getEffectSystem_8013C824()->mEmitterManager;
 }
 
@@ -112,8 +146,9 @@ void fn_8018A5C8(JPABaseEmitter* emitter, u8 alpha) {
 }
 
 // Out-of-line copy of TVec3<f32>::set(x, y, z).
-void fn_8018A5B8(JGeometry::TVec3f* v, f32 x, f32 y, f32 z) {
+JGeometry::TVec3f* fn_8018A5B8(JGeometry::TVec3f* v, f32 x, f32 y, f32 z) {
     v->set(x, y, z);
+    return v;
 }
 
 bool ActorBase_804A5770::fn_8018A5B0() const {
@@ -125,10 +160,10 @@ void ActorBase_804A5770::fn_8018A5A8(u16 value) {
 }
 
 void ActorBase_804A5770::fn_8018A5A0(s32 value) {
-    field_0x98 = value;
+    mDir_0x98 = value;
 }
 
-void ActorBase_804A5770::fn_8018A598(bool alive) {
+void ActorBase_804A5770::setAlive_8018A598(bool alive) {
     mAlive = alive;
 }
 
@@ -138,11 +173,12 @@ u16 ActorBase_804A5770::fn_8018A590() const {
     return field_0x94;
 }
 
-// FIXME(shotgun): 56.79 %, missing/extra + reloc-name; behaviour near.
-// Constants and the stmw prologue are scheduled differently; the tables are extern.
+// FIXME(shotgun): 92.12 %, missing/extra + reloc-name; behaviour near.
+// The case 10 loop indexes lbl_804A19F0 differently: the original keeps two more saved
+// registers (stmw r26). The literals differ in name only.
 void PhantomGanon2_804A1A98::init() {
-    field_0x94 = (field_0x90 >> 4) & 0xF;
-    field_0x90 &= 0xF;
+    field_0x94 = (mSpawnParam_0x90 >> 4) & 0xF;
+    mSpawnParam_0x90 &= 0xF;
     field_0x24c = 0;
     field_0x250 = 0;
     field_0x254 = 0;
@@ -160,8 +196,8 @@ void PhantomGanon2_804A1A98::init() {
     field_0x196 = 1;
     field_0x26c = 0;
     field_0x2ac = 0.0f;
-    field_0x2b0.set(0.0f, 0.0f, 0.0f);
-    field_0x3c.set(0.0f, 0.0f, 0.0f);
+    field_0x2b0.zero();
+    mVel_0x3c.zero();
     for (int i = 0; i < 4; i++) {
         mEmitters2f4[i] = NULL;
         mEmitters304[i] = NULL;
@@ -189,27 +225,56 @@ void PhantomGanon2_804A1A98::init() {
     field_0x2bc.set(mPos);
     field_0x2bc.y += 8.0f;
     field_0x2d4.set(mPos);
-    switch (field_0x90) {
+    switch (mSpawnParam_0x90) {
+    case 0:
+    default:
+        mBox.i.x = -16.0f;
+        mBox.i.y = -8.0f;
+        mBox.f.x = 16.0f;
+        mBox.f.y = 40.0f;
+        mMapBox_0x80.i.x = -8.0f;
+        mMapBox_0x80.i.y = -8.0f;
+        mMapBox_0x80.f.x = 8.0f;
+        mMapBox_0x80.f.y = 8.0f;
+        field_0x290 = 0.0f;
+        mPos.x -= 80.0f;
+        field_0x2e0.set(mPos);
+        field_0x2d4.set(mPos);
+        getGameView_802D6A9C()->fn_802D7440(false);
+        lbl_80539FB8 = 100;
+        lbl_8053AB78 = 0;
+        lbl_8053AB7C = 0;
+        lbl_8053AB80 = 0;
+        lbl_80539FBC = 0;
+        lbl_8053AB84 = 0;
+        for (int i = 0; i < 4; i++) {
+            lbl_804C17A8[i] = 0;
+        }
+        mParamAtcp_0x114 = 2;
+        field_0x288 = 40.0f;
+        field_0x2ee = 1;
+        field_0x230 = 0;
+        break;
     case 1:
         mBox.i.x = -16.0f;
         mBox.i.y = -8.0f;
         mBox.f.x = 16.0f;
         mBox.f.y = 40.0f;
-        field_0x80.i.x = -8.0f;
-        field_0x80.i.y = -8.0f;
-        field_0x80.f.x = 8.0f;
-        field_0x80.f.y = 8.0f;
+        mMapBox_0x80.i.x = -8.0f;
+        mMapBox_0x80.i.y = -8.0f;
+        mMapBox_0x80.f.x = 8.0f;
+        mMapBox_0x80.f.y = 8.0f;
         field_0x290 = 0.0f;
         field_0x2d4.x += 48.0f * (f32)field_0x94;
-        field_0x114 = 2;
+        mParamAtcp_0x114 = 2;
         field_0x288 = 40.0f;
         field_0x2ee = 1;
         field_0x230 = 5;
         break;
     case 10:
         for (int i = 0; i < 4; i++) {
-            mEmitters2f4[i] = spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A19F0[i * 2], 1, 2, NULL, NULL, true, 1.0f);
-            mEmitters304[i] = spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A19F0[i * 2 + 1], 1, 2, NULL, NULL, true, 1.0f);
+            mEmitters2f4[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A19F0[i][0], 1, 2, NULL, NULL, true, 1.0f);
+            mEmitters304[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A19F0[i][1], 1, 2, NULL, NULL, true, 1.0f);
             if (i != field_0x94) {
                 if (mEmitters2f4[i] != NULL) {
                     mEmitters2f4[i]->setStatus(4);
@@ -225,21 +290,21 @@ void PhantomGanon2_804A1A98::init() {
         }
         // fall through
     case 11:
-        field_0x2c8.set(0.0f, 0.0f, 0.0f);
+        field_0x2c8.zero();
         field_0x2ee = 2;
         mBox.i.x = -7.0f;
         mBox.i.y = -7.0f;
         mBox.f.x = 7.0f;
         mBox.f.y = 7.0f;
-        field_0x80.i.x = -2.0f;
-        field_0x80.i.y = -2.0f;
-        field_0x80.f.x = 2.0f;
-        field_0x80.f.y = 2.0f;
-        if (field_0x90 == 11) {
-            mEmitters2f4[0] = spawnEmitter_8013CC50(field_0x4, &mPos, 0x37A, 1, 2, NULL, NULL, true, 1.0f);
-            mEmitters304[0] = spawnEmitter_8013CC50(field_0x4, &mPos, 0x37B, 1, 2, NULL, NULL, true, 1.0f);
+        mMapBox_0x80.i.x = -2.0f;
+        mMapBox_0x80.i.y = -2.0f;
+        mMapBox_0x80.f.x = 2.0f;
+        mMapBox_0x80.f.y = 2.0f;
+        if (mSpawnParam_0x90 == 11) {
+            mEmitters2f4[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x37A, 1, 2, NULL, NULL, true, 1.0f);
+            mEmitters304[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x37B, 1, 2, NULL, NULL, true, 1.0f);
         }
-        field_0x118 = 4;
+        mParamAtcn_0x118 = 4;
         field_0x230 = 29;
         break;
     case 12:
@@ -249,40 +314,12 @@ void PhantomGanon2_804A1A98::init() {
         mBox.i.y = -2.0f;
         mBox.f.x = 2.0f;
         mBox.f.y = 2.0f;
-        field_0x80.i.x = -2.0f;
-        field_0x80.i.y = -2.0f;
-        field_0x80.f.x = 2.0f;
-        field_0x80.f.y = 2.0f;
-        field_0x118 = 0;
+        mMapBox_0x80.i.x = -2.0f;
+        mMapBox_0x80.i.y = -2.0f;
+        mMapBox_0x80.f.x = 2.0f;
+        mMapBox_0x80.f.y = 2.0f;
+        mParamAtcn_0x118 = 2;
         field_0x230 = 30;
-        break;
-    default:
-        mBox.i.x = -16.0f;
-        mBox.i.y = -8.0f;
-        mBox.f.x = 16.0f;
-        mBox.f.y = 40.0f;
-        field_0x80.i.x = -8.0f;
-        field_0x80.i.y = -8.0f;
-        field_0x80.f.x = 8.0f;
-        field_0x80.f.y = 8.0f;
-        field_0x290 = 0.0f;
-        mPos.x -= 80.0f;
-        field_0x2e0.set(mPos);
-        field_0x2d4.set(mPos);
-        getGameView_802D6A9C()->fn_802D7440(false);
-        lbl_80539FB8 = 100;
-        lbl_8053AB78 = 0;
-        lbl_8053AB7C = 0;
-        lbl_8053AB80 = 0;
-        lbl_80539FBC = 0;
-        lbl_8053AB84 = 0;
-        for (int i = 0; i < 4; i++) {
-            lbl_804C17A8[i] = 0;
-        }
-        field_0x114 = 2;
-        field_0x288 = 40.0f;
-        field_0x2ee = 1;
-        field_0x230 = 0;
         break;
     }
     field_0x27c = field_0x94;
@@ -296,11 +333,11 @@ PhantomGanon2_804A1A98::~PhantomGanon2_804A1A98() {
         releaseEmitter_801EE434(mEmitters304[i]);
     }
     releaseEmitter_801EE434(mEmitter314);
-    if (field_0x90 == 0) {
+    if (mSpawnParam_0x90 == 0) {
         getGameView_802D6A9C()->fn_802D7440(true);
         fn_8022ADCC();
     }
-    if (field_0x90 == 10) {
+    if (mSpawnParam_0x90 == 10) {
         serial = field_0x274;
         if (serial >= 0) {
             PhantomGanon2_804A1A98* other = (PhantomGanon2_804A1A98*)getActorManager_801F856C()->findActorBySerial_801F666C(serial);
@@ -312,21 +349,19 @@ PhantomGanon2_804A1A98::~PhantomGanon2_804A1A98() {
     }
 }
 
-// FIXME: 99.03 %, regalloc-only; behaviour clean.
-// Regalloc only: the target keeps this in r30 and the two layer reads in r29,
-// we use r29 for this and r30/r28 for the counter and the layer reads.
-u16 PhantomGanon2_804A1A98::fn_80189DEC() {
-    s32 player = fn_8022EA0C(field_0x94);
+s32 PhantomGanon2_804A1A98::fn_80189DEC() {
+    s32 player = getRepresentativePlayer_8022EA0C(field_0x94);
     if (player < 0) {
         player = 0;
     }
-    if (!(fn_8023F264(player) && getField_0x4() == getPlayerLayer_8023DE58(player) && !fn_80230188(player) &&
-          !fn_80236B50(player) && lbl_8053AB78 != 1))
+    if (!(isPlayerActive_8023F264(player) && getField_0x4() == getPlayerLayer_8023DE58(player) && !fn_80230188(player) &&
+          !isPlayerDead_80236B50(player) && lbl_8053AB78 != 1))
     {
+        s32 i;
         s32 pick = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-        for (s32 i = 0; i < 4; i++) {
-            if (pick != player && fn_8023F264(pick) && getField_0x4() == getPlayerLayer_8023DE58(pick) &&
-                pick == fn_8022EA0C(pick) && !fn_80230188(pick) && !fn_80236B50(pick) &&
+        for (i = 0; i < 4; i++) {
+            if (pick != player && isPlayerActive_8023F264(pick) && getField_0x4() == getPlayerLayer_8023DE58(pick) &&
+                pick == getRepresentativePlayer_8022EA0C(pick) && !fn_80230188(pick) && !isPlayerDead_80236B50(pick) &&
                 !fn_8022DCD8(pick))
             {
                 field_0x94 = pick;
@@ -335,32 +370,32 @@ u16 PhantomGanon2_804A1A98::fn_80189DEC() {
                 }
                 return field_0x94;
             }
-            pick = (pick + 1) & 3;
+            pick++;
+            pick &= 3;
         }
     }
     field_0x94 = player;
     return field_0x94;
 }
 
-// FIXME(shotgun): 94.13 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 98.69 %, missing/extra; behaviour near.
 void PhantomGanon2_804A1A98::update() {
     JGeometry::TVec3f pos60;
     JGeometry::TVec3f vec54;
-    JGeometry::TBox2f box44;
-    fn_801546F4(&box44, &mBox);
+    JGeometry::TBox2f box44(mBox);
     JGeometry::TVec2f vec14;
     fn_8018A6A0(&vec14, field_0x2bc.x, field_0x2bc.y);
     s32 outDir = -1;
     f32 outDist;
     s32 hitPlayer = -1;
     u16 outAngle = 0;
-    fn_8018A684(&pos60, &mPos);
+    copyVec3_8018A684(&pos60, &mPos);
     pos60.y -= 40.0f;
-    if (field_0x90 == 0) {
+    if (mSpawnParam_0x90 == 0) {
         mLife = 10000;
         fn_8017ECC0();
     }
-    if (vfunc_0x2C(8.0f, -16.0f, 50.0f)) {
+    if (updateBossDeath_0x2C(8.0f, -16.0f, 50.0f)) {
         fn_8017EC70(&mPos, 1.0f);
         fn_8017ED08();
         return;
@@ -384,8 +419,8 @@ void PhantomGanon2_804A1A98::update() {
     if (field_0x248 > 0) {
         field_0x248--;
     }
-    fn_801F3D94(0);
-    if (field_0x230 == 22 && (field_0x90 == 0 || field_0x90 == 1)) {
+    updateHitReaction_801F3D94(0);
+    if (field_0x230 == 22 && (mSpawnParam_0x90 == 0 || mSpawnParam_0x90 == 1)) {
         field_0x250++;
         if (field_0x250 > 250) {
             field_0x26c = 5;
@@ -394,26 +429,26 @@ void PhantomGanon2_804A1A98::update() {
             field_0x230 = 23;
             return;
         }
-        if (fn_801F2FAC()) {
+        if (checkPlayerAttacks_801F2FAC()) {
             if (mPos.z == 0.0f && field_0x254 != 0) {
                 field_0x26c = 0;
                 field_0x254 = 0;
                 field_0x270 -= (10000 - mLife);
                 lbl_80539FB8 = field_0x270;
                 startSound_801F0E34(0x40046, 0);
-                if (field_0x270 <= 0 && field_0x90 == 0) {
+                if (field_0x270 <= 0 && mSpawnParam_0x90 == 0) {
                     field_0x230 = 25;
                 }
             }
-            fn_801546BC(&field_0x3c);
+            zeroVec_801546BC(&mVel_0x3c);
         }
     }
-    if (field_0x90 == 0 || field_0x90 == 1) {
-        addCalc2_801F71A4(&field_0x3c.x, field_0x2b0.x, 0.3f, 1.0f);
-        addCalc2_801F71A4(&field_0x3c.y, field_0x2b0.y, 0.3f, 1.0f);
+    if (mSpawnParam_0x90 == 0 || mSpawnParam_0x90 == 1) {
+        addCalc2_801F71A4(&mVel_0x3c.x, field_0x2b0.x, 0.3f, 1.0f);
+        addCalc2_801F71A4(&mVel_0x3c.y, field_0x2b0.y, 0.3f, 1.0f);
         addCalc2_801F71A4(&mPos.z, field_0x288, 0.3f, field_0x280);
     }
-    fn_801545F0(&mPos, &field_0x3c);
+    fn_801545F0(&mPos, &mVel_0x3c);
     if (mEmitter314 != NULL) {
         setEmitterPos_8013CB44(mEmitter314, &mPos, 0, 1, true);
     }
@@ -421,10 +456,9 @@ void PhantomGanon2_804A1A98::update() {
     case 0:
         if (lbl_80539FBC == 0) {
             JGeometry::TBox2f box28;
-            fn_8017EC5C(&box28, -80.0f, -80.0f, 80.0f, 80.0f);
-            fn_8017EC38(&box44, &box28);
-            fn_80154558(&box44.i, &vec14);
-            fn_80154558(&box44.f, &vec14);
+            fn_8017EC38(&box44, fn_8017EC5C(&box28, -80.0f, -80.0f, 80.0f, 80.0f));
+            addVec2_80154558(&box44.i, &vec14);
+            addVec2_80154558(&box44.f, &vec14);
             if (!fn_8017EB94(&box44)) {
                 break;
             }
@@ -433,7 +467,7 @@ void PhantomGanon2_804A1A98::update() {
             break;
         }
         if (lbl_80539FBC == 0) {
-            fn_8018A6AC()->fn_80458F9C(60);
+            fn_8018A6AC()->stopBgm_80458F9C(60);
         }
         fn_8022ADE4();
         field_0x280 = 2.0f;
@@ -446,7 +480,7 @@ void PhantomGanon2_804A1A98::update() {
         field_0x230 = 1;
         // fall through
     case 1:
-        fn_8018A684(&pos60, &mPos);
+        copyVec3_8018A684(&pos60, &mPos);
         pos60.y -= 40.0f;
         if (lbl_80539FBC == 0) {
             fn_8017EB44(&pos60);
@@ -457,10 +491,10 @@ void PhantomGanon2_804A1A98::update() {
             }
             if (field_0x250 == 100) {
                 startSound_801F0E34(0x40074, 0);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x362, 0, 4, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x363, 0, 4, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x364, 0, 4, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x365, 0, 4, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x362, 0, 4, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x363, 0, 4, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x364, 0, 4, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x365, 0, 4, NULL, NULL, true, 1.0f);
             }
         } else {
             fn_8017EC70(&pos60, 1.0f);
@@ -470,7 +504,7 @@ void PhantomGanon2_804A1A98::update() {
         // fall through
     case 2:
         if (lbl_80539FBC == 0) {
-            fn_8018A684(&pos60, &mPos);
+            copyVec3_8018A684(&pos60, &mPos);
             pos60.y -= 40.0f;
             fn_8017EB44(&pos60);
             fn_8017EB1C(0.05f);
@@ -479,7 +513,7 @@ void PhantomGanon2_804A1A98::update() {
                 break;
             }
         } else {
-            fn_8018A684(&pos60, &mPos);
+            copyVec3_8018A684(&pos60, &mPos);
             pos60.y -= 40.0f;
             fn_8017EC70(&pos60, 1.0f);
         }
@@ -489,7 +523,7 @@ void PhantomGanon2_804A1A98::update() {
         field_0x230 = 3;
         // fall through
     case 3:
-        fn_8018A684(&pos60, &mPos);
+        copyVec3_8018A684(&pos60, &mPos);
         pos60.y -= 40.0f;
         fn_8017EB44(&pos60);
         fn_8017EB1C(0.05f);
@@ -498,8 +532,7 @@ void PhantomGanon2_804A1A98::update() {
         addCalc2_801F71A4(&field_0x2c8.x, 1.0f, 0.3f, 0.1f);
         if (field_0x2c8.x >= 0.99f && field_0x290 >= 254.0f) {
             JGeometry::TVec3f vec1C;
-            fn_8018A5B8(&vec1C, 1.0f, 1.0f, 1.0f);
-            fn_8018A684(&field_0x2c8, &vec1C);
+            copyVec3_8018A684(&field_0x2c8, fn_8018A5B8(&vec1C, 1.0f, 1.0f, 1.0f));
             field_0x290 = 255.0f;
             field_0x250 = 0;
             field_0x238 = 1;
@@ -514,19 +547,19 @@ void PhantomGanon2_804A1A98::update() {
         }
         break;
     case 4:
-        fn_8018A684(&pos60, &mPos);
+        copyVec3_8018A684(&pos60, &mPos);
         pos60.y -= 40.0f;
         fn_8017EB44(&pos60);
         fn_8017EB1C(0.05f);
         if (field_0x238 == 0) {
             for (s32 i = 1; i < 4; i++) {
-                s32 ser = fn_80154310('FGN2', fn_8015461C(), &mPos, (i << 4) | 1, -1, -1);
+                s32 ser = spawnActor_80154310('FGN2', getLayer_8015461C(), &mPos, (i << 4) | 1, -1, -1);
                 if (ser >= 0) {
-                    PhantomGanon2_804A1A98* child = (PhantomGanon2_804A1A98*)fn_8015445C(ser);
+                    PhantomGanon2_804A1A98* child = (PhantomGanon2_804A1A98*)findActorBySerial_8015445C(ser);
                     if (child != NULL && child->fn_8018A5B0() == true) {
                         lbl_8053AB7C++;
-                        fn_8018A684(&child->field_0x2e0, &field_0x2e0);
-                        fn_8018A684(&child->field_0x2bc, &field_0x2bc);
+                        copyVec3_8018A684(&child->field_0x2e0, &field_0x2e0);
+                        copyVec3_8018A684(&child->field_0x2bc, &field_0x2bc);
                         child->field_0x260 = field_0x260;
                         if (fn_8018A614(i)) {
                             lbl_8053AB78++;
@@ -555,9 +588,10 @@ void PhantomGanon2_804A1A98::update() {
         field_0x230 = 6;
         // fall through
     case 6:
-        if (field_0x90 == 0) {
-            fn_8018A684(&pos60, &mPos);
-            pos60.x = field_0x2bc.x - 8.0f;
+        if (mSpawnParam_0x90 == 0) {
+            copyVec3_8018A684(&pos60, &mPos);
+            pos60.x = field_0x2bc.x;
+            pos60.x -= 8.0f;
             pos60.y -= 40.0f;
             fn_8017EB44(&pos60);
             fn_8017EB1C(0.05f);
@@ -592,7 +626,7 @@ void PhantomGanon2_804A1A98::update() {
                 }
             } else if (field_0x238 == 1) {
                 if (lbl_80539FBC == 0) {
-                    fn_8018A6AC()->fn_80458FF0(0x1000004, false, 0);
+                    fn_8018A6AC()->startBgm_80458FF0(0x1000004, false, 0);
                 }
                 lbl_80539FBC = 1;
                 field_0x230 = 7;
@@ -604,7 +638,7 @@ void PhantomGanon2_804A1A98::update() {
             field_0x26c--;
             field_0x234 = lbl_804A19A8[field_0x26c];
             if (field_0x26c < 0) {
-                if (field_0x90 == 0) {
+                if (mSpawnParam_0x90 == 0) {
                     fn_8018A63C();
                 }
                 field_0x26c = 0;
@@ -620,12 +654,12 @@ void PhantomGanon2_804A1A98::update() {
     case 8:
         field_0x248 = 120;
         if (mEmitter314 == NULL) {
-            mEmitter314 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x380, 0, 0, NULL, NULL, true, 1.0f);
+            mEmitter314 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x380, 0, 0, NULL, NULL, true, 1.0f);
             if (mEmitter314 != NULL) {
                 fn_8017EACC(mEmitter314, (u8)field_0x294, (u8)field_0x298, (u8)field_0x29c);
             }
         }
-        field_0x238 = (s32)(200.0f + 100.0f * fn_80154744());
+        field_0x238 = (s32)(200.0f + 100.0f * randFloat_80154744());
         if (field_0x268 >= 0) {
             lbl_804C17A8[field_0x268] = 0;
             field_0x23c = 0;
@@ -653,20 +687,20 @@ void PhantomGanon2_804A1A98::update() {
             f32 dx = field_0x2bc.x - mPos.x;
             f32 dy = field_0x2bc.y - mPos.y;
             if (mPos.z >= 40.0f) {
-                s16 rndAngle = (s32)(8192.0f - 16384.0f * fn_80154744());
-                s16 angle = fn_8015465C(dx, dy) + rndAngle;
+                s32 rndAngle = (s32)(8192.0f - 16384.0f * randFloat_80154744());
+                s16 angle = atan2Short_8015465C(dx, dy) + rndAngle;
                 if (field_0x250 != 0) {
-                    angle = fn_8015465C(dx, dy);
+                    angle = atan2Short_8015465C(dx, dy);
                 }
                 if (field_0x23c == 0) {
-                    field_0x2b0.x = 2.0f * fn_801544FC(angle);
-                    field_0x2b0.y = 2.0f * fn_801544E4(angle);
-                    field_0x23c = (s32)(50.0f + 50.0f * fn_80154744());
+                    field_0x2b0.x = 2.0f * sinShort_801544FC(angle);
+                    field_0x2b0.y = 2.0f * cosShort_801544E4(angle);
+                    field_0x23c = (s32)(50.0f + 50.0f * randFloat_80154744());
                 }
             }
-            if (fn_80154378(dx * dx + dy * dy) > 64.0f) {
+            if (sqrtf_80154378(dx * dx + dy * dy) > 64.0f) {
                 if (field_0x250 == 0) {
-                    fn_801546BC(&field_0x2b0);
+                    zeroVec_801546BC(&field_0x2b0);
                     field_0x250 = 1;
                 }
             } else {
@@ -674,33 +708,36 @@ void PhantomGanon2_804A1A98::update() {
             }
         }
         if (field_0x248 == 0) {
-            fn_801EEC98(fn_801545E8(), &outAngle, &outDir, &outDist, NULL, 0, 0);
+            findTargetPlayer_801EEC98(getSerial_801545E8(), &outAngle, &outDir, &outDist, NULL, 0, 0);
             if (outDir >= 0 && outDist < 50.0f) {
                 field_0x230 = 17;
             }
         }
         if (field_0x238 == 0) {
-            field_0x268 = (s32)(3.99f * fn_80154744());
+            field_0x268 = (s32)(3.99f * randFloat_80154744());
             switch (lbl_8053AB7C) {
             case 3:
                 for (s32 i = 0; i < 4; i++) {
                     if (lbl_804C17A8[field_0x268] == 0) {
-                        field_0x2d4.x = field_0x2bc.x + (104.0f - 72.0f * (f32)field_0x268);
+                        field_0x2d4.x = field_0x2bc.x;
+                        field_0x2d4.x += 104.0f - 72.0f * (f32)field_0x268;
                         field_0x2d4.y = field_0x2bc.y - 60.0f;
                         lbl_804C17A8[field_0x268] = 1;
                         field_0x230 = 10;
                         break;
                     }
-                    field_0x268 = (field_0x268 + 1) & 3;
+                    field_0x268++;
+                    field_0x268 &= 3;
                 }
                 break;
             case 2:
                 if (field_0x268 > 2) {
-                    field_0x268 = (s32)(2.99f * fn_80154744());
+                    field_0x268 = (s32)(2.99f * randFloat_80154744());
                 }
                 for (s32 i = 0; i < 3; i++) {
                     if (lbl_804C17A8[field_0x268] == 0) {
-                        field_0x2d4.x = field_0x2bc.x + (144.0f - 152.0f * (f32)field_0x268);
+                        field_0x2d4.x = field_0x2bc.x;
+                        field_0x2d4.x += 144.0f - 152.0f * (f32)field_0x268;
                         field_0x2d4.y = field_0x2bc.y - 60.0f;
                         lbl_804C17A8[field_0x268] = 1;
                         field_0x230 = 10;
@@ -714,14 +751,14 @@ void PhantomGanon2_804A1A98::update() {
                 break;
             case 1:
                 if (field_0x268 > 1) {
-                    field_0x268 = (s32)(1.99f * fn_80154744());
+                    field_0x268 = (s32)(1.99f * randFloat_80154744());
                 }
                 for (s32 i = 0; i < 2; i++) {
                     if (lbl_804C17A8[field_0x268] == 0) {
                         if (field_0x268 == 0) {
-                            field_0x2d4.x = field_0x2bc.x - 96.0f;
+                            field_0x2d4.x = -96.0f + field_0x2bc.x;
                         } else {
-                            field_0x2d4.x = field_0x2bc.x + 96.0f;
+                            field_0x2d4.x = 96.0f + field_0x2bc.x;
                         }
                         field_0x2d4.y = field_0x2bc.y - 60.0f;
                         lbl_804C17A8[field_0x268] = 1;
@@ -745,23 +782,22 @@ void PhantomGanon2_804A1A98::update() {
     case 10:
         field_0x2b0.x = 0.0f;
         field_0x2b0.y = 0.0f;
-        fn_801546BC(&field_0x3c);
+        zeroVec_801546BC(&mVel_0x3c);
         field_0x230 = 11;
         // fall through
     case 11:
-        addCalc2_801F71A4(&mPos.x, field_0x2d4.x, 0.5f, 0.08f * fn_8015436C(mPos.x - field_0x2d4.x));
-        addCalc2_801F71A4(&mPos.y, field_0x2d4.y, 0.5f, 0.08f * fn_8015436C(mPos.y - field_0x2d4.y));
-        if (fn_8015436C(mPos.x - field_0x2d4.x) <= 2.0f && fn_8015436C(mPos.y - field_0x2d4.y) <= 2.0f) {
-            field_0x26c = 0;
-            field_0x2ec = 0;
-            field_0x230 = 12;
-            // fall through
-        } else {
+        addCalc2_801F71A4(&mPos.x, field_0x2d4.x, 0.5f, 0.08f * fabsf_8015436C(mPos.x - field_0x2d4.x));
+        addCalc2_801F71A4(&mPos.y, field_0x2d4.y, 0.5f, 0.08f * fabsf_8015436C(mPos.y - field_0x2d4.y));
+        if (fabsf_8015436C(mPos.x - field_0x2d4.x) > 2.0f || fabsf_8015436C(mPos.y - field_0x2d4.y) > 2.0f) {
             break;
         }
+        field_0x26c = 0;
+        field_0x2ec = 0;
+        field_0x230 = 12;
+        // fall through
     case 12:
         {
-            fn_8018A684(&pos60, &mPos);
+            copyVec3_8018A684(&pos60, &mPos);
             u32 ballArg = 10;
             pos60.x -= 20.0f;
             pos60.y -= 110.0f;
@@ -769,16 +805,16 @@ void PhantomGanon2_804A1A98::update() {
             if (field_0x264 != 0) {
                 ballArg = 11;
             }
-            u16 targetPlayer = fn_80189DEC();
-            field_0x274 = fn_80154310('FGN2', fn_8015461C(), &pos60, (targetPlayer << 4) | ballArg, -1, -1);
+            s32 targetPlayer = fn_80189DEC();
+            field_0x274 = spawnActor_80154310('FGN2', getLayer_8015461C(), &pos60, (targetPlayer << 4) | ballArg, -1, -1);
             if (field_0x274 >= 0) {
                 field_0x278 = 2;
                 field_0x238 = 40;
-                PhantomGanon2_804A1A98* ball = (PhantomGanon2_804A1A98*)fn_8015445C(field_0x274);
+                PhantomGanon2_804A1A98* ball = (PhantomGanon2_804A1A98*)findActorBySerial_8015445C(field_0x274);
                 if (ball != NULL) {
                     field_0x258 = -1;
                     startSound_801F0E34(0x3002C, 0);
-                    ball->field_0x274 = fn_801545E8();
+                    ball->field_0x274 = getSerial_801545E8();
                     field_0x230 = 13;
                 }
             }
@@ -790,39 +826,39 @@ void PhantomGanon2_804A1A98::update() {
             field_0x26c = 0;
             field_0x234 = lbl_804A19A8[field_0x26c];
             if (field_0x274 >= 0) {
-                PhantomGanon2_804A1A98* ball = (PhantomGanon2_804A1A98*)fn_8015445C(field_0x274);
+                PhantomGanon2_804A1A98* ball = (PhantomGanon2_804A1A98*)findActorBySerial_8015445C(field_0x274);
                 field_0x278 = 1;
                 if (ball != NULL) {
-                    JGeometry::TVec3f oldPos;
-                    fn_801546D0(&oldPos, &mPos);
+                    JGeometry::TVec3f oldPos(mPos);
                     startSound_801F0E34(0x40043, 0);
-                    fn_801546BC(&vec54);
-                    fn_8018A684(&mPos, ball->fn_801544DC());
-                    if (field_0x27c != field_0x94 && field_0x27c != fn_8022F3DC(field_0x94) && field_0x94 != fn_8022F3DC(field_0x27c)) {
+                    zeroVec_801546BC(&vec54);
+                    copyVec3_8018A684(&mPos, ball->getPos_801544DC());
+                    if (field_0x27c != field_0x94 && field_0x27c != getPlayerLeader_8022F3DC(field_0x94) && field_0x94 != getPlayerLeader_8022F3DC(field_0x27c)) {
                         field_0x94 = field_0x27c;
                     }
                     if (field_0x258 >= 0) {
                         fn_80189DEC();
-                        spawnEmitter_8013CC50(field_0x4, ball->fn_801544DC(), lbl_80539FC0[field_0x94], 1, 2, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, ball->getPos_801544DC(), lbl_80539FC0[field_0x94], 1, 2, NULL, NULL, true, 1.0f);
                     } else {
-                        field_0x258 = (s32)(1.99f * fn_80154744());
+                        field_0x258 = (s32)(1.99f * randFloat_80154744());
                     }
-                    fn_801EEC98(fn_801545E8(), &outAngle, &outDir, NULL, NULL, field_0x94, 2);
-                    fn_8018A684(&mPos, &oldPos);
+                    findTargetPlayer_801EEC98(getSerial_801545E8(), &outAngle, &outDir, NULL, NULL, field_0x94, 2);
+                    copyVec3_8018A684(&mPos, &oldPos);
                     if (field_0x258 != 0) {
                         outAngle -= field_0x2ec;
                     } else {
                         outAngle += field_0x2ec;
                     }
-                    field_0x258 = (field_0x258 + 1) & 1;
+                    field_0x258++;
+                    field_0x258 &= 1;
                     field_0x2ec = 0x800;
-                    fn_801546BC(&vec54);
-                    vec54.x = field_0x28c * fn_801544FC(outAngle);
-                    vec54.y = field_0x28c * fn_801544E4(outAngle);
+                    zeroVec_801546BC(&vec54);
+                    vec54.x = field_0x28c * sinShort_801544FC(outAngle);
+                    vec54.y = field_0x28c * cosShort_801544E4(outAngle);
                     ball->field_0x2ef = 0;
                     ball->fn_8018A5A8(field_0x94);
-                    ball->fn_8017EAF8(vec54);
-                    ball->fn_8018A5A0(fn_801F681C(outAngle));
+                    ball->setVel_8017EAF8(vec54);
+                    ball->fn_8018A5A0(angleToDir_801F681C(outAngle));
                 } else {
                     field_0x274 = -1;
                 }
@@ -850,13 +886,13 @@ void PhantomGanon2_804A1A98::update() {
         }
         // fall through
     case 16:
-        fn_801EEC98(fn_801545E8(), &outAngle, &outDir, &outDist, NULL, 0, 0);
+        findTargetPlayer_801EEC98(getSerial_801545E8(), &outAngle, &outDir, &outDist, NULL, 0, 0);
         if (outDir >= 0 && outDist < 50.0f) {
             field_0x230 = 17;
             break;
         }
         if (field_0x274 >= 0) {
-            if (fn_8015445C(field_0x274) == NULL) {
+            if (findActorBySerial_8015445C(field_0x274) == NULL) {
                 field_0x274 = -1;
                 field_0x230 = 8;
                 break;
@@ -889,26 +925,26 @@ void PhantomGanon2_804A1A98::update() {
         lbl_804C17A8[1] = 0;
         lbl_804C17A8[2] = 0;
         lbl_804C17A8[3] = 0;
-        fn_8018A684(&pos60, &mPos);
+        copyVec3_8018A684(&pos60, &mPos);
         if (mEmitter314 != NULL) {
-            fn_8017EAB4(mEmitter314);
+            invalidateEmitter_8017EAB4(mEmitter314);
             mEmitter314 = NULL;
         }
         if (fn_8018A660() == 0) {
             break;
         }
         if (field_0x260 < 2) {
-            fn_80154310('GOLD', fn_8015461C(), &mPos, 99, -1, -1);
+            spawnActor_80154310('GOLD', getLayer_8015461C(), &mPos, 99, -1, -1);
             field_0x260++;
         }
-        spawnEmitter_8013CC50(field_0x4, &pos60, 0x370, 0, 1, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &pos60, 0x371, 0, 1, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos60, 0x370, 0, 1, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos60, 0x371, 0, 1, NULL, NULL, true, 1.0f);
         field_0x234 = 10;
         field_0x278 = 3;
         field_0x230 = 21;
         // fall through
     case 21:
-        fn_8018A684(&pos60, &mPos);
+        copyVec3_8018A684(&pos60, &mPos);
         pos60.y -= 16.0f;
         fn_8017EC70(&pos60, 1.0f);
         if (field_0x234 == 0) {
@@ -929,31 +965,31 @@ void PhantomGanon2_804A1A98::update() {
         }
         break;
     case 17:
-        fn_801546BC(&field_0x2b0);
-        fn_801546BC(&field_0x3c);
+        zeroVec_801546BC(&field_0x2b0);
+        zeroVec_801546BC(&mVel_0x3c);
         field_0x26c = 0;
         field_0x234 += 30;
-        fn_8018A684(&pos60, &mPos);
+        copyVec3_8018A684(&pos60, &mPos);
         pos60.x -= 20.0f;
         pos60.y -= 70.0f;
-        spawnEmitter_8013CC50(field_0x4, &pos60, 0xCB, 1, 5, NULL, NULL, true, 2.0f);
-        spawnEmitter_8013CC50(field_0x4, &pos60, 0xCC, 1, 5, NULL, NULL, true, 2.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos60, 0xCB, 1, 5, NULL, NULL, true, 2.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos60, 0xCC, 1, 5, NULL, NULL, true, 2.0f);
         field_0x25c = 0;
         field_0x230 = 18;
         // fall through
     case 18:
         if (field_0x234 == 0) {
             field_0x278 = 1;
-            fn_80154590(&mBox, -16.0f, -8.0f, 64.0f, 56.0f);
+            setBox_80154590(&mBox, -16.0f, -8.0f, 64.0f, 56.0f);
             if (field_0x26c == 0) {
                 startSound_801F0E34(0x40043, 0);
-                fn_801EEC98(fn_801545E8(), &outAngle, &outDir, NULL, NULL, 0, 0);
+                findTargetPlayer_801EEC98(getSerial_801545E8(), &outAngle, &outDir, NULL, NULL, 0, 0);
                 if (outDir < 0) {
                     field_0x230 = 8;
                     break;
                 }
-                field_0x3c.x = 13.0f * fn_801544FC(outAngle);
-                field_0x3c.y = 13.0f * fn_801544E4(outAngle);
+                mVel_0x3c.x = 13.0f * sinShort_801544FC(outAngle);
+                mVel_0x3c.y = 13.0f * cosShort_801544E4(outAngle);
             }
             field_0x26c++;
             field_0x234 = lbl_804A19A8[field_0x26c];
@@ -963,26 +999,29 @@ void PhantomGanon2_804A1A98::update() {
             }
         }
         if (field_0x278 == 1) {
-            fn_8018A684(&pos60, &mPos);
+            copyVec3_8018A684(&pos60, &mPos);
             mPos.y -= mPos.z;
             mPos.z = 0.0f;
-            fn_801F2B7C(fn_80154510(), -1, 6);
-            fn_8018A684(&mPos, &pos60);
+            damagePlayersInBox_801F2B7C(getParamAtcp_80154510(), -1, 6);
+            copyVec3_8018A684(&mPos, &pos60);
         }
         break;
     case 19:
         if (field_0x234 != 0) {
-            if (fn_801F6758(&mPos, field_0x4, 48.0f)) {
-                fn_801546BC(&field_0x2b0);
-                fn_801546BC(&field_0x3c);
+            if (isOutsideView_801F6758(48.0f, &mPos, mLayer_0x4)) {
+                zeroVec_801546BC(&field_0x2b0);
+                zeroVec_801546BC(&mVel_0x3c);
             }
-        } else if (fn_8015436C(field_0x3c.x - field_0x2b0.x) <= 0.1f && fn_8015436C(field_0x3c.y - field_0x2b0.y) <= 0.1f) {
+        } else {
+            if (fabsf_8015436C(mVel_0x3c.x - field_0x2b0.x) > 0.1f || fabsf_8015436C(mVel_0x3c.y - field_0x2b0.y) > 0.1f) {
+                break;
+            }
             field_0x26c--;
             if (field_0x26c >= 0) {
                 field_0x234 = lbl_804A19A8[field_0x26c];
             } else {
                 field_0x26c = 0;
-                fn_80154590(&mBox, -16.0f, -8.0f, 16.0f, 40.0f);
+                setBox_80154590(&mBox, -16.0f, -8.0f, 16.0f, 40.0f);
                 field_0x26c = 0;
                 field_0x234 = lbl_804A19BC[field_0x26c];
                 field_0x28c = 3.0f;
@@ -1034,14 +1073,14 @@ void PhantomGanon2_804A1A98::update() {
         addCalc2_801F71A4(&field_0x2c8.y, 5.0f, 0.3f, 3.0f);
         addCalc2_801F71A4(&field_0x2c8.x, 0.0f, 0.3f, 0.1f);
         if (field_0x2c8.x < 0.1f) {
-            fn_8018A684(&mPos, &field_0x2e0);
-            fn_8018A684(&field_0x2d4, &mPos);
+            copyVec3_8018A684(&mPos, &field_0x2e0);
+            copyVec3_8018A684(&field_0x2d4, &mPos);
             field_0x290 = 0.0f;
             field_0x230 = 0;
         }
         break;
     case 29:
-        if (field_0x90 != 11) {
+        if (mSpawnParam_0x90 != 11) {
             for (s32 i = 0; i < 4; i++) {
                 if (i != field_0x94) {
                     if (mEmitters2f4[i] != NULL) {
@@ -1060,7 +1099,7 @@ void PhantomGanon2_804A1A98::update() {
                 }
             }
         }
-        if (field_0x3c.x != 0.0f || field_0x3c.y != 0.0f) {
+        if (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) {
             for (s32 i = 0; i < 4; i++) {
                 if (mEmitters2f4[i] != NULL) {
                     setEmitterPos_8013CB44(mEmitters2f4[i], &mPos, 1, 2, true);
@@ -1077,51 +1116,51 @@ void PhantomGanon2_804A1A98::update() {
                     }
                     field_0x254++;
                 }
-                if (field_0x254 > 50 && fn_801F6758(&mPos, fn_8015461C(), -16.0f)) {
+                if (field_0x254 > 50 && isOutsideView_801F6758(-16.0f, &mPos, getLayer_8015461C())) {
                     destroyed = 1;
-                    if (field_0x90 == 10 && field_0x2f0 != 0) {
+                    if (mSpawnParam_0x90 == 10 && field_0x2f0 != 0) {
                         for (s32 i = 0; i < 4; i++) {
                             if (mEmitters2f4[i] != NULL) {
-                                fn_8018A5F0()->forceDeleteEmitter(mEmitters2f4[i]);
+                                getEmitterManager_8018A5F0()->forceDeleteEmitter(mEmitters2f4[i]);
                                 mEmitters2f4[i] = NULL;
                             }
                             if (mEmitters304[i] != NULL) {
-                                fn_8018A5F0()->forceDeleteEmitter(mEmitters304[i]);
+                                getEmitterManager_8018A5F0()->forceDeleteEmitter(mEmitters304[i]);
                                 mEmitters304[i] = NULL;
                             }
                         }
-                        spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A1A00[field_0x94 * 2], 1, 2, NULL, NULL, true, 1.0f);
-                        spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A1A00[field_0x94 * 2 + 1], 1, 2, NULL, NULL, true, 1.0f);
-                        s32 baseAngle = (u16)fn_8015465C(250.0f - mPos.x, 200.0f - mPos.y) + 0xD000;
-                        fn_801546BC(&vec54);
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A1A00[field_0x94 * 2], 1, 2, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A1A00[field_0x94 * 2 + 1], 1, 2, NULL, NULL, true, 1.0f);
+                        s32 baseAngle = (u16)atan2Short_8015465C(250.0f - mPos.x, 200.0f - mPos.y) + 0xD000;
+                        zeroVec_801546BC(&vec54);
                         for (s32 i = 0; i < 7; i++) {
-                            s32 sparkSer = fn_80154310('FGN2', fn_8015461C(), &mPos, 12, -1, -1);
+                            s32 sparkSer = spawnActor_80154310('FGN2', getLayer_8015461C(), &mPos, 12, -1, -1);
                             if (sparkSer >= 0) {
                                 startSound_801F0E34(0x30037, 0);
-                                ActorBase_804A5770* spark = fn_8015445C(sparkSer);
+                                ActorBase_804A5770* spark = findActorBySerial_8015445C(sparkSer);
                                 if (spark != NULL) {
                                     spark->fn_8018A5A8(field_0x94);
                                     s16 a = (s16)baseAngle;
-                                    vec54.x = 5.0f * fn_801544FC(a);
-                                    vec54.y = 5.0f * fn_801544E4(a);
-                                    spark->fn_8017EAF8(vec54);
+                                    vec54.x = 5.0f * sinShort_801544FC(a);
+                                    vec54.y = 5.0f * cosShort_801544E4(a);
+                                    spark->setVel_8017EAF8(vec54);
                                 }
                             }
                             baseAngle += 0x1000;
                         }
-                        PhantomGanon2_804A1A98* parent = (PhantomGanon2_804A1A98*)fn_8015445C(field_0x274);
+                        PhantomGanon2_804A1A98* parent = (PhantomGanon2_804A1A98*)findActorBySerial_8015445C(field_0x274);
                         if (parent != NULL && parent->fn_8018A5B0() == true) {
                             parent->field_0x274 = -1;
                         }
-                        fn_8018A598(false);
+                        setAlive_8018A598(false);
                         return;
                     }
                 }
                 if (destroyed == 0) {
-                    hitPlayer = fn_801F285C(NULL, NULL, true, -1);
-                    if (hitPlayer >= 0 && (field_0x94 == hitPlayer || field_0x94 == fn_8022F3DC(hitPlayer) || hitPlayer == fn_8022F3DC(field_0x94))) {
-                        if (field_0x90 == 10) {
-                            PhantomGanon2_804A1A98* parent = (PhantomGanon2_804A1A98*)fn_8015445C(field_0x274);
+                    hitPlayer = findOverlappingPlayer_801F285C(NULL, NULL, true, -1);
+                    if (hitPlayer >= 0 && (field_0x94 == hitPlayer || field_0x94 == getPlayerLeader_8022F3DC(hitPlayer) || hitPlayer == getPlayerLeader_8022F3DC(field_0x94))) {
+                        if (mSpawnParam_0x90 == 10) {
+                            PhantomGanon2_804A1A98* parent = (PhantomGanon2_804A1A98*)findActorBySerial_8015445C(field_0x274);
                             if (parent != NULL) {
                                 field_0x94 = hitPlayer;
                                 field_0x250++;
@@ -1129,16 +1168,16 @@ void PhantomGanon2_804A1A98::update() {
                                 if (parent->field_0x28c > 5.0f) {
                                     parent->field_0x28c = 5.0f;
                                 }
-                                field_0xd8 = 0;
+                                mHitTimer_0xd8 = 0;
                                 fn_8023B6CC(hitPlayer);
-                                f32 dx = parent->fn_801544DC()->x - mPos.x;
-                                f32 zOff = 8.0f + parent->fn_801544DC()->z;
-                                f32 dy = (parent->fn_801544DC()->y - zOff) - mPos.y;
-                                outAngle = fn_8015465C(dx, dy);
+                                f32 dx = parent->getPos_801544DC()->x - mPos.x;
+                                f32 zOff = 8.0f + parent->getPos_801544DC()->z;
+                                f32 dy = (parent->getPos_801544DC()->y - zOff) - mPos.y;
+                                outAngle = atan2Short_8015465C(dx, dy);
                                 fn_80230FD0(hitPlayer, 0x20038);
-                                spawnEmitter_8013CC50(field_0x4, &mPos, lbl_80539FC0[field_0x94], 1, 2, NULL, NULL, true, 1.0f);
-                                field_0x3c.x = parent->field_0x28c * fn_801544FC(outAngle);
-                                field_0x3c.y = parent->field_0x28c * fn_801544E4(outAngle);
+                                spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80539FC0[field_0x94], 1, 2, NULL, NULL, true, 1.0f);
+                                mVel_0x3c.x = parent->field_0x28c * sinShort_801544FC(outAngle);
+                                mVel_0x3c.y = parent->field_0x28c * cosShort_801544E4(outAngle);
                                 field_0x2ef = 1;
                                 field_0x238 = 30;
                                 field_0x23c = 100;
@@ -1148,54 +1187,54 @@ void PhantomGanon2_804A1A98::update() {
                     }
                 }
                 if (destroyed == 0) {
-                    if (field_0x23c == 0 && fn_801F2B7C(-100, -1, 1)) {
+                    if (field_0x23c == 0 && damagePlayersInBox_801F2B7C(-100, -1, 1)) {
                         startSound_801F0E34(0x40042, 0);
                         startSound_801F0E34(0x30037, 0);
                         destroyed = 1;
                     }
-                    if ((hitPlayer >= 0 && field_0x90 == 11) || lbl_8053AB84 == 1) {
+                    if ((hitPlayer >= 0 && mSpawnParam_0x90 == 11) || lbl_8053AB84 == 1) {
                         if (hitPlayer >= 0) {
                             fn_8023B6CC(hitPlayer);
                         }
-                        if (fn_80154744() < 0.3f) {
-                            fn_80154310('HART', fn_8015461C(), &mPos, 0, -1, -1);
+                        if (randFloat_80154744() < 0.3f) {
+                            spawnActor_80154310('HART', getLayer_8015461C(), &mPos, 0, -1, -1);
                         }
                         destroyed = 1;
                     }
                 }
                 if (destroyed != 0 || mLife == 0) {
-                    PhantomGanon2_804A1A98* parent = (PhantomGanon2_804A1A98*)fn_8015445C(field_0x274);
+                    PhantomGanon2_804A1A98* parent = (PhantomGanon2_804A1A98*)findActorBySerial_8015445C(field_0x274);
                     for (s32 i = 0; i < 4; i++) {
                         if (mEmitters2f4[i] != NULL) {
-                            fn_8018A5F0()->forceDeleteEmitter(mEmitters2f4[i]);
+                            getEmitterManager_8018A5F0()->forceDeleteEmitter(mEmitters2f4[i]);
                             mEmitters2f4[i] = NULL;
                         }
                         if (mEmitters304[i] != NULL) {
-                            fn_8018A5F0()->forceDeleteEmitter(mEmitters304[i]);
+                            getEmitterManager_8018A5F0()->forceDeleteEmitter(mEmitters304[i]);
                             mEmitters304[i] = NULL;
                         }
                     }
-                    if (field_0x90 == 10) {
-                        spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A1A00[field_0x94 * 2], 1, 2, NULL, NULL, true, 1.0f);
-                        spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A1A00[field_0x94 * 2 + 1], 1, 2, NULL, NULL, true, 1.0f);
+                    if (mSpawnParam_0x90 == 10) {
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A1A00[field_0x94 * 2], 1, 2, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A1A00[field_0x94 * 2 + 1], 1, 2, NULL, NULL, true, 1.0f);
                     } else {
-                        spawnEmitter_8013CC50(field_0x4, &mPos, 0x36E, 1, 2, NULL, NULL, true, 1.0f);
-                        spawnEmitter_8013CC50(field_0x4, &mPos, 0x36F, 1, 2, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x36E, 1, 2, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x36F, 1, 2, NULL, NULL, true, 1.0f);
                     }
                     if (parent != NULL) {
                         parent->field_0x28c = 3.0f;
                         parent->field_0x274 = -1;
                         field_0x274 = -1;
                     }
-                    fn_8018A598(false);
+                    setAlive_8018A598(false);
                 }
             }
         }
         break;
     case 30:
         field_0x94 &= 3;
-        mEmitters2f4[0] = spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A19F0[field_0x94 * 2], 1, 2, NULL, NULL, true, 0.5f);
-        mEmitters304[0] = spawnEmitter_8013CC50(field_0x4, &mPos, lbl_804A19F0[field_0x94 * 2 + 1], 1, 2, NULL, NULL, true, 0.5f);
+        mEmitters2f4[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A19F0[field_0x94][0], 1, 2, NULL, NULL, true, 0.5f);
+        mEmitters304[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_804A19F0[field_0x94][1], 1, 2, NULL, NULL, true, 0.5f);
         field_0x230 = 31;
         // fall through
     case 31:
@@ -1207,23 +1246,23 @@ void PhantomGanon2_804A1A98::update() {
             setEmitterPos_8013CB44(mEmitters304[0], &mPos, 1, 2, true);
             fn_8018A5C8(mEmitters304[0], (u8)field_0x290);
         }
-        if (fn_801F2B7C(-100, -1, 1)) {
+        if (damagePlayersInBox_801F2B7C(-100, -1, 1)) {
             if (mEmitters2f4[0] != NULL) {
-                fn_8018A5F0()->forceDeleteEmitter(mEmitters2f4[0]);
+                getEmitterManager_8018A5F0()->forceDeleteEmitter(mEmitters2f4[0]);
                 mEmitters2f4[0] = NULL;
             }
             if (mEmitters304[0] != NULL) {
-                fn_8018A5F0()->forceDeleteEmitter(mEmitters304[0]);
+                getEmitterManager_8018A5F0()->forceDeleteEmitter(mEmitters304[0]);
                 mEmitters304[0] = NULL;
             }
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x36E, 1, 2, NULL, NULL, true, 0.5f);
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x36F, 1, 2, NULL, NULL, true, 0.5f);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x36E, 1, 2, NULL, NULL, true, 0.5f);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x36F, 1, 2, NULL, NULL, true, 0.5f);
             startSound_801F0E34(0x30037, 0);
-            fn_8018A598(false);
+            setAlive_8018A598(false);
         } else if (field_0x234 == 0 || lbl_8053AB84 == 1) {
             addCalc2_801F71A4(&field_0x290, 0.0f, 0.5f, 5.0f);
             if (field_0x290 < 10.0f) {
-                fn_8018A598(false);
+                setAlive_8018A598(false);
             }
         }
         break;
@@ -1244,13 +1283,13 @@ void PhantomGanon2_804A1A98::update() {
         }
         // fall through
     case 26:
-        if (fn_8015436C(mPos.z - field_0x288) <= 1.0f) {
+        if (fabsf_8015436C(mPos.z - field_0x288) <= 1.0f) {
             if (mEmitter314 != NULL) {
-                fn_8017EAB4(mEmitter314);
+                invalidateEmitter_8017EAB4(mEmitter314);
                 mEmitter314 = NULL;
             }
             fn_8018A63C();
-            vfunc_0x24();
+            die_0x24();
         }
         break;
     case 28:
@@ -1258,15 +1297,15 @@ void PhantomGanon2_804A1A98::update() {
         addCalc2_801F71A4(&field_0x2c8.x, 0.0f, 0.3f, 0.1f);
         if (field_0x2c8.x < 0.1f) {
             if (mEmitter314 != NULL) {
-                fn_8017EAB4(mEmitter314);
+                invalidateEmitter_8017EAB4(mEmitter314);
                 mEmitter314 = NULL;
             }
-            fn_8018A598(false);
+            setAlive_8018A598(false);
         }
         break;
     }
     if (field_0x230 == 9 || field_0x230 == 16 || field_0x230 == 23) {
-        field_0x288 = 40.0f + 4.0f * fn_801544E4((s16)field_0x24c);
+        field_0x288 = 40.0f + 4.0f * cosShort_801544E4((s16)field_0x24c);
         field_0x24c += 0x300;
     }
     if (field_0x264 != 0) {
@@ -1277,9 +1316,9 @@ void PhantomGanon2_804A1A98::update() {
             }
             field_0x268 = -1;
             if (field_0x274 >= 0) {
-                ActorBase_804A5770* ball = fn_8015445C(field_0x274);
+                ActorBase_804A5770* ball = findActorBySerial_8015445C(field_0x274);
                 if (ball != NULL) {
-                    ball->fn_8018A598(false);
+                    ball->setAlive_8018A598(false);
                 }
             }
             field_0x230 = 28;
@@ -1288,56 +1327,57 @@ void PhantomGanon2_804A1A98::update() {
         f32 savedZ = mPos.z;
         mPos.y -= savedZ;
         mPos.z = 0.0f;
-        s32 hitSer = fn_801F2718('FGN2');
+        s32 hitSer = findOverlappingActor_801F2718('FGN2');
         mPos.z = savedZ;
         mPos.y += mPos.z;
         if (hitSer >= 0) {
-            ActorBase_804A5770* hitAct = fn_8015445C(hitSer);
+            ActorBase_804A5770* hitAct = findActorBySerial_8015445C(hitSer);
             if (hitAct != NULL) {
                 if (field_0x94 == hitAct->fn_8018A590() ||
-                    field_0x94 == fn_8022F3DC(hitAct->fn_8018A590()) ||
-                    hitAct->fn_8018A590() == fn_8022F3DC(field_0x94))
+                    field_0x94 == getPlayerLeader_8022F3DC(hitAct->fn_8018A590()) ||
+                    hitAct->fn_8018A590() == getPlayerLeader_8022F3DC(field_0x94))
                 {
-                    if (hitAct->fn_801544C8() == 10 && field_0x230 != 18 && field_0x230 != 19) {
-                        PhantomGanon2_804A1A98* ball = (PhantomGanon2_804A1A98*)hitAct;
-                        if (ball->field_0x2ef == 1) {
-                            f32 thresh = 5.0f;
-                            if (lbl_8053AB78 > 1) {
-                                thresh = 4.0f;
+                    if (hitAct->getSpawnParam_801544C8() != 10 || field_0x230 == 18 || field_0x230 == 19) {
+                        return;
+                    }
+                    PhantomGanon2_804A1A98* ball = (PhantomGanon2_804A1A98*)hitAct;
+                    if (ball->field_0x2ef == 1) {
+                        f32 thresh = 5.0f;
+                        if (lbl_8053AB78 > 1) {
+                            thresh = 4.0f;
+                        }
+                        ball->field_0x238 = 0;
+                        ball->field_0x23c = 0;
+                        if (field_0x28c >= thresh) {
+                            ball->setAlive_8018A598(false);
+                            if (field_0x268 >= 0) {
+                                lbl_804C17A8[field_0x268] = 0;
                             }
-                            ball->field_0x238 = 0;
-                            ball->field_0x23c = 0;
-                            if (field_0x28c >= thresh) {
-                                ball->fn_8018A598(false);
-                                if (field_0x268 >= 0) {
-                                    lbl_804C17A8[field_0x268] = 0;
-                                }
-                                field_0x268 = -1;
-                                lbl_8053AB7C--;
-                                lbl_8053AB78--;
-                                if (lbl_8053AB78 <= 0) {
-                                    hitAct->setLife(0);
-                                    lbl_8053AB78 = 0;
-                                    lbl_8053AB7C = 0;
-                                    lbl_8053AB84 = 1;
-                                    field_0x90 = 0;
-                                    field_0x94 = 0;
-                                    field_0x27c = field_0x94;
-                                    field_0x270 = lbl_80539FB8;
-                                    fn_8018A684(&field_0x2d4, &mPos);
-                                    startSound_801F0E34(0x40044, 0);
-                                    field_0x230 = 20;
-                                } else {
-                                    spawnEmitter_8013CC50(field_0x4, hitAct->fn_801544DC(), 0x556, 0, 1, NULL, NULL, true, 0.1f);
-                                    startSound_801F0E34(0x40047, 0);
-                                    field_0x230 = 28;
-                                }
+                            field_0x268 = -1;
+                            lbl_8053AB7C--;
+                            lbl_8053AB78--;
+                            if (lbl_8053AB78 <= 0) {
+                                hitAct->setLife(0);
+                                lbl_8053AB78 = 0;
+                                lbl_8053AB7C = 0;
+                                lbl_8053AB84 = 1;
+                                mSpawnParam_0x90 = 0;
+                                field_0x94 = 0;
+                                field_0x27c = field_0x94;
+                                field_0x270 = lbl_80539FB8;
+                                copyVec3_8018A684(&field_0x2d4, &mPos);
+                                startSound_801F0E34(0x40044, 0);
+                                field_0x230 = 20;
                             } else {
-                                ball->field_0x2ef = 0;
-                                ball->field_0x254 = 1;
-                                startSound_801F0E34(0x3002B, 0);
-                                field_0x230 = 13;
+                                spawnEmitter_8013CC50(mLayer_0x4, hitAct->getPos_801544DC(), 0x556, 0, 1, NULL, NULL, true, 0.1f);
+                                startSound_801F0E34(0x40047, 0);
+                                field_0x230 = 28;
                             }
+                        } else {
+                            ball->field_0x2ef = 0;
+                            ball->field_0x254 = 1;
+                            startSound_801F0E34(0x3002B, 0);
+                            field_0x230 = 13;
                         }
                     }
                 }
@@ -1346,41 +1386,43 @@ void PhantomGanon2_804A1A98::update() {
     }
 }
 
-// FIXME(shotgun): 77.36 %, missing/extra + reloc-name; behaviour drift.
-// The original addresses the tables off one base register (r31), here they are extern arrays.
+// FIXME: 98.79 %, scheduling+regalloc; behaviour drift.
 void PhantomGanon2_804A1A98::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
     JGeometry::TVec3f pos = mPos;
+    f32 scaleY = 0.0f;
+    f32 scaleX = 0.0f;
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
     params.field_0x1f = 0;
-    if (field_0x90 == 0 || field_0x90 == 1) {
+    if (mSpawnParam_0x90 == 0 || mSpawnParam_0x90 == 1) {
         mPos.z = 0.0f;
-        f32 scaleX = 0.0f;
-        f32 scaleY = 0.0f;
         void* res;
         switch (field_0x278) {
         case 0:
-            res = fn_804032E8('FGAN', lbl_804A1A10[field_0x26c]);
+            res = getBossArchiveResource_804032E8('FGAN', lbl_804A1A10[field_0x26c]);
             break;
         case 1:
-            res = fn_804032E8('FGAN', lbl_804A1A50[field_0x26c]);
+            res = getBossArchiveResource_804032E8('FGAN', lbl_804A1A50[field_0x26c]);
             scaleX = lbl_804A1A28[field_0x26c][0];
             scaleY = lbl_804A1A28[field_0x26c][1];
             break;
         case 2:
-            res = fn_804032E8('FGAN', lbl_804A1A64[field_0x26c]);
+            res = getBossArchiveResource_804032E8('FGAN', lbl_804A1A64[field_0x26c]);
             scaleY = -21.0f;
             break;
         case 3:
-            res = fn_804032E8('FGAN', lbl_804A1A84[field_0x26c]);
+            res = getBossArchiveResource_804032E8('FGAN', lbl_804A1A84[field_0x26c]);
             break;
         }
         params.field_0x1c = 0;
         params.field_0x1d = -2;
-        params.field_0x10.set(0, 0, 0, (u8)(0.39f * field_0x290));
+        params.field_0x10.r = 0;
+        params.field_0x10.g = 0;
+        params.field_0x10.b = 0;
+        params.field_0x10.a = 0.39f * field_0x290;
         mtx[0][0] = 1.0f;
         mtx[0][1] = 0.0f;
         mtx[0][2] = 0.0f;
@@ -1391,7 +1433,7 @@ void PhantomGanon2_804A1A98::draw() {
         mtx[2][1] = 0.0f;
         mtx[2][2] = 0.8f;
         params.mMtx = mtx;
-        fn_801EFD34(res, &params, -1, scaleX, scaleY, 0.0f);
+        drawSpriteRes_801EFD34(res, &params, -1, scaleX, scaleY, 0.0f);
         mPos.set(pos);
         params.field_0x1d = field_0x2ee;
         params.field_0x30 = 14;
@@ -1405,15 +1447,18 @@ void PhantomGanon2_804A1A98::draw() {
         mtx[2][1] = 0.0f;
         mtx[2][2] = field_0x2c8.y;
         params.mMtx = mtx;
-        params.field_0x10.set(0xFF, 0xFF, 0xFF, (u8)field_0x290);
-        fn_801EFD34(res, &params, -1, scaleX, scaleY, 0.0f);
+        params.field_0x10.r = 0xFF;
+        params.field_0x10.g = 0xFF;
+        params.field_0x10.b = 0xFF;
+        params.field_0x10.a = field_0x290;
+        drawSpriteRes_801EFD34(res, &params, -1, scaleX, scaleY, 0.0f);
     }
 }
 
 // 0x80187144 (vtable slot 0x24): plays sound 0x40047 and re-issues the actor's
-// vfunc_0x28 with the s8 at 0x2EE and (8.0, -16.0).
-void PhantomGanon2_804A1A98::vfunc_0x24() {
+// startBossDeath_0x28 with the s8 at 0x2EE and (8.0, -16.0).
+void PhantomGanon2_804A1A98::die_0x24() {
     startSound_801F0E34(0x40047, 0);
-    vfunc_0x28(field_0x2ee, 8.0f, -16.0f);
+    startBossDeath_0x28(field_0x2ee, 8.0f, -16.0f);
 }
 

@@ -9,25 +9,40 @@
 #include <dolphin/dvd.h>
 #include <dolphin/os.h>
 
+BootLoader_804B0F50* lbl_8053AAF0;
+
+// The heaps, the audio manager, the loader thread and the boot loader (inlined into main).
+static inline void createHeaps() {
+    JKRSolidHeap* solidHeap = JKRSolidHeap::create(0x180000, JKRHeap::getRootHeap(), false);
+    JKRExpHeap* mainHeap = JKRExpHeap::create(0xFFFFFFFF, JKRHeap::getRootHeap(), false);
+    AudioMgr_8045A080* audio = new (mainHeap, 0) AudioMgr_8045A080();
+    mainHeap->becomeCurrentHeap();
+    lbl_80529DEC.mSolidHeap_0x4 = solidHeap;
+    lbl_80529DEC.mHeap = mainHeap;
+    lbl_80529DEC.mAudioMgr_0xc = audio;
+    JUTProcBar::getManager()->setVisible(false);
+    JUTProcBar::getManager()->setHeapBarVisible(false);
+
+    JKRExpHeap* threadHeap = JKRExpHeap::create(0x800, mainHeap, false);
+    fn_80401FEC(OSGetThreadPriority(OSGetCurrentThread()) - 1, threadHeap, 0);
+    lbl_8053AAF0 = new (mainHeap, 0) BootLoader_804B0F50();
+}
+
 // The game's entry point (symbol "main", 0x801344C0): sets up the framework,
 // the game pads, the heaps, the loader and the memory card, then runs the
 // frame loop forever.
 //
-// FIXME: 94%. (A nested 4x8 copy loop reaches 96% but only steers the unroll; rejected.) (1) The target allocates the main heap to r30 and the audio
-// object to r31 (we swap them, and route the heap through r0 once); (2) the
-// prologue's constants (1, 0x200000, 0x40000) use other volatiles, and the
-// save-region copy loop strength-reduces to two running pointers where the
-// target keeps one index (r7) added to the state's base and 0x80700000; (3) after
-// fn_803FFAA8 the target materialises mState >= 4 as a value (li 4; subi;
-// orc; srwi 1; subf; srwi. 31) where we emit cmplwi 4 / blt.
+// FIXME: 99.45 %, regalloc-only; behaviour clean.
+// The save-region copy loop still has its source and destination registers swapped.
 int main() {
     JFWSystem::setMaxStdHeap(1);
     JFWSystem::setSysHeapSize(0x200000);
     JFWSystem::setFifoBufSize(0x40000);
 
     // The save region survives a reset; it is checked and preset here.
-    for (int i = 0; i < 0x20; i++) {
-        lbl_80529DEC.mSaveRegion.bytes[i] = ((u8*)0x80700000)[i];
+    GameState_804B0FE0* state = &lbl_80529DEC;
+    for (u32 i = 0; i < sizeof(state->mSaveRegion); i++) {
+        state->mSaveRegion.bytes[i] = ((u8*)0x80700000)[i];
     }
     OSSetSaveRegion((void*)0x80700000, (void*)0x8070001F);
     if (lbl_80529DEC.mSaveRegion.f.magic0 != 0xA759 || lbl_80529DEC.mSaveRegion.f.magic1 != 0xDC96) {
@@ -77,19 +92,7 @@ int main() {
     JFWDisplay::getManager()->clearAllXfb();
     lbl_8051C1A0.fn_803BA980();
 
-    JKRSolidHeap* solidHeap = JKRSolidHeap::create(0x180000, JKRHeap::getRootHeap(), false);
-    JKRExpHeap* mainHeap = JKRExpHeap::create(0xFFFFFFFF, JKRHeap::getRootHeap(), false);
-    AudioMgr_8045A080* audio = new (mainHeap, 0) AudioMgr_8045A080();
-    mainHeap->becomeCurrentHeap();
-    lbl_80529DEC.field_0x4 = solidHeap;
-    lbl_80529DEC.mHeap = mainHeap;
-    lbl_80529DEC.field_0xc = audio;
-    JUTProcBar::getManager()->setVisible(false);
-    JUTProcBar::getManager()->setHeapBarVisible(false);
-
-    JKRExpHeap* threadHeap = JKRExpHeap::create(0x800, mainHeap, false);
-    fn_80401FEC(OSGetThreadPriority(OSGetCurrentThread()) - 1, threadHeap, 0);
-    lbl_8053AAF0 = new (mainHeap, 0) cls_804B0F50();
+    createHeaps();
 
     bool flag = false;
     for (;;) {
@@ -117,7 +120,7 @@ int main() {
         if (lbl_8053AAF0->mState >= 4) {
             JFWDisplay::getManager()->beginRender();
             if (lbl_80529DEC.field_0x251 == 0) {
-                gGameRoot_8053AAF8->fn_80136828();
+                gGameRoot_8053AAF8->draw_80136828();
             }
             JFWDisplay::getManager()->endRender();
             gGameRoot_8053AAF8->fn_80137300();
@@ -128,10 +131,10 @@ int main() {
         lbl_8053AAF0->fn_803FF420();
         JFWDisplay::getManager()->endRender();
         lbl_8053AAF0->fn_803FFAA8();
-        if (lbl_8053AAF0->mState >= 4) {
+        if (lbl_8053AAF0->isLoaded()) {
             lbl_8053AAF0->fn_803FF2C4();
             gGameRoot_8053AAF8 = new GameRoot_8049EF20();
-            gGameRoot_8053AAF8->fn_80138C9C();
+            gGameRoot_8053AAF8->resetGameState_80138C9C();
             JFWDisplay::getManager()->endFrame();
             continue;
         }

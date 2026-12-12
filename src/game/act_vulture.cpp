@@ -34,52 +34,40 @@ Vulture_804A4230::Vulture_804A4230() {
     field_0x2c8.y = 0.0f;
 }
 
-// FIXME: 87.60 %, scheduling+regalloc; behaviour clean.
-// Same instructions; field_0x90's low byte is loaded into another register, and in the else
-// branch the original loads/stores the four floats copied from mBox to mBox2 (0x60..0x6C to 0x70..0x7C) in a different order.
 void Vulture_804A4230::init() {
     EnemyBase_804A4808::init();
-    u32 val = 4;
-    u32 param = (u8)field_0x90;
-    if (param > 4) {
-        val = param;
-    }
-    field_0x2b4 = val;
-    if (field_0x90 >> 31) {
+    u8 param = (u8)mSpawnParam_0x90;
+    field_0x2b4 = param > 4 ? param : 4;
+    if (mSpawnParam_0x90 >> 31) {
         mFlags |= 0x4000;
     }
-    field_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
+    mMapBox_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
     mBox.set(-10.0f, -8.0f, 10.0f, 8.0f);
     if (mFlags & 0x4000) {
         mBox2.set(1.0f, 1.0f, -1.0f, -1.0f);
         field_0xb0 = 0;
     } else {
-        mBox2.set(mBox.i.x, mBox.i.y, mBox.f.x, mBox.f.y);
+        mBox2.set(mBox);
         field_0xb0 = 0x50202;
     }
-    field_0x98 = 2;
+    mDir_0x98 = 2;
+    mFlags |= ENEMY_FLAG_NO_FLOOR;
     field_0x194 = 1;
     mPos.z = 1.0f;
-    mFlags |= ENEMY_FLAG_NO_FLOOR;
     mState = 0;
     mStateTimer = 0;
-    field_0x250 = fn_801CD664(55) + 6;
+    field_0x250 = randInt_801CD664(55) + 6;
     mSpeed = 0.0f;
     mTargetSpeed = 0.0f;
-    mAnim.fn_801D2608(lbl_8053A128, 2);
+    mAnim.setKeyTables_801D2608(lbl_8053A128, 2);
     mAnim.startAnim_801D22DC(0, 0, false);
 }
 
-// FIXME: 86.03 %, missing/extra + reloc-name; behaviour clean.
-// Compiler promotes the local TVec2fs to registers instead of keeping stack temporaries
-// at 0x8, 0x10, 0x18, 0x20 (frame 0x60 instead of 0x80); literal names differ (reloc-name).
+// FIXME: 99.36 %, regalloc-only; behaviour clean.
 void Vulture_804A4230::fn_801C0634() {
-    JGeometry::TVec2f diff = field_0x2b8;
-    diff.y -= field_0x2c0.y;
-    diff.x -= field_0x2c0.x;
+    JGeometry::TVec2f diff = field_0x2b8 - field_0x2c0;
     diff.normalize();
-    diff.x *= field_0x2ac;
-    diff.y *= field_0x2ac;
+    diff.scale(field_0x2ac);
 
     f32 targetX;
     f32 targetY;
@@ -92,36 +80,31 @@ void Vulture_804A4230::fn_801C0634() {
         targetY = mSpawnPos.y;
     }
 
-    fn_801CD8E4(&field_0x2c0.x, targetX, 1.0f, 0.0f);
-    fn_801CD8E4(&field_0x2c0.y, targetY, 1.0f, 0.0f);
+    approachValue_801CD8E4(&field_0x2c0.x, targetX, 1.0f, 0.0f);
+    approachValue_801CD8E4(&field_0x2c0.y, targetY, 1.0f, 0.0f);
 
-    JGeometry::TVec2f target = field_0x2c0;
-    target.x += diff.x;
-    target.y += diff.y;
-    fn_801CD8E4(&field_0x2b8.x, target.x, 0.05f, 0.0f);
-    fn_801CD8E4(&field_0x2b8.y, target.y, 0.05f, 0.0f);
+    JGeometry::TVec2f target = field_0x2c0 + diff;
+    approachValue_801CD8E4(&field_0x2b8.x, target.x, 0.05f, 0.0f);
+    approachValue_801CD8E4(&field_0x2b8.y, target.y, 0.05f, 0.0f);
 
-    JGeometry::TVec2f diff2 = field_0x2b8;
-    diff2.x -= field_0x2c0.x;
-    diff2.y -= field_0x2c0.y;
+    JGeometry::TVec2f diff2 = field_0x2b8 - field_0x2c0;
 
     f32 dist;
     if (field_0x2a8 >= 0) {
-        dist = JMAFastSqrt(fn_801D0DA0(field_0x2a8, &mPos));
+        dist = JMAFastSqrt(getPlayerDistSq_801D0DA0(field_0x2a8, &mPos));
     } else {
         dist = JMAFastSqrt(square(mSpawnPos.x - mPos.x) + square(mSpawnPos.y - mPos.y));
     }
 
     s16 angle = field_0x2b0;
     if (dist > 0.001f) {
-        s32 a = (s32)((1.0f / dist) * (field_0x2ac * (f32)field_0x2b0));
-        if ((s16)a > field_0x2b0) {
-            angle = field_0x2b0;
-        } else if ((s16)a < 0x100) {
-            angle = 0x100;
-        } else {
-            angle = a;
+        s16 a = (1.0f / dist) * (field_0x2ac * (f32)angle);
+        if (a > angle) {
+            a = angle;
+        } else if (a < 0x100) {
+            a = 0x100;
         }
+        angle = a;
     }
 
     if (mState == 5) {
@@ -136,32 +119,30 @@ void Vulture_804A4230::fn_801C0634() {
     f32 s = JMath::sincosTable_.sinShort(rot);
     f32 c = JMath::sincosTable_.cosShort(rot);
 
-    JGeometry::TVec2f res = field_0x2c0;
-    res.x += diff2.x * c - diff2.y * s;
-    res.y += diff2.x * s + diff2.y * c;
-    field_0x2b8 = res;
+    JGeometry::TVec2f rotated(diff2.x * c - diff2.y * s, diff2.x * s + diff2.y * c);
+    field_0x2b8 = field_0x2c0 + rotated;
 }
 
-void Vulture_804A4230::fn_801C0438(s32 state) {
+void Vulture_804A4230::setState_801C0438(s32 state) {
     switch (state) {
     case 0:
-        field_0x250 = fn_801CD664(55) + 6;
+        field_0x250 = randInt_801CD664(55) + 6;
         field_0x2a8 = -1;
         mAnim.startAnim_801D22DC(0, 0, false);
         break;
     case 1:
-        mAnim.fn_801D22A0(1, 2);
+        mAnim.startAnimIfChanged_801D22A0(1, 2);
         if (mState != 6) {
             startSound_801F0E34(0x400AA, 0);
         }
         break;
     case 2:
         if (mFlags & 0x4000) {
-            field_0x250 = fn_801CD664(421) + 180;
+            field_0x250 = randInt_801CD664(421) + 180;
         } else {
-            field_0x250 = fn_801CD664(181) + 120;
+            field_0x250 = randInt_801CD664(181) + 120;
         }
-        mAnim.fn_801D22A0(1, 2);
+        mAnim.startAnimIfChanged_801D22A0(1, 2);
         field_0x2b8.x = mPos.x;
         field_0x2b8.y = mPos.y;
         if (field_0x2a8 >= 0) {
@@ -174,17 +155,17 @@ void Vulture_804A4230::fn_801C0438(s32 state) {
         }
         break;
     case 3:
-        mAnim.fn_801D22A0(1, 2);
+        mAnim.startAnimIfChanged_801D22A0(1, 2);
         mTargetSpeed = 0.0f;
         mSpeed = 0.0f;
         break;
     case 4:
-        mAnim.fn_801D22A0(1, 2);
+        mAnim.startAnimIfChanged_801D22A0(1, 2);
         mTargetSpeed = 4.5f;
-        field_0x2b2 = fn_801D0280(field_0x2a8);
+        field_0x2b2 = getAngleToPlayer_801D0280(field_0x2a8);
         break;
     case 5:
-        mAnim.fn_801D22A0(1, 2);
+        mAnim.startAnimIfChanged_801D22A0(1, 2);
         field_0x2b8.x = mPos.x;
         field_0x2b8.y = mPos.y;
         {
@@ -192,12 +173,12 @@ void Vulture_804A4230::fn_801C0438(s32 state) {
             field_0x2c0.x = pPos->x;
             field_0x2c0.y = pPos->y;
         }
-        field_0x2c8.x = field_0x3c.x;
-        field_0x2c8.y = field_0x3c.y;
+        field_0x2c8.x = mVel_0x3c.x;
+        field_0x2c8.y = mVel_0x3c.y;
         break;
     case 6:
         field_0x2a8 = -1;
-        mAnim.fn_801D22A0(1, 2);
+        mAnim.startAnimIfChanged_801D22A0(1, 2);
         break;
     }
     mStateTimer = 0;
@@ -206,13 +187,13 @@ void Vulture_804A4230::fn_801C0438(s32 state) {
 
 // FIXME: 97.68 %, scheduling+regalloc; behaviour drift.
 // Same instructions; registers (r29/r30) and the order of a few loads/stores differ.
-void Vulture_804A4230::vfunc_0x90(u8 mapHit) {
+void Vulture_804A4230::updateState_0x90(u8 mapHit) {
     switch (mState) {
     case 0:
         if (mStateTimer >= field_0x250) {
-            field_0x2a8 = fn_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
+            field_0x2a8 = findNearestPlayer_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
             if (field_0x2a8 >= 0) {
-                fn_801C0438(1);
+                setState_801C0438(1);
             }
         }
         break;
@@ -220,44 +201,44 @@ void Vulture_804A4230::vfunc_0x90(u8 mapHit) {
     case 1:
         if (mPos.z >= 18.0f) {
             mPos.z = 18.0f;
-            field_0x2ac = fn_801CD664(33) + 48;
-            field_0x2b0 = fn_801CD664(257) + 512;
-            if (fn_801CD664(2) == 0) {
+            field_0x2ac = randInt_801CD664(33) + 48;
+            field_0x2b0 = randInt_801CD664(257) + 512;
+            if (randInt_801CD664(2) == 0) {
                 mFlags &= ~0x2000;
             } else {
                 mFlags |= 0x2000;
             }
-            fn_801C0438(2);
+            setState_801C0438(2);
         }
         break;
 
     case 2:
         if (field_0x2a8 >= 0) {
-            if (!fn_80230188(field_0x2a8) && !fn_801D0B44(field_0x2a8)) {
-                s32 player = fn_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
-                if (player >= 0 && player != field_0x2a8 && fn_8022E438(player, field_0x2a8)) {
+            if (!fn_80230188(field_0x2a8) && !canTargetPlayer_801D0B44(field_0x2a8)) {
+                s32 player = findNearestPlayer_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
+                if (player >= 0 && player != field_0x2a8 && arePlayersInSameGroup_8022E438(player, field_0x2a8)) {
                     field_0x2a8 = player;
-                    fn_801C0438(2);
+                    setState_801C0438(2);
                 } else {
-                    fn_801C0438(6);
+                    setState_801C0438(6);
                 }
                 break;
             }
 
             if (mStateTimer >= field_0x250) {
                 if (!fn_80230188(field_0x2a8)) {
-                    f32 dist = fn_801D0DA0(field_0x2a8, &mPos);
+                    f32 dist = getPlayerDistSq_801D0DA0(field_0x2a8, &mPos);
                     if (dist <= square(16.0f + field_0x2ac)) {
-                        fn_801C0438(3);
+                        setState_801C0438(3);
                         break;
                     }
                 }
             }
             fn_801C0634();
         } else {
-            field_0x2a8 = fn_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
+            field_0x2a8 = findNearestPlayer_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
             if (field_0x2a8 >= 0) {
-                fn_801C0438(2);
+                setState_801C0438(2);
             } else {
                 fn_801C0634();
             }
@@ -266,49 +247,49 @@ void Vulture_804A4230::vfunc_0x90(u8 mapHit) {
 
     case 3:
         if (mStateTimer >= 15) {
-            if (!fn_801D0B44(field_0x2a8)) {
-                s32 player = fn_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
-                if (player >= 0 && player != field_0x2a8 && fn_8022E438(player, field_0x2a8)) {
+            if (!canTargetPlayer_801D0B44(field_0x2a8)) {
+                s32 player = findNearestPlayer_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
+                if (player >= 0 && player != field_0x2a8 && arePlayersInSameGroup_8022E438(player, field_0x2a8)) {
                     field_0x2a8 = player;
-                    fn_801C0438(2);
+                    setState_801C0438(2);
                 } else {
-                    fn_801C0438(6);
+                    setState_801C0438(6);
                 }
             } else {
-                fn_801C0438(4);
+                setState_801C0438(4);
             }
         }
         break;
 
     case 4:
         if (mStateTimer >= 50) {
-            if (!fn_801D0B44(field_0x2a8)) {
-                s32 player = fn_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
-                if (player >= 0 && player != field_0x2a8 && fn_8022E438(player, field_0x2a8)) {
+            if (!canTargetPlayer_801D0B44(field_0x2a8)) {
+                s32 player = findNearestPlayer_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
+                if (player >= 0 && player != field_0x2a8 && arePlayersInSameGroup_8022E438(player, field_0x2a8)) {
                     field_0x2a8 = player;
-                    fn_801C0438(2);
+                    setState_801C0438(2);
                 } else {
-                    fn_801C0438(6);
+                    setState_801C0438(6);
                 }
             } else {
-                fn_801C0438(5);
+                setState_801C0438(5);
             }
         }
         break;
 
     case 5:
-        if (!fn_801D0B44(field_0x2a8)) {
-            s32 player = fn_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
-            if (player >= 0 && player != field_0x2a8 && fn_8022E438(player, field_0x2a8)) {
+        if (!canTargetPlayer_801D0B44(field_0x2a8)) {
+            s32 player = findNearestPlayer_801D05F8(&mPos, 16.0f * (f32)field_0x2b4);
+            if (player >= 0 && player != field_0x2a8 && arePlayersInSameGroup_8022E438(player, field_0x2a8)) {
                 field_0x2a8 = player;
-                fn_801C0438(2);
+                setState_801C0438(2);
             } else {
-                fn_801C0438(6);
+                setState_801C0438(6);
             }
         } else {
             fn_801C0634();
             if (mStateTimer >= 20) {
-                fn_801C0438(2);
+                setState_801C0438(2);
             }
         }
         break;
@@ -317,51 +298,51 @@ void Vulture_804A4230::vfunc_0x90(u8 mapHit) {
         if (mPos.z <= 1.0f) {
             mPos.z = 1.0f;
             bool hit = false;
-            if (viewLayerFlag(field_0x4)) {
+            if (viewLayerFlag(mLayer_0x4)) {
                 JGeometry::TVec2f point;
                 point.x = mPos.x;
                 point.y = 8.0f + (mPos.y - mPos.z);
-                // fn_802265FC reads only (x, y); the original passes this 8-byte TVec2f slot (EnemyBase.h, fn_801CFA70).
-                if (fn_802265FC((const JGeometry::TVec3f*)&point, field_0x4) == 2) {
+                // getTileCollisionCodeAlt_802265FC reads only (x, y); the original passes this 8-byte TVec2f slot (EnemyBase.h, isPathBlocked_801CFA70).
+                if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&point, mLayer_0x4) == 2) {
                     hit = true;
                 }
             }
             if (hit) {
                 field_0x2a8 = -1;
-                fn_801C0438(1);
+                setState_801C0438(1);
             } else {
-                fn_801C0438(0);
+                setState_801C0438(0);
             }
         }
         break;
     }
 }
 
-void Vulture_804A4230::vfunc_0x88() {
-    field_0x3c.set(0.0f, 0.0f, 0.0f);
+void Vulture_804A4230::calcVelocity_0x88() {
+    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
     JGeometry::TVec2f vel(0.0f, 0.0f);
 
     switch (mState) {
     case 2:
     case 5:
-        // fn_801D01A0 reads only (x, y) of its target; the original passes this 8-byte TVec2f slot (EnemyBase.h, fn_801CFA70).
-        fn_801D01A0((const JGeometry::TVec3f*)&field_0x2b8, &vel, FLT_MAX);
-        field_0x3c.x = vel.x;
-        field_0x3c.y = vel.y;
+        // calcVelocityToward_801D01A0 reads only (x, y) of its target; the original passes this 8-byte TVec2f slot (EnemyBase.h, isPathBlocked_801CFA70).
+        calcVelocityToward_801D01A0((const JGeometry::TVec3f*)&field_0x2b8, &vel, FLT_MAX);
+        mVel_0x3c.x = vel.x;
+        mVel_0x3c.y = vel.y;
         if (mState == 5) {
             f32 remaining = 20 - mStateTimer;
             approach(field_0x2c8.x, 0.0f, remaining);
             approach(field_0x2c8.y, 0.0f, remaining);
-            field_0x3c.x += field_0x2c8.x;
-            field_0x3c.y += field_0x2c8.y;
+            mVel_0x3c.x += field_0x2c8.x;
+            mVel_0x3c.y += field_0x2c8.y;
         }
         break;
 
     case 4:
         vel.x = JMath::sincosTable_.sinShort(field_0x2b2);
         vel.y = JMath::sincosTable_.cosShort(field_0x2b2);
-        field_0x3c.x = mSpeed * vel.x;
-        field_0x3c.y = mSpeed * vel.y;
+        mVel_0x3c.x = mSpeed * vel.x;
+        mVel_0x3c.y = mSpeed * vel.y;
         break;
     }
 
@@ -381,7 +362,7 @@ void Vulture_804A4230::vfunc_0x88() {
     }
 }
 
-void Vulture_804A4230::vfunc_0x94() {
+void Vulture_804A4230::updateAnim_0x94() {
     f32 rate = 1.0f;
     switch (mState) {
     case 1:
@@ -391,10 +372,10 @@ void Vulture_804A4230::vfunc_0x94() {
         break;
     }
     mAnim.mFrameCtrl.setRate(rate);
-    EnemyBase_804A4808::vfunc_0x94();
+    EnemyBase_804A4808::updateAnim_0x94();
 }
 
-void Vulture_804A4230::vfunc_0x74() {
+void Vulture_804A4230::onHitReactionEnd_0x74() {
     field_0x2b8.x = mPos.x;
     field_0x2b8.y = mPos.y;
     if (field_0x2a8 >= 0) {
@@ -424,11 +405,11 @@ bool Vulture_804A4230::vfunc_0x58() {
     bool actorC = false;
     vel48.set(0.0f, 0.0f, 0.0f);
     fn_801F317C(&box);
-    player = fn_8023AC74(&box, field_0x4, &probe);
+    player = fn_8023AC74(&box, mLayer_0x4, &probe);
     if (player >= 0) {
         actorC = fn_801CC538(player, &probe, &vel54, &other);
     } else {
-        player = fn_8023AD54(&box, field_0x4, &probe);
+        player = fn_8023AD54(&box, mLayer_0x4, &probe);
         if (player >= 0) {
             fn_801CC640(player, &other, &vel48);
         }
@@ -440,7 +421,7 @@ bool Vulture_804A4230::vfunc_0x58() {
         if (actorC) {
             from.set(vel54.x, vel54.y, vel54.z);
         }
-        hit = fn_801F37AC(4, &from, 0, 0, player);
+        hit = takeHit_801F37AC(4, &from, 0, 0, player);
     }
     return hit;
 }
@@ -448,23 +429,23 @@ bool Vulture_804A4230::vfunc_0x58() {
 // FIXME: 96.88 %, missing/extra; behaviour near.
 // One extra clrlwi r3, r3, 24 before the return: our bool fn_801CEA60() result is
 // widened to the u8 return, the original returns r3 untouched.
-u8 Vulture_804A4230::vfunc_0x60() {
+u8 Vulture_804A4230::checkHitByActor_0x60() {
     u8 hit = 0;
     if (!(mFlags & 0x4000)) {
-        if (!viewLayerFlag(field_0x4) && mPos.z > 16.0f) {
+        if (!viewLayerFlag(mLayer_0x4) && mPos.z > 16.0f) {
             hit = fn_801CEA60();
         } else {
-            hit = EnemyBase_804A4808::vfunc_0x60();
+            hit = EnemyBase_804A4808::checkHitByActor_0x60();
         }
     }
     return hit;
 }
 
-u8 Vulture_804A4230::vfunc_0x5C() {
+u8 Vulture_804A4230::checkHitByPlayer_0x5C() {
     u8 hit = 0;
     if (!(mFlags & 0x4000)) {
         if (mBox.getWidth() > 0.0f && mBox.getHeight() > 0.0f) {
-            hit = fn_801F2FAC();
+            hit = checkPlayerAttacks_801F2FAC();
         }
     }
     return hit;

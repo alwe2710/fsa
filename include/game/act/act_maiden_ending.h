@@ -8,7 +8,7 @@
 
 // The EMIK actor ("Maiden (ending)", docs/names/actors.tsv): constructed by
 // fn_80200E94 for actor ID 'EMIK', which stores vtable 0x804AD5B8.
-class MaidenEnding_804AD5B8 : public cls_804A5958 {
+class MaidenEnding_804AD5B8 : public EndingActorBase_804A5958 {
 public:
     MaidenEnding_804AD5B8() {}
     /* 0x08 */ virtual ~MaidenEnding_804AD5B8();
@@ -25,7 +25,7 @@ public:
     void fn_8035C940();
 
     // Vec functions (in lbl_804AD594)
-    inline JGeometry::TVec3f calcTarget_inline();
+    inline void moveTowards_inline(JGeometry::TVec3f target);
     JGeometry::TVec3f fn_8035CE78();
     JGeometry::TVec3f fn_8035CDC0();
     JGeometry::TVec3f fn_8035CD00();

@@ -3,9 +3,17 @@
 #include "JSystem/JMath/JMath.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
-#include "game/act/tu_801E6D48.h"
+#include "game/act/act_iron_pot_801E6D48.h"
+#include "game/act/tu_801F9484.h"
 #include <stdlib.h>
 #include "game/tu_801E9AFC.h"
+
+// The actor with this serial, or NULL. This file looks actors up through one inline
+// helper, used at all 3 sites: written out by hand, ActorBase_804A5770::fn_801E9B58 differs
+// (97.38 %) (docs/analysis/INLINE_LEADS.md).
+static inline ActorBase_804A5770* actorBySerial(s32 serial) {
+    return getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+}
 
 const f32 lbl_8053F650 = 6.0f;
 
@@ -19,7 +27,7 @@ int fn_801EA8C0(const void* a, const void* b);
 static const u32 lbl_80469C78[4] = {'FIRE', 'BLZE', 'BMTY', 'NULL'};
 
 inline void cls_801E9B54::drawOutlines() {
-    for (s32 i = 0; i < field_0x60; i++) {
+    for (s32 i = 0, n = field_0x60; i < n; i++) {
         if (field_0x0[i].actor != NULL) {
             field_0x0[i].actor->fn_801E8080();
         }
@@ -27,17 +35,17 @@ inline void cls_801E9B54::drawOutlines() {
 }
 
 inline void cls_801E9B54::drawSprites() {
-    for (s32 i = 0; i < field_0x60; i++) {
+    for (s32 i = 0, n = field_0x60; i < n; i++) {
         if (field_0x0[i].actor != NULL) {
             field_0x0[i].actor->fn_801E801C();
         }
     }
-    for (s32 i = 0; i < field_0x74; i++) {
+    for (s32 i = 0, n = field_0x74; i < n; i++) {
         s32 serial = field_0x64[i];
         if (serial >= 0) {
-            ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+            ActorBase_804A5770* actor = actorBySerial(serial);
             if (actor != NULL) {
-                ((cls_804A5418*)actor)->fn_801E6DE8();
+                ((IronPot_804A5418*)actor)->fn_801E6DE8();
             }
         }
     }
@@ -75,7 +83,7 @@ void cls_801E9B54::fn_801EA75C(u8 id, u8 flag, u8 index, s32 layer, const JGeome
         JGeometry::TVec3f spawnPos(pos->x, pos->y, 0.0f);
         s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_FSOB, layer, &spawnPos, id, -1, -1);
         if (serial >= 0) {
-            field_0x0[field_0x60].actor = (cls_804A5568*)getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+            field_0x0[field_0x60].actor = (UnknownFSOB_804A5568*)actorBySerial(serial);
             if (field_0x0[field_0x60].actor != NULL) {
                 if (flag != 0) {
                     field_0x0[i].actor->field_0x94 = flag;
@@ -106,10 +114,8 @@ s32 cls_801E9B54::fn_801EA6D8(u8 arg0, s32 arg1) {
     return result;
 }
 
-// FIXME: 94.56 %, missing/extra; behaviour near.
-// The slot shift-down loop: the original recomputes the source
-// slot from the index each pass (addi, mulli, add; 81 instructions), ours
-// walks a second pointer (80).
+// FIXME: 98.83 %, regalloc-only; behaviour clean.
+// Registers of `removed` and the loop index are swapped.
 void cls_801E9B54::fn_801EA594() {
     if (field_0x60 > 0) {
         bool removed;
@@ -117,14 +123,14 @@ void cls_801E9B54::fn_801EA594() {
             removed = false;
             for (s32 i = 0; i < field_0x60; i++) {
                 if (field_0x0[i].value == -1) {
-                    if (field_0x0[i].actor != NULL) {
-                        field_0x0[i].actor->mAlive = false;
-                        field_0x0[i].actor->mDrawEnabled = false;
+                    Slot_801E9B54* slot = &field_0x0[i];
+                    if (slot->actor != NULL) {
+                        slot->actor->mAlive = false;
+                        slot->actor->mDrawEnabled = false;
                     }
-                    Slot_801E9B54* dst = &field_0x0[i];
                     while (i < field_0x60 - 1) {
-                        *dst = field_0x0[++i];
-                        dst++;
+                        *slot = field_0x0[i++ + 1];
+                        slot++;
                     }
                     field_0x60 = field_0x60 - 1;
                     removed = true;
@@ -173,9 +179,15 @@ void cls_801E9AFC::fn_801EA304() {
     GXLoadTexObj(&field_0xf4[1], GX_TEXMAP0);
 }
 
-// 0x801EA108.
-// FIXME(shotgun): 52.06 %, missing/extra + reloc-name; behaviour drift.
-// the original reloads the sin/cos table for every vertex.
+static inline void drawQuadVertex(const JGeometry::TVec2f& center, f32 dx, f32 dy, s16 angle, f32 z, f32 u, f32 v) {
+    f32 x = center.x + (dx * JMath::sincosTable_.cosShort(-angle) - dy * JMath::sincosTable_.sinShort(-angle));
+    f32 y = center.y + (dx * JMath::sincosTable_.sinShort(-angle) + dy * JMath::sincosTable_.cosShort(-angle));
+    GXPosition3f32(x, z + y, z);
+    GXTexCoord2f32(u, v);
+}
+
+// 0x801EA108: the original reloads the sin/cos table for every vertex instead of CSEing it.
+// FIXME: 52.65 %, missing/extra + reloc-name; behaviour drift.
 void cls_801E9AFC::fn_801EA108(const JGeometry::TVec2f* pos, s16 angle, f32 z) {
     f32 s0 = 0.0f;
     f32 s1 = 1.0f;
@@ -188,40 +200,29 @@ void cls_801E9AFC::fn_801EA108(const JGeometry::TVec2f* pos, s16 angle, f32 z) {
         s1 = tmp;
         centerY = -centerY;
     }
-    s16 rot = -angle;
-    f32 x = pos->x + (centerY * JMath::sincosTable_.cosShort(rot) - centerX * JMath::sincosTable_.sinShort(rot));
-    f32 y = pos->y + (centerY * JMath::sincosTable_.sinShort(rot) + centerX * JMath::sincosTable_.cosShort(rot));
+    JGeometry::TVec2f center;
+    center.x = pos->x + (centerY * JMath::sincosTable_.cosShort(-angle) - centerX * JMath::sincosTable_.sinShort(-angle));
+    center.y = pos->y + (centerY * JMath::sincosTable_.sinShort(-angle) + centerX * JMath::sincosTable_.cosShort(-angle));
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    GXPosition3f32(x + (-4.0f * JMath::sincosTable_.cosShort(rot) - -4.0f * JMath::sincosTable_.sinShort(rot)),
-                   y + (-4.0f * JMath::sincosTable_.sinShort(rot) + -4.0f * JMath::sincosTable_.cosShort(rot)) + z, z);
-    GXTexCoord2f32(s0, 0.0f);
-    GXPosition3f32(x + (4.0f * JMath::sincosTable_.cosShort(rot) - -4.0f * JMath::sincosTable_.sinShort(rot)),
-                   y + (4.0f * JMath::sincosTable_.sinShort(rot) + -4.0f * JMath::sincosTable_.cosShort(rot)) + z, z);
-    GXTexCoord2f32(s1, 0.0f);
-    GXPosition3f32(x + (4.0f * JMath::sincosTable_.cosShort(rot) - 4.0f * JMath::sincosTable_.sinShort(rot)),
-                   y + (4.0f * JMath::sincosTable_.sinShort(rot) + 4.0f * JMath::sincosTable_.cosShort(rot)) + z, z);
-    GXTexCoord2f32(s1, 1.0f);
-    GXPosition3f32(x + (-4.0f * JMath::sincosTable_.cosShort(rot) - 4.0f * JMath::sincosTable_.sinShort(rot)),
-                   y + (-4.0f * JMath::sincosTable_.sinShort(rot) + 4.0f * JMath::sincosTable_.cosShort(rot)) + z, z);
-    GXTexCoord2f32(s0, 1.0f);
+    drawQuadVertex(center, -4.0f, -4.0f, angle, z, s0, 0.0f);
+    drawQuadVertex(center, 4.0f, -4.0f, angle, z, s1, 0.0f);
+    drawQuadVertex(center, 4.0f, 4.0f, angle, z, s1, 1.0f);
+    drawQuadVertex(center, -4.0f, 4.0f, angle, z, s0, 1.0f);
 }
 
-// FIXME: 91.74 %, missing/extra; behaviour drift.
-// Three fewer-instruction spots: the original converts the
-// "outlines" / "sprites" tests to bool through a byte (clrlwi, neg, or, srwi)
-// where ours keeps the compare result; the rest is the same code, registers
-// shifted.
+// FIXME: 96.21 %, scheduling+regalloc; behaviour clean.
+// Same instructions as the original; registers and order still differ.
 void cls_801E9AFC::fn_801E9C74() {
-    u8 both = getGameView_802D6A9C()->fn_802DCD0C();
+    u8 both = getGameView_802D6A9C()->isInTransition_802DCD0C();
     u8 outlines;
     u8 sprites;
     if (both) {
-        outlines = field_0x0[0].hasSlots() || field_0x0[1].hasSlots();
-        sprites = outlines || field_0x0[0].hasSerials() || field_0x0[1].hasSerials();
+        outlines = field_0x0[0].hasSlots() || field_0x0[1].hasSlots() ? true : false;
+        sprites = outlines || field_0x0[0].hasSerials() || field_0x0[1].hasSerials() ? true : false;
     } else {
         cls_801E9B54* element = &field_0x0[field_0xf0];
         outlines = element->hasSlots();
-        sprites = outlines || element->hasSerials();
+        sprites = outlines || element->hasSerials() ? true : false;
     }
     if (outlines || sprites) {
         gGameRoot2_8053AB10->fn_8013B438();
@@ -278,17 +279,16 @@ void fn_801E9C00(s16 angle, JGeometry::TVec2f* vec) {
     vec->y = x * JMath::sincosTable_.sinShort(-turn) + vec->y * JMath::sincosTable_.cosShort(-turn);
 }
 
-// FIXME: 97.38 %, missing/extra; behaviour clean.
-// The original copies findActorBySerial_801F666C's result through r0 (mr r0, r3; mr. r30, r0); ours tests it in place.
+// The looked-up actor is used as the Fire Rod fire ('FIRE', FireRodFire_804A89F0; fn_802BAA00 lives in its file).
 s32 ActorBase_804A5770::fn_801E9B58() {
     s32 serial = getActorManager_801F856C()->fn_801F7F58(this, lbl_80469C78, mSerial, 32.0f);
     if (serial >= 0 && serial != mSerial) {
-        ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-        if (actor != NULL) {
-            if (fn_801CC8E4(actor)) {
+        FireRodFire_804A89F0* fire = static_cast<FireRodFire_804A89F0*>(actorBySerial(serial));
+        if (fire != NULL) {
+            if (fn_801CC8E4(fire)) {
                 serial = -1;
-            } else if (actor->mActorId == ACTOR_FIRE) {
-                actor->fn_802BAA00();
+            } else if (fire->mActorId == ACTOR_FIRE) {
+                fire->fn_802BAA00();
             }
         }
     }

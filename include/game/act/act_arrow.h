@@ -14,8 +14,8 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
-    /* 0x4C */ virtual bool vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos);
-    /* 0x230 */ s32 field_0x230; // lwz / stw in act_arrow (tested 0, 4); 0 lets the player's state 0x43 go on (tu_80256C74 fn_8025AB00)
+    /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
+    /* 0x230 */ s32 field_0x230; // lwz / stw in act_arrow (tested 0, 4); 0 lets the player's state 0x43 go on (player_80256C74 fn_8025AB00)
     /* 0x234 */ f32 field_0x234; // 255.0f after init
     /* 0x238 */ u8 field_0x238;
     /* 0x239 */ u8 field_0x239[3]; // not yet known
@@ -30,8 +30,8 @@ public:
     /* 0x25C */ s32 field_0x25c;
     /* 0x260 */ s32 field_0x260;
     /* 0x264 */ s32 field_0x264;
-    /* 0x268 */ s32 field_0x268; // direction (bits 4-5 of field_0x90)
-    // SHARED-EDIT: tested by the ZLD2 actor's vfunc_0x44 (game/tu_80197070.cpp).
+    /* 0x268 */ s32 field_0x268; // direction (bits 4-5 of mSpawnParam_0x90)
+    // SHARED-EDIT: tested by the ZLD2 actor's vfunc_0x44 (game/act_princess_zelda_ganon_battle_80197070.cpp).
     /* 0x26C */ s32 field_0x26c;
     /* 0x270 */ s32 field_0x270;
     /* 0x274 */ u8 field_0x274;

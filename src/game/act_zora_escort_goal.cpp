@@ -9,7 +9,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "game/Message.h"
 #include "game/Player.h"
-#include "game/tu_80127E20.h"
+#include "game/zora_escort_goal_list_80127E20.h"
 
 // The escort's animation keys: (cel, frames) s16 pairs, ended by a cel of -1.
 static const s16 lbl_80464F10[10] = {2, 10, 1, 7, 3, 10, 1, 7, -1, -1};
@@ -67,29 +67,29 @@ ZoraEscortGoal_8049E424::~ZoraEscortGoal_8049E424() {
 
 void ZoraEscortGoal_8049E424::init() {
     ActorBase_804A5770::init();
-    if (field_0x90 & 1) {
+    if (mSpawnParam_0x90 & 1) {
         field_0x258 = 1;
     }
-    field_0x234 = (field_0x90 >> 22) & 0x1F;
-    field_0x238 = (field_0x90 >> 8) & 0xFF;
+    field_0x234 = (mSpawnParam_0x90 >> 22) & 0x1F;
+    field_0x238 = (mSpawnParam_0x90 >> 8) & 0xFF;
     mBox.set(-10.0f, -8.0f, 10.0f, 8.0f);
     mBox2.set(mBox);
-    field_0x80.set(mBox);
-    mAnim27c.fn_801D2608(lbl_8049E400, 9);
+    mMapBox_0x80.set(mBox);
+    mAnim27c.setKeyTables_801D2608(lbl_8049E400, 9);
     mAnim27c.startAnim_801D22DC(6, 2, false);
-    mAnim27c.fn_801D1F14(0.0f);
+    mAnim27c.setFrame_801D1F14(0.0f);
     mRail.clear();
     mDrawEnabled = false;
-    fn_801283E8()->fn_80128398(this);
+    getZoraEscortGoalList_801283E8()->fn_80128398(this);
     if (field_0x234 > 0) {
-        if (!vfunc_0x34() && getGameView_802D6A9C()->fn_802D800C(field_0x234)) {
-            fn_80126A4C(1);
+        if (!isScreenFlagSet_0x34() && getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x234)) {
+            setState_80126A4C(1);
         }
     }
 }
 
-// FIXME: 98.09 %, missing/extra; behaviour drift.
-// ours has 1 fewer instruction (563 vs 564). The original loads the angle of the rail walk with lha + clrlwi (ours lhz), loads r5/r6 for fn_8038AD24 before the by-value position copy is stored, and orders a few box float stores differently.
+// FIXME: 98.37 %, scheduling; behaviour drift.
+// ours has 1 fewer instruction (563 vs 564). The original loads the angle of the rail walk with lha + clrlwi (ours lhz), loads r5/r6 for openMessage_8038AD24 before the by-value position copy is stored, and orders a few box float stores differently.
 void ZoraEscortGoal_8049E424::update() {
     ActorBase_804A5770::update();
     field_0x260 = 1.0f;
@@ -102,75 +102,75 @@ void ZoraEscortGoal_8049E424::update() {
     switch (field_0x230) {
     case 0:
         if (field_0x234 > 0) {
-            if (vfunc_0x34()) {
-                fn_80126A4C(1);
-                fn_80126A4C(11);
-            } else if (getGameView_802D6A9C()->fn_802D800C(field_0x234)) {
-                fn_80126A4C(1);
+            if (isScreenFlagSet_0x34()) {
+                setState_80126A4C(1);
+                setState_80126A4C(11);
+            } else if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x234)) {
+                setState_80126A4C(1);
             }
         }
         break;
     case 1:
-        if (!fn_801283E8()->fn_801280F8()) {
-            if (fn_801283E8()->fn_801282E0()) {
-                fn_80126A4C(12);
+        if (!getZoraEscortGoalList_801283E8()->fn_801280F8()) {
+            if (getZoraEscortGoalList_801283E8()->fn_801282E0()) {
+                setState_80126A4C(12);
             } else {
-                s32 player = startTalk(0x2B7);
+                s32 player = pool_8053CAB4(0x2B7);
                 if (player >= 0) {
                     field_0x23c = player;
-                    fn_80126A4C(2);
+                    setState_80126A4C(2);
                 }
             }
         }
         break;
     case 2:
-        fn_8022FF8C(field_0x23c, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x23c, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x23c, mSerial)) {
-            fn_80126A4C(1);
+            setState_80126A4C(1);
         }
         break;
     case 3:
-        fn_8022FF8C(field_0x23c, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x23c, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x23c, mSerial)) {
-            fn_80126A4C(4);
+            setState_80126A4C(4);
         }
         break;
     case 5: {
         if (walkRail()) {
-            fn_80126A4C(6);
+            setState_80126A4C(6);
         }
         break;
     }
     case 6:
         field_0x240++;
         if (field_0x240 >= 30) {
-            fn_80126A4C(7);
+            setState_80126A4C(7);
         }
         break;
     case 7: {
         field_0x244++;
         field_0x254 = (60 - field_0x244) * 255 / 60;
         if (field_0x244 >= 60) {
-            fn_80126A4C(8);
+            setState_80126A4C(8);
         }
         break;
     }
     case 8: {
-        hover();
-        if (!fn_801283E8()->fn_801280F8()) {
-            s32 player = startTalk(0x3FB);
+        pool_8053CAA8();
+        if (!getZoraEscortGoalList_801283E8()->fn_801280F8()) {
+            s32 player = pool_8053CAB4(0x3FB);
             if (player >= 0) {
                 field_0x23c = player;
-                fn_80126A4C(9);
+                setState_80126A4C(9);
             }
         }
         break;
     }
     case 9: {
-        hover();
-        fn_8022FF8C(field_0x23c, &box, field_0x4, mSerial, true, false);
+        pool_8053CAA8();
+        fn_8022FF8C(field_0x23c, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x23c, mSerial)) {
-            fn_801283E8()->fn_801281A4();
+            getZoraEscortGoalList_801283E8()->fn_801281A4();
         }
         break;
     }
@@ -178,16 +178,16 @@ void ZoraEscortGoal_8049E424::update() {
         field_0x24c++;
         field_0x254 -= 10;
         if (field_0x24c >= 30) {
-            fn_80126A4C(16);
+            setState_80126A4C(16);
         }
         break;
     case 11:
-        fn_80126A4C(8);
+        setState_80126A4C(8);
         break;
     case 12:
         field_0x250++;
         if (field_0x250 >= 60) {
-            fn_80126A4C(13);
+            setState_80126A4C(13);
         }
         break;
     case 13:
@@ -195,13 +195,13 @@ void ZoraEscortGoal_8049E424::update() {
         approach(field_0x254, 0xFF, (f32)field_0x250);
         approach(mPos.x, field_0x270.x, (f32)field_0x250);
         if (field_0x250 <= 0) {
-            fn_80126A4C(14);
+            setState_80126A4C(14);
         }
         break;
     case 14:
         field_0x250++;
         if (field_0x250 >= 60) {
-            fn_80126A4C(15);
+            setState_80126A4C(15);
         }
         break;
     case 15:
@@ -210,10 +210,10 @@ void ZoraEscortGoal_8049E424::update() {
     }
 
     if (field_0x259) {
-        fn_80239914(&box, field_0x4, mSerial);
+        fn_80239914(&box, mLayer_0x4, mSerial);
     }
     mAnim27c.mFrameCtrl.setRate(field_0x260);
-    mAnim27c.fn_801D1C18();
+    mAnim27c.update_801D1C18();
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
 }
 
@@ -225,7 +225,7 @@ void ZoraEscortGoal_8049E424::draw() {
         params.field_0x14.g = field_0x254;
         params.field_0x14.b = field_0x254;
     }
-    fn_801F02BC("enemy_both2_sob.bin", mAnim27c.mCel + 0x242, &params, 0x407, 0, false, 1.0f, 1.0f);
+    drawSpriteScaled_801F02BC("enemy_both2_sob.bin", mAnim27c.mCel + 0x242, &params, 0x407, 0, false, 1.0f, 1.0f);
 }
 
 bool ZoraEscortGoal_8049E424::fn_80126EF8() const {
@@ -235,9 +235,7 @@ bool ZoraEscortGoal_8049E424::fn_80126EF8() const {
     return false;
 }
 
-// FIXME: 97.94 %, missing/extra; behaviour drift.
-// ours has 1 more instruction (a clrlwi of field_0x238 before fn_800FE3EC's u8 argument, cases 5 and 11; the original passes the lwz'd value as is), and in case 11 the original schedules the clrlwi / psq_st pair before the call differently.
-void ZoraEscortGoal_8049E424::fn_80126A4C(s32 arg) {
+void ZoraEscortGoal_8049E424::setState_80126A4C(s32 arg) {
     field_0x230 = arg;
     switch (arg) {
     case 0:
@@ -250,10 +248,10 @@ void ZoraEscortGoal_8049E424::fn_80126A4C(s32 arg) {
         field_0x23c = -1;
         break;
     case 4:
-        fn_801283E8()->fn_8012824C();
+        getZoraEscortGoalList_801283E8()->fn_8012824C();
         break;
     case 5:
-        mRail.fn_800FE3EC(field_0x238, mPos, field_0x4);
+        mRail.fn_800FE3EC(field_0x238, mPos, mLayer_0x4);
         break;
     case 6:
         mAnim27c.startAnim_801D22DC(6, 2, false);
@@ -270,33 +268,31 @@ void ZoraEscortGoal_8049E424::fn_80126A4C(s32 arg) {
         mAnim27c.startAnim_801D22DC(8, 2, false);
         mBox.set(-20.0f, -8.0f, 20.0f, 8.0f);
         mBox2.set(mBox);
-        field_0x80.set(mBox);
+        mMapBox_0x80.set(mBox);
         if (field_0x258) {
             spawnEmitters();
         }
-        getGameView_802D6A9C()->fn_802D8050(vfunc_0x3C(), true, 0xFF);
-        fn_801283E8()->fn_80128228();
+        getGameView_802D6A9C()->setSwitchBit_802D8050(getScreenFlagBit_0x3C(), true, 0xFF);
+        getZoraEscortGoalList_801283E8()->fn_80128228();
         break;
     }
     case 10:
         for (s32 i = 0; i < 4; i++) {
             if (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << i)) {
-                fn_80236554(i, fn_80237810(i), false);
+                healPlayerGroup_80236554(i, getPlayerMaxLife_80237810(i), false);
                 fn_80237524(i, 0x180);
             }
         }
         startSound_801F0E34(0x40090, 0);
         break;
     case 11: {
-        mRail.fn_800FE3EC(field_0x238, mPos, field_0x4);
+        mRail.fn_800FE3EC(field_0x238, mPos, mLayer_0x4);
         JGeometry::TVec3f step(0.0f, 0.0f, 0.0f);
         field_0x260 = 1.0f;
-        u8 count = mRail.fn_800FD894(-1, NULL, 0);
-        JGeometry::TVec3f temp;
-        fn_800FDC70(&temp, &mRail, mPos, 1, count - 1);
-        step = temp;
-        field_0x3c.set(step);
-        mPos += field_0x3c;
+        u8 count = mRail.fn_800FD894(-1, NULL, 0) - 1;
+        step = mRail.fn_800FDC70(mPos, 1, count);
+        mVel_0x3c.set(step);
+        mPos += mVel_0x3c;
         field_0x264 = mPos.x;
         field_0x268 = mPos.y;
         field_0x26c = mPos.z;
@@ -310,7 +306,7 @@ void ZoraEscortGoal_8049E424::fn_80126A4C(s32 arg) {
         mAnim27c.startAnim_801D22DC(6, 2, false);
         field_0x250 = 120;
         field_0x254 = 0;
-        field_0x270 = *fn_801283E8()->fn_80127F90();
+        field_0x270 = *getZoraEscortGoalList_801283E8()->fn_80127F90();
         if (field_0x258) {
             startSound_801F0E34(0x400EE, 0);
         }
@@ -319,10 +315,10 @@ void ZoraEscortGoal_8049E424::fn_80126A4C(s32 arg) {
         field_0x250 = 0;
         break;
     case 15:
-        if (getActorManager_801F856C()->fn_801F7A08('SPFR') < 0) {
-            u32 arg = vfunc_0x3C() << 27;
-            getActorManager_801F856C()->spawnActor_801F9484('SPFR', field_0x4, &field_0x270, arg, -1, -1);
-            fn_801283E8()->fn_80128074();
+        if (getActorManager_801F856C()->findSerialByActorId_801F7A08('SPFR') < 0) {
+            u32 arg = getScreenFlagBit_0x3C() << 27;
+            getActorManager_801F856C()->spawnActor_801F9484('SPFR', mLayer_0x4, &field_0x270, arg, -1, -1);
+            getZoraEscortGoalList_801283E8()->fn_80128074();
         }
         break;
     case 16:
@@ -332,24 +328,25 @@ void ZoraEscortGoal_8049E424::fn_80126A4C(s32 arg) {
         if (field_0x380 != NULL) {
             field_0x380->becomeInvalidEmitter();
         }
-        fn_801F3668();
+        markDead_801F3668();
         break;
     }
 }
 
-// From here down: plain functions that update and fn_80126A4C inline and whose own copies the
-// linker dropped. The original's .sdata2 has their literals ahead of fn_80126A4C's, in the order
+// From here down: plain functions that update and setState_80126A4C inline and whose own copies the
+// linker dropped. The original's .sdata2 has their literals ahead of setState_80126A4C's, in the order
 // of these functions from the bottom of the file up, so they were generated before it
 // (tools/pool.py).
 // Shared by update's states 1 and 8, which differ only in the message: the player who
 // started the talk, or -1.
-s32 ZoraEscortGoal_8049E424::startTalk(u32 msg) {
+// R2 pool helper (inlined at 2 call sites); was startTalk.
+s32 ZoraEscortGoal_8049E424::pool_8053CAB4(u32 msg) {
     JGeometry::TBox2f box(mBox);
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+    fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
     s32 player = fn_8022FD8C(mSerial);
     if (player < 0) {
         return -1;
@@ -359,7 +356,7 @@ s32 ZoraEscortGoal_8049E424::startTalk(u32 msg) {
     }
     JGeometry::TVec3f msgPos(mPos);
     msgPos.y -= 64.0f;
-    if (fn_8038AD24(player, msg, mSerial, field_0x4, msgPos, 0x28)) {
+    if (openMessage_8038AD24(player, msg, mSerial, mLayer_0x4, msgPos, 0x28)) {
         return player;
     }
     return -1;
@@ -367,6 +364,7 @@ s32 ZoraEscortGoal_8049E424::startTalk(u32 msg) {
 
 // State 5: a step along the rail at speed 0.5, facing the way it goes. True at the rail's end
 // (or when field_0x238 gives no rail).
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 25-line definition): split out only where the .sdata2 order needs it.
 bool ZoraEscortGoal_8049E424::walkRail() {
     bool flag;
     if (field_0x238 <= 0) {
@@ -374,18 +372,18 @@ bool ZoraEscortGoal_8049E424::walkRail() {
     } else {
         JGeometry::TVec3f step(0.0f, 0.0f, 0.0f);
         field_0x260 = 1.0f;
-        u16 angle = 0;
-        s32 layer = field_0x4;
+        s16 angle = 0;
+        s32 layer = mLayer_0x4;
         JGeometry::TVec3f pos(mPos);
-        if (mRail.fn_800FDEA0(&pos, 0.5f, &step, &layer, &angle, 0x200) == 3) {
+        if (mRail.stepAlongRail_800FDEA0(&pos, 0.5f, &step, &layer, (u16*)&angle, 0x200) == 3) {
             flag = true;
         } else {
-            field_0x3c.set(step);
-            mPos += field_0x3c;
-            s32 anim = fn_801F681C(angle);
+            mVel_0x3c.set(step);
+            mPos += mVel_0x3c;
+            s32 anim = angleToDir_801F681C(angle);
             if (anim != mAnim27c.mAnim) {
                 mAnim27c.startAnim_801D22DC(anim, 2, false);
-                mAnim27c.fn_801D1F14(0.0f);
+                mAnim27c.setFrame_801D1F14(0.0f);
             }
             flag = false;
         }
@@ -394,7 +392,8 @@ bool ZoraEscortGoal_8049E424::walkRail() {
 }
 
 // The bobbing of states 8 and 9: z follows a sine of field_0x248, and the emitters follow mPos.
-void ZoraEscortGoal_8049E424::hover() {
+// R2 pool helper (inlined at 2 call sites); was hover.
+void ZoraEscortGoal_8049E424::pool_8053CAA8() {
     JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
     field_0x248 += 600;
     if (field_0x248 >= 0x10000) {
@@ -411,9 +410,10 @@ void ZoraEscortGoal_8049E424::hover() {
 }
 
 // The two emitters that follow the goal (hover moves them), 8 units right of mPos.
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 6-line definition): split out only where the .sdata2 order needs it.
 void ZoraEscortGoal_8049E424::spawnEmitters() {
     JGeometry::TVec3f pos(mPos);
     pos.x += 8.0f;
-    field_0x37c = spawnEmitter_8013CC50(field_0x4, &pos, 0x183, 0, -1, 0, 0, true, 1.0f);
-    field_0x380 = spawnEmitter_8013CC50(field_0x4, &pos, 0x184, 0, -1, 0, 0, true, 1.0f);
+    field_0x37c = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x183, 0, -1, 0, 0, true, 1.0f);
+    field_0x380 = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x184, 0, -1, 0, 0, true, 1.0f);
 }

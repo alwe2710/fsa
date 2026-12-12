@@ -10,10 +10,10 @@
 // The SNBL actor ("Snowball", docs/names/actors.tsv, med confidence): the
 // spawner constructs it with its constructor (0x8010D7A0). Named after its
 // vtable, 0x8049D020.
-class cls_8049D020 : public ActorBase_804A5770 {
+class Snowball_8049D020 : public ActorBase_804A5770 {
 public:
-    cls_8049D020();
-    /* 0x08 */ virtual ~cls_8049D020();
+    Snowball_8049D020();
+    /* 0x08 */ virtual ~Snowball_8049D020();
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
@@ -21,13 +21,14 @@ public:
     // 0x8010C294: state machine dispatcher.
     bool fn_8010C294(s32 state);
     // Not in the binary: plain functions that update and fn_8010C294 inline.
-    void chase();
+    void chase(s32 target);
+    void followRail();
     void grow();
-    bool fallStep();
+    bool pool_8053C4AC();
     void dropRupee();
     void spawnBurst();
-    void updateTrailEmitter();
-    void advance();
+    void pool_8053C494();
+    void pool_8053C490();
 
     /* 0x230 */ s16 field_0x230;
     /* 0x232 */ u8 field_0x232[2];

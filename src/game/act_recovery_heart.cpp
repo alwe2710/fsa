@@ -5,25 +5,26 @@
 #include "game/ViewLayer.h"
 #include "game/act/act_recovery_heart.h"
 
-// FIXME: 98.31 %. The original stores 0 to field_0x230 with a fresh li r0, 0 in the
+// FIXME: 98.31 %, missing/extra; behaviour clean.
+// The original stores 0 to field_0x230 with a fresh li r0, 0 in the
 // branch; here the zero already in r5 (for field_0x238) is reused. The literals are not
 // yet in the original .sdata2 order.
 void RecoveryHeart_8049F4F0::init() {
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
-    field_0x80.set(-4.0f, -4.0f, 4.0f, 4.0f);
+    mMapBox_0x80.set(-4.0f, -4.0f, 4.0f, 4.0f);
     field_0x238 = 0;
     field_0x234 = 0x3FF;
-    field_0x240 = field_0x90 & 3;
+    field_0x240 = mSpawnParam_0x90 & 3;
     field_0xb0 = 0x21000;
     if (field_0x240 != 1) {
-        field_0x3c.z = 1.5f;
+        mVel_0x3c.z = 1.5f;
         field_0x230 = 0;
-        s32 layer = field_0x4;
+        s32 layer = mLayer_0x4;
         if (viewLayerFlag(layer)) {
             mPos.y = mPos.y - mPos.z;
             mPos.z = 0.0f;
-            field_0x3c.z = 0.0f;
-            field_0x3c.y = -1.5f;
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = -1.5f;
             field_0x230 = 2;
         }
     } else {
@@ -32,18 +33,15 @@ void RecoveryHeart_8049F4F0::init() {
 }
 
 void RecoveryHeart_8049F4F0::vfunc_0x40() {
-    field_0x3c.z = 0.0f;
-    field_0x3c.y = 0.0f;
-    field_0x3c.x = 0.0f;
+    mVel_0x3c.z = 0.0f;
+    mVel_0x3c.y = 0.0f;
+    mVel_0x3c.x = 0.0f;
     field_0x230 = 4;
 }
 
-// FIXME: 96.63 %. Landing in state 1 (z <= 0) matches. From the probe in state 3 on, the
-// original stores mPos.x and reloads it for the probe at 0x24(r1) (ours keeps it in f0 and
-// uses 0x34(r1)), stores probe.y twice (mPos.y, then mPos.y + 4), and its sway add result
-// is in f1, not f0; three instructions are missing.
 void RecoveryHeart_8049F4F0::update() {
     JGeometry::TVec2f basePos(mPos.x, mPos.y);
+    JGeometry::TBox2f box;
     if (field_0x240 == 0) {
         field_0x234 -= 1;
         if (field_0x234 <= 0) {
@@ -51,12 +49,12 @@ void RecoveryHeart_8049F4F0::update() {
             return;
         }
     }
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
 
     switch (field_0x230) {
     case 0:
-        field_0x3c.z -= 0.1f;
-        if (field_0x3c.z < 0.0f) {
+        mVel_0x3c.z -= 0.1f;
+        if (mVel_0x3c.z < 0.0f) {
             field_0x238 = 0;
             if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
                 field_0x238 = 1;
@@ -66,7 +64,7 @@ void RecoveryHeart_8049F4F0::update() {
         }
         break;
     case 1:
-        field_0x3c.z -= 0.02f;
+        mVel_0x3c.z -= 0.02f;
         if (field_0x238 == 0) {
             field_0x23c += 0x700;
         } else {
@@ -74,15 +72,15 @@ void RecoveryHeart_8049F4F0::update() {
         }
         mPos.x += JMath::sincosTable_.sinShort(field_0x23c);
         if (mPos.z <= 0.0f) {
-            field_0x3c.x = 0.0f;
-            field_0x3c.z = 0.0f;
+            mVel_0x3c.x = 0.0f;
+            mVel_0x3c.z = 0.0f;
             mPos.z = 0.0f;
             field_0x230 = 4;
         }
         break;
     case 2:
-        field_0x3c.y += 0.1f;
-        if (field_0x3c.y > 0.0f) {
+        mVel_0x3c.y += 0.1f;
+        if (mVel_0x3c.y > 0.0f) {
             field_0x238 = 0;
             if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
                 field_0x238 = 1;
@@ -92,9 +90,9 @@ void RecoveryHeart_8049F4F0::update() {
         }
         break;
     case 3: {
-        field_0x3c.y += 0.02f;
-        if (field_0x3c.y > 5.0f) {
-            field_0x3c.y = 5.0f;
+        mVel_0x3c.y += 0.02f;
+        if (mVel_0x3c.y > 5.0f) {
+            mVel_0x3c.y = 5.0f;
         }
         if (field_0x238 == 0) {
             field_0x23c += 0x700;
@@ -102,41 +100,45 @@ void RecoveryHeart_8049F4F0::update() {
             field_0x23c -= 0x700;
         }
         mPos.x += JMath::sincosTable_.sinShort(field_0x23c);
-        JGeometry::TVec3f probe(mPos.x, mPos.y + 4.0f, mPos.z);
-        if (vfunc_0x4C(field_0x4, &probe) == true) {
-            field_0x3c.x = 0.0f;
-            field_0x3c.y = 0.0f;
+        JGeometry::TVec3f probe;
+        probe.set(mPos);
+        probe.y += 4.0f;
+        if (isBlocked_0x4C(mLayer_0x4, &probe) == true) {
+            mVel_0x3c.x = 0.0f;
+            mVel_0x3c.y = 0.0f;
             field_0x230 = 4;
         }
         break;
     }
     case 4: {
-        JGeometry::TBox2f box(mBox);
+        box.set(mBox);
         box.addPos(basePos);
-        s32 player = fn_8023AF14(&box, field_0x4, gGameRoot_8053AAF8->field_0x7f == 0, 0.0f);
-        s32 hitPlayer = fn_8023B8E4(&box, field_0x4, &basePos, true);
+        bool flag = true;
+        if (gGameRoot_8053AAF8->field_0x7f != 0) {
+            flag = false;
+        }
+        s32 player = fn_8023AF14(&box, mLayer_0x4, flag, 0.0f);
+        s32 hitPlayer = fn_8023B8E4(&box, mLayer_0x4, &basePos, true);
         if (hitPlayer < 0) {
-            fn_8023B768(&box, field_0x4, &basePos);
+            fn_8023B768(&box, mLayer_0x4, &basePos);
         }
         if (player >= 0) {
-            s32 owner = fn_80237810(player);
-            if (fn_80237774(player) == owner) {
+            if (getPlayerLife_80237774(player) == getPlayerMaxLife_80237810(player)) {
                 fn_80230EB8(player, 9);
             }
-            fn_80236554(player, 4, 0);
+            healPlayerGroup_80236554(player, 4, 0);
             mAlive = false;
         } else if (hitPlayer >= 0) {
-            s32 owner = fn_80237810(hitPlayer);
-            if (fn_80237774(hitPlayer) == owner) {
+            if (getPlayerLife_80237774(hitPlayer) == getPlayerMaxLife_80237810(hitPlayer)) {
                 fn_80230EB8(hitPlayer, 9);
             }
-            fn_80236554(hitPlayer, 4, 0);
+            healPlayerGroup_80236554(hitPlayer, 4, 0);
             mAlive = false;
-        } else if (fn_801F2718('ZLD2') >= 0) {
+        } else if (findOverlappingActor_801F2718('ZLD2') >= 0) {
             startSound_801F0E34(0x400C9, 0);
             lbl_8053AB9C = 4;
             mAlive = false;
-        } else if (fn_801F2718('ZLD4') >= 0) {
+        } else if (findOverlappingActor_801F2718('ZLD4') >= 0) {
             startSound_801F0E34(0x400C9, 0);
             lbl_8053ABEC = 4;
             mAlive = false;
@@ -145,7 +147,7 @@ void RecoveryHeart_8049F4F0::update() {
     }
     }
 
-    if (field_0x4 < 8) {
+    if (mLayer_0x4 < 8) {
         JGeometry::TVec3f camPos(mPos.x, mPos.y - mPos.z, 0.0f);
         gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&camPos);
     }
@@ -156,24 +158,22 @@ void RecoveryHeart_8049F4F0::draw() {
     params.field_0x2d = 1;
     if (field_0x234 >= 0x100 || (field_0x234 & 2) == 0) {
         drawSprite_801F06F0("enemy_both2_sob.bin", 0x2C, &params, 1, 1.0f, 1.0f);
-        fn_803075AC(mSerial, field_0x4, &mPos, 0x2C, false, 2, -1, 0, 0, 0);
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, 0x2C, false, 2, -1, 0, 0, 0);
     }
 }
 
 // The ignore list is the multi-character tags 'TOMI' and 'NULL'.
-// Same shape as act_bombchu's vfunc_0x4C (the blocking tile codes as a != chain, the 0x25 /
+// Same shape as act_bombchu's isBlocked_0x4C (the blocking tile codes as a != chain, the 0x25 /
 // 0x26 results narrowed as bytes).
-// FIXME: 99.96. Reloc-name only: the ignore list's initialiser is one 8-byte literal here,
-// two 4-byte placeholders (lbl_8053D040 / lbl_8053D044) in symbols.txt.
-bool RecoveryHeart_8049F4F0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool RecoveryHeart_8049F4F0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     const u32 ignoreIds[2] = {'TOMI', 'NULL'};
     s32 serial = mSerial;
     CollisionBoxes_8020D58C* boxes = fn_8020D58C();
-    if (boxes->mLists[boxes->field_0x1].fn_8020D6AC(layer, pos, serial, ignoreIds) == true) {
+    if (boxes->mLists[boxes->field_0x1].containsPointOfOther_8020D6AC(layer, pos, serial, ignoreIds) == true) {
         return true;
     }
-    s32 kind = fn_8022461C(pos, layer);
-    s32 floor = fn_80226850(pos, layer);
+    s32 kind = getTileCollisionCode_8022461C(pos, layer);
+    s32 floor = getRawTile_80226850(pos, layer);
     if (kind == 0x10 || kind == 0x11 || kind == 0x12 || kind == 0x13 || kind == 0x14 ||
         kind == 0x15 || kind == 0x16 || kind == 0x17 || (floor >= 0x140 && floor <= 0x15F)) {
         return false;

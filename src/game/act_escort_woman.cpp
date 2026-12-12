@@ -10,7 +10,7 @@
 
 // Passes the position on by value (the original loads the other arguments before its copy).
 static inline bool talk(s32 player, u32 msg, s32 serial, s32 layer, const JGeometry::TVec3f& pos, u32 flags) {
-    return fn_8038AD24(player, msg, serial, layer, pos, flags);
+    return openMessage_8038AD24(player, msg, serial, layer, pos, flags);
 }
 
 // The escort's animation keys: (cel, frames) s16 pairs, ended by a cel of -1.
@@ -44,7 +44,7 @@ EscortWoman_8049E1D0::EscortWoman_8049E1D0() : EscortBase_8049E0C8("enemy_gc_sob
 EscortWoman_8049E1D0::~EscortWoman_8049E1D0() {}
 
 void EscortWoman_8049E1D0::init() {
-    fn_80124448();
+    EscortBase_8049E0C8::init();
 }
 
 bool EscortWoman_8049E1D0::vfunc_0x54() {
@@ -74,7 +74,7 @@ bool EscortWoman_8049E1D0::vfunc_0x58() {
     return false;
 }
 
-// FIXME: 99.85%, scheduling: mSerial (0x198) and field_0x4 (0x4) are loaded in the reverse order before the talk call.
+// FIXME: 99.85%, scheduling: mSerial (0x198) and mLayer_0x4 (0x4) are loaded in the reverse order before the talk call.
 s32 EscortWoman_8049E1D0::vfunc_0x5C(const s32* dir) {
     if (field_0x33c == 17) {
         return 3;
@@ -88,10 +88,10 @@ s32 EscortWoman_8049E1D0::vfunc_0x5C(const s32* dir) {
         case 3:
             break;
         default:
-            fn_8022FE80(fn_8022EA0C(fn_8012285C()), field_0x4, mSerial, false, false);
+            fn_8022FE80(getRepresentativePlayer_8022EA0C(fn_8012285C()), mLayer_0x4, mSerial, false, false);
             s32 player = fn_8022FD8C(mSerial);
             if (player >= 0) {
-                if (talk(player, 0x442, mSerial, field_0x4, mPos, 0x28)) {
+                if (talk(player, 0x442, mSerial, mLayer_0x4, mPos, 0x28)) {
                     field_0x3d0 = field_0x33c;
                     vfunc_0x6C(3);
                 }
@@ -118,8 +118,8 @@ u8 EscortWoman_8049E1D0::vfunc_0x60() {
 }
 
 void EscortWoman_8049E1D0::vfunc_0x64() {
-    field_0x35c = field_0x90 & 0xFF;
-    field_0x3cc = (field_0x90 >> 22) & 0x1F;
+    field_0x35c = mSpawnParam_0x90 & 0xFF;
+    field_0x3cc = (mSpawnParam_0x90 >> 22) & 0x1F;
 }
 
 void EscortWoman_8049E1D0::vfunc_0x68() {
@@ -149,7 +149,7 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
     }
 
     case 1:
-        fn_8022FF8C(field_0x34c, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x34c, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x34c, mSerial)) {
             vfunc_0x6C(4);
         }
@@ -159,21 +159,21 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
         camera->addFocusPoint_8030C210(&mPos);
         camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x840 == 0) {
-            camera->field_0x840 = 1;
+        if (camera->mBlendBoxOn_0x840 == 0) {
+            camera->mBlendBoxOn_0x840 = 1;
             // The original reads mPos.x and mPos.y once for both corners; direct reads reload them.
             f32 posX = mPos.x;
-            camera->field_0x844.f.x = posX;
-            camera->field_0x844.i.x = posX;
+            camera->mBlendBox_0x844.f.x = posX;
+            camera->mBlendBox_0x844.i.x = posX;
             f32 posY = mPos.y;
-            camera->field_0x844.f.y = posY;
-            camera->field_0x844.i.y = posY;
-            camera->field_0x854 = 1.0f;
-            camera->field_0x1d4 = -1.0f;
-            camera->field_0x1d8 = -1.0f;
+            camera->mBlendBox_0x844.f.y = posY;
+            camera->mBlendBox_0x844.i.y = posY;
+            camera->mBlendWeight_0x854 = 1.0f;
+            camera->mMargin_0x1d4 = -1.0f;
+            camera->mMinHalfWidth_0x1d8 = -1.0f;
         }
-        fn_8022FE80(fn_8022EA0C(fn_8012285C()), field_0x4, mSerial, false, false);
-        if (fn_80388CAC(fn_8022EA0C(fn_8012285C()), mSerial)) {
+        fn_8022FE80(getRepresentativePlayer_8022EA0C(fn_8012285C()), mLayer_0x4, mSerial, false, false);
+        if (fn_80388CAC(getRepresentativePlayer_8022EA0C(fn_8012285C()), mSerial)) {
             vfunc_0x6C(field_0x3d0);
         }
         break;
@@ -184,17 +184,17 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
             vfunc_0x6C(0);
             break;
         }
-        if (vfunc_0x34()) {
+        if (isScreenFlagSet_0x34()) {
             vfunc_0x6C(14);
             break;
         }
-        if (gGameRoot_8053AAF8->fn_80138A30() > 1) {
+        if (gGameRoot_8053AAF8->getPlayerCount_80138A30() > 1) {
             vfunc_0x9C(fn_8012285C(), 0.03f, 0.08f, 1.0f, 0.2f, 16.0f);
         } else {
             vfunc_0x9C(fn_8012285C(), 0.03f, 0.08f, 1.0f, 0.2f, 8.0f);
         }
         {
-            s32 serial = fn_801F2718(0x48415254);
+            s32 serial = findOverlappingActor_801F2718(0x48415254);
             if (serial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (actor != NULL) {
@@ -212,7 +212,7 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
     case 5:
         if (fn_8012285C() < 0) {
             vfunc_0x6C(0);
-        } else if (!fn_8022D75C(fn_8012285C()) && field_0x4 == getPlayerLayer_8023DE58(fn_8012285C())) {
+        } else if (!fn_8022D75C(fn_8012285C()) && mLayer_0x4 == getPlayerLayer_8023DE58(fn_8012285C())) {
             vfunc_0x6C(6);
         }
         break;
@@ -228,13 +228,13 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
 
     case 7:
         fn_80122548();
-        if (!getGameView_802D6A9C()->fn_802DCD0C()) {
+        if (!getGameView_802D6A9C()->isInTransition_802DCD0C()) {
             vfunc_0x6C(4);
         }
         break;
 
     case 8:
-        field_0x4 = getPlayerLayer_8023DE58(fn_8012285C());
+        mLayer_0x4 = getPlayerLayer_8023DE58(fn_8012285C());
         fn_80122148();
         if (!fn_8022D75C(fn_8012285C()) && fn_801216D0(fn_8012285C()) < 0) {
             vfunc_0x6C(4);
@@ -242,10 +242,10 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
         break;
 
     case 9:
-        if (fn_80121E40() && mAnim.fn_801D208C()) {
-            field_0x3c.z = 0.0f;
-            field_0x3c.y = 0.0f;
-            field_0x3c.x = 0.0f;
+        if (fn_80121E40() && mAnim.isAnimEnd_801D208C()) {
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.x = 0.0f;
             field_0x3c8++;
             if (field_0x3c8 >= 30) {
                 field_0x3c8 = 0;
@@ -255,13 +255,13 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
         break;
 
     case 10:
-        if (getActorManager_801F856C()->fn_801F68E0() && mAnim.fn_801D208C() && fn_801227D4()) {
+        if (getActorManager_801F856C()->fn_801F68E0() && mAnim.isAnimEnd_801D208C() && fn_801227D4()) {
             vfunc_0x6C(11);
         }
         break;
 
     case 11:
-        mAnim.fn_801D1C18();
+        mAnim.update_801D1C18();
         if (lbl_8053AAA0) {
             vfunc_0x6C(12);
         }
@@ -282,10 +282,10 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
         break;
 
     case 15:
-        fn_8022FE80(0, field_0x4, mSerial, false, false);
+        fn_8022FE80(0, mLayer_0x4, mSerial, false, false);
         field_0x3c4++;
         if (field_0x3c4 >= 90) {
-            s32 layer = field_0x4;
+            s32 layer = mLayer_0x4;
             if (fn_8038BD08(0, 0x4BA, layer, mPos, 0x22)) {
                 field_0x3c4 = 0;
                 vfunc_0x6C(16);
@@ -294,8 +294,8 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
         break;
 
     case 16:
-        fn_8022FE80(0, field_0x4, mSerial, true, false);
-        if (fn_803865B8(0)) {
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        if (stepMessageWindow_803865B8(0)) {
             fn_80388EEC(0);
             vfunc_0x6C(13);
         }
@@ -303,13 +303,13 @@ void EscortWoman_8049E1D0::vfunc_0x68() {
 
     case 13: {
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x7f5 == 0) {
-            camera->field_0x7f4 = 1;
-            camera->field_0x7f8 = 4;
-            camera->field_0x7fc.x = mPos.x;
-            camera->field_0x7fc.y = mPos.y;
-            camera->field_0x7fc.z = mPos.z;
-            camera->field_0x7f6 = 0;
+        if (camera->mShowWholeArea_0x7f5 == 0) {
+            camera->mFocusOverride_0x7f4 = 1;
+            camera->mFocusMode_0x7f8 = 4;
+            camera->mFocusPos_0x7fc.x = mPos.x;
+            camera->mFocusPos_0x7fc.y = mPos.y;
+            camera->mFocusPos_0x7fc.z = mPos.z;
+            camera->mOverrideBlend_0x7f6 = 0;
         }
         field_0x380 = 0.7f;
         if (vfunc_0xC8(JGeometry::TVec3f(0.0f, 8.0f, 0.0f), field_0x380)) {
@@ -343,15 +343,15 @@ s32 EscortWoman_8049E1D0::vfunc_0x6C(s32 state) {
         mAnim.startAnim_801D22DC(2, 2, false);
         break;
     case 7:
-        mAnim.startAnim_801D22DC(fn_80230CFC(fn_8012285C()), 2, false);
+        mAnim.startAnim_801D22DC(getPlayerFacing_80230CFC(fn_8012285C()), 2, false);
         field_0x333 = 0;
         field_0x354 = 0;
         break;
     case 8:
-        mAnim.startAnim_801D22DC(fn_80230CFC(fn_8012285C()), 2, false);
+        mAnim.startAnim_801D22DC(getPlayerFacing_80230CFC(fn_8012285C()), 2, false);
         break;
     case 9:
-        mAnim.startAnim_801D22DC(field_0x98 + 10, 0, false);
+        mAnim.startAnim_801D22DC(mDir_0x98 + 10, 0, false);
         field_0x333 = 1;
         startSound_801F0E34(0x40071, 0);
         field_0x3c8 = 0;
@@ -379,7 +379,7 @@ s32 EscortWoman_8049E1D0::vfunc_0x6C(s32 state) {
         field_0x331 = 0;
         break;
     case 17:
-        getGameView_802D6A9C()->fn_802D8050(field_0x3cc, 1, 0xFF);
+        getGameView_802D6A9C()->setSwitchBit_802D8050(field_0x3cc, 1, 0xFF);
         mAlive = false;
         break;
     }
@@ -387,9 +387,9 @@ s32 EscortWoman_8049E1D0::vfunc_0x6C(s32 state) {
 }
 
 void EscortWoman_8049E1D0::vfunc_0x70() {
-    mAnim.fn_801D2608(lbl_8049E198, 14);
+    mAnim.setKeyTables_801D2608(lbl_8049E198, 14);
     mAnim.startAnim_801D22DC(7, 2, false);
-    mAnim.fn_801D1F14(0.0f);
+    mAnim.setFrame_801D1F14(0.0f);
 }
 
 void EscortWoman_8049E1D0::vfunc_0x74() {

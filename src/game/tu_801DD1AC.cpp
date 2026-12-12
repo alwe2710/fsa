@@ -5,9 +5,14 @@
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
 
-// FIXME(shotgun): 99.45 %, missing/extra; behaviour drift.
-void cls_804A4C58::fn_801DE12C() {
-    if ((mState >= 0 && mState < 4) || (mState >= 0x13 && mState < 0x15)) {
+void Frostare_804A4C58::fn_801DE12C() {
+    switch (mState) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 0x13:
+    case 0x14:
         mBox.i.x = 1.0f;
         mBox.i.y = 1.0f;
         mBox.f.x = -1.0f;
@@ -17,6 +22,8 @@ void cls_804A4C58::fn_801DE12C() {
         mBox2.f.x = mBox.f.x;
         mBox2.f.y = mBox.f.y;
         return;
+    default:
+        break;
     }
     switch (mSeq2a8.fn_801DA96C()) {
     case 0:
@@ -175,29 +182,32 @@ void cls_804A4C58::fn_801DE12C() {
     mBox2.f.y = mBox.f.y;
 }
 
-// FIXME(shotgun): 90.94 %, missing/extra; behaviour near.
-bool cls_804A4C58::fn_801DE018() {
-    bool inRange = false;
-    if (mState == 5 || (mState >= 4 && mState < 8)) {
-        inRange = true;
-    }
+bool Frostare_804A4C58::vfunc_0x58() {
     bool result = false;
+    bool inRange = false;
+    switch (mState) {
+    case 4:
+    case 6:
+    case 7:
+        inRange = true;
+        break;
+    }
     if (inRange) {
         JGeometry::TBox2f box;
         JGeometry::TVec2f out;
         box.set(-40.0f + mPos.x, -16.0f + mPos.y, 40.0f + mPos.x, 50.0f + mPos.y);
-        s32 player = fn_8023AE34(&box, field_0x4, &out);
+        s32 player = fn_8023AE34(&box, mLayer_0x4, &out);
         if (player < 0) {
-            player = fn_8023AA18(&box, field_0x4, &out);
-        }
-        if (player < 0) {
-            player = fn_8023AC74(&box, field_0x4, &out);
-        }
-        if (player < 0) {
-            player = fn_8023AD54(&box, field_0x4, &out);
+            player = fn_8023AA18(&box, mLayer_0x4, &out);
+            if (player < 0) {
+                player = fn_8023AC74(&box, mLayer_0x4, &out);
+                if (player < 0) {
+                    player = fn_8023AD54(&box, mLayer_0x4, &out);
+                }
+            }
         }
         if (player >= 0) {
-            fn_801D9C58(5);
+            setState_801D9C58(5);
             result = true;
         }
     }
@@ -206,12 +216,51 @@ bool cls_804A4C58::fn_801DE018() {
 
 extern const u8 lbl_8053F1C8; // hits before the knock-back state (tu_801D8400's .sdata)
 
-// FIXME(shotgun): 92.43 %, missing/extra; behaviour near.
-bool cls_804A4C58::fn_801DDBE4() {
-    bool hit = false;
+// Whether a sword beam or fire actor comes at the boss from a side that counts; state 0x11 always counts.
+static inline bool actorTouches(Frostare_804A4C58* boss, ActorBase_804A5770* other) {
+    switch (other->mActorId) {
+    case 'SWBM':
+    case 'FIRE':
+        break;
+    default:
+        return false;
+    }
+    if (boss->mState == 0x11) {
+        return true;
+    }
+    bool touched = false;
+    if (!(other->mVel_0x3c.y > 0.0f)) {
+        switch (boss->mState) {
+        case 0xC:
+            touched = true;
+            break;
+        case 0xB:
+        case 0xD:
+        case 0xE:
+            if (other->mVel_0x3c.y < 0.0f) {
+                touched = true;
+            } else if (boss->mFlags & 0x2000) {
+                if (other->mVel_0x3c.x < 0.0) {
+                    touched = true;
+                }
+            } else if (other->mVel_0x3c.x > 0.0) {
+                touched = true;
+            }
+            break;
+        }
+    }
+    return touched;
+}
+
+u8 Frostare_804A4C58::checkHitByActor_0x60() {
+    u8 hit = false;
     bool active = false;
-    if (mState != 5 && mState >= 4 && mState < 8) {
+    switch (mState) {
+    case 4:
+    case 6:
+    case 7:
         active = true;
+        break;
     }
     if (active) {
         JGeometry::TBox2f saved = mBox;
@@ -219,49 +268,22 @@ bool cls_804A4C58::fn_801DDBE4() {
         mBox.i.y = -16.0f;
         mBox.f.x = 40.0f;
         mBox.f.y = 50.0f;
-        s32 serial = getActorManager_801F856C()->fn_801F82CC(this, field_0x195, 32.0f);
+        s32 serial = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
         if (serial >= 0 && serial != mSerial) {
-            fn_801D9C58(5);
+            setState_801D9C58(5);
         }
         mBox.set(saved);
     }
     if (mBox.f.x - mBox.i.x > 0.0f && mBox.f.y - mBox.i.y > 0.0f) {
-        s32 serial = getActorManager_801F856C()->fn_801F82CC(this, field_0x195, 32.0f);
+        s32 serial = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
         if (serial >= 0 && serial != mSerial) {
             ActorBase_804A5770* other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-            bool touched = false;
-            switch (other->mActorId) {
-            case 'SWBM':
-            case 'FIRE':
-                if (mState == 0x11) {
-                    touched = true;
-                } else if (!(other->field_0x3c.y > 0.0f)) {
-                    switch (mState) {
-                    case 0xC:
-                        touched = true;
-                        break;
-                    case 0xB:
-                    case 0xD:
-                    case 0xE:
-                        if (other->field_0x3c.y < 0.0f) {
-                            touched = true;
-                        } else if (mFlags & 0x2000) {
-                            if (other->field_0x3c.x < 0.0) {
-                                touched = true;
-                            }
-                        } else if (other->field_0x3c.x > 0.0) {
-                            touched = true;
-                        }
-                        break;
-                    }
-                }
-                break;
-            }
-            if (touched) {
+            if (actorTouches(this, other)) {
                 s32 life = mLife;
-                JGeometry::TVec3f from = mPos - other->field_0x3c;
-                if (fn_801F37AC(other->field_0x118, &from, 0, other->field_0x168, other->field_0x110)) {
-                    if (mLife != life) {
+                JGeometry::TVec3f from = mPos;
+                from.sub(other->mVel_0x3c);
+                if (takeHit_801F37AC(other->mParamAtcn_0x118, &from, 0, other->field_0x168, other->field_0x110)) {
+                    if (life != mLife) {
                         hit = true;
                         if (mState != 0x11) {
                             mLife = life;
@@ -270,31 +292,31 @@ bool cls_804A4C58::fn_801DDBE4() {
                 }
             }
             if (hit) {
-                field_0xf8 = 0;
-                field_0x3c.z = 0.0f;
+                mKnockbackKind_0xf8 = 0;
+                mVel_0x3c.z = 0.0f;
                 mPos.z = 0.0f;
                 startSound_801F0E34(0x40005, 0);
                 fn_801E62D4();
                 if (mState != 0x11) {
                     field_0x33f++;
                     if (field_0x33f >= lbl_8053F1C8) {
-                        field_0x3c.x *= 2.0f;
-                        field_0x3c.y *= 2.0f;
-                        fn_801D9C58(0xF);
+                        mVel_0x3c.x *= 2.0f;
+                        mVel_0x3c.y *= 2.0f;
+                        setState_801D9C58(0xF);
                     }
                 }
                 if (mLife <= 0) {
-                    fn_801D9C58(0x13);
+                    setState_801D9C58(0x13);
                 }
             } else if (field_0x1dc.fn_801EAC54(other->mSerial)) {
                 startSound_801F0E34(0x400D1, 0);
                 switch (other->mActorId) {
                 case 'SWBM':
-                    fn_801CB538(field_0x4, &other->mPos, 0, 0);
+                    fn_801CB538(mLayer_0x4, &other->mPos, 0, 0);
                     break;
                 case 'FIRE':
-                    fn_801CB538(field_0x4, &other->mPos, 0, 0);
-                    spawnEmitter_8013CC50(field_0x4, &other->mPos, 0x19D, 0, 0, NULL, NULL, true, 1.0f);
+                    fn_801CB538(mLayer_0x4, &other->mPos, 0, 0);
+                    spawnEmitter_8013CC50(mLayer_0x4, &other->mPos, 0x19D, 0, 0, NULL, NULL, true, 1.0f);
                     break;
                 }
             }
@@ -305,7 +327,7 @@ bool cls_804A4C58::fn_801DDBE4() {
 }
 
 // Whether player i overlaps the sequencer's hit area at all; state 0x11 always counts.
-static inline bool playerTouches(cls_804A4C58* boss, s32 i) {
+static inline bool playerTouches(Frostare_804A4C58* boss, s32 i) {
     bool touched = false;
     if (i >= 0 && i < 4 && !fn_80235448(i)) {
         if (boss->mState == 0x11) {
@@ -334,12 +356,15 @@ static inline bool playerTouches(cls_804A4C58* boss, s32 i) {
     return touched;
 }
 
-// FIXME(shotgun): 96.60 %, different; behaviour near.
-bool cls_804A4C58::fn_801DD410() {
-    bool hit = false;
+u8 Frostare_804A4C58::checkHitByPlayer_0x5C() {
+    u8 hit = false;
     bool active = false;
-    if (mState == 5 || (mState >= 4 && mState < 8)) {
+    switch (mState) {
+    case 4:
+    case 6:
+    case 7:
         active = true;
+        break;
     }
     s32 outFlag;
     if (active) {
@@ -348,12 +373,13 @@ bool cls_804A4C58::fn_801DD410() {
         mBox.i.y = -16.0f;
         mBox.f.x = 40.0f;
         mBox.f.y = 50.0f;
-        if (fn_801F285C(NULL, &outFlag, true, -1) >= 0) {
-            fn_801D9C58(5);
+        if (findOverlappingPlayer_801F285C(NULL, NULL, true, -1) >= 0) {
+            setState_801D9C58(5);
         }
         mBox.set(saved);
     }
-    if (mState == 0x11) {
+    switch (mState) {
+    case 0x11: {
         JGeometry::TBox2f saved = mBox;
         mBox.i.x = -20.0f;
         mBox.i.y = -26.0f;
@@ -366,8 +392,8 @@ bool cls_804A4C58::fn_801DD410() {
             mBox.f.x = -left;
         }
         for (s32 i = 0; i < 4; i++) {
-            if (i == fn_801F285C(NULL, &outFlag, true, i) && fn_80235448(i)) {
-                if (fn_801F37AC(0, getPlayerPos_8023E724(i), 0, outFlag, i)) {
+            if (i == findOverlappingPlayer_801F285C(NULL, &outFlag, true, i) && fn_80235448(i)) {
+                if (takeHit_801F37AC(0, getPlayerPos_8023E724(i), 0, outFlag, i)) {
                     hit = true;
                     break;
                 }
@@ -375,66 +401,70 @@ bool cls_804A4C58::fn_801DD410() {
         }
         if (hit) {
             mLife = 0;
-            field_0xf8 = 0;
-            field_0x3c.z = 0.0f;
+            mKnockbackKind_0xf8 = 0;
+            mVel_0x3c.z = 0.0f;
             mPos.z = 0.0f;
             startSound_801F0E34(0x40005, 0);
             fn_801E62D4();
             if (mState != 0x11) {
                 field_0x33f++;
                 if (field_0x33f >= lbl_8053F1C8) {
-                    field_0x3c.x *= 2.0f;
-                    field_0x3c.y *= 2.0f;
-                    fn_801D9C58(0xF);
+                    mVel_0x3c.x *= 2.0f;
+                    mVel_0x3c.y *= 2.0f;
+                    setState_801D9C58(0xF);
                 }
             }
-            fn_801D9C58(0x13);
+            setState_801D9C58(0x13);
         }
         mBox.set(saved);
         if (!hit && mBox.f.x - mBox.i.x > 0.0f && mBox.f.y - mBox.i.y > 0.0f) {
             for (s32 i = 0; i < 4; i++) {
-                if (i == fn_801F285C(NULL, &outFlag, true, i)) {
-                    if (playerTouches(this, i) && fn_801F37AC(fn_8023B6CC(i), getPlayerPos_8023E724(i), 0, outFlag, i)) {
+                if (i == findOverlappingPlayer_801F285C(NULL, &outFlag, true, i)) {
+                    if (playerTouches(this, i) && takeHit_801F37AC(fn_8023B6CC(i), getPlayerPos_8023E724(i), 0, outFlag, i)) {
                         hit = true;
                     }
                 }
             }
             if (hit) {
-                field_0xf8 = 0;
-                field_0x3c.z = 0.0f;
+                mKnockbackKind_0xf8 = 0;
+                mVel_0x3c.z = 0.0f;
                 mPos.z = 0.0f;
                 startSound_801F0E34(0x40005, 0);
                 fn_801E62D4();
                 if (mState != 0x11) {
                     field_0x33f++;
                     if (field_0x33f >= lbl_8053F1C8) {
-                        field_0x3c.x *= 2.0f;
-                        field_0x3c.y *= 2.0f;
-                        fn_801D9C58(0xF);
+                        mVel_0x3c.x *= 2.0f;
+                        mVel_0x3c.y *= 2.0f;
+                        setState_801D9C58(0xF);
                     }
                 }
                 if (mLife <= 0) {
-                    fn_801D9C58(0x13);
+                    setState_801D9C58(0x13);
                 }
             }
         }
-    } else if (mState >= 0xB && mState < 0xF) {
+        break;
+    }
+    case 0xB:
+    case 0xC:
+    case 0xD:
+    case 0xE:
         if (mBox.f.x - mBox.i.x > 0.0f && mBox.f.y - mBox.i.y > 0.0f) {
             bool sound = false;
             JGeometry::TVec2f where;
             for (s32 i = 0; i < 4; i++) {
-                if (i == fn_801F285C(&where, &outFlag, true, i)) {
+                if (i == findOverlappingPlayer_801F285C(&where, &outFlag, true, i)) {
                     fn_8023B6CC(i);
                     if (playerTouches(this, i)) {
-                        if (fn_801F37AC(0, getPlayerPos_8023E724(i), 0, outFlag, i)) {
+                        if (takeHit_801F37AC(0, getPlayerPos_8023E724(i), 0, outFlag, i)) {
                             hit = true;
                         }
                     } else {
-                        JGeometry::TVec2f p(mPos.x, mPos.y);
-                        fn_80237948(i, &p);
-                        if (outFlag == 1 && field_0x1dc.fn_801EAC20(i)) {
+                        fn_80237948(i, (const JGeometry::TVec2f*)&mPos);
+                        if (outFlag == 1 && field_0x1dc.startTimer_801EAC20(i)) {
                             JGeometry::TVec3f at(where.x, where.y, 0.0f);
-                            fn_801CB538(field_0x4, &at, 0, 0);
+                            fn_801CB538(mLayer_0x4, &at, 0, 0);
                             sound = true;
                         }
                     }
@@ -444,37 +474,39 @@ bool cls_804A4C58::fn_801DD410() {
                 startSound_801F0E34(0x400D1, 0);
             }
             if (hit) {
-                field_0xf8 = 0;
-                field_0x3c.z = 0.0f;
+                mKnockbackKind_0xf8 = 0;
+                mVel_0x3c.z = 0.0f;
                 mPos.z = 0.0f;
                 startSound_801F0E34(0x40005, 0);
                 fn_801E62D4();
                 if (mState != 0x11) {
                     field_0x33f++;
                     if (field_0x33f >= lbl_8053F1C8) {
-                        field_0x3c.x *= 2.0f;
-                        field_0x3c.y *= 2.0f;
-                        fn_801D9C58(0xF);
+                        mVel_0x3c.x *= 2.0f;
+                        mVel_0x3c.y *= 2.0f;
+                        setState_801D9C58(0xF);
                     }
                 }
             }
         }
+        break;
     }
     return hit;
 }
 
-// FIXME(shotgun): 98.87 %, missing/extra; behaviour clean.
-u8 cls_804A4C58::fn_801DD28C() {
+u8 Frostare_804A4C58::attackPlayers_0x68() {
     u8 hit = 0;
     f32 x0 = 1.0f;
     f32 y0 = x0;
     f32 x1 = -1.0f;
     f32 y1 = x1;
-    if (mState == 9) {
+    switch (mState) {
+    case 9:
         x0 = -55.0f;
         y0 = -32.0f;
         x1 = 55.0f;
         y1 = 12.0f;
+        break;
     }
     if (x1 - x0 > 0.0f && (mFlags & 0x2000) && mSeq2a8.fn_801DA904()) {
         f32 t = x0;
@@ -490,7 +522,7 @@ u8 cls_804A4C58::fn_801DD28C() {
         mBox.i.y = y0;
         mBox.f.x = x1;
         mBox.f.y = y1;
-        hit = fn_801F2B7C(field_0x114, -1, 1);
+        hit = damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 1);
         mBox.i.x = sx0;
         mBox.i.y = sy0;
         mBox.f.x = sx1;
@@ -499,9 +531,8 @@ u8 cls_804A4C58::fn_801DD28C() {
     return hit;
 }
 
-// FIXME(shotgun): 98.00 %, missing/extra; behaviour clean.
-bool cls_804A4C58::fn_801DD1AC() {
-    bool clamped = false;
+u8 Frostare_804A4C58::sweepMap_0x64() {
+    u8 clamped = false;
     if (!(mFlags & ENEMY_FLAG_NO_MAP_HIT)) {
         if (mPos.x < field_0x2d4[0].x) {
             mPos.x = field_0x2d4[0].x;
@@ -516,11 +547,20 @@ bool cls_804A4C58::fn_801DD1AC() {
             mPos.y = field_0x2d0;
             clamped = true;
             mMapHitDir.set(0.0f, -1.0f, 0.0f);
-        } else if (mState >= 0xB && mState < 0x11) {
-            if (mPos.y < field_0x2d4[0].y) {
-                mPos.y = field_0x2d4[0].y;
-                clamped = true;
-                mMapHitDir.set(0.0f, 1.0f, 0.0f);
+        } else {
+            switch (mState) {
+            case 0xB:
+            case 0xC:
+            case 0xD:
+            case 0xE:
+            case 0xF:
+            case 0x10:
+                if (mPos.y < field_0x2d4[0].y) {
+                    mPos.y = field_0x2d4[0].y;
+                    clamped = true;
+                    mMapHitDir.set(0.0f, 1.0f, 0.0f);
+                }
+                break;
             }
         }
     }

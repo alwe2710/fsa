@@ -32,13 +32,11 @@ GXRenderModeObj lbl_8049F0CC = {
 // .sdata2 word 0x8053CDD8: the white fn_8013B1E8 sets as TEV register 0.
 static const GXColor lbl_8053CDD8 = {0xFF, 0xFF, 0xFF, 0xFF};
 
-ScreenRect_802FF3F0* fn_8013C394();
-
 // Not auto-inlined: GameRoot2_8049F108::fn_8013BBE0 calls fn_8013C394 out of line in the original
 // (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-ScreenRect_802FF3F0* fn_8013C394() {
-    return &gGameRoot2_8053AB10->field_0x24->field_0x144;
+JGeometry::TBox2<u32>* fn_8013C394() {
+    return &gGameRoot2_8053AB10->field_0x24->mScreenRect_0x144;
 }
 #pragma auto_inline reset
 
@@ -65,7 +63,7 @@ GameRoot2_8049F108::GameRoot2_8049F108(JKRHeap* heap) {
     field_0x28 = new (heap, 0) EffectSystem_8049F178(heap);
     field_0x2c = new (heap, 0) ShadowCircle_804A0160(heap);
     field_0x30 = new (heap, 0) cls_804A03A8(heap);
-    ResTIMG* black = (ResTIMG*)fn_804030C4('TIMG', "kk_black.bti");
+    ResTIMG* black = (ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_black.bti");
     field_0x1c = new (heap, 0) J2DPicture(black);
     field_0x1c->setBlackWhite(JUtility::TColor(0xFF), JUtility::TColor(0));
 }
@@ -101,8 +99,8 @@ void GameRoot2_8049F108::fn_8013BBE0() {
         field_0x28->fn_8013DC44();
         field_0x2c->fn_80159330();
         field_0x30->fn_8016005C();
-        ScreenRect_802FF3F0* r = fn_8013C394();
-        JGeometry::TBox2f box((f32)r->x0, (f32)r->y0, (f32)r->x1, (f32)r->y1);
+        JGeometry::TBox2<u32>* r = fn_8013C394();
+        JGeometry::TBox2f box((f32)r->i.x, (f32)r->i.y, (f32)r->f.x, (f32)r->f.y);
         field_0x14->place(box);
         field_0x14->scissor(box);
         if (!gGameRoot_8053AAF8->field_0x7f || isGameMode(GAME_MODE_C)) {
@@ -130,10 +128,10 @@ void GameRoot2_8049F108::fn_8013BBBC() {
 }
 
 void GameRoot2_8049F108::fn_8013BB64() {
-    field_0x24->fn_8030DFE8(false);
+    field_0x24->loadGXState_8030DFE8(false);
     j3dSys.mDrawBuffer[0] = field_0x8;
     j3dSys.mDrawBuffer[1] = field_0xc;
-    PSMTXCopy(field_0x24->field_0x4, j3dSys.mViewMtx);
+    PSMTXCopy(field_0x24->mViewMtx_0x4, j3dSys.mViewMtx);
 }
 
 void GameRoot2_8049F108::fn_8013BB18() {
@@ -150,7 +148,7 @@ void GameRoot2_8049F108::fn_8013BAF4() {
 
 void GameRoot2_8049F108::fn_8013B71C() {
     if (field_0x39 == 0 || gGameRoot_8053AAF8->field_0x4c == 4 || gGameRoot_8053AAF8->field_0x4c == 6) {
-        gGameRoot2_8053AB10->field_0x24->fn_8030DFE8(false);
+        gGameRoot2_8053AB10->field_0x24->loadGXState_8030DFE8(false);
         j3dSys.drawInit();
         j3dSys.reinitGX();
         GXSetColorUpdate(GX_TRUE);
@@ -161,7 +159,7 @@ void GameRoot2_8049F108::fn_8013B71C() {
         if (isGameModeSet() && gGameRoot_8053AAF8->field_0x4c != GAME_MODE_C) {
             field_0x20->fn_802FF3B0();
         }
-        gGameRoot2_8053AB10->field_0x24->fn_8030DFE8(false);
+        gGameRoot2_8053AB10->field_0x24->loadGXState_8030DFE8(false);
         j3dSys.drawInit();
         j3dSys.reinitGX();
         GXSetColorUpdate(GX_TRUE);
@@ -188,7 +186,7 @@ void GameRoot2_8049F108::fn_8013B71C() {
 
 void GameRoot2_8049F108::fn_8013B618() {
     if (isGameModeSet()) {
-        field_0x20->fn_802FF0EC();
+        field_0x20->drawPlayerPanels_802FF0EC();
     }
     field_0x28->fn_8013D5D4();
     field_0x8->frameInit();
@@ -197,7 +195,7 @@ void GameRoot2_8049F108::fn_8013B618() {
 
 void GameRoot2_8049F108::fn_8013B538() {
     if (isGameModeSet()) {
-        field_0x20->fn_802FF0EC();
+        field_0x20->drawPlayerPanels_802FF0EC();
     }
 }
 
@@ -212,7 +210,7 @@ void GameRoot2_8049F108::fn_8013B4C0() {
     field_0x20->fn_802FF548();
 }
 
-void GameRoot2_8049F108::fn_8013B490() {
+void GameRoot2_8049F108::setPort_8013B490() {
     field_0x10->setPort();
 }
 
@@ -221,7 +219,7 @@ void GameRoot2_8049F108::fn_8013B460() {
 }
 
 void GameRoot2_8049F108::fn_8013B438() {
-    field_0x24->fn_8030DFE8(false);
+    field_0x24->loadGXState_8030DFE8(false);
 }
 
 void GameRoot2_8049F108::fn_8013B414(const JGeometry::TBox2f* box, bool light) {
@@ -351,7 +349,7 @@ void fn_8013AC90(f32 scale, const Vec* pos, const JUtility::TColor* color, s32 a
     rot[0][3] += x;
     rot[1][3] += y;
     rot[2][3] += z;
-    gGameRoot2_8053AB10->field_0x24->fn_8030DFE8(false);
+    gGameRoot2_8053AB10->field_0x24->loadGXState_8030DFE8(false);
     gGameRoot2_8053AB10->field_0x24->fn_8030DD20(rot);
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
@@ -389,7 +387,7 @@ void fn_8013AC54(Mtx view) {
     j3dSys.setViewMtx(view);
 }
 
-void fn_8013ABCC(J3DModel* model, const Vec& scale, Mtx mtx) {
+void calcAndEntryModel_8013ABCC(J3DModel* model, const Vec& scale, Mtx mtx) {
     model->setBaseScale(scale);
     PSMTXCopy(mtx, model->mPosMtx);
     model->calc();

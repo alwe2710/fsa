@@ -7,7 +7,7 @@
 #include "game/act/act_obj_lift.h"
 #include "game/act/act_somaria_block.h"
 
-// Offsets (x, y, z) that init walks mPos along; the index is fn_80230CFC ^ 1.
+// Offsets (x, y, z) that init walks mPos along; the index is getPlayerFacing_80230CFC ^ 1.
 static const f32 lbl_80471368[4][3] = {
     {0.5f, 0.0f, 0.0f}, {-0.5f, 0.0f, 0.0f}, {0.0f, 0.5f, 0.0f}, {0.0f, -0.5f, 0.0f},
 };
@@ -18,9 +18,9 @@ static const u32 lbl_80471398[4] = {2, 1, 4, 8};
 void CaneOfSomariaBlock_804AA9F0::init() {
     // FIXME: 99.59 %. Same instructions; the sdata2 literals are @486-@492 here
     // (lbl_ in the original, a literal-split issue).
-    field_0x3c.set(0.0f, 0.0f, 0.0f);
+    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
     mBox.set(-6.0f, -6.0f, 6.0f, 6.0f);
-    field_0x80.set(-4.0f, -4.0f, 4.0f, 4.0f);
+    mMapBox_0x80.set(-4.0f, -4.0f, 4.0f, 4.0f);
     field_0x1a4 = 0;
     field_0xb8 = 2;
     mState = 0;
@@ -39,8 +39,8 @@ void CaneOfSomariaBlock_804AA9F0::init() {
     field_0x254 = 0;
 
     s32 count = 0;
-    while (fn_801F2618(NULL, false)) {
-        s32 dir = fn_80230CFC(field_0x110) ^ 1;
+    while (sweepMapBox_801F2618(NULL, false)) {
+        s32 dir = getPlayerFacing_80230CFC(field_0x110) ^ 1;
         count++;
         mPos.x += 2.0f * lbl_80471368[dir][0];
         mPos.y += 2.0f * lbl_80471368[dir][1];
@@ -48,10 +48,10 @@ void CaneOfSomariaBlock_804AA9F0::init() {
             break;
         }
     }
-    field_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
+    mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
 }
 
-// FIXME(shotgun): 95.92 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 98.40 %, missing/extra; behaviour drift.
 // Lands on an OBJLift in state 0xB (taking over its 'SMRI' passenger), then: 0 spawns (two
 // emitters), 1 waits 20 frames, 2 idles (tracks which players are clear of it, gets pushed by
 // fn_80238BC4's direction or picked up through fn_8022F9E4), 3 slides one push, 4 is carried,
@@ -59,18 +59,21 @@ void CaneOfSomariaBlock_804AA9F0::init() {
 // the lift, 9 leaves it.
 void CaneOfSomariaBlock_804AA9F0::update() {
     JGeometry::TBox2f box = mBox;
-    box.addPos(mPos.x, mPos.y);
+    box.i.x += mPos.x;
+    box.f.x += mPos.x;
+    box.i.y += mPos.y;
+    box.f.y += mPos.y;
     if (mState <= 6 && field_0xc4 == 0 && mPos.z <= 0.0f) {
-        s32 end = getActorManager_801F856C()->mActorEnd;
+        s32 end = getActorManager_801F856C()->getActorEnd();
         for (s32 i = 0; i < end; i++) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
-            if (actor == NULL || !actor->mAlive || actor->field_0x4 != field_0x4 ||
+            if (actor == NULL || !actor->mAlive || actor->mLayer_0x4 != mLayer_0x4 ||
                 actor->mActorId != 'OBLF')
             {
                 continue;
             }
             JGeometry::TBox2f liftBox;
-            actor->fn_801F31C4(&liftBox);
+            actor->getBoxAtPos_801F31C4(&liftBox);
             OBJLift_804ACA00* lift = static_cast<OBJLift_804ACA00*>(actor);
             if (lift->field_0x258 != 0xB) {
                 continue;
@@ -80,7 +83,7 @@ void CaneOfSomariaBlock_804AA9F0::update() {
                 continue;
             }
             for (s32 serial = -1;;) {
-                serial = getActorManager_801F856C()->fn_801F78F4('SMRI', serial);
+                serial = getActorManager_801F856C()->findNextActorById_801F78F4('SMRI', serial);
                 if (serial < 0) {
                     break;
                 }
@@ -99,8 +102,8 @@ void CaneOfSomariaBlock_804AA9F0::update() {
     }
     switch (mState) {
     case 0:
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x457, 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x458, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x457, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x458, 0, 0, NULL, NULL, true, 1.0f);
         mState = 1;
         field_0x238 = 0x14;
         startSound_801F0E34(0x30064, 0);
@@ -112,38 +115,41 @@ void CaneOfSomariaBlock_804AA9F0::update() {
         }
         break;
     case 2: {
-        if (!checkGround()) {
+        if (!pool_80541738()) {
             break;
         }
         JGeometry::TBox2f here = mBox;
-        here.addPos(mPos.x, mPos.y);
-        holdPlayers(&here);
+        here.i.x += mPos.x;
+        here.f.x += mPos.x;
+        here.i.y += mPos.y;
+        here.f.y += mPos.y;
+        pool_80541740(&here);
         s32 dir = fn_80238BC4(mSerial);
         if (dir >= 0 && dir < 4) {
             JGeometry::TVec3f saved = mPos;
             JGeometry::TVec3f step(lbl_80471368[dir][0], lbl_80471368[dir][1], lbl_80471368[dir][2]);
             mPos.add(step);
-            if (fn_801F2618(NULL, false)) {
+            if (sweepMapBox_801F2618(NULL, false)) {
                 mPos = saved;
                 break;
             }
             mPos = saved;
-            if (fn_80239558(&box, field_0x4, mSerial) < 0) {
+            if (fn_80239558(&box, mLayer_0x4, mSerial) < 0) {
                 break;
             }
             if (fn_80233DA4(fn_80239040(mSerial))) {
                 break;
             }
-            field_0x3c.x = lbl_80471368[dir][0];
-            field_0x3c.y = lbl_80471368[dir][1];
-            field_0x3c.z = lbl_80471368[dir][2];
+            mVel_0x3c.x = lbl_80471368[dir][0];
+            mVel_0x3c.y = lbl_80471368[dir][1];
+            mVel_0x3c.z = lbl_80471368[dir][2];
             mState = 3;
             field_0x234 = dir;
             field_0x238 = 1;
             field_0x244 = 0;
         } else {
             for (s32 i = 0; i < 4; i++) {
-                if (fn_8023F264(i) && fn_80239C00(i, &box, field_0x4) &&
+                if (isPlayerActive_8023F264(i) && fn_80239C00(i, &box, mLayer_0x4) &&
                     fn_8022F9E4(i, mSerial, true, false))
                 {
                     mState = 4;
@@ -159,19 +165,23 @@ void CaneOfSomariaBlock_804AA9F0::update() {
         break;
     }
     case 3: {
-        mPos.add(field_0x3c);
+        mPos.add(mVel_0x3c);
         box.set(mBox);
-        box.addPos(mPos.x, mPos.y);
-        JGeometry::TBox2f here = box;
-        holdPlayers(&here);
+        box.i.x += mPos.x;
+        box.f.x += mPos.x;
+        box.i.y += mPos.y;
+        box.f.y += mPos.y;
+        JGeometry::TBox2f here = mBox;
+        here.set(box);
+        pool_80541740(&here);
         if ((field_0x244 & 0x1F) == 0) {
             startSound_801F0E34(0x30004, 0);
         }
         field_0x244++;
-        if (!checkGround()) {
+        if (!pool_80541738()) {
             break;
         }
-        if (!fn_801F2618(NULL, false)) {
+        if (!sweepMapBox_801F2618(NULL, false)) {
             field_0x238--;
             if (field_0x238 > 0) {
                 break;
@@ -184,9 +194,9 @@ void CaneOfSomariaBlock_804AA9F0::update() {
                 break;
             }
         }
-        field_0x3c.x = 0.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.z = 0.0f;
+        mVel_0x3c.x = 0.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.z = 0.0f;
         mState = 2;
         field_0x238 = 0;
         field_0x244 = 0;
@@ -198,37 +208,37 @@ void CaneOfSomariaBlock_804AA9F0::update() {
             mPos.x = pos->x;
             mPos.y = pos->y;
             mPos.z = pos->z;
-            field_0x4 = getPlayerLayer_8023DE58(field_0xc8);
+            mLayer_0x4 = getPlayerLayer_8023DE58(field_0xc8);
             break;
         }
-        field_0x3c.x *= 0.4f;
-        field_0x3c.y *= 0.4f;
-        field_0x3c.z = 2.0f;
+        mVel_0x3c.x *= 0.4f;
+        mVel_0x3c.y *= 0.4f;
+        mVel_0x3c.z = 2.0f;
         mState = 5;
         // fall through
     case 5:
-        mPos.add(field_0x3c);
+        mPos.add(mVel_0x3c);
         if (field_0x238 == 0) {
-            field_0x3c.z -= 0.2f;
+            mVel_0x3c.z -= 0.2f;
         } else {
-            field_0x3c.z -= 0.8f;
+            mVel_0x3c.z -= 0.8f;
         }
-        fn_801F2618(NULL, false);
-        if (mPos.z < 0.0f && field_0x3c.z < 0.0f) {
-            if (!checkGround()) {
+        sweepMapBox_801F2618(NULL, false);
+        if (mPos.z < 0.0f && mVel_0x3c.z < 0.0f) {
+            if (!pool_80541738()) {
                 break;
             }
             mPos.z = 0.0f;
-            field_0x3c.z = 0.0f;
-            field_0x3c.x *= 0.3f;
-            field_0x3c.y *= 0.3f;
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.x *= 0.3f;
+            mVel_0x3c.y *= 0.3f;
             if (field_0x238 == 0) {
-                field_0x3c.z = 3.0f;
+                mVel_0x3c.z = 3.0f;
                 field_0x238++;
             } else {
-                field_0x3c.z = 0.0f;
-                field_0x3c.y = 0.0f;
-                field_0x3c.x = 0.0f;
+                mVel_0x3c.z = 0.0f;
+                mVel_0x3c.y = 0.0f;
+                mVel_0x3c.x = 0.0f;
                 mState = 2;
                 field_0x238 = 0;
             }
@@ -237,7 +247,7 @@ void CaneOfSomariaBlock_804AA9F0::update() {
         }
         break;
     case 6:
-        mPos.add(field_0x3c);
+        mPos.add(mVel_0x3c);
         if (mPos.z < -4.0f) {
             if (field_0x23c == 0xE && fn_802DE9A0() == true) {
                 startSound_801F0E34(0x5005F, 0);
@@ -250,17 +260,17 @@ void CaneOfSomariaBlock_804AA9F0::update() {
             }
             mAlive = false;
         } else {
-            field_0x3c.z -= 0.15f;
+            mVel_0x3c.z -= 0.15f;
         }
         break;
     case 7:
         for (u32 i = 0; i < 4; i++) {
-            getActorManager_801F856C()->spawnActor_801F9484('FIRE', field_0x4, &mPos,
+            getActorManager_801F856C()->spawnActor_801F9484('FIRE', mLayer_0x4, &mPos,
                                                             (i << 4) | 0x1000 | (field_0x110 & 3),
                                                             -1, field_0x110);
         }
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x95, 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x96, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x95, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x96, 0, 0, NULL, NULL, true, 1.0f);
         mAlive = false;
         break;
     case 8:
@@ -288,21 +298,21 @@ void CaneOfSomariaBlock_804AA9F0::draw() {
         params.field_0x1c = fn_8023CA88(field_0xc8);
     }
     drawSprite_801F06F0("enemy_both2_sob.bin", field_0x24c + 0x2FF, &params, 0, 1.0f, 1.0f);
-    fn_803075AC(mSerial, field_0x4, &mPos, 0x2FF, false, 2, -1, field_0xc4, 0, 0);
+    showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, 0x2FF, false, 2, -1, field_0xc4, 0, 0);
 }
 
-// Same shape as act_bombchu's vfunc_0x4C (the blocking tile codes as a != chain, the 0x25 /
+// Same shape as act_bombchu's isBlocked_0x4C (the blocking tile codes as a != chain, the 0x25 /
 // 0x26 results narrowed as bytes).
 // FIXME: 96.79 %, scheduling+regalloc; behaviour clean.
 // Scheduling and register allocation only: the target copies layer to r31
 // after the field_0x245 test (pos to r29 in the prologue), ours both in the prologue (pos
 // r30, layer r29, the tile code r31).
-bool CaneOfSomariaBlock_804AA9F0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool CaneOfSomariaBlock_804AA9F0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     if (field_0x245 != 0) {
         return false;
     }
-    s32 tile = fn_8022461C(pos, layer);
-    s32 code = fn_80226850(pos, layer);
+    s32 tile = getTileCollisionCode_8022461C(pos, layer);
+    s32 code = getRawTile_80226850(pos, layer);
     if (tile == 0x10 || tile == 0x11 || tile == 0x12 || tile == 0x13 || tile == 0x14 ||
         tile == 0x15 || tile == 0x16 || tile == 0x17 || (code >= 0x140 && code <= 0x15F)) {
         field_0x245 = 1;
@@ -340,29 +350,32 @@ void CaneOfSomariaBlock_804AA9F0::fn_8030EA00() {
 
 // Per player: one that is marked is handed the box (fn_80239878); one that is not gets marked once
 // fn_8023B0F4 fails for it.
-void CaneOfSomariaBlock_804AA9F0::holdPlayers(JGeometry::TBox2f* here) {
+// R2 pool helper (inlined at 2 call sites); was holdPlayers.
+void CaneOfSomariaBlock_804AA9F0::pool_80541740(JGeometry::TBox2f* here) {
     for (s32 i = 0; i < 4; i++) {
         if (field_0x246[i] == 1) {
-            if (!fn_8022DB04(i) || fn_80238CB4(i) == mSerial) {
-                fn_80239878(i, here, field_0x4, mSerial);
+            if (!fn_8022DB04(i) || fn_80238CB4(i) == getSerial()) {
+                fn_80239878(i, here, mLayer_0x4, mSerial);
             }
-        } else if (!fn_8023B0F4(i, here, field_0x4, false, 8.0f)) {
+        } else if (!fn_8023B0F4(i, here, mLayer_0x4, false, 8.0f)) {
             field_0x246[i] = 1;
         }
     }
 }
 
-bool CaneOfSomariaBlock_804AA9F0::checkGround() {
-    JGeometry::TBox2f box = field_0x80;
+// R2 pool helper (inlined at 3 call sites); was checkGround.
+bool CaneOfSomariaBlock_804AA9F0::pool_80541738() {
+    JGeometry::TBox2f box = mMapBox_0x80;
     box.addPos(mPos.x, mPos.y);
-    JGeometry::TVec3f centre;
+    // The original's centre is an 8-byte stack slot (x, y only).
+    JGeometry::TVec2f centre;
     centre.x = box.f.x + 0.5f * (box.i.x - box.f.x);
     centre.y = box.f.y + 0.5f * (box.i.y - box.f.y);
-    s32 tile = fn_802265FC(&centre, field_0x4);
+    s32 tile = getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&centre, mLayer_0x4);
     if (tile == 3 || tile == 0xD || tile == 0xE || tile == 0x3B) {
-        field_0x3c.x = 0.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.z = 0.0f;
+        mVel_0x3c.x = 0.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.z = 0.0f;
         mState = 6;
         field_0x23c = tile;
         return false;

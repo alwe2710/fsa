@@ -13,6 +13,14 @@
   python3 tools/grind.py publish [--every N]       # reviewed grind2 work -> matching: verify, site data, push
   touch ../fsa-wt/g2-logs/HALT                     # workers finish their session and exit
 
+Structural push (2026-11-22, --goal structural): workers skip functions already structurally matched
+(tools/structural.py: same instructions up to registers/order), take "close" ones (missing/extra by
+<= 4 instructions) first, are briefed for instructions not registers, and the judge counts a focus
+function becoming structurally matched as progress. Recommended fleet:
+  worker N --tier fable-low|neon-low --any-tier --goal structural --lanes structure,match --max-size 8192
+  worker N --tier opus --any-tier --goal structural --lanes structure,match --min-size 8193 --per-unit 1
+integrate/publish refuse lost structural credit (regressions()), so structural work is never traded away.
+
 What changed from the first grinder (branch `grind`), each from its logs:
   * 33k tokens of fixed context per turn -> about 7k: sessions run with their own short
     system prompt, four tools, no CLAUDE.md, memory, skills or MCP servers.
@@ -86,21 +94,29 @@ INTEG = WT / "g2"
 LOGS = WT / "g2-logs"
 BRANCH = "grind2"
 HALT = LOGS / "HALT"  # workers finish their session and exit (the watchdog sets it; or touch it by hand)
+HALT_GEMINI = LOGS / "HALT-gemini"  # Gemini quota reached: only Gemini workers pause (30 min), then retry
 TIERS = {"haiku": ("claude-haiku-5-5", "Claude Haiku 5.5"),
          "sonnet": ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
-         "opus": ("claude-opus-5-5", "Claude Opus 5.5")}
+         "opus": ("claude-opus-5-5", "Claude Opus 5.5"),
+         "fable-low": ("claude-fable-5-2", "Claude Fable 5.2")}  # always at low effort (owner's test, 2026-11-19)
+EFFORT = {"fable-low": "low"}
 ORDER = ["haiku", "sonnet", "opus"]
 # Gemini through Antigravity's `agy` CLI (free quota): the same three rungs, owner's equivalences
 # (2026-11-14): Hydrogen ~ Sonnet, Carbon ~ Opus; Hydrogen at low effort takes the bottom rung.
 GEMINI = {"hydrogen-low": ("gemini-4-hydrogen-low", "Gemini 4 Hydrogen (via Antigravity)", "haiku"),
           "hydrogen": ("gemini-4-hydrogen-medium", "Gemini 4 Hydrogen (via Antigravity)", "sonnet"),
-          "carbon": ("gemini-4-carbon-medium", "Gemini 4 Carbon (via Antigravity)", "opus")}
-TIER_NAMES = ORDER + list(GEMINI)
+          "carbon": ("gemini-4-carbon-medium", "Gemini 4 Carbon (via Antigravity)", "opus"),
+          # low-effort comparison with Fable 5.2 low (owner, 2026-11-19)
+          "carbon-low": ("gemini-4-carbon-low", "Gemini 4 Carbon (via Antigravity)", "sonnet"),
+          "neon-low": ("gemini-4-neon-low", "Gemini 4 Neon (via Antigravity)", "opus"),
+          # reviewer of Gemini work while Claude is paused (owner, 2026-11-20: Claude stops at 40 %)
+          "neon-high": ("gemini-4-neon-high", "Gemini 4 Neon (via Antigravity)", "opus")}
+TIER_NAMES = ORDER + ["fable-low"] + list(GEMINI)
 
 
 def canon(tier):
     """The Claude rung a tier stands on (tier logic, escalation and review run on these)."""
-    return GEMINI[tier][2] if tier in GEMINI else tier
+    return GEMINI[tier][2] if tier in GEMINI else "opus" if tier == "fable-low" else tier
 
 
 def trailer(tier):
@@ -174,6 +190,15 @@ LANE_TEXT = {
              "which line; `python3 tools/diag.py {unit} '{fn}'` if it is missing), then run `python3 tools/permute.py "
              "{unit} '{fn}'`.",
 }
+STRUCT_TEXT = ("GOAL: a structural match. Your target is the original's instruction sequence: the same instructions "
+               "in the same shape, apart from register numbers and instruction order, which do NOT count here. Now: {cls}. "
+               "Missing or extra instructions usually mean a different construct: a header or class inline the original "
+               "calls where ours spells the code out (or the other way round; docs/analysis/INLINE_LEADS.md: per-file and "
+               "per-class helpers that cover every copy, never a single-use one), a type or signedness (extsh/extsb/clrlwi, "
+               "an extra compare), a loop or switch form, a temporary the original keeps, a missing or extra call. 'different' "
+               "means another opcode: a wrong operation, type or field. Fix those; as soon as try.py classes the function "
+               "regalloc-only, scheduling or scheduling+regalloc (with or without reloc-name) you are done: stop, do not "
+               "chase registers. ")
 RELOC_TEXT = ("Its instructions are identical to the original; only a relocation names a different symbol (the pairs "
               "are in try.py's output). `lbl_... vs @NNN` means this unit's literals are pooled in a different order "
               "than the original's, or the literal is not split into this unit (config/G4SE01/splits.txt); a named "
@@ -187,6 +212,8 @@ def now():
 
 
 def notify(title, body=""):
+    if (LOGS / "NO-NOTIFY").exists():  # owner, 2026-11-20: no push notifications from the grinder
+        return
     subprocess.run(["tm-notify", title, body, "--tag", "fsa-grind"], capture_output=True)
 
 
@@ -334,7 +361,110 @@ def _build_queue(cache, force):
 LIBRARY = re.compile(r"^(JAS|JKR|JGeometry|JUtility|JMath|JGadget|J2D|J3D|JPA|JAI|JSU|JUT|JMessage|std)\w*(::|<)")
 
 
-ANY_TIER = False  # --any-tier (experiments): a worker takes functions whatever tier they are at
+ANY_TIER = False  # --any-tier: a worker takes functions whatever tier they are at
+GOAL = "bytes"    # --goal structural: work toward structural matches first (docs/analysis/*; 2026-11-22)
+STRUCT_DONE = {"regalloc-only", "scheduling", "scheduling+regalloc", "reloc-name"}  # as tools/structural.py DONE
+
+
+def struct_done_cls(cls):
+    """A try.py class that counts as structurally matched (instructions equal up to registers and order)."""
+    return all(p in STRUCT_DONE for p in cls.split(" + "))
+
+
+def structural_status(wt=None):
+    """{(unit source, function): "done" | "close" | "open"} for every function below 100 %, from
+    structural.json of the integration build (tools/structural.py: done = same instructions up to
+    registers/order and verified literal names; close = missing/extra by <= 4 instructions at >= 85 %)."""
+    try:
+        s = json.loads(((wt or INTEG) / "build/G4SE01/structural.json").read_text())
+    except (OSError, ValueError):
+        return {}
+    sf, out = s.get("struct_fns", {}), {}
+    for u, fns in s.get("units", {}).items():
+        src = u.split("/", 1)[-1] + ".cpp"
+        for f, (pct, size, cls) in fns.items():
+            out[(src, f)] = sf.get(u, {}).get(f, "open")
+    return out
+
+
+STATUS = {}  # refreshed per unit pick by the worker in --goal structural
+
+PORT_TRACES = Path("/bigdata/agent-tom/projects/fsaport/logs/fntrace-answers")
+
+
+PORT_COVERAGE = Path("/bigdata/agent-tom/projects/fsaport/logs/coverage/merged.tsv")
+_COV = None
+def port_coverage(fn):
+    """The port's branch coverage of fn over the harness scripts (clang source coverage of its build
+    of our C): one line, or None when the function isn't in the table."""
+    global _COV
+    if _COV is None:
+        _COV = {}
+        try:
+            for line in PORT_COVERAGE.read_text(errors="replace").splitlines()[1:]:
+                c = line.split("\t")
+                if len(c) >= 7: _COV[c[0]] = c
+        except OSError:
+            pass
+    c = _COV.get(fn)
+    if not c: return None
+    if c[4] in ("", "0"):
+        return "never entered in the port's scripted runs (opening, castle, stages 1-2): no runtime evidence for it"
+    unt = c[3][:300] + ("..." if len(c[3]) > 300 else "")
+    return (f"entered {c[4]}x; blocks {c[1]}/{c[2]}, branches {c[5]}/{c[6]} covered"
+            + (f"; never ran (line or line(T/F)): {unt}" if unt else "; every path ran"))
+
+def port_trace(fn, limit=40):
+    """The port's runtime trace summary of `fn` (fsaport tools/fntrace_run.py answers, one .md per
+    function, file name = mangled name with <>/ as _), first `limit` lines; [] when there is none."""
+    key = re.sub(r"[<>/]", "_", fn)
+    try:  # exact name, else a file named after a prefix of it (requests sent with shortened names)
+        hits = sorted(PORT_TRACES.glob(f"*/{key}.md")) or sorted(
+            p for p in PORT_TRACES.glob("*/*.md") if len(p.stem) >= 24 and key.startswith(p.stem))
+    except OSError:
+        return []
+    if not hits:
+        return []
+    # every batch: a later one (forced runs) doesn't replace the normal-play answer
+    out, each = [], max(15, limit // len(hits))
+    for h in hits:
+        lines = h.read_text(errors="replace").splitlines()
+        out += [f"-- {h.parent.relative_to(PORT_TRACES)} --"] + lines[:each] + ([f"... ({h})"] if len(lines) > each else [])
+    return out
+
+
+def live_fns():
+    """{unit source (game/X.cpp): {function}}: functions below 100 % the browser port runs
+    (g2-logs/port_live_fns.tsv from tools/port_diag.py --tsv); --goal structural takes their
+    units first. Empty when the file is missing."""
+    global _LIVE
+    if _LIVE is None:
+        _LIVE = {}
+        try:
+            for line in (LOGS / "port_live_fns.tsv").read_text().splitlines()[1:]:
+                p = line.split("\t")
+                if len(p) > 6:
+                    _LIVE.setdefault(p[5] + ".cpp", set()).add(p[6])
+        except OSError:
+            pass
+    return _LIVE
+
+
+_LIVE = None
+
+
+def struct_close(e):
+    """tools/structural.py's "close": missing/extra (with only done extras) by <= 4 instructions at >= 85 %;
+    fingerprint.unit_eval gives the instruction counts (target, ours)."""
+    parts = e["cls"].split(" + ")
+    t, o = e.get("insns", (0, 10 ** 6))
+    return parts[0] == "missing/extra" and all(p in STRUCT_DONE for p in parts[1:]) and abs(o - t) <= 4 and e["pct"] >= 85.0
+TRIED = set()  # with --any-tier: (unit, fn) this worker's tier already had a session on (never twice)
+
+
+def tried(tier):
+    return {(d["unit"], d["fn"]) for d in (dict(zip(COLS, r)) for r in ledger_rows() if len(r) >= len(COLS))
+            if d["tier"] == tier and d["fn"] not in ("-", "") and d["out"] not in ("0", "")}  # not quota deaths
 
 
 def eligible(fns, unit, tier, lanes, lo, hi, hist):
@@ -343,9 +473,14 @@ def eligible(fns, unit, tier, lanes, lo, hi, hist):
         lane = lane_of(e)
         if lane == "write" and LIBRARY.match(e.get("demangled", "")):
             continue
-        if lane in lanes and lo <= e["size"] <= hi and (ANY_TIER or tier_index(e["size"], hist.get((unit, n), []), lane) == ORDER.index(canon(tier))):
-            out.append((LANES.index(lane), e["size"], n))
-    return [n for _, _, n in sorted(out)]
+        st = STATUS.get((unit, n), "done" if struct_done_cls(e["cls"]) else "open") if GOAL == "structural" else None
+        if st == "done":  # already structurally matched: registers and order are a later, byte-match pass
+            continue
+        if lane in lanes and lo <= e["size"] <= hi and ((ANY_TIER and (unit, n) not in TRIED) or tier_index(e["size"], hist.get((unit, n), []), lane) == ORDER.index(canon(tier))):
+            # structural: close ones first (fewest instructions to fix), then by match %, smallest first
+            key = (0 if st == "close" else 1, -round(e["pct"]), e["size"]) if st else (LANES.index(lane), e["size"])
+            out.append((key, n))
+    return [n for _, n in sorted(out)]
 
 
 def cmd_queue(_):
@@ -369,7 +504,7 @@ def cmd_queue(_):
 
 def find_def(lines, demangled):
     """(first line, last line) of a function definition in a source file, 0-based, or None.
-    `demangled` is objdiff's name, e.g. `cls_804A4C58::fn_801D95F4()` or `fn_80139994(int, void*)`."""
+    `demangled` is objdiff's name, e.g. `Frostare_804A4C58::fn_801D95F4()` or `fn_80139994(int, void*)`."""
     parts = demangled.split("(")[0].strip().split("::")
     name, cls = parts[-1], (parts[-2].split("<")[0] if len(parts) > 1 else None)
     if not re.match(r"^[~\w]+$", name):
@@ -661,11 +796,21 @@ def build_packet(wt, unit, fn, ev, note=None):
                 "counter). " + text.split("Don't change behaviour. ", 1)[-1])
     if lane == "write":
         text += " " + WRITE_HINT
+    if GOAL == "structural" and lane != "write":
+        text = STRUCT_TEXT.format(unit=unit, fn=fn, cls=e["cls"]) + (" " + text if e["todo"] else "")
     out = [f"TASK ({lane}): `{fn}` = `{e['demangled']}`, {size} bytes, unit `{unit}` (src/{unit}).",
            f"Now: {e['pct']:.2f} %, {e['cls']}; behaviour {e['grade']}.", text,
            f"Commands: `python3 tools/try.py {unit} '{fn}'`   `python3 tools/grind.py check`", ""]
     if note:
         out += [f"A reviewer rejected an earlier change to this function: {note} Don't repeat that.", ""]
+    cov = port_coverage(fn)
+    if cov:
+        out += [f"Port coverage of this function: {cov}. Paths that ran are checked against the original's "
+                "behaviour; take extra care on the ones that never ran.", ""]
+    trace = port_trace(fn)
+    if trace:
+        out += ["== Runtime trace from the browser port (real argument/return values, which fields it wrote, "
+                "which paths ran; offsets are this decomp's) =="] + trace + [""]
     asm, first = asm_block(wt, unit, fn)
     if lane != "write":
         if e["todo"]:
@@ -816,6 +961,54 @@ def report_map(wt):
             float(f.get("fuzzy_match_percent") or 0) for u in rep["units"] for f in u.get("functions", [])}
 
 
+def name_map(wt):
+    """report_map's function key (address, or name where there is none) -> the function's name."""
+    try:
+        rep = json.loads((wt / "build/G4SE01/report_honest.json").read_text())
+    except (OSError, ValueError):
+        return {}
+    return {(hex(int(f["metadata"]["virtual_address"])) if (f.get("metadata") or {}).get("virtual_address") else f["name"]): f["name"]
+            for u in rep["units"] for f in u.get("functions", [])}
+
+
+def credit_map(wt):
+    """{(unit, address): (credited bytes, match %, size, name)}: a 100 % function's credit is its size, a
+    structurally matched one's its partial credit (structural.json weighted_fns), else 0."""
+    try:
+        rep = json.loads((wt / "build/G4SE01/report_honest.json").read_text())
+        wf = json.loads((wt / "build/G4SE01/structural.json").read_text()).get("weighted_fns", {})
+    except (OSError, ValueError):
+        return None
+    out = {}
+    for u in rep["units"]:
+        for f in u.get("functions", []):
+            pct, size = float(f.get("fuzzy_match_percent") or 0), int(f.get("size") or 0)
+            va = (f.get("metadata") or {}).get("virtual_address")
+            key = hex(int(va)) if va else (u["name"], f["name"])  # by address alone: function and unit renames are not losses
+            out[key] = (size if pct >= 100 else float(wf.get(u["name"], {}).get(f["name"], 0)), pct, size, f["name"])
+    return out
+
+
+# A merge or publish is refused when a function loses this much: its structural credit (the weighted
+# metric; 2026-11-22 ten merges raised fuzzy % but lost credit, weighted fell 0.08) or its match % (an open
+# function fell 98.55 -> 61.65 % through the 100 %-only gate on 2026-11-15).
+CREDIT_DROP = (32, 0.02)   # bytes and fraction of the function's size: both exceeded = regression
+PCT_DROP = 2.0             # points of match %, for a function of 64 bytes or more
+
+
+def regressions(before, after, allow=()):
+    bad = []
+    for k, (c0, p0, size, name) in before.items():
+        c1, p1 = after.get(k, (0.0, 0.0))[:2]
+        if name in allow or (k[1] if isinstance(k, tuple) else k) in allow:
+            continue
+        if c0 - c1 > CREDIT_DROP[0] and c0 - c1 > CREDIT_DROP[1] * size:
+            bad.append(f"{name} credit {c0:.0f} -> {c1:.0f} B")
+        elif size >= 64 and p0 - p1 > PCT_DROP:
+            bad.append(f"{name} {p0:.2f} -> {p1:.2f} %")
+    return bad
+
+
 def rule_problem(wt, unit):
     added = [l for l in sh(["git", "diff", "-U0", "--", "src", "include", "libs"], wt).stdout.splitlines()
              if l.startswith("+") and not l.startswith("+++")]
@@ -857,6 +1050,26 @@ def judge(wt, unit, base, focus_addr, full=None, dry=False):
     lost = [e["name"] for a, e in new.items() if old.get(a, {}).get("pct", 0) >= 100 > e["pct"]]
     if lost:
         return f"lost matched function(s): {', '.join(lost[:3])}", ev, notes
+    # a function that had the original's instructions (registers/order aside) and lost them: the merge
+    # would refuse it anyway (regressions(), structural credit), so say it here, before the review
+    unstruct = [e["name"] for a, e in new.items() if a in old and e["pct"] < 100 and struct_done_cls(old[a]["cls"])
+                and not struct_done_cls(e["cls"]) and old[a]["pct"] < 100]
+    if unstruct:
+        return (f"lost structural match in: {', '.join(unstruct[:3])} (was same instructions up to registers/order; "
+                "now missing/extra or different)"), ev, notes
+    # likewise a "close" one (missing/extra by <= 4 instructions at >= 85 %, tools/structural.py) must stay
+    # done or close (literal-name verification aside, the merge's regressions() has the last word)
+    st = STATUS or structural_status()
+    unclose = [e["name"] for a, e in new.items() if a in old and e["pct"] < 100 and st.get((unit, e["name"])) == "close"
+               and not struct_done_cls(e["cls"]) and not struct_close(e)]
+    if unclose:
+        return (f"lost structural credit in: {', '.join(unclose[:3])} (it was within 4 instructions of the original; "
+                "keep its instruction count as close or closer)"), ev, notes
+    # an open function (not the focus) falling by more than PCT_DROP points: the merge refuses it (regressions())
+    fell = [f"{e['name']} {old[a]['pct']:.2f} -> {e['pct']:.2f} %" for a, e in new.items() if a in old and a != focus_addr
+            and e["size"] >= 64 and old[a]["pct"] - e["pct"] > PCT_DROP]
+    if fell:
+        return f"another function got worse: {'; '.join(fell[:3])} (undo what caused it)", ev, notes
     worse = [e["name"] for a, e in new.items() if a in old and e["score"] > old[a]["score"]]
     if worse:  # weigh the unit as a whole: an unwritten function counts as two per instruction
         dist = lambda e: 2 * (e["size"] // 4) if e["cls"] == "missing" else e["score"]
@@ -873,6 +1086,10 @@ def judge(wt, unit, base, focus_addr, full=None, dry=False):
     t0, t1 = totals(base), totals(ev)
     f0, f1 = old.get(focus_addr), new.get(focus_addr)
     focus_better = bool(f0 and f1 and (f1["score"] < f0["score"] or (f1["score"] == f0["score"] and f1["pct"] > f0["pct"] + EPS)))
+    # structural goal: the focus function now has the original's instructions (registers/order aside)
+    focus_struct = bool(GOAL == "structural" and f0 and f1 and f1["score"] <= f0["score"]
+                        and not struct_done_cls(f0["cls"]) and struct_done_cls(f1["cls"]))
+    focus_better = focus_better or focus_struct
     better = (focus_better or t1["n100"] > t0["n100"] or t1["missing"] < t0["missing"]
               or (t1["score"] < t0["score"] and t1["credit"] >= t0["credit"] - 2)
               or (t1["score"] == t0["score"] and t1["credit"] > t0["credit"] + 2))
@@ -986,6 +1203,7 @@ def run_session(wt, tier, system, packet, turns, timeout, tag, tools="Bash,Read,
            "--tools", tools, "--system-prompt", system, "--settings", str(settings),
            "--permission-mode", "acceptEdits", "--allowedTools", tools,
            "--disallowedTools", "Bash(git *)", "--max-turns", str(turns)]
+    effort = EFFORT.get(tier, effort)
     if effort:
         cmd += ["--effort", effort]
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
@@ -1069,8 +1287,8 @@ def run_gemini(wt, tier, system, packet, timeout, tag):
     if res.get("status") not in (None, "SUCCESS") or not res:
         blob = (out + err).lower()
         if any(k in blob for k in ("quota", "resource_exhausted", "rate limit", "resets in", "exhausted")):
-            HALT.touch()
-            notify("FSA grind: Gemini quota", f"{tier}: quota reached, workers stopping")
+            HALT_GEMINI.touch()
+            notify("FSA grind: Gemini quota", f"{tier}: quota reached, Gemini workers pause 30 min")
     u = res.get("usage") or {}
     d = LOGS / "sessions"
     d.mkdir(parents=True, exist_ok=True)
@@ -1146,6 +1364,9 @@ def revert(wt):
 
 
 def reset_to_integration(wt, ref=BRANCH):
+    # No session runs here now: a broker flag left by a killed session would make every compile wait for it.
+    for f in (Path(wt) / "build/grind/broker").glob("*"):
+        f.unlink(missing_ok=True)
     sh(["git", "reset", "-q", "--hard", ref], wt, check=True)
     sh(["git", "clean", "-fdq", "--", "src", "include", "libs", "config"], wt)
     r = sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", wt)
@@ -1158,12 +1379,16 @@ def reset_to_integration(wt, ref=BRANCH):
 
 def integrate(wt, branch, unit):
     """Bring the worker's kept commits into `grind2` and re-verify the whole project there."""
+    on = sh(["git", "branch", "--show-current"], wt).stdout.strip()
+    if on != branch:  # its commits are on `on`: merging `branch` would merge nothing and still say "merged"
+        return f"not merged: {Path(wt).name} is on branch {on or '(detached)'}, not {branch}"
     with open(LOGS / "merge.lock", "a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         signal.signal(signal.SIGTERM, signal.SIG_IGN)  # never leave grind2 half-checked
         try:
             pre = head(INTEG)
             before = report_map(INTEG) or {}
+            cbefore = credit_map(INTEG) or {}
             if sh(["git", "merge", "-q", "--no-edit", branch], INTEG).returncode:
                 sh(["git", "merge", "--abort"], INTEG)
                 return "merge conflict"
@@ -1174,6 +1399,10 @@ def integrate(wt, branch, unit):
                 n0, n1 = sum(p >= 100 for p in before.values()), sum(p >= 100 for p in after.values())
                 if n1 < n0:
                     why = f"matched functions {n0} -> {n1}"
+                if not why:
+                    bad = regressions(cbefore, credit_map(INTEG) or {})
+                    if bad:
+                        why = f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3])
             if not why and "check: ok" not in sh(["python3", "tools/gen_game.py", "--check"], INTEG).stdout:
                 why = "gen_game --check"
             if not why:
@@ -1195,7 +1424,8 @@ def integrate(wt, branch, unit):
 # The reviewer is never weaker than the author and never below sonnet. (Pilot: an opus review of two sonnet
 # changes cost more than writing them; sonnet and haiku reviewers both caught a planted trick.)
 REVIEW_TIER = {"haiku": "sonnet", "sonnet": "sonnet", "opus": "opus",
-               "hydrogen-low": "carbon", "hydrogen": "carbon", "carbon": "carbon"}  # Gemini work: a Carbon reviewer
+               "hydrogen-low": "carbon", "hydrogen": "carbon", "carbon": "carbon",
+               "fable-low": "opus", "carbon-low": "carbon", "neon-low": "carbon"}  # Gemini work: a Carbon reviewer
 REVIEW_SYSTEM = """You are the adversarial reviewer of a decompilation project: The Legend of Zelda: Four Swords Adventures (GameCube), C++ that Metrowerks GC/2.6 must compile back to the original code. The repository in your working directory is a private copy with the changes applied.
 
 The authors are other models. Scripts reward them for two numbers: objdiff's match % and a behaviour fingerprint that counts a function's calls, constants, compares, field accesses, immediates and operations against the original. The scripts already proved that every change builds, that no function got worse and that some regex style rules hold. They cannot see intent. Assume each author may have gamed the numbers. You never saw the author's reasoning: judge only the diff against the original assembly.
@@ -1426,25 +1656,33 @@ def stamp_commit(wt, unit):
 
 
 def cmd_worker(args):
-    global ANY_TIER, LEDGER
-    ANY_TIER, LEDGER = args.any_tier, args.ledger
+    global ANY_TIER, LEDGER, GOAL
+    ANY_TIER, LEDGER, GOAL = args.any_tier, args.ledger, args.goal
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
     owner, tier = f"g2-w{args.n}", args.tier
     wt, branch = WT / owner, f"{BRANCH}-w{args.n}"
     lanes = args.lanes.split(",")
     if not wt.exists():
         sys.exit(f"{wt} missing: run `python3 tools/grind.py setup --workers {args.n}`")
+    sh(["git", "checkout", "-q", "-B", branch], wt, check=True)  # a worktree left on another branch (2026-11-19)
     done, skip = 0, set()
     (LOGS / "pids").mkdir(parents=True, exist_ok=True)
     if not args.ignore_stop:  # the watchdog's hard stop goes by these
         (LOGS / "pids" / f"{owner}.pid").write_text(str(os.getpid()))
     more = lambda: (args.ignore_stop or not HALT.exists()) and (not args.sessions or done < args.sessions)
+    in_unit = lambda: more() and not (tier in GEMINI and HALT_GEMINI.exists())  # quota: no dead sessions on the rest of the unit
     loaded = Path(__file__).stat().st_mtime
     while more():
         if Path(__file__).stat().st_mtime != loaded and not args.sessions:
             with open(LOGS / "merge.lock", "a") as lock:  # tools changed: run the new code from this unit on
                 fcntl.flock(lock, fcntl.LOCK_SH)
                 os.execv(sys.executable, [sys.executable] + sys.argv)
+        if tier in GEMINI and HALT_GEMINI.exists():  # Gemini quota: wait it out, Claude workers go on
+            if time.time() - HALT_GEMINI.stat().st_mtime > 1800:
+                HALT_GEMINI.unlink(missing_ok=True)
+            else:
+                time.sleep(300)
+            continue
         if args.usage_stop and done and done % 10 == 0:
             u = usage()
             if u is not None and u >= args.usage_stop:
@@ -1452,6 +1690,12 @@ def cmd_worker(args):
                 notify("FSA grind stopping", f"{owner}: weekly usage {u:.0%}")
                 return
         q, hist = build_queue(), history()
+        if GOAL == "structural":
+            STATUS.clear()
+            STATUS.update(structural_status())
+        if ANY_TIER:
+            TRIED.clear()
+            TRIED.update(tried(tier))
         pool = []
         for unit, fns in q.items():
             if unit in skip or (args.unit and unit != args.unit):
@@ -1464,7 +1708,11 @@ def cmd_worker(args):
                     continue
             else:
                 el = eligible(fns, unit, tier, lanes, args.min_size, args.max_size, hist)
-            if el:  # units with unwritten code first (most bytes), then the ones with most open functions
+            if el and GOAL == "structural":  # units the port runs first, then most close functions, then most open bytes
+                nc = sum(STATUS.get((unit, n)) == "close" for n in el)
+                live = sum(1 for n in el if n in live_fns().get(unit, ()))
+                pool.append((-live, -nc, -sum(fns[n]["size"] for n in el), unit))
+            elif el:  # units with unwritten code first (most bytes), then the ones with most open functions
                 wb = sum(fns[n]["size"] for n in el if lane_of(fns[n]) == "write")
                 pool.append((-wb, -len(el), unit))
         unit = next((u for *_, u in sorted(pool) if args.dry or claim(u, owner, wt)), None)
@@ -1484,7 +1732,7 @@ def cmd_worker(args):
             if args.mode == "file":
                 for _ in range(args.relay):
                     names = still(base, 0, args.file_fn_max)[:12]
-                    if not names or not more():
+                    if not names or not in_unit():
                         break
                     base, ch = attempt(wt, owner, tier, unit, base, None, names, args, notes, len(changes) + 1)
                     done += 1
@@ -1493,7 +1741,7 @@ def cmd_worker(args):
                     changes.append(ch)
             else:
                 for fn in still(base, args.min_size, args.max_size)[:args.per_unit]:
-                    if not more():
+                    if not in_unit():
                         break
                     if fn not in base["functions"] or base["functions"][fn]["pct"] >= 100:
                         continue
@@ -1530,6 +1778,7 @@ def cmd_rejudge(args):
     wt, branch = WT / owner, f"{BRANCH}-w{args.n}"
     if not claim(unit, owner, wt):
         sys.exit(f"{unit} is claimed")
+    sh(["git", "checkout", "-q", "-B", branch], wt, check=True)  # a worktree left on another branch (2026-11-19)
     try:
         reset_to_integration(wt)
         base_head = head(wt)
@@ -1609,7 +1858,7 @@ def highlights(since, k=3):
     return kept, len(out_), [t for _, t in sorted(best, reverse=True)[:k]]
 
 
-def publish_once():
+def publish_once(accept_loss=()):
     """Reviewed grind2 work -> matching: fast-forward, full build with SHA-1, no 100 % function lost,
     no new unit out of address order, generator and gate clean, site data, commit, push; grind2 then
     follows matching. Everything on grind2 passed the adversarial review before it was integrated."""
@@ -1623,6 +1872,7 @@ def publish_once():
         if sh(["git", "status", "--porcelain", "--untracked-files=no"], MAIN).stdout.strip():
             return "main checkout has local changes"
         before = report_map(MAIN) or {}
+        cbefore = credit_map(MAIN) or {}
         n0 = progress_numbers(MAIN)
         order0 = set(re.findall(r"game/\w+\.cpp", sh(["python3", "tools/order_check.py"], MAIN).stdout))
         if sh(["git", "merge", "-q", "--ff-only", BRANCH], MAIN).returncode:
@@ -1636,9 +1886,19 @@ def publish_once():
         if sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", MAIN).returncode:
             return undo("build or SHA-1")
         after = report_map(MAIN) or {}
-        lost = [f for (u, f), p in before.items() if p >= 100 and after.get((u, f), 0) < 100]
-        if lost:
-            return undo(f"{len(lost)} matched function(s) lost: {', '.join(lost[:3])}")
+        # by address alone where there is one: a renamed unit (tools/rename_unit.py) is not a loss
+        flat = lambda m: {(f if f.startswith("0x") else (u, f)): p for (u, f), p in m.items()}
+        fb, fa = flat(before), flat(after)
+        lost = [k if isinstance(k, str) else k[1] for k, p in fb.items() if p >= 100 and fa.get(k, 0) < 100]
+        names = {f: n for f, n in name_map(MAIN).items()} if accept_loss else {}
+        # --accept-loss: the owner named these functions; any other loss still fails the publish.
+        unexpected = [f for f in lost if f not in accept_loss and names.get(f) not in accept_loss]
+        if unexpected:
+            return undo(f"{len(unexpected)} matched function(s) lost: {', '.join(unexpected[:3])}")
+        accepted = [names.get(f, f) for f in lost]
+        bad = regressions(cbefore, credit_map(MAIN) or {}, allow=set(accept_loss) | {names.get(f, f) for f in lost})
+        if bad:
+            return undo(f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3]))
         order1 = set(re.findall(r"game/\w+\.cpp", sh(["python3", "tools/order_check.py"], MAIN).stdout))
         if order1 - order0:
             return undo("out of address order: " + ", ".join(sorted(order1 - order0)[:3]))
@@ -1651,10 +1911,12 @@ def publish_once():
         kept, tricks, top = highlights(last)
         n1 = progress_numbers(MAIN)
         subject = f"site: regenerate data (grind v2: {kept} reviewed changes" + (f", {n1[0] - n0[0]:+d} functions at 100 %" if n0 and n1 else "") + ")"
+        body = ("\n\nLost by the owner's decision (--accept-loss; their matches were tricks the review removed): "
+                + ", ".join(accepted)) if accepted else ""
         r = sh(["python3", "tools/site_data.py", "--subject", subject, "--stage"], MAIN)
         if r.returncode:
             return undo("site_data.py: " + (r.stdout + r.stderr).strip()[-200:])
-        sh(["git", "commit", "-qm", subject], MAIN, check=True)
+        sh(["git", "commit", "-qm", subject + body], MAIN, check=True)
         pushed = sh(["git", "push", "-q", "origin", "matching"], MAIN, timeout=300).returncode == 0
         sh(["git", "merge", "-q", "--ff-only", "matching"], INTEG)
         with open(LOGS / "publish.tsv", "a") as f:
@@ -1670,7 +1932,7 @@ def publish_once():
 def cmd_publish(args):
     while True:
         try:
-            res = publish_once()
+            res = publish_once(tuple(args.accept_loss or ()))
         except Exception as e:
             res = f"error: {e}"
         print(now(), res, flush=True)
@@ -1782,6 +2044,7 @@ def main():
     p.set_defaults(fn=cmd_rejudge)
     p = sub.add_parser("publish")
     p.add_argument("--every", type=int, default=0, help="repeat every N seconds until the workers are gone and nothing is new")
+    p.add_argument("--accept-loss", nargs="+", metavar="FN", help="one-time: these matched functions (mangled name or unit address key) may drop; any other loss still fails")
     p.set_defaults(fn=cmd_publish)
     p = sub.add_parser("watch")
     p.add_argument("--stop", type=float, required=True, help="weekly utilization (0..1) at which everything stops")
@@ -1809,6 +2072,8 @@ def main():
     p.add_argument("--ledger", default="ledger.tsv", help="experiment: log to this file in g2-logs instead")
     p.add_argument("--review-tier", choices=TIER_NAMES, help="reviewer model (default: one tier above the author)")
     p.add_argument("--usage-stop", type=float, default=0.85, help="stop all workers at this weekly utilization (0 = off)")
+    p.add_argument("--goal", choices=["bytes", "structural"], default="bytes",
+                   help="structural: skip functions already structurally matched, close ones first, brief for instructions not registers")
     p.set_defaults(fn=cmd_worker)
     args = ap.parse_args()
     args.fn(args)

@@ -2,32 +2,37 @@
 #define GAME_ACT_ACT_GREAT_FAIRY_SPFR_H
 
 // Code: game/act_great_fairy_spfr.cpp. The class is named after its vtable,
-// 0x8049EB8C (__vt__12cls_8049EB8C); only the slots the unit defines are declared.
-// Derives from cls_8049D140 (game/act/tu_8010DF44.h): its constructor
-// (0x801336B4, __ct__12cls_8049EB8CFv) calls cls_8049D140's first.
+// 0x8049EB8C (__vt__19GreatFairy_8049EB8C); only the slots the unit defines are declared.
+// Derives from DemoActorBase_8049D140 (game/act/demo_actor_base_8010DF44.h): its constructor
+// (0x801336B4, __ct__19GreatFairy_8049EB8CFv) calls DemoActorBase_8049D140's first.
 
-#include "game/act/tu_8010DF44.h"
+#include "game/act/demo_actor_base_8010DF44.h"
 #include "game/SpriteAnim.h"
 
-class cls_8049EB8C : public cls_8049D140 {
+class GreatFairy_8049EB8C : public DemoActorBase_8049D140 {
 public:
-    cls_8049EB8C();
-    /* 0x08 */ virtual ~cls_8049EB8C();
+    GreatFairy_8049EB8C();
+    /* 0x08 */ virtual ~GreatFairy_8049EB8C();
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
     /* 0x54 */ virtual void vfunc_0x54();
     /* 0x58 */ virtual s32 vfunc_0x58();
-    /* 0x5C */ virtual s32 vfunc_0x5C();
+    /* 0x5C */ virtual u8 vfunc_0x5C();
 
     // Per-state camera control, called by update.
     void fn_801321E4();
     // State change: stores the new state in field_0x234 and runs its entry code.
-    void fn_80132454(s32 index);
-    // Not in the binary (inlined into update and fn_80132454).
-    bool talkTo(s32 player);
+    void setState_80132454(s32 index);
+    // Not in the binary (inlined into update and setState_80132454).
+    s32 talkTo();
     void placeAtBarrier();
     void spawnSoldier();
+    // The emitter 0x184 at a copy of the position (init, update and setState_80132454 inline it).
+    void spawnAuraEmitter() {
+        JGeometry::TVec3f pos = mPos;
+        field_0x288 = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x184, 0, -1, NULL, NULL, true, 1.0f);
+    }
 
     /* 0x230 */ u8 field_0x230; // set to 0 by the constructor, not yet known
     /* 0x234 */ s32 field_0x234; // state: fn_801321E4 switches on it

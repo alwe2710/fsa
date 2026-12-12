@@ -5,7 +5,7 @@ For functions whose instructions are right but sit in other registers (`regalloc
 is a decompilation of GC 2.6 build 107, the compiler of FSA's game code (`src/backend/CodeGen.c`
 `allocate_local_vregs`, `src/backend/Coloring.c` `simplifygraph` / `colorgraph`,
 `src/backend/Registers.c`, `src/frontend/CInline.c` `CInline_Expand` / `CInline_NewLocalObject`).
-They were checked on `game/tu_8023FBF0.cpp`: they predict our build's registers value by value, and
+They were checked on `game/player_8023FBF0.cpp`: they predict our build's registers value by value, and
 applying them made 28 functions match at once (commit "the group loops read the leader through an
 inline accessor").
 
@@ -83,12 +83,12 @@ original and in ours. Then:
 
 ## Worked example: the Player group loops
 
-`fn_80248970` counts a player's group; it keeps the leader (`field_0xd60`) and its own number in
+`getGroupSize_80248970` counts a player's group; it keeps the leader (`field_0xd60`) and its own number in
 registers across calls. On its own it matched; its ~100 inlined copies did not: ours gave `leader`
 the register of `self`, the original the caller's lowest callee-saved register. By rule 3 that needs
 `leader` coloured after every loop counter of the caller, so by rules 1, 2 and 4 created after them:
 not with the loop's locals but one inlining pass later. Reading the field through an inline with a
-local of its own (`leaderOf(player)`), in `fn_80248970` and in `fn_80248778`, does exactly that.
+local of its own (`leaderOf(player)`), in `getGroupSize_80248970` and in `getFollowerIndex_80248778`, does exactly that.
 
 A second step by the same reasoning: `self` through an inline of its own (`selfOf`) and the leader
 one level deeper (`groupLeader` wrapping `leaderOf`) matched six more. Still open (docs/PLAYER.md):
@@ -99,7 +99,7 @@ shaped chain.
 
 ## Worked example: the FileSelect pane loops
 
-About a dozen functions of `game/tu_803BC6F0.cpp` loop over a table of pane tags
+About a dozen functions of `game/file_select_803BC6F0.cpp` loop over a table of pane tags
 (`for (i < 9) ctrl->setAlpha(screen->search(table[i]), alphas[i])`). The original has the counter
 in the first register and the table pointer the compiler makes in the next; ours had them the other
 way round. By rule 2 the pointer (an optimiser temporary) is coloured before a named counter and

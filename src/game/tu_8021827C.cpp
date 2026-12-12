@@ -36,17 +36,17 @@ bool cls_804A51E4::fn_80218538() const {
     JGeometry::TBox2f box(p, p);
     bool result = false;
     growBox(box, mBox);
-    if (fn_801CD2F8(field_0x4)) {
-        if (fn_8022B978(field_0x4, &box, false)) {
+    if (isUpperLayer_801CD2F8(mLayer_0x4)) {
+        if (fn_8022B978(mLayer_0x4, &box, false)) {
             result = true;
         }
     } else {
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
         bool inView = false;
         JGeometry::TVec3f a(box.i.x, box.i.y, 0.0f);
-        if (camera->fn_8030C2A8(&a)) {
+        if (camera->isOnScreen_8030C2A8(&a)) {
             JGeometry::TVec3f b(box.f.x, box.f.y, 0.0f);
-            if (camera->fn_8030C2A8(&b)) {
+            if (camera->isOnScreen_8030C2A8(&b)) {
                 inView = true;
             }
         }
@@ -72,12 +72,12 @@ void cls_804A51E4::fn_8021835C() {
         a.x += mBox.i.x;
         b.x += mBox.f.x;
     }
-    if (fn_801CD2F8(field_0x4)) {
-        if (fn_8022BA58(field_0x4, &a) && fn_8022BA58(field_0x4, &b)) {
+    if (isUpperLayer_801CD2F8(mLayer_0x4)) {
+        if (fn_8022BA58(mLayer_0x4, &a) && fn_8022BA58(mLayer_0x4, &b)) {
             visible = true;
         }
     } else {
-        if (gGameRoot2_8053AB10->field_0x24->fn_8030C2A8(&a) && gGameRoot2_8053AB10->field_0x24->fn_8030C2A8(&b)) {
+        if (gGameRoot2_8053AB10->field_0x24->isOnScreen_8030C2A8(&a) && gGameRoot2_8053AB10->field_0x24->isOnScreen_8030C2A8(&b)) {
             visible = true;
         }
     }
@@ -110,7 +110,7 @@ void cls_804A51E4::vfunc_0xA0() {
     if (mState == 0) {
         return;
     }
-    s32 layer = field_0x4;
+    s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
     JGeometry::TBox2f* box = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
     if (box->i.y < mPos.y && mPos.y < box->f.y) {

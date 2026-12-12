@@ -6,40 +6,40 @@
 #include "game/SpriteParams.h"
 #include "game/Unk_8045A080.h"
 
-static const char* sBtiNames[3][9] = {
-    {
-        "bg_tenkuu.bti",
-        "tenkuunotou.bti",
-        "koorinoshinden.bti",
-        "yaminosinden.bti",
-        "honounotou.bti",
-        "pyramid.bti",
-        "sabaku_sinden_l.bti",
-        "ana.bti",
-        "higasi_sinden.bti",
-    },
-    {
-        "bg_tenkuu_ue.bti",
-        "tenkuunotou_ue.bti",
-        "koorinoshinden_kabuse.bti",
-        "yaminosinden_ue.bti",
-        "honounotou_ue.bti",
-        "pyramid_kabuse.bti",
-        "sabaku_sinden_l_ue.bti",
-        "ana_ue.bti",
-        "higasi_sinden_ue.bti",
-    },
-    {
-        "bg_tenkuu_tobira.bti",
-        "tenkuunotou_tobira.bti",
-        "koorinoshinden_tobira.bti",
-        "yaminosinden_tobira.bti",
-        "honounotou_tobira.bti",
-        "pyramid_tobira.bti",
-        "sabaku_sinden_l_tobira.bti",
-        "ana_tobira.bti",
-        "higasi_sinden_tobira.bti",
-    },
+static const char* sBtiNames[9] = {
+    "bg_tenkuu.bti",
+    "tenkuunotou.bti",
+    "koorinoshinden.bti",
+    "yaminosinden.bti",
+    "honounotou.bti",
+    "pyramid.bti",
+    "sabaku_sinden_l.bti",
+    "ana.bti",
+    "higasi_sinden.bti",
+};
+
+static const char* lbl_8049CABC[9] = {
+    "bg_tenkuu_ue.bti",
+    "tenkuunotou_ue.bti",
+    "koorinoshinden_kabuse.bti",
+    "yaminosinden_ue.bti",
+    "honounotou_ue.bti",
+    "pyramid_kabuse.bti",
+    "sabaku_sinden_l_ue.bti",
+    "ana_ue.bti",
+    "higasi_sinden_ue.bti",
+};
+
+static const char* lbl_8049CAE0[9] = {
+    "bg_tenkuu_tobira.bti",
+    "tenkuunotou_tobira.bti",
+    "koorinoshinden_tobira.bti",
+    "yaminosinden_tobira.bti",
+    "honounotou_tobira.bti",
+    "pyramid_tobira.bti",
+    "sabaku_sinden_l_tobira.bti",
+    "ana_tobira.bti",
+    "higasi_sinden_tobira.bti",
 };
 
 static const s32 sOffsets[9] = {
@@ -60,8 +60,8 @@ static const u32 sSoundTable[9] = {
 };
 
 void TempleBTIDisplay_8049CB04::init() {
-    field_0x238 = field_0x90 & 0xF;
-    field_0x234 = (field_0x90 >> 8) & 0xF;
+    field_0x238 = mSpawnParam_0x90 & 0xF;
+    field_0x234 = (mSpawnParam_0x90 >> 8) & 0xF;
     field_0x240 = 0.0f;
     field_0x23c = 0;
     field_0x244 = 0;
@@ -71,10 +71,10 @@ void TempleBTIDisplay_8049CB04::init() {
         field_0x244 = 1;
     }
     if (getGameView_802D6A9C()->field_0x131f9 != 0) {
-        vfunc_0x30(0xFF, true);
+        setScreenFlag_0x30(0xFF, true);
     }
     if (field_0x234 == 2) {
-        if (vfunc_0x34()) {
+        if (isScreenFlagSet_0x34()) {
             field_0x245 = 2;
             field_0x246 = 1;
         } else {
@@ -88,7 +88,7 @@ TempleBTIDisplay_8049CB04::~TempleBTIDisplay_8049CB04() {
         if (gGameRoot_8053AAF8->field_0x4c != 9 && gGameRoot_8053AAF8->field_0x4c != 11) {
             GameView_804A9950* view = getGameView_802D6A9C();
             view->field_0x1328c = 0;
-            gGameRoot_8053AAF8->fn_80138B7C();
+            gGameRoot_8053AAF8->startStageMusic_80138B7C();
         }
     }
 }
@@ -112,10 +112,10 @@ void TempleBTIDisplay_8049CB04::update() {
             dist = 0.0f;
             dir = 0;
             player = 0;
-            fn_801EEC98(mSerial, &angle, &dir, &dist, &player, 0, 0);
+            findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, &player, 0, 0);
             if (player >= 0) {
                 if (getPlayerPos_8023E724(player)->y - y < 80.0f) {
-                    vfunc_0x30(0xFF, true);
+                    setScreenFlag_0x30(0xFF, true);
                     field_0x245 = 1;
                 }
             }
@@ -128,8 +128,8 @@ void TempleBTIDisplay_8049CB04::update() {
                 field_0x240 = -40.0f;
                 field_0x245 = 2;
             }
-            getGameView_802D6A9C()->fn_802D79E8(field_0x4, 1.0f, 0.0f, false);
-            gGameRoot_8053AAF8->fn_80134DE4(1, 0);
+            getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 1.0f, 0.0f, false);
+            gGameRoot_8053AAF8->startRumble_80134DE4(1, 0);
         } else {
             field_0x240 = -40.0f;
             field_0x244 = 0;
@@ -139,31 +139,27 @@ void TempleBTIDisplay_8049CB04::update() {
 
     if (field_0x244 != 0) {
         JGeometry::TBox2f box(mPos.x - 32.0f, y - 32.0f, mPos.x + 32.0f, y + 32.0f);
-        fn_80239914(&box, field_0x4, mSerial);
+        fn_80239914(&box, mLayer_0x4, mSerial);
     }
 
     if (field_0x246 != 0) {
         if (field_0x246 == 1) {
-            gAudioMgr_8053AF80->fn_80458FF0(sSoundTable[field_0x238], false, 0);
+            gAudioMgr_8053AF80->startBgm_80458FF0(sSoundTable[field_0x238], false, 0);
         } else if (field_0x246 == 2) {
-            gAudioMgr_8053AF80->fn_80458FF0(sSoundTable[field_0x238], true, 0);
+            gAudioMgr_8053AF80->startBgm_80458FF0(sSoundTable[field_0x238], true, 0);
         }
         field_0x246 = 0;
     }
 }
 
-// FIXME: 96.13%, missing/extra (193 vs 194 instrs). The target has `addi r4, r31, 0x0` (names[0] address) before the
-// first fn_804032E8 call, which shifts the immediates' registers by one (r7/r6/r5 vs r8/r7/r6) in the SpriteParams init.
 void TempleBTIDisplay_8049CB04::draw() {
-    // Steering: the original keeps the table base in r31 across the three lookups.
-    const char* (*names)[9] = sBtiNames;
     SpriteParams_801F5AE0 params;
     JGeometry::TVec3f pos = mPos;
     params.field_0x1d = -1;
     params.field_0x24 = 1;
     params.field_0x21 = 1;
 
-    fn_801EFD34(fn_804032E8('TIMG', names[0][field_0x238]), &params, -1, 0.0f, 0.0f, 0.0f);
+    drawSpriteRes_801EFD34(getBossArchiveResource_804032E8('TIMG', sBtiNames[field_0x238]), &params, -1, 0.0f, 0.0f, 0.0f);
 
     if (field_0x234 != 1) {
         mPos.y += 16.0f * (lbl_8049C3B8[0] + sOffsets[field_0x238]) + field_0x240;
@@ -172,7 +168,7 @@ void TempleBTIDisplay_8049CB04::draw() {
         } else {
             params.field_0x1d = 0;
         }
-        fn_801EFD34(fn_804032E8('TIMG', names[2][field_0x238]), &params, -1, 0.0f, 0.0f, 0.0f);
+        drawSpriteRes_801EFD34(getBossArchiveResource_804032E8('TIMG', lbl_8049CAE0[field_0x238]), &params, -1, 0.0f, 0.0f, 0.0f);
         mPos.y = pos.y;
     }
 
@@ -182,6 +178,6 @@ void TempleBTIDisplay_8049CB04::draw() {
         params.field_0x1d = 2;
     }
     mPos.y += 16.0f * ((f32)lbl_8049C3B8[1] + sFloatTable1[field_0x238]);
-    fn_801EFD34(fn_804032E8('TIMG', names[1][field_0x238]), &params, -1, 0.0f, 0.0f, 0.0f);
+    drawSpriteRes_801EFD34(getBossArchiveResource_804032E8('TIMG', lbl_8049CABC[field_0x238]), &params, -1, 0.0f, 0.0f, 0.0f);
     mPos.y = pos.y;
 }

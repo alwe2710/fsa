@@ -99,7 +99,7 @@ static const s16* lbl_8049CEA8[14] = {
     lbl_804641BC, lbl_804641D4, lbl_804641E0, lbl_804641EC, lbl_804641F8,
 };
 
-cls_8049CEE0::cls_8049CEE0()
+PrincessZelda_8049CEE0::PrincessZelda_8049CEE0()
     : field_0x2f8(0),
       field_0x2fc(0),
       field_0x300(-1),
@@ -118,15 +118,15 @@ cls_8049CEE0::cls_8049CEE0()
       field_0x338(1),
       field_0x339(1) {}
 
-cls_8049CEE0::~cls_8049CEE0() {
+PrincessZelda_8049CEE0::~PrincessZelda_8049CEE0() {
     lbl_8053AA81 = 0;
 }
 
-void cls_8049CEE0::init() {
+void PrincessZelda_8049CEE0::init() {
     ActorBase_804A5770::init();
-    field_0x320 = field_0x90 & 0x1F;
-    field_0x324 = (field_0x90 >> 4) & 0x1F;
-    field_0x2fc = (field_0x90 >> 8) & 0xFF;
+    field_0x320 = mSpawnParam_0x90 & 0x1F;
+    field_0x324 = (mSpawnParam_0x90 >> 4) & 0x1F;
+    field_0x2fc = (mSpawnParam_0x90 >> 8) & 0xFF;
     mBox.i.x = -8.0f;
     mBox.i.y = -8.0f;
     mBox.f.x = 8.0f;
@@ -135,22 +135,22 @@ void cls_8049CEE0::init() {
     mBox2.i.y = -8.0f;
     mBox2.f.x = 8.0f;
     mBox2.f.y = 8.0f;
-    field_0x80.i.x = -8.0f;
-    field_0x80.i.y = -8.0f;
-    field_0x80.f.x = 8.0f;
-    field_0x80.f.y = 8.0f;
+    mMapBox_0x80.i.x = -8.0f;
+    mMapBox_0x80.i.y = -8.0f;
+    mMapBox_0x80.f.x = 8.0f;
+    mMapBox_0x80.f.y = 8.0f;
     mLife = 4;
     field_0xb8 = 2;
     field_0x11e = 1;
     if (field_0x320 == 0) {
-        mSpriteAnim.fn_801D2608(lbl_8049CEA8, 14);
+        mSpriteAnim.setKeyTables_801D2608(lbl_8049CEA8, 14);
     } else {
-        mSpriteAnim.fn_801D2608(lbl_8049CE70, 14);
+        mSpriteAnim.setKeyTables_801D2608(lbl_8049CE70, 14);
     }
     mSpriteAnim.startAnim_801D22DC(2, 2, 0);
-    resetAnimFrame();
+    pool_8053C3E0();
     getGameView_802D6A9C()->fn_802D7440(0);
-    field_0x310 = getActorManager_801F856C()->spawnActor_801F9484('LIMT', field_0x4, &mPos, 0, -1, -1);
+    field_0x310 = getActorManager_801F856C()->spawnActor_801F9484('LIMT', mLayer_0x4, &mPos, 0, -1, -1);
 }
 
 static inline bool checkTile(u16 code) {
@@ -162,32 +162,80 @@ static inline bool checkTile(u16 code) {
     return false;
 }
 
-inline bool cls_8049CEE0::stepRail() {
+inline bool PrincessZelda_8049CEE0::canBeHit() {
+    if (field_0x328 >= 8 || field_0x328 <= 4) {
+        return false;
+    }
+    if (field_0x2f8 != 0) {
+        return false;
+    }
+    return true;
+}
+
+// The player (0-3) that takes part, stands in the box and opened message 0x170; else -1.
+inline s32 PrincessZelda_8049CEE0::findTalker() {
+    JGeometry::TBox2f searchBox(mBox);
+    searchBox.i.x += mPos.x;
+    searchBox.i.y += mPos.y;
+    searchBox.f.x += mPos.x;
+    searchBox.f.y += mPos.y;
+
+    fn_8022FEB8(&searchBox, mLayer_0x4, mSerial, false, false);
+    s32 player = fn_8022FD8C(mSerial);
+    if (player < 0) {
+        return -1;
+    }
+    if (!(gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << player))) {
+        return -1;
+    }
+    if (!fn_8022C5EC(player, 0x120)) {
+        return -1;
+    }
+    if (!openMessage_8038AD24(player, 0x170, getSerial(), getField_0x4(), mPos, 0x20)) {
+        return -1;
+    }
+    return player;
+}
+
+// State 1 while lbl_8053AA81 is set: message 0x170 for player 0, then state 4.
+inline void PrincessZelda_8049CEE0::talkToFirstPlayer() {
+    if (field_0x328 != 1) {
+        return;
+    }
+    fn_8022FE80(0, mLayer_0x4, mSerial, false, false);
+    if (fn_8022FD8C(mSerial) >= 0) {
+        if (openMessage_8038AD24(0, 0x170, getSerial(), getField_0x4(), mPos, 0x28)) {
+            lbl_8053AA81 = 0;
+            setState_801096C8(4);
+        }
+    }
+}
+
+inline bool PrincessZelda_8049CEE0::stepRail() {
     if (field_0x2fc <= 0) {
         return true;
     }
-    u16 angle = 0;
+    s16 angle = 0;
     JGeometry::TVec3f moveVec(0.0f, 0.0f, 0.0f);
-    s32 layer = field_0x4;
+    s32 layer = mLayer_0x4;
     JGeometry::TVec3f pos = mPos;
-    if (mRail.fn_800FDEA0(&pos, 1.0f, &moveVec, &layer, &angle, 0x200) == 3) {
+    if (mRail.stepAlongRail_800FDEA0(&pos, 1.0f, &moveVec, &layer, (u16*)&angle, 0x200) == 3) {
         return true;
     }
-    field_0x3c.x = moveVec.x;
-    field_0x3c.y = moveVec.y;
-    field_0x3c.z = moveVec.z;
-    mPos += field_0x3c;
-    s32 dir = fn_801F681C(angle);
+    mVel_0x3c.x = moveVec.x;
+    mVel_0x3c.y = moveVec.y;
+    mVel_0x3c.z = moveVec.z;
+    mPos += mVel_0x3c;
+    s32 dir = angleToDir_801F681C(angle);
     if (dir >= 0 && dir != mSpriteAnim.mAnim) {
         mSpriteAnim.startAnim_801D22DC(dir, 2, false);
-        resetAnimFrame();
+        pool_8053C3E0();
     }
     return false;
 }
 
-// FIXME: 98.14 %, missing/extra; behaviour drift.
-// missing/extra + reloc-name: ours has 4 fewer instrs (919 vs 923); some argument setups before calls are scheduled differently and one comparison compiles to an extra cror.
-void cls_8049CEE0::update() {
+// The position copies for openMessage_8038AD24 are made before serial and layer are loaded (after, in the original).
+void PrincessZelda_8049CEE0::update() {
     ActorBase_804A5770::update();
     field_0x330 = 1.0f;
     field_0x339 = 1;
@@ -198,40 +246,20 @@ void cls_8049CEE0::update() {
     box.f.x += mPos.x;
     box.f.y += mPos.y;
 
-    bool canHit = true;
-    if (field_0x328 >= 8 || field_0x328 <= 4 || field_0x2f8 != 0) {
-        canHit = false;
-    }
-    if (canHit) {
-        if (fn_801F26CC(lbl_80464204) >= 0) {
+    if (canBeHit()) {
+        if (findOverlappingActorOf_801F26CC(lbl_80464204) >= 0) {
             mLife -= 2;
             if (mLife > 0) {
-                fn_801096C8(11);
+                setState_801096C8(11);
             }
         }
     }
 
     if (field_0x328 >= 5 && field_0x328 <= 7) {
-        JGeometry::TBox2f searchBox(mBox);
-        searchBox.i.x += mPos.x;
-        searchBox.i.y += mPos.y;
-        searchBox.f.x += mPos.x;
-        searchBox.f.y += mPos.y;
-
-        fn_8022FEB8(&searchBox, field_0x4, mSerial, false, false);
-        s32 player = fn_8022FD8C(mSerial);
-        if (player < 0) {
-            player = -1;
-        } else if (!(gGameRoot_8053AAF8->mPlayerMask & (1 << player))) {
-            player = -1;
-        } else if (!fn_8022C5EC(player, 0x120)) {
-            player = -1;
-        } else if (!talk(player, 0x170, mSerial, field_0x4, mPos, 0x20)) {
-            player = -1;
-        }
+        s32 player = findTalker();
         if (player >= 0) {
             field_0x304 = player;
-            fn_801096C8(3);
+            setState_801096C8(3);
         }
     }
 
@@ -246,44 +274,38 @@ void cls_8049CEE0::update() {
     switch (field_0x328) {
     case 0:
         if (field_0x2fc > 0 && field_0x320 == 1) {
-            mRail.fn_800FE3EC(field_0x2fc, mPos, field_0x4);
+            mRail.fn_800FE3EC(field_0x2fc, mPos, mLayer_0x4);
         }
-        fn_801096C8(1);
+        setState_801096C8(1);
         break;
 
     case 1:
         if (lbl_8053AA81 != 0) {
-            if (field_0x328 == 1) {
-                fn_8022FE80(0, field_0x4, mSerial, false, false);
-                if (fn_8022FD8C(mSerial) >= 0) {
-                    if (talk(0, 0x170, mSerial, field_0x4, mPos, 0x28)) {
-                        lbl_8053AA81 = 0;
-                        fn_801096C8(4);
-                    }
-                }
-            }
+            talkToFirstPlayer();
         } else {
             u16 angle;
-            s32 dir;
             f32 dist;
             s32 unk;
-            fn_801EEC98(mSerial, &angle, &dir, &dist, &unk, 0, 1);
-            if (dir >= 0 && dist <= 64.0f) {
-                if (field_0x328 == 1) {
+            s32 dir;
+            findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, &unk, 0, 1);
+            if (dir >= 0 && !(dist > 64.0f)) {
+                switch (field_0x328) {
+                case 1:
                     if (dir >= 0 && dir + 5 != mSpriteAnim.mAnim) {
                         mSpriteAnim.startAnim_801D22DC(dir + 5, 2, false);
-                        resetAnimFrame();
+                        pool_8053C3E0();
                     }
+                    break;
                 }
             }
             switch (field_0x320) {
             case 0: {
-                fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+                fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
                 s32 player = fn_8022FD8C(mSerial);
-                if (player >= 0 && !fn_8022F514(player)) {
-                    if (talk(player, 0x230, mSerial, field_0x4, mPos, 0x28)) {
+                if (player >= 0 && !hasPlayerLeader_8022F514(player)) {
+                    if (openMessage_8038AD24(player, 0x230, getSerial(), getField_0x4(), mPos, 0x28)) {
                         field_0x300 = player;
-                        fn_801096C8(2);
+                        setState_801096C8(2);
                     }
                 }
                 break;
@@ -295,16 +317,16 @@ void cls_8049CEE0::update() {
         break;
 
     case 2:
-        fn_8022FF8C(field_0x300, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x300, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x300, mSerial)) {
-            fn_801096C8(5);
+            setState_801096C8(5);
         }
         break;
 
     case 3:
-        fn_8022FF8C(field_0x304, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x304, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x304, mSerial)) {
-            fn_801096C8(field_0x32c);
+            setState_801096C8(field_0x32c);
         }
         break;
 
@@ -312,67 +334,68 @@ void cls_8049CEE0::update() {
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
         camera->addFocusPoint_8030C210(&mPos);
         camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x840 == 0) {
-            camera->field_0x840 = 1;
-            camera->field_0x844.f.x = mPos.x;
-            camera->field_0x844.i.x = mPos.x;
-            camera->field_0x844.f.y = mPos.y;
-            camera->field_0x844.i.y = mPos.y;
-            camera->field_0x854 = 0.08f;
-            camera->field_0x1d4 = -1.0f;
-            camera->field_0x1d8 = -1.0f;
+        if (camera->mBlendBoxOn_0x840 == 0) {
+            camera->mBlendBoxOn_0x840 = 1;
+            camera->mBlendBox_0x844.i.x = camera->mBlendBox_0x844.f.x = mPos.x;
+            camera->mBlendBox_0x844.i.y = camera->mBlendBox_0x844.f.y = mPos.y;
+            camera->mBlendWeight_0x854 = 0.08f;
+            camera->mMargin_0x1d4 = -1.0f;
+            camera->mMinHalfWidth_0x1d8 = -1.0f;
         }
-        fn_8022FE80(0, field_0x4, mSerial, false, false);
+        fn_8022FE80(0, mLayer_0x4, mSerial, false, false);
         if (fn_80388CAC(0, mSerial)) {
             lbl_8053AA81 = 0;
-            fn_801096C8(1);
+            setState_801096C8(1);
         }
         break;
     }
 
     case 5: {
         if (field_0x300 < 0) {
-            fn_801096C8(1);
+            setState_801096C8(1);
             break;
         }
-        if (vfunc_0x34()) {
-            fn_801096C8(15);
+        if (isScreenFlagSet_0x34()) {
+            setState_801096C8(15);
             break;
         }
         s32 player = field_0x300;
         if (player < 0) {
             break;
         }
-        if (getGameView_802D6A9C()->fn_802DCD0C()) {
-            fn_801096C8(9);
+        if (getGameView_802D6A9C()->isInTransition_802DCD0C()) {
+            setState_801096C8(9);
             break;
         }
         if (fn_8022D75C(player)) {
-            if (fn_8023E10C(player) == 8) {
-                fn_801096C8(7);
+            if (getPlayerDestLayer_8023E10C(player) == 8) {
+                setState_801096C8(7);
             } else {
-                field_0x4 = getPlayerLayer_8023DE58(player);
+                mLayer_0x4 = getPlayerLayer_8023DE58(player);
                 field_0x339 = 0;
-                fn_801096C8(10);
+                setState_801096C8(10);
             }
             break;
         }
+        f32 dist;
+        s32 unk;
+        s32 dir;
         u16 angle = 0;
-        s32 dir = 0;
-        f32 dist = 0.0f;
-        s32 unk = 0;
-        fn_801EEC98(mSerial, &angle, &dir, &dist, &unk, player, 2);
+        dir = 0;
+        unk = 0;
+        dist = 0.0f;
+        findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, &unk, player, 2);
         stepSpeed(dist);
-        field_0x3c.x = field_0x334 * JMath::sincosTable_.sinShort(angle);
-        field_0x3c.y = field_0x334 * JMath::sincosTable_.cosShort(angle);
-        mPos += field_0x3c;
-        field_0x330 = magnitude(field_0x3c) / 1.1f;
+        mVel_0x3c.x = field_0x334 * JMath::sincosTable_.sinShort(angle);
+        mVel_0x3c.y = field_0x334 * JMath::sincosTable_.cosShort(angle);
+        mPos += mVel_0x3c;
+        field_0x330 = magnitude(mVel_0x3c) / 1.1f;
         if (field_0x330 >= 1.0f) {
             field_0x330 = 1.0f;
         }
         if (dir >= 0 && dir != mSpriteAnim.mAnim) {
             mSpriteAnim.startAnim_801D22DC(dir, 2, false);
-            resetAnimFrame();
+            pool_8053C3E0();
         }
         break;
     }
@@ -382,76 +405,66 @@ void cls_8049CEE0::update() {
 
     case 7:
         if (field_0x300 < 0) {
-            fn_801096C8(1);
+            setState_801096C8(1);
         }
-        if (!fn_8022D75C(field_0x300) && field_0x4 == getPlayerLayer_8023DE58(field_0x300)) {
-            fn_801096C8(8);
+        if (!fn_8022D75C(field_0x300) && mLayer_0x4 == getPlayerLayer_8023DE58(field_0x300)) {
+            setState_801096C8(8);
         }
         break;
 
     case 8:
         if (field_0x300 < 0) {
-            fn_801096C8(1);
+            setState_801096C8(1);
         }
         field_0x314++;
         if (field_0x314 >= 15) {
             field_0x314 = 0;
-            fn_801096C8(5);
+            setState_801096C8(5);
         }
         break;
 
     case 9:
-        if (field_0x300 >= 0) {
-            field_0x339 = 0;
-            JGeometry::TVec3f ppos = *getPlayerPos_8023E724(field_0x300);
-            field_0x98 = fn_80230CFC(field_0x300);
-            approachPlayerSide(ppos);
-        }
-        if (!getGameView_802D6A9C()->fn_802DCD0C()) {
-            fn_801096C8(5);
+        approachPlayerSide();
+        if (!getGameView_802D6A9C()->isInTransition_802DCD0C()) {
+            setState_801096C8(5);
         }
         break;
 
     case 10:
-        field_0x4 = getPlayerLayer_8023DE58(field_0x300);
-        if (field_0x300 >= 0) {
-            field_0x339 = 0;
-            JGeometry::TVec3f ppos = *getPlayerPos_8023E724(field_0x300);
-            field_0x98 = fn_80230CFC(field_0x300);
-            followPlayerSide(ppos);
-        }
+        mLayer_0x4 = getPlayerLayer_8023DE58(field_0x300);
+        followPlayerSide();
         if (!fn_8022D75C(field_0x300)) {
-            fn_801096C8(5);
+            setState_801096C8(5);
         }
         break;
 
     case 11:
-        if (mSpriteAnim.fn_801D208C()) {
-            fn_801096C8(field_0x32c);
+        if (mSpriteAnim.isAnimEnd_801D208C()) {
+            setState_801096C8(field_0x32c);
         }
         break;
 
     case 12:
-        if (mSpriteAnim.fn_801D208C()) {
+        if (mSpriteAnim.isAnimEnd_801D208C()) {
             field_0x308++;
             if (field_0x308 >= 90) {
-                fn_801096C8(13);
+                setState_801096C8(13);
             }
         }
         break;
 
     case 13:
-        mSpriteAnim.fn_801D1C18();
+        mSpriteAnim.update_801D1C18();
         if (lbl_8053AA80 != 0) {
-            fn_801096C8(14);
+            setState_801096C8(14);
         }
         break;
 
     case 14:
         if (field_0x300 < 0) {
-            fn_801096C8(1);
+            setState_801096C8(1);
         } else {
-            fn_801096C8(5);
+            setState_801096C8(5);
         }
         break;
 
@@ -459,38 +472,38 @@ void cls_8049CEE0::update() {
         field_0x318++;
         if (field_0x318 < 15) {
             if (stepRail()) {
-                fn_801096C8(16);
+                setState_801096C8(16);
             }
         }
         break;
 
     case 16:
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         field_0x31c = fn_8022FD8C(mSerial);
-        if (field_0x31c >= 0 && (gGameRoot_8053AAF8->mPlayerMask & (1 << field_0x31c))) {
-            if (talk(field_0x31c, 0x16E, mSerial, field_0x4, mPos, 0x28)) {
-                fn_801096C8(17);
+        if (field_0x31c >= 0 && (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << field_0x31c))) {
+            if (openMessage_8038AD24(field_0x31c, 0x16E, getSerial(), getField_0x4(), mPos, 0x28)) {
+                setState_801096C8(17);
             }
         }
         break;
 
     case 17:
-        fn_8022FF8C(field_0x31c, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x31c, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x31c, mSerial)) {
-            fn_801096C8(16);
+            setState_801096C8(16);
         }
         break;
     }
 
     if (field_0x338 != 0) {
-        fn_80239914(&box, field_0x4, mSerial);
+        fn_80239914(&box, mLayer_0x4, mSerial);
     }
 
     if (field_0x339 != 0) {
         if (!fn_8022C52C(field_0x300, 0x400)) {
-            if (!checkTile(fn_8022461C(&mPos, field_0x4))) {
+            if (!checkTile(getTileCollisionCode_8022461C(&mPos, mLayer_0x4))) {
                 JGeometry::TVec3f pos;
-                fn_801F2618(&pos, false);
+                sweepMapBox_801F2618(&pos, false);
             }
         }
     }
@@ -501,25 +514,25 @@ void cls_8049CEE0::update() {
     }
 
     mSpriteAnim.mFrameCtrl.setRate(field_0x330);
-    mSpriteAnim.fn_801D1C18();
+    mSpriteAnim.update_801D1C18();
     fn_80109534();
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
 
     if (mLife == 0 && field_0x328 < 12 && field_0x2f8 == 0) {
-        fn_801096C8(12);
+        setState_801096C8(12);
     }
 }
 
-void cls_8049CEE0::draw() {
+void PrincessZelda_8049CEE0::draw() {
     ActorBase_804A5770::draw();
     SpriteParams_801F5AE0 params;
     if (field_0x2f8 != 0) {
         params.field_0x10.a = 255.0f * JMath::sincosTable_.sinDegree(field_0x30c * 60);
     }
     if (field_0x320 == 0) {
-        fn_801F02BC("enemy_both2_sob.bin", mSpriteAnim.mCel + 0x218, &params, 0x407, 0, false, 1.0f, 1.0f);
+        drawSpriteScaled_801F02BC("enemy_both2_sob.bin", mSpriteAnim.mCel + 0x218, &params, 0x407, 0, false, 1.0f, 1.0f);
     } else {
-        fn_801F02BC("enemy_both2_sob.bin", mSpriteAnim.mCel + 0x9b, &params, 0x407, 0, false, 1.0f, 1.0f);
+        drawSpriteScaled_801F02BC("enemy_both2_sob.bin", mSpriteAnim.mCel + 0x9b, &params, 0x407, 0, false, 1.0f, 1.0f);
     }
 }
 
@@ -534,9 +547,9 @@ static inline bool overlaps(const JGeometry::TBox2f& a, const JGeometry::TBox2f&
     return result;
 }
 
-bool cls_8049CEE0::fn_80109AE0(JGeometry::TVec3f* outPos) {
+bool PrincessZelda_8049CEE0::fn_80109AE0(JGeometry::TVec3f* outPos) {
     outPos->zero();
-    s32 serial = getActorManager_801F856C()->fn_801F7A08('CIRC');
+    s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08('CIRC');
     if (serial < 0) {
         return false;
     }
@@ -547,13 +560,13 @@ bool cls_8049CEE0::fn_80109AE0(JGeometry::TVec3f* outPos) {
     if (!circle->mAlive) {
         return false;
     }
-    if (field_0x4 != circle->field_0x4) {
+    if (mLayer_0x4 != circle->mLayer_0x4) {
         return false;
     }
     JGeometry::TBox2f box1;
-    fn_801F31C4(&box1);
+    getBoxAtPos_801F31C4(&box1);
     JGeometry::TBox2f box2;
-    circle->fn_801F31C4(&box2);
+    circle->getBoxAtPos_801F31C4(&box2);
     box2.i.x += -16.0f;
     box2.i.y += -16.0f;
     box2.f.x += 16.0f;
@@ -571,17 +584,19 @@ bool cls_8049CEE0::fn_80109AE0(JGeometry::TVec3f* outPos) {
 // field_0x334 (the speed) towards 1.1 when `dist` is 32 or more, towards 0 below.
 // No copy of its own in the original: update inlines it and the linker dropped the body.
 // A plain function at this place: its literals stand in front of fn_80109AE0's in .sdata2.
-void cls_8049CEE0::stepSpeed(f32 dist) {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 7-line definition): split out only where the .sdata2 order needs it.
+void PrincessZelda_8049CEE0::stepSpeed(f32 dist) {
     if (dist >= 32.0f) {
-        fn_801CD950(&field_0x334, 1.1f, 0.02f);
+        moveToward_801CD950(&field_0x334, 1.1f, 0.02f);
     } else {
-        fn_801CD950(&field_0x334, 0.0f, 0.04f);
+        moveToward_801CD950(&field_0x334, 0.0f, 0.04f);
     }
 }
 
-// FIXME: 99.54 %, missing/extra; behaviour drift.
+// FIXME: 99.98 %, operands; behaviour drift.
 // missing/extra + reloc-name: ours has 1 more instr (263 vs 262): an extra clrlwi r4,r4,24 before a call, and some instructions are scheduled differently.
-bool cls_8049CEE0::fn_801096C8(s32 state) {
+bool PrincessZelda_8049CEE0::setState_801096C8(s32 state) {
+    s32 limtSerial;
     field_0x32c = field_0x328;
     field_0x328 = state;
     field_0x338 = 0;
@@ -599,7 +614,7 @@ bool cls_8049CEE0::fn_801096C8(s32 state) {
     case 5: {
         s32 viewId = field_0x16c;
         if (viewId != -1) {
-            getGameView_802D6A9C()->fn_802D7704(viewId, field_0x1a8, field_0x4);
+            getGameView_802D6A9C()->fn_802D7704(viewId, mParamDstr_0x1a8, mLayer_0x4);
         }
         mSpriteAnim.startAnim_801D22DC(2, 2, false);
         break;
@@ -608,28 +623,28 @@ bool cls_8049CEE0::fn_801096C8(s32 state) {
         mSpriteAnim.startAnim_801D22DC(2, 2, false);
         break;
     case 7: {
-        spawnEffect33A();
+        pool_8053C3E4();
         mSpriteAnim.startAnim_801D22DC(9, 0, false);
         break;
     }
     case 8: {
-        spawnEffect33A();
+        pool_8053C3E4();
         mSpriteAnim.startAnim_801D22DC(2, 2, false);
         break;
     }
     case 9:
-        mSpriteAnim.startAnim_801D22DC(fn_80230CFC(field_0x300), 2, false);
+        mSpriteAnim.startAnim_801D22DC(getPlayerFacing_80230CFC(field_0x300), 2, false);
         break;
     case 10:
-        mSpriteAnim.startAnim_801D22DC(fn_80230CFC(field_0x300), 2, false);
+        mSpriteAnim.startAnim_801D22DC(getPlayerFacing_80230CFC(field_0x300), 2, false);
         break;
     case 11:
-        mSpriteAnim.startAnim_801D22DC(field_0x98 + 10, 0, false);
+        mSpriteAnim.startAnim_801D22DC(mDir_0x98 + 10, 0, false);
         field_0x2f8 = 1;
         break;
     case 12:
         mSpriteAnim.startAnim_801D22DC(4, 0, false);
-        gAudioMgr_8053AF80->fn_80458880(10, (s8)field_0x300);
+        gAudioMgr_8053AF80->playSystemSound_80458880(10, (s8)field_0x300);
         for (s32 i = 0; i < 4; i++) {
             fn_80230AD4(i);
         }
@@ -642,7 +657,7 @@ bool cls_8049CEE0::fn_801096C8(s32 state) {
                 fn_8023764C(i, 0);
             }
         }
-        s32 limtSerial = field_0x310;
+        limtSerial = field_0x310;
         if (limtSerial >= 0) {
             ActorBase_804A5770* limt = getActorManager_801F856C()->findActorBySerial_801F666C(limtSerial);
             if (limt != NULL && limt->mActorId == 'LIMT') {
@@ -659,19 +674,18 @@ bool cls_8049CEE0::fn_801096C8(s32 state) {
         mLife = 4;
         field_0x2f8 = 1;
         field_0x30c = 0;
-        field_0x310 = getActorManager_801F856C()->spawnActor_801F9484('LIMT', field_0x4, &mPos, 0, -1, -1);
+        field_0x310 = getActorManager_801F856C()->spawnActor_801F9484('LIMT', mLayer_0x4, &mPos, 0, -1, -1);
         break;
-    case 15:
+    case 15: {
         if (field_0x2fc > 0 && field_0x320 == 0) {
-            mRail.fn_800FE3EC(field_0x2fc, mPos, field_0x4);
+            mRail.fn_800FE3EC(field_0x2fc, mPos, mLayer_0x4);
         }
         fn_8023077C();
-        {
-            JGeometry::TVec3f pos = mPos;
-            pos.y += -24.0f;
-            spawnEmitter_8013CC50(field_0x4, &pos, 0x33A, 0, 0, NULL, NULL, true, 1.0f);
-        }
+        JGeometry::TVec3f pos(mPos);
+        pos.y += -24.0f;
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33A, 0, 0, NULL, NULL, true, 1.0f);
         break;
+    }
     case 16:
         fn_80230534(false);
         mSpriteAnim.startAnim_801D22DC(7, 2, false);
@@ -684,19 +698,13 @@ bool cls_8049CEE0::fn_801096C8(s32 state) {
     default:
         return false;
     }
-    resetAnimFrame();
+    pool_8053C3E0();
     return true;
 }
 
-static inline void setLifeMeter(LifeMeter_804B174C* meter, s32 serial, f32 yOffset, s32 index) {
-    meter->field_0x250 = serial;
-    meter->field_0x254 = yOffset;
-    meter->field_0x24c = index;
-}
-
-void cls_8049CEE0::fn_80109534() {
+void PrincessZelda_8049CEE0::fn_80109534() {
     if (field_0x310 < 0) {
-        field_0x310 = getActorManager_801F856C()->spawnActor_801F9484('LIMT', field_0x4, &mPos, 0, -1, -1);
+        field_0x310 = getActorManager_801F856C()->spawnActor_801F9484('LIMT', mLayer_0x4, &mPos, 0, -1, -1);
         if (field_0x310 < 0) {
             return;
         }
@@ -716,9 +724,9 @@ void cls_8049CEE0::fn_80109534() {
     switch (field_0x328) {
     case 12:
         if (mSpriteAnim.mKey < 8) {
-            setLifeMeter(meter, mSerial, -28.0f, mLife + 2);
+            meter->fn_8019CEF8(mSerial, -28.0f, mLife + 2);
         } else if (mSpriteAnim.mKey < 12) {
-            setLifeMeter(meter, mSerial, -28.0f, mLife);
+            meter->fn_8019CEF8(mSerial, -28.0f, mLife);
         } else {
             meter->mDrawEnabled = false;
         }
@@ -729,11 +737,11 @@ void cls_8049CEE0::fn_80109534() {
             return;
         }
         if (life == 4) {
-            setLifeMeter(meter, mSerial, -28.0f, life);
+            meter->fn_8019CEF8(mSerial, -28.0f, life);
         } else if (field_0x30c < 45 && field_0x2f8 != 0) {
-            setLifeMeter(meter, mSerial, -28.0f, life + 2);
+            meter->fn_8019CEF8(mSerial, -28.0f, life + 2);
         } else {
-            setLifeMeter(meter, mSerial, -28.0f, life);
+            meter->fn_8019CEF8(mSerial, -28.0f, life);
         }
         break;
     }
@@ -741,13 +749,20 @@ void cls_8049CEE0::fn_80109534() {
 }
 
 // The four functions below have no copy of their own in the original either: update and
-// fn_801096C8 inline them and the linker dropped the bodies. They were plain functions
+// setState_801096C8 inline them and the linker dropped the bodies. They were plain functions
 // generated before fn_80109534, in this order from the bottom, which is the order of
 // 0, -24, 1, 16, 0.5, 5, 2 in the original's .sdata2.
 
-// State 9: `ppos` (the player's position) moved 16 to the side field_0x98, mPos towards it by 2.
-void cls_8049CEE0::approachPlayerSide(JGeometry::TVec3f& ppos) {
-    switch (field_0x98) {
+// State 9, with a player to follow: the player's position moved 16 to the side mDir_0x98, mPos towards it by 2.
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 19-line definition): split out only where the .sdata2 order needs it.
+void PrincessZelda_8049CEE0::approachPlayerSide() {
+    if (field_0x300 < 0) {
+        return;
+    }
+    field_0x339 = 0;
+    JGeometry::TVec3f ppos = *getPlayerPos_8023E724(field_0x300);
+    mDir_0x98 = getPlayerFacing_80230CFC(field_0x300);
+    switch (mDir_0x98) {
     case 0:
         ppos.x -= 16.0f;
         break;
@@ -762,13 +777,20 @@ void cls_8049CEE0::approachPlayerSide(JGeometry::TVec3f& ppos) {
         break;
     }
     field_0x330 = 0.5f;
-    fn_801CD950(&mPos.x, ppos.x, 2.0f);
-    fn_801CD950(&mPos.y, ppos.y, 2.0f);
+    moveToward_801CD950(&mPos.x, ppos.x, 2.0f);
+    moveToward_801CD950(&mPos.y, ppos.y, 2.0f);
 }
 
 // The same side position; mPos jumps to it on the player's layer, else moves towards it by 5.
-void cls_8049CEE0::followPlayerSide(JGeometry::TVec3f& ppos) {
-    switch (field_0x98) {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 25-line definition): split out only where the .sdata2 order needs it.
+void PrincessZelda_8049CEE0::followPlayerSide() {
+    if (field_0x300 < 0) {
+        return;
+    }
+    field_0x339 = 0;
+    JGeometry::TVec3f ppos = *getPlayerPos_8023E724(field_0x300);
+    mDir_0x98 = getPlayerFacing_80230CFC(field_0x300);
+    switch (mDir_0x98) {
     case 0:
         ppos.x -= 16.0f;
         break;
@@ -783,24 +805,26 @@ void cls_8049CEE0::followPlayerSide(JGeometry::TVec3f& ppos) {
         break;
     }
     field_0x330 = 0.5f;
-    if (getPlayerLayer_8023DE58(field_0x300) == fn_8023E10C(field_0x300)) {
+    if (getPlayerLayer_8023DE58(field_0x300) == getPlayerDestLayer_8023E10C(field_0x300)) {
         mPos.x = ppos.x;
         mPos.y = ppos.y;
         mPos.z = ppos.z;
     } else {
-        fn_801CD950(&mPos.x, ppos.x, 5.0f);
-        fn_801CD950(&mPos.y, ppos.y, 5.0f);
+        moveToward_801CD950(&mPos.x, ppos.x, 5.0f);
+        moveToward_801CD950(&mPos.y, ppos.y, 5.0f);
     }
 }
 
 // Effect 0x33A 24 above mPos (states 7 and 8).
-void cls_8049CEE0::spawnEffect33A() {
+// R2 pool helper (inlined at 2 call sites); was spawnEffect33A.
+void PrincessZelda_8049CEE0::pool_8053C3E4() {
     JGeometry::TVec3f pos = mPos;
     pos.y += -24.0f;
-    spawnEmitter_8013CC50(field_0x4, &pos, 0x33A, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33A, 0, 0, NULL, NULL, true, 1.0f);
 }
 
-// mSpriteAnim.fn_801D1F14(0.0f).
-void cls_8049CEE0::resetAnimFrame() {
-    mSpriteAnim.fn_801D1F14(0.0f);
+// mSpriteAnim.setFrame_801D1F14(0.0f).
+// R2 pool helper (inlined at 5 call sites; one-statement body); was resetAnimFrame.
+void PrincessZelda_8049CEE0::pool_8053C3E0() {
+    mSpriteAnim.setFrame_801D1F14(0.0f);
 }

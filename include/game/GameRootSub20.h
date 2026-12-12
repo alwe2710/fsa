@@ -11,7 +11,7 @@ class JKRHeap;
 class ActorSoundObj_804578F4;
 
 // The object fn_801902C0 returns (gGameRoot_8053AAF8->field_0x4->field_0x20; named
-// after that getter). Owner: game/tu_801902C0.cpp. A set of J3D effect models
+// after that getter). Owner: game/game_root_sub_20_801902C0.cpp. A set of J3D effect models
 // (crystals, waterfalls, castle gate, sand, magic circles, altar, snow wall)
 // loaded from the stage archives by the constructor fn_801917E0 into its own
 // solid heap (field 0x0), each with a small request that actors raise: a
@@ -130,6 +130,20 @@ struct GameRootSub20_801902C0 {
 
     /* 0x000 */ JKRSolidHeap* mHeap;
     /* 0x004 */ s32 field_0x4; // counted up by fn_801914C4
+    // Inlined in act_quicksand's init() and vfunc_0x9C.
+    void addQuicksand(const JGeometry::TVec3f& pos, f32 arg_0xc, f32 arg_0x10, f32 arg_0x14) {
+        if (mQuicksandCount < 10) {
+            QuicksandEntry& entry = mQuicksandEntries[mQuicksandCount];
+            entry.mPos.x = pos.x;
+            entry.mPos.y = pos.y;
+            entry.mPos.z = pos.z;
+            entry.field_0xc = arg_0xc;
+            entry.field_0x10 = arg_0x10;
+            entry.field_0x14 = arg_0x14;
+            mQuicksandCount++;
+        }
+    }
+
     /* 0x008 */ Crystal mCrystals[7];
     /* 0x2A8 */ SmallRequest mSmallRequests[2];
     /* 0x2E0 */ Request mRequests[3];
@@ -159,7 +173,7 @@ struct GameRootSub20_801902C0 {
     /* 0x7D0 */ IceRequest mIceRequest;
 }; // Size: 0x7F0
 
-// Owner: game/tu_801902C0.cpp (0x801902C0-0x801902C8): gGameRoot_8053AAF8->field_0x4->field_0x20.
+// Owner: game/game_root_sub_20_801902C0.cpp (0x801902C0-0x801902C8): gGameRoot_8053AAF8->field_0x4->field_0x20.
 GameRootSub20_801902C0* fn_801902C0();
 
 #endif

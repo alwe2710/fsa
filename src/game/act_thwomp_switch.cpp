@@ -9,7 +9,7 @@ void ThwompSwitch_804A8940::init() {}
 
 // FIXME: 97.06 %. Only the addi r4, r29, 0xc for &mPos differs: the
 // original computes it in the distance block (right after the first lfs) and
-// keeps it for the fn_8030C2A8(&mPos) call; ours computes it just before
+// keeps it for the isOnScreen_8030C2A8(&mPos) call; ours computes it just before
 // that call.
 void ThwompSwitch_804A8940::update() {
     for (s32 i = 0; i < 4; i++) {
@@ -20,12 +20,12 @@ void ThwompSwitch_804A8940::update() {
             if (square(dx) + square(dy) > 6400.0f) {
                 continue;
             }
-            if (field_0x4 != 0) {
-                vfunc_0x30(0xFF, true);
+            if (mLayer_0x4 != 0) {
+                setScreenFlag_0x30(0xFF, true);
                 return;
             }
-            if (gGameRoot2_8053AB10->field_0x24->fn_8030C2A8(&mPos) == 1) {
-                vfunc_0x30(0xFF, true);
+            if (gGameRoot2_8053AB10->field_0x24->isOnScreen_8030C2A8(&mPos) == 1) {
+                setScreenFlag_0x30(0xFF, true);
                 return;
             }
         }

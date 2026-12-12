@@ -4,31 +4,31 @@
 #include "game/ActorManager.h"
 #include "game/GameMath.h"
 #include "game/act/act_quicksand.h"
-#include "game/act/tu_80212E3C.h"
+#include "game/act/act_antlion_80212E3C.h"
 #include "game/tu_80212AC0.h"
 
 // Releases the held view and partner on leaving a state: state 1 hands the
 // actor to fn_80212ECC and turns the view bit on, state 6 turns it off.
-static inline void releaseView(cls_804A6270* sand) {
+static inline void releaseView(Quicksand_804A6270* sand) {
     switch (sand->mState) {
     case 1: {
         s32 serial = sand->field_0x388;
         if (serial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (actor != NULL) {
-                static_cast<cls_804A6340*>(actor)->fn_80212ECC();
+                static_cast<Antlion_804A6340*>(actor)->fn_80212ECC();
             }
         }
         s32 viewSerial = sand->field_0x2b8;
         if (viewSerial != 0) {
-            getGameView_802D6A9C()->fn_802D8050(viewSerial, true, 0xff);
+            getGameView_802D6A9C()->setSwitchBit_802D8050(viewSerial, true, 0xff);
         }
         break;
     }
     case 6: {
         s32 viewSerial = sand->field_0x2b8;
         if (viewSerial != 0) {
-            getGameView_802D6A9C()->fn_802D8050(viewSerial, false, 0xff);
+            getGameView_802D6A9C()->setSwitchBit_802D8050(viewSerial, false, 0xff);
         }
         break;
     }
@@ -37,7 +37,7 @@ static inline void releaseView(cls_804A6270* sand) {
 
 // Ends the active state: releaseView, then the actor gets mFlags 0x4000 and
 // the state becomes 6.
-static inline void leaveSand(cls_804A6270* sand) {
+static inline void leaveSand(Quicksand_804A6270* sand) {
     releaseView(sand);
     s32 serial = sand->field_0x388;
     if (serial >= 0) {
@@ -53,14 +53,14 @@ static inline void leaveSand(cls_804A6270* sand) {
 // Moves x towards target in `remaining` equal steps (jumps once it is under epsilon).
 static inline void approach(f32& x, f32 target, s32 remaining) {
     f32 t = (f32)remaining;
-    if (t < JGeometry::TUtilf::epsilon()) {
+    if (t < FLT_EPSILON) {
         x = target;
     } else {
-        x = x + (1.0f / t) * (target - x);
+        x += (1.0f / t) * (target - x);
     }
 }
 
-cls_804A6270::cls_804A6270() {
+Quicksand_804A6270::Quicksand_804A6270() {
     field_0x2a8 = 0;
     field_0x2ac = 0;
     field_0x2b0 = 0;
@@ -81,15 +81,13 @@ cls_804A6270::cls_804A6270() {
     field_0x2c0.clear();
 }
 
-cls_804A6270::~cls_804A6270() {
+Quicksand_804A6270::~Quicksand_804A6270() {
     fn_80212AC0()->fn_80212BA0(mSerial);
 }
 
-// FIXME(shotgun): 98.67 %, missing/extra; behaviour near.
-// its literals fixed .sdata2 to 94.74 %
-void cls_804A6270::init() {
+void Quicksand_804A6270::init() {
     EnemyBase_804A4808::init();
-    s32 kind = field_0x90 & 7;
+    s32 kind = mSpawnParam_0x90 & 7;
     if (kind > 2) {
         kind = 2;
     } else if (kind < 0) {
@@ -110,21 +108,21 @@ void cls_804A6270::init() {
         field_0x394 = 8.0f;
         break;
     }
-    if ((field_0x90 >> 3) & 1) {
+    if ((mSpawnParam_0x90 >> 3) & 1) {
         mFlags |= 0x4000;
     }
-    if ((field_0x90 >> 4) & 1) {
+    if ((mSpawnParam_0x90 >> 4) & 1) {
         mFlags |= 0x2000;
     }
-    field_0x2bc = (field_0x90 >> 5) & 7;
-    s32 mode = (field_0x90 >> 8) & 0xF;
+    field_0x2bc = (mSpawnParam_0x90 >> 5) & 7;
+    s32 mode = (mSpawnParam_0x90 >> 8) & 0xF;
     if (mode > 4) {
         mode = 4;
     } else if (mode < 0) {
         mode = 0;
     }
     field_0x2ac = mode;
-    switch ((field_0x90 >> 12) & 3) {
+    switch ((mSpawnParam_0x90 >> 12) & 3) {
     case 0:
         field_0x3a4 = 0.75f;
         field_0x3a8 = 0.4f;
@@ -138,25 +136,25 @@ void cls_804A6270::init() {
         field_0x3a8 = 1.0f;
         break;
     }
-    if ((field_0x90 >> 25) & 1) {
+    if ((mSpawnParam_0x90 >> 25) & 1) {
         mFlags |= 0x10000;
     }
-    if ((field_0x90 >> 26) & 1) {
+    if ((mSpawnParam_0x90 >> 26) & 1) {
         mFlags |= 0x8000;
     }
-    field_0x2b8 = (field_0x90 >> 15) & 0x1F;
-    field_0x2b4 = (field_0x90 >> 20) & 0x1F;
-    field_0x2b0 = field_0x90 >> 27;
+    field_0x2b8 = (mSpawnParam_0x90 >> 15) & 0x1F;
+    field_0x2b4 = (mSpawnParam_0x90 >> 20) & 0x1F;
+    field_0x2b0 = mSpawnParam_0x90 >> 27;
     mBox.i.set(1.0f, 1.0f);
     mBox.f.set(-1.0f, -1.0f);
     mBox2.i.x = mBox.i.x;
     mBox2.i.y = mBox.i.y;
     mBox2.f.x = mBox.f.x;
     mBox2.f.y = mBox.f.y;
-    field_0x80.i.set(1.0f, 1.0f);
-    field_0x80.f.set(-1.0f, -1.0f);
+    mMapBox_0x80.i.set(1.0f, 1.0f);
+    mMapBox_0x80.f.set(-1.0f, -1.0f);
     field_0xb0 = 0;
-    field_0x98 = 2;
+    mDir_0x98 = 2;
     mFlags |= 0x380;
     mLife = 1000;
     mLifeBackup = mLife;
@@ -164,18 +162,14 @@ void cls_804A6270::init() {
     if (field_0x2ac == 0) {
         if (mFlags & 0x4000) {
             mState = 5;
-            field_0x54.x = field_0x394;
-            field_0x54.y = field_0x394;
-            field_0x54.z = field_0x394;
+            field_0x54.set(field_0x394, field_0x394, field_0x394);
         } else {
             mState = 3;
-            field_0x54.x = field_0x390;
-            field_0x54.y = field_0x390;
-            field_0x54.z = field_0x390;
+            field_0x54.set(field_0x390, field_0x390, field_0x390);
         }
         s32 viewSerial = field_0x2b8;
         if (viewSerial != 0) {
-            getGameView_802D6A9C()->fn_802D8050(viewSerial, true, 0xff);
+            getGameView_802D6A9C()->setSwitchBit_802D8050(viewSerial, true, 0xff);
         }
         field_0x398 = 1.0f;
     } else {
@@ -189,7 +183,7 @@ void cls_804A6270::init() {
     mSpeed = 0.0f;
     mTargetSpeed = 0.0f;
     if (mFlags & 0x2000) {
-        field_0x388 = getActorManager_801F856C()->spawnActor_801F9484('ARIJ', field_0x4, &mPos, mSerial, -1, -1);
+        field_0x388 = getActorManager_801F856C()->spawnActor_801F9484('ARIJ', mLayer_0x4, &mPos, mSerial, -1, -1);
         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x388);
         if (actor != NULL) {
             switch (field_0x2ac) {
@@ -198,13 +192,13 @@ void cls_804A6270::init() {
                 if (serial >= 0) {
                     ActorBase_804A5770* a = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (a != NULL) {
-                        static_cast<cls_804A6340*>(a)->fn_80212ECC();
+                        static_cast<Antlion_804A6340*>(a)->fn_80212ECC();
                     }
                 }
                 break;
             }
             case 3:
-                static_cast<cls_804A6340*>(actor)->fn_80212F5C();
+                static_cast<Antlion_804A6340*>(actor)->fn_80212F5C();
                 break;
             }
         }
@@ -230,26 +224,13 @@ void cls_804A6270::init() {
         active = true;
     }
     if (active) {
-        f32 scaleX = field_0x54.x;
-        f32 field398 = field_0x398;
-        f32 field3a8 = field_0x3a8;
-        GameRootSub20_801902C0* shared = fn_801902C0();
-        if (shared->mQuicksandCount < 10) {
-            GameRootSub20_801902C0::QuicksandEntry& entry = shared->mQuicksandEntries[shared->mQuicksandCount];
-            entry.mPos.x = mPos.x;
-            entry.mPos.y = mPos.y;
-            entry.mPos.z = mPos.z;
-            entry.field_0xc = scaleX;
-            entry.field_0x10 = field398;
-            entry.field_0x14 = field3a8;
-            shared->mQuicksandCount++;
-        }
+        fn_801902C0()->addQuicksand(mPos, field_0x54.x, field_0x398, field_0x3a8);
     }
 }
 
-void cls_804A6270::fn_802121C8() {
+void Quicksand_804A6270::vfunc_0x10() {
     if (!(mFlags & 0x2000)) {
-        field_0x38c = getActorManager_801F856C()->fn_801F76F0('WARP', field_0x4, &mPos, -1);
+        field_0x38c = getActorManager_801F856C()->fn_801F76F0('WARP', mLayer_0x4, &mPos, -1);
         s32 serial = field_0x38c;
         if (serial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
@@ -266,20 +247,20 @@ void cls_804A6270::fn_802121C8() {
     }
 }
 
-void cls_804A6270::vfunc_0x54() {
+void Quicksand_804A6270::onFirstUpdate_0x54() {
     if (mFlags & 0x8000 && field_0x2bc != 0) {
-        field_0x2c0.fn_800FE3EC(field_0x2bc, mPos, field_0x4);
+        field_0x2c0.fn_800FE3EC(field_0x2bc, mPos, mLayer_0x4);
     }
 }
 
-// Not auto-inlined: vfunc_0x90 calls fn_80211EB0 and fn_80211C94 out of line in the
+// Not auto-inlined: updateState_0x90 calls fn_80211EB0 and fn_80211C94 out of line in the
 // original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
 // FIXME(shotgun): 97.78 %, missing/extra; behaviour near.
-void cls_804A6270::fn_80211EB0() {
+void Quicksand_804A6270::fn_80211EB0() {
     if (mState != 0) {
         for (s32 i = 0; i < 4; i++) {
-            if (fn_801D0B44(i)) {
+            if (canTargetPlayer_801D0B44(i)) {
                 if (fn_80211000(getPlayerPos_8023E724(i))) {
                     if (!(fn_802373EC(i) == 1 && fn_8023725C(i) == 2 && fn_8023513C(i))) {
                         JGeometry::TVec3f push;
@@ -294,7 +275,7 @@ void cls_804A6270::fn_80211EB0() {
     }
 }
 
-void cls_804A6270::fn_80211C94() {
+void Quicksand_804A6270::fn_80211C94() {
     // Only in states 2 to 5 (a switch: `mState >= 2 && mState < 6` orders the
     // branches differently).
     switch (mState) {
@@ -304,12 +285,12 @@ void cls_804A6270::fn_80211C94() {
     case 5:
         if (field_0x2ac == 3) {
             s32 viewBit = field_0x2b0;
-            if (viewBit != 0 && !getGameView_802D6A9C()->fn_802D800C(viewBit)) {
+            if (viewBit != 0 && !getGameView_802D6A9C()->isScreenFlagSet_802D800C(viewBit)) {
                 leaveSand(this);
                 return;
             }
         }
-        if (field_0x2ac == 4 && fn_801D05F8(&mPos, field_0x3a0) < 0) {
+        if (field_0x2ac == 4 && findNearestPlayer_801D05F8(&mPos, field_0x3a0) < 0) {
             leaveSand(this);
         }
         break;
@@ -318,8 +299,9 @@ void cls_804A6270::fn_80211C94() {
 
 #pragma auto_inline reset
 
-// FIXME(shotgun): 95.86 %, missing/extra + reloc-name; behaviour drift.
-void cls_804A6270::vfunc_0x90(u8 mapHit) {
+// FIXME: 99.30 %, regalloc-only; behaviour drift.
+// FIXME: regalloc-only (r29/r30 swapped in inlined releaseView).
+void Quicksand_804A6270::updateState_0x90(u8 mapHit) {
     fn_80211EB0();
     fn_80211C94();
     switch (mState) {
@@ -328,14 +310,14 @@ void cls_804A6270::vfunc_0x90(u8 mapHit) {
         switch (field_0x2ac) {
         case 1:
         case 4:
-            if (fn_801D05F8(&mPos, field_0x39c) >= 0) {
+            if (findNearestPlayer_801D05F8(&mPos, field_0x39c) >= 0) {
                 trigger = true;
             }
             break;
         case 2:
         case 3: {
             s32 viewBit = field_0x2b0;
-            if (viewBit != 0 && getGameView_802D6A9C()->fn_802D800C(viewBit)) {
+            if (viewBit != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(viewBit)) {
                 trigger = true;
             }
             break;
@@ -346,19 +328,15 @@ void cls_804A6270::vfunc_0x90(u8 mapHit) {
             field_0x3ac = -1;
             field_0x3b0 = 0;
             if (mFlags & 0x4000) {
-                field_0x54.x = field_0x394;
-                field_0x54.y = field_0x394;
-                field_0x54.z = field_0x394;
+                field_0x54.setAll(field_0x394);
             } else {
-                field_0x54.x = field_0x390;
-                field_0x54.y = field_0x390;
-                field_0x54.z = field_0x390;
+                field_0x54.setAll(field_0x390);
             }
             s32 serial = field_0x388;
             if (serial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (actor != NULL) {
-                    static_cast<cls_804A6340*>(actor)->fn_80212F14();
+                    static_cast<Antlion_804A6340*>(actor)->fn_80212F14();
                 }
             }
             mStateTimer = 0;
@@ -427,9 +405,9 @@ void cls_804A6270::vfunc_0x90(u8 mapHit) {
             if (mFlags & 0x20000) {
                 s32 viewSerial = field_0x2b4;
                 if (viewSerial != 0) {
-                    getGameView_802D6A9C()->fn_802D8050(viewSerial, true, 0xff);
+                    getGameView_802D6A9C()->setSwitchBit_802D8050(viewSerial, true, 0xff);
                 }
-                fn_801F3668();
+                markDead_801F3668();
             }
         } else {
             approach(field_0x398, 0.0f, 30 - mStateTimer);
@@ -438,33 +416,14 @@ void cls_804A6270::vfunc_0x90(u8 mapHit) {
     }
 }
 
-void cls_804A6270::vfunc_0x9C(u8 mapHit) {
-    EnemyBase_804A4808::vfunc_0x9C(mapHit);
+void Quicksand_804A6270::updateBehavior_0x9C(u8 mapHit) {
+    EnemyBase_804A4808::updateBehavior_0x9C(mapHit);
     bool active = false;
     if (mState != 0 && field_0x54.x != 0.0f && field_0x398 != 0.0f) {
         active = true;
     }
     if (active) {
-        // Read before the fn_801902C0 call (kept in f29-f31 across it); the
-        // declaration order gives the original's register assignment (as the
-        // stack-slot rule in RULES_CARD; read in the natural order: 99.74 %).
-        f32 scaleX;
-        f32 field398;
-        f32 field3a8;
-        field3a8 = field_0x3a8;
-        field398 = field_0x398;
-        scaleX = field_0x54.x;
-        GameRootSub20_801902C0* shared = fn_801902C0();
-        if (shared->mQuicksandCount < 10) {
-            GameRootSub20_801902C0::QuicksandEntry& entry = shared->mQuicksandEntries[shared->mQuicksandCount];
-            entry.mPos.x = mPos.x;
-            entry.mPos.y = mPos.y;
-            entry.mPos.z = mPos.z;
-            entry.field_0xc = scaleX;
-            entry.field_0x10 = field398;
-            entry.field_0x14 = field3a8;
-            shared->mQuicksandCount++;
-        }
+        fn_801902C0()->addQuicksand(mPos, field_0x54.x, field_0x398, field_0x3a8);
     }
     active = false;
     if (mState != 0 && field_0x54.x != 0.0f && field_0x398 != 0.0f) {
@@ -475,16 +434,17 @@ void cls_804A6270::vfunc_0x9C(u8 mapHit) {
     }
 }
 
-// FIXME(shotgun): 97.63 %, missing/extra; behaviour near.
-void cls_804A6270::fn_802110A8() {
+// FIXME(shotgun): 98.45 %, missing/extra; behaviour near.
+void Quicksand_804A6270::fn_802110A8() {
     if ((mFlags & 0x8000) && mState != 0) {
         if (field_0x2bc != 0) {
             JGeometry::TVec3f pos(mPos);
-            field_0x2c0.fn_800FDEA0(&pos, 1.0f, &field_0x3c, NULL, NULL, 0x200);
+            field_0x2c0.stepAlongRail_800FDEA0(&pos, 1.0f, &mVel_0x3c, NULL, NULL, 0x200);
         } else {
+            s32 i;
             bool inside = false;
-            for (s32 i = 0; i < 4; i++) {
-                if (fn_801D0B44(i) && fn_80211000(getPlayerPos_8023E724(i))) {
+            for (i = 0; i < 4; i++) {
+                if (canTargetPlayer_801D0B44(i) && fn_80211000(getPlayerPos_8023E724(i))) {
                     inside = true;
                     break;
                 }
@@ -497,7 +457,7 @@ void cls_804A6270::fn_802110A8() {
             if (field_0x3b0 != 0) {
                 field_0x3b0--;
             }
-            s32 player = fn_801D05F8(&mPos, 0.0f);
+            s32 player = findNearestPlayer_801D05F8(&mPos, 0.0f);
             if (player != field_0x3ac) {
                 if (player < 0) {
                     field_0x3ac = -1;
@@ -513,29 +473,27 @@ void cls_804A6270::fn_802110A8() {
             if (field_0x3ac >= 0) {
                 JGeometry::TVec2f step;
                 fn_801D00B4(field_0x3ac, &step, 1.0f);
-                field_0x3c.x = step.x;
-                field_0x3c.y = step.y;
+                mVel_0x3c.x = step.x;
+                mVel_0x3c.y = step.y;
             }
         }
-        if (field_0x38c >= 0) {
-            if (!(field_0x3c.squared() <= 32.0f * JGeometry::TUtilf::epsilon())) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x38c);
-                if (actor != NULL) {
-                    actor->mPos = actor->mPos + field_0x3c;
-                }
+        if (field_0x38c >= 0 && !mVel_0x3c.isZero()) {
+            ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x38c);
+            if (actor != NULL) {
+                actor->mPos = actor->mPos + mVel_0x3c;
             }
         }
     }
 }
 
-void cls_804A6270::vfunc_0x88() {
-    field_0x3c.set(0.0f, 0.0f, 0.0f);
+void Quicksand_804A6270::calcVelocity_0x88() {
+    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
     fn_802110A8();
 }
 
 // Whether a position at or below the ground lies inside the quicksand's area:
 // within 0.9 * (16 * field_0x54.x) of mPos in x and y, once it is active.
-bool cls_804A6270::fn_80211000(const JGeometry::TVec3f* pos) const {
+bool Quicksand_804A6270::fn_80211000(const JGeometry::TVec3f* pos) const {
     bool inside = false;
     if (pos->z <= 0.0f && mState != 0) {
         f32 radius = 0.9f * (16.0f * field_0x54.x);
@@ -554,7 +512,7 @@ bool cls_804A6270::fn_80211000(const JGeometry::TVec3f* pos) const {
 // JMAFastSqrt, normalize (isZero, TUtilf::inv_sqrt) and
 // scale match. Ours adds one frsp after the fsel.
 // FIXME: 98.64 %, missing/extra; behaviour near.
-void cls_804A6270::fn_80210E90(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) const {
+void Quicksand_804A6270::fn_80210E90(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) const {
     out->set(0.0f, 0.0f, 0.0f);
     if (pos->z <= 0.0f && mState != 0) {
         f32 radius = 0.9f * (16.0f * field_0x54.x);
@@ -572,7 +530,7 @@ void cls_804A6270::fn_80210E90(const JGeometry::TVec3f* pos, JGeometry::TVec3f* 
     }
 }
 
-void cls_804A6270::fn_80210D90() {
+void Quicksand_804A6270::fn_80210D90() {
     mFlags |= 0x20000;
     fn_801F3604();
     leaveSand(this);

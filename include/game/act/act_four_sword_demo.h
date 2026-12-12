@@ -3,43 +3,48 @@
 
 // Code: game/act_four_sword_demo.cpp.
 
-#include "game/act/tu_8010DF44.h"
+#include "game/act/demo_actor_base_8010DF44.h"
 #include "game/SpriteAnim.h"
 
-// Named after its vtable, 0x8049DA0C, which derives from cls_8049D140. Its
+// Named after its vtable, 0x8049DA0C, which derives from DemoActorBase_8049D140. Its
 // constructor (0x801180D0, game/act_four_sword_demo.cpp) clears field_0x230,
 // field_0x231 and field_0x234. The destructor (0x80118018) runs four rounds over the
 // emitter arrays, releasing each slot and clearing it; mEmitter2a8 is
 // released in every round. Then it destroys mAnim250 and runs
-// cls_8049D140's destructor.
-class cls_8049DA0C : public cls_8049D140 {
+// DemoActorBase_8049D140's destructor.
+class FourSwordCutscene_8049DA0C : public DemoActorBase_8049D140 {
 public:
-    cls_8049DA0C();
-    /* 0x08 */ virtual ~cls_8049DA0C();
+    FourSwordCutscene_8049DA0C();
+    /* 0x08 */ virtual ~FourSwordCutscene_8049DA0C();
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
 
-    // Slot 0x54, overriding cls_8049D140::vfunc_0x54 (0x801174C0, game/act_four_sword_demo.cpp).
-    // Reads field_0x4 and field_0x8 of fn_8011921C()'s object and, when the
+    // Slot 0x54, overriding DemoActorBase_8049D140::vfunc_0x54 (0x801174C0, game/act_four_sword_demo.cpp).
+    // Reads mLayer_0x4 and field_0x8 of fn_8011921C()'s object and, when the
     // first is 2, calls fn_80117074 with the index of the matching
     // lbl_80464A7C entry.
     /* 0x54 */ virtual void vfunc_0x54();
 
-    // Mangled fn_80117074__12cls_8049DA0CFl (0x80117074, game/act_four_sword_demo.cpp).
+    // Mangled fn_80117074__26FourSwordCutscene_8049DA0CFl (0x80117074, game/act_four_sword_demo.cpp).
     // Takes the table index 2..12 found by vfunc_0x54.
     void fn_80117074(s32 index);
 
-    // Slot 0x58, overriding cls_8049D140::vfunc_0x58 (game/tu_8010DF44.cpp).
+    // Slot 0x58, overriding DemoActorBase_8049D140::vfunc_0x58 (game/demo_actor_base_8010DF44.cpp).
     // Returns field_0x234.
     /* 0x58 */ virtual s32 vfunc_0x58();
 
-    // Slot 0x5C, overriding cls_8049D140::vfunc_0x5C (game/tu_8010DF44.cpp).
+    // Slot 0x5C, overriding DemoActorBase_8049D140::vfunc_0x5C (game/demo_actor_base_8010DF44.cpp).
     // 1 when field_0x234 is 12, else 0.
-    /* 0x5C */ virtual s32 vfunc_0x5C();
+    /* 0x5C */ virtual u8 vfunc_0x5C();
 
-    // Not in the binary: plain functions that fn_80117074 (the first) and update inline.
+    // Not in the binary: plain functions that fn_80117074 and update inline.
     void spawnPlayerEffects();
+    void startState5();
+    void releaseEmitters();
+    void startState7();
+    void startState8();
+    void startState11();
     bool spreadPlayers();
     bool raisePlayers();
     bool checkPlayers();

@@ -18,14 +18,14 @@ WarpPillar_804AC0A8::~WarpPillar_804AC0A8() {
 }
 
 void WarpPillar_804AC0A8::init() {
-    field_0x94 = field_0x90 & 0xF;
+    field_0x94 = mSpawnParam_0x90 & 0xF;
     mLife = 10000;
     field_0x230 = 0;
     field_0x234 = 0;
     field_0x240 = 0;
     field_0x244 = 0;
-    field_0x238 = (field_0x90 >> 4) & 0xF;
-    field_0x23c = (field_0x90 >> 8) & 0xF;
+    field_0x238 = (mSpawnParam_0x90 >> 4) & 0xF;
+    field_0x23c = (mSpawnParam_0x90 >> 8) & 0xF;
     field_0x258 = 0.0f;
     mEmitter264 = NULL;
     mEmitter268 = NULL;
@@ -38,11 +38,11 @@ void WarpPillar_804AC0A8::init() {
 
     if (mEmitter264 == NULL) {
         JGeometry::TVec3f pos(mPos.x, 16.0f + mPos.y, mPos.z);
-        mEmitter264 = spawnEmitter_8013CC50(field_0x4, &pos, 0x4E0, 1, 2, NULL, NULL, true, 1.0f);
+        mEmitter264 = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x4E0, 1, 2, NULL, NULL, true, 1.0f);
     }
     if (mEmitter268 == NULL) {
         JGeometry::TVec3f pos(mPos.x, 16.0f + mPos.y, mPos.z);
-        mEmitter268 = spawnEmitter_8013CC50(field_0x4, &pos, 0x4E1, 1, 2, NULL, NULL, true, 1.0f);
+        mEmitter268 = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x4E1, 1, 2, NULL, NULL, true, 1.0f);
     }
 
     mBox.i.x = -47.0f;
@@ -51,12 +51,9 @@ void WarpPillar_804AC0A8::init() {
     mBox.f.y = 15.0f;
 }
 
-// FIXME: 95.66 %, missing/extra; behaviour near.
-// Register allocation differs (this in r28 and the loop
-// counter in r27 in the original), `order` is copied from a .rodata table
-// instead of stored with li 0-3, the bubble-sort swap goes through a stack
-// temporary in the original, the owner test branches the other way, and the
-// stack slots of order, pos and a/b differ.
+// Register allocation and stack slots still differ (box edges, loop counters),
+// and the bubble-sort swap goes through a stack temporary in the original.
+// FIXME: 98.64 %, missing/extra; behaviour clean.
 void WarpPillar_804AC0A8::update() {
     f32 top = mPos.y + mBox.i.y;
     f32 bottom = mPos.y + mBox.f.y;
@@ -81,7 +78,7 @@ void WarpPillar_804AC0A8::update() {
         if (field_0x230 == 2 || field_0x230 == 3) {
             JGeometry::TVec3f pos(*getPlayerPos_8023E724(i));
             if (field_0x230 != 1) {
-                pos += field_0x3c;
+                pos += mVel_0x3c;
                 addCalc2_801F71A4(&pos.x, mPos.x - 24.0f + 16.0f * field_0x248[i], 0.02f, 10.0f);
             }
             if (field_0x230 == 3) {
@@ -93,14 +90,14 @@ void WarpPillar_804AC0A8::update() {
     }
 
     if (field_0x230 != 0 && field_0x230 != 1) {
-        field_0x3c.y -= 0.05f;
+        mVel_0x3c.y -= 0.05f;
     }
 
     field_0x234 = 0;
     switch (field_0x230) {
     case 0: {
         for (s32 i = 0; i < 4; i++) {
-            if (!fn_8023F264(i) || fn_8023EA28(i) || !fn_8023561C(i) || fn_80236B50(i)) {
+            if (!isPlayerActive_8023F264(i) || fn_8023EA28(i) || !fn_8023561C(i) || isPlayerDead_80236B50(i)) {
                 continue;
             }
             JGeometry::TVec3f* p = getPlayerPos_8023E724(i);
@@ -109,8 +106,7 @@ void WarpPillar_804AC0A8::update() {
             if (field_0x25c[i]) {
                 field_0x234++;
                 if (mEmitter26c[i] == NULL) {
-                    JGeometry::TVec3f pos(mPos.x, 16.0f + mPos.y, mPos.z);
-                    mEmitter26c[i] = spawnEmitter_8013CC50(field_0x4, &pos, lbl_805420A0[i], 1, 2, NULL, NULL, true, 1.0f);
+                    mEmitter26c[i] = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(mPos.x, 16.0f + mPos.y, mPos.z), lbl_805420A0[i], 1, 2, NULL, NULL, true, 1.0f);
                 }
             } else if (mEmitter26c[i] != NULL) {
                 mEmitter26c[i]->becomeInvalidEmitter();
@@ -120,7 +116,7 @@ void WarpPillar_804AC0A8::update() {
         if (field_0x234 >= 4 && fn_8023077C()) {
             for (s32 i = 0; i < 4; i++) {
                 JGeometry::TVec3f pos(*getPlayerPos_8023E724(i));
-                if (fn_8022E970(i) > 1 && fn_80234A88(i)) {
+                if (getPlayerGroupSize_8022E970(i) > 1 && fn_80234A88(i)) {
                     fn_8022CA6C(i, 5, true);
                     field_0x260[i] = true;
                 }
@@ -145,11 +141,10 @@ void WarpPillar_804AC0A8::update() {
             }
             for (s32 n = 4; n > 0; n--) {
                 for (s32 j = 1; j < n; j++) {
-                    JGeometry::TVec3f a(*getPlayerPos_8023E724(order[j - 1]));
-                    JGeometry::TVec3f b(*getPlayerPos_8023E724(order[j]));
-                    if (a.x > b.x) {
-                        s32 tmp = order[j - 1];
-                        order[j - 1] = order[j];
+                    if (JGeometry::TVec3f(*getPlayerPos_8023E724(order[j - 1])).x > JGeometry::TVec3f(*getPlayerPos_8023E724(order[j])).x) {
+                        s32 prev = j - 1;
+                        s32 tmp = order[prev];
+                        order[prev] = order[j];
                         order[j] = tmp;
                     }
                 }
@@ -157,19 +152,16 @@ void WarpPillar_804AC0A8::update() {
             for (s32 k = 0; k < 4; k++) {
                 field_0x248[order[k]] = k;
             }
-            field_0x3c.y = -0.5f;
+            mVel_0x3c.y = -0.5f;
             field_0x230 = 2;
         } else {
             for (s32 i = 0; i < 4; i++) {
-                s32 owner = i;
-                if (fn_8022F514(i)) {
-                    owner = fn_8022F3DC(i);
-                }
+                s32 owner = !hasPlayerLeader_8022F514(i) ? i : getPlayerLeader_8022F3DC(i);
                 JGeometry::TVec3f pos(*getPlayerPos_8023E724(i));
                 if (field_0x260[owner]) {
                     JGeometry::TVec3f other(*getPlayerPos_8023E724(owner));
-                    f32 dx = pos.x - other.x;
                     s32 n = fn_8022E8D4(i);
+                    f32 dx = pos.x - other.x;
                     if (dx < 16.0f * n && dx > -16.0f * n) {
                         if (other.x > mPos.x) {
                             pos.x -= n;

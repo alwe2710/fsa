@@ -11,10 +11,10 @@ struct J2DAnmTevRegKey;
 struct J2DAnmTextureSRTKey;
 
 // 0x10-byte element of field_0x164, named after its constructor
-// __ct__12cls_80453830Fv (fn_80453830, game/tu_8044C7F0.cpp), which
+// __ct__27WindowCornerColors_80453830Fv (fn_80453830, game/collect_screen_8044C7F0.cpp), which
 // __construct_array runs on the two elements.
-struct cls_80453830 {
-    cls_80453830(); // out-of-line (game/tu_8044C7F0.cpp): every word -1
+struct WindowCornerColors_80453830 {
+    WindowCornerColors_80453830(); // out-of-line (game/collect_screen_8044C7F0.cpp): every word -1
 
     // Four window corner colours (default TColor is 0xFFFFFFFF).
     /* 0x0 */ JUtility::TColor field_0x0;
@@ -24,19 +24,20 @@ struct cls_80453830 {
 }; // Size: 0x10
 
 // Vtable 0x804B1D58 (one slot, the destructor), 0x188 bytes, defined in
-// game/tu_8044C7F0.cpp (not written yet). The constructor fn_80452A80 stores
+// game/collect_screen_8044C7F0.cpp (not written yet). The constructor fn_80452A80 stores
 // `this` in lbl_8053AF40; tu_8037ACC4 allocates it with __nw__(0x188) when
 // gGameRoot_8053AAF8->field_0x7f is set.
-class cls_804B1D58 {
+class CollectScreen_804B1D58 {
 public:
-    cls_804B1D58(); // fn_80452A80
-    /* 0x08 */ virtual ~cls_804B1D58();
+    CollectScreen_804B1D58(); // fn_80452A80
+    /* 0x08 */ virtual ~CollectScreen_804B1D58();
 
     u8 fn_8044CB00(); // 0x8044CB00: field_0x140
     void fn_8044CB08(int arg); // 0x8044CB08
     u8 fn_8044D290(); // 0x8044D290: field_0x140
     void fn_8044D298(int arg); // 0x8044D298
     void fn_8044D894(); // 0x8044D894
+    void setDigits(s32 value); // inline in game/collect_screen_8044C7F0.cpp (fn_8044D894, twice)
     s32 fn_8044F680(); // 0x8044F680
     void fn_804522C8(); // 0x804522C8
     void fn_80452308(); // 0x80452308
@@ -102,18 +103,24 @@ public:
     /* 0x14C */ JUtility::TColor field_0x14c[2];
     /* 0x154 */ JUtility::TColor field_0x154[2];
     /* 0x15C */ JUtility::TColor field_0x15c[2];
-    /* 0x164 */ cls_80453830 field_0x164[2]; // constructed by __construct_array (0x10 x 2)
+    /* 0x164 */ WindowCornerColors_80453830 field_0x164[2]; // constructed by __construct_array (0x10 x 2)
     /* 0x184 */ s32 field_0x184; // fn_8044F664 returns it
 }; // Size: 0x188
 
-// 0x80453848 (game/tu_8044C7F0.cpp): out-of-line copy of
+// 0x80453848 (game/collect_screen_8044C7F0.cpp): out-of-line copy of
 // JPABaseEmitter::isEnableDeleteEmitter() (fn_8044F680 passes the emitter in r3).
 bool fn_80453848(JPABaseEmitter* emitter);
 
-// Data of game/tu_8044C7F0.cpp.
-extern cls_804B1D58* lbl_8053AF40;
+// Data of game/collect_screen_8044C7F0.cpp.
+extern CollectScreen_804B1D58* lbl_8053AF40;
 
-// 0x8044F664 (game/tu_8044C7F0.cpp): 9 without lbl_8053AF40, else its
+// Header inline: fn_8044F680 on the screen at lbl_8053AF40. cls_804AE9B0::fn_8037AEAC
+// copies its result per branch, which only an inlined wrapper gives.
+inline s32 fn_8044F680_lbl_8053AF40() {
+    return lbl_8053AF40->fn_8044F680();
+}
+
+// 0x8044F664 (game/collect_screen_8044C7F0.cpp): 9 without lbl_8053AF40, else its
 // field_0x184.
 s32 fn_8044F664();
 

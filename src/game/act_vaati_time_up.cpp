@@ -1,7 +1,8 @@
 #include "game/GameAudio.h"
 #include "game/GameView.h"
-#include "game/tu_80182914.h"
-#include "game/tu_802EF76C.h"
+#include "game/GameMath.h"
+#include "game/act_leever_80182914.h"
+#include "game/act_light_environment_control_802EF76C.h"
 #include "game/GameGlobals.h"
 #include "game/Camera.h"
 #include "game/ActorManager.h"
@@ -9,10 +10,9 @@
 #include "game/cls_804AE9B0.h"
 #include "game/act/act_vaati_time_up.h"
 
-// FIXME: 99.51 %, operands; behaviour clean.
-// mPos.y's sum takes f4/f5 where the original uses f5/f6, the
-// u32-to-float conversions differ in one li, and the epilogue reloads r0 and r31 in
-// the other order.
+// FIXME: 99.52 %, scheduling+regalloc; behaviour clean.
+// mPos.y's sum takes f4/f5 where the original uses f5/f6, and the epilogue
+// reloads r0 and r31 in the other order.
 void VaatiTimeUp_804ACCC0::init() {
     cls_801EBA14 rec;
 
@@ -45,7 +45,7 @@ void VaatiTimeUp_804ACCC0::init() {
     field_0x2d0 = 0;
     field_0x2f8 = 1;
 
-    field_0x2d4 = fn_8018330C().toUInt32();
+    field_0x2d4 = getShadowColor_8018330C().toUInt32();
     field_0x2d8 = (f32)(field_0x2d4 >> 24);
     field_0x2dc = (f32)((field_0x2d4 >> 16) & 0xFF);
     field_0x2e0 = (f32)((field_0x2d4 >> 8) & 0xFF);
@@ -53,13 +53,11 @@ void VaatiTimeUp_804ACCC0::init() {
     field_0x2e8 = -(0.4f * field_0x2d8) / 60.0f;
     field_0x2ec = -(0.4f * field_0x2dc) / 60.0f;
     field_0x2f0 = -(0.4f * field_0x2e0) / 60.0f;
-    field_0x3c.x = -2.0f;
-    field_0x2b8 = 1;
+    mVel_0x3c.x = -2.0f;
+    field_0x2b8 = 0;
 }
 
-// FIXME: 96.07 %, missing/extra; behaviour drift.
-// FIXME(shotgun): the original's copy of pickTarget keeps the compare of the squared distance
-// with 0.0f (fcmpo, cror, no branch) although its result is unused; ours drops it.
+// FIXME: 99.81 %, regalloc-only; behaviour clean.
 void VaatiTimeUp_804ACCC0::update() {
     if (field_0x2b8 != 0) {
         cls_804A03A8* sub = gGameRoot2_8053AB10->field_0x30;
@@ -68,8 +66,8 @@ void VaatiTimeUp_804ACCC0::update() {
             sub->field_0x28c = 0.05f;
         }
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x7f4 == 0) {
-            camera->field_0x7f5 = 1;
+        if (camera->mFocusOverride_0x7f4 == 0) {
+            camera->mShowWholeArea_0x7f5 = 1;
         }
     }
 
@@ -82,13 +80,13 @@ void VaatiTimeUp_804ACCC0::update() {
         field_0x2b8 = 1;
         break;
     case 1:
-        mPos += field_0x3c;
+        mPos += mVel_0x3c;
         if (field_0x2c0 <= 0) {
             startSound_801F0E34(0x4003F, 0);
             field_0x230.field_0x58 = 255.0f;
-            field_0x3c.z = 0.0f;
-            field_0x3c.y = 0.0f;
-            field_0x3c.x = 0.0f;
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.x = 0.0f;
             field_0x2c0 = 0;
             field_0x2b8 = 2;
             field_0x2d8 = 0.6f * (f32)(field_0x2d4 >> 24);
@@ -118,7 +116,7 @@ void VaatiTimeUp_804ACCC0::update() {
     case 3:
         steer();
         field_0x2c4--;
-        mPos += field_0x3c;
+        mPos += mVel_0x3c;
         field_0x230.fn_801EB418(&mPos);
         if (field_0x2c0 <= 0) {
             if (mViewBox.i.x - 192.0f > mPos.x) {
@@ -141,16 +139,16 @@ void VaatiTimeUp_804ACCC0::update() {
         gGameRoot_8053AAF8->fn_80134FC4(0);
         lbl_8053AD70->fn_8037AE30();
         for (s32 i = 0; i < 4; i++) {
-            fn_80238548(i, 40, (const JGeometry::TVec2f*)&mPos, 18);
+            hitPlayerGroup_80238548(i, 40, (const JGeometry::TVec2f*)&mPos, 18);
         }
         field_0x230.field_0x5c = 1;
         field_0x230.field_0x58 = 0.0f;
         gGameRoot_8053AAF8->fn_80134FBC(0);
-        fn_801F3668();
+        markDead_801F3668();
         break;
     }
 
-    u32 color = ((s32)field_0x2d8 << 24) | ((s32)field_0x2dc << 16) | ((s32)field_0x2e0 << 8) | (s32)field_0x2e4;
+    JUtility::TColor color = ((s32)field_0x2d8 << 24) | ((s32)field_0x2dc << 16) | ((s32)field_0x2e0 << 8) | (s32)field_0x2e4;
     fn_8013A884(&color);
 }
 
@@ -173,30 +171,32 @@ void VaatiTimeUp_804ACCC0::draw() {
 
 // Every 6 frames (or once past the target with the timer up) takes the angle to the target, then
 // turns towards it and eases the velocity to speed 6 in that direction.
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 12-line definition): split out only where the .sdata2 order needs it.
 void VaatiTimeUp_804ACCC0::steer() {
     if (field_0x2c4 <= 0 || (field_0x2c0 <= 0 && mPos.x >= field_0x290 && mPos.y >= field_0x294)) {
         pickTarget();
-        field_0x2d0 = (u16)(10430.378f * JMath::atanTable_.atan2_(field_0x290 - mPos.x, field_0x294 - mPos.y));
+        field_0x2d0 = (u16)(s32)(10430.378f * JMath::atanTable_.atan2_(field_0x290 - mPos.x, field_0x294 - mPos.y));
         field_0x2c4 = 6;
     }
     addCalcAngle2_801F714C(&field_0x2cc, field_0x2d0, 20, 0x1000);
     field_0x2a0 = 6.0f * JMath::sincosTable_.sinShort(field_0x2cc);
     field_0x2a4 = 6.0f * JMath::sincosTable_.cosShort(field_0x2cc);
-    addCalc2_801F71A4(&field_0x3c.x, field_0x2a0, 0.1f, 0.2f);
-    addCalc2_801F71A4(&field_0x3c.y, field_0x2a4, 0.1f, 0.2f);
+    addCalc2_801F71A4(&mVel_0x3c.x, field_0x2a0, 0.1f, 0.2f);
+    addCalc2_801F71A4(&mVel_0x3c.y, field_0x2a4, 0.1f, 0.2f);
 }
 
-// With the timer up the target becomes the point 192 left of the view box; else tells whether the
-// target is reached (steer does not use the result; the 0.0f is this compare's).
-bool VaatiTimeUp_804ACCC0::pickTarget() {
+// With the timer up the target becomes the point 192 left of the view box; else takes the distance
+// to the target, which nothing uses (only sqrt's compare with 0.0f is left of it).
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 10-line definition): split out only where the .sdata2 order needs it.
+void VaatiTimeUp_804ACCC0::pickTarget() {
     if (field_0x2c0 <= 0) {
         field_0x290 = mViewBox.i.x - 192.0f;
         field_0x294 = (mViewBox.i.y + mViewBox.f.y) * 0.5f + 96.0f;
-        return false;
+    } else {
+        f32 dx = field_0x290 - mPos.x;
+        f32 dy = field_0x294 - mPos.y;
+        f32 dist = JGeometry::TUtil<f32>::sqrt(square(dx) + square(dy));
     }
-    f32 dx = field_0x290 - mPos.x;
-    f32 dy = field_0x294 - mPos.y;
-    return dx * dx + dy * dy <= 0.0f;
 }
 
 VaatiTimeUp_804ACCC0::~VaatiTimeUp_804ACCC0() {}

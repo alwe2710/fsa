@@ -8,10 +8,10 @@ void TinglesWallet_804A3948::init() {
     mBox.i.y = -8.0f;
     mBox.f.x = 8.0f;
     mBox.f.y = 8.0f;
-    field_0x80.i.x = -8.0f;
-    field_0x80.i.y = -8.0f;
-    field_0x80.f.x = 8.0f;
-    field_0x80.f.y = 8.0f;
+    mMapBox_0x80.i.x = -8.0f;
+    mMapBox_0x80.i.y = -8.0f;
+    mMapBox_0x80.f.x = 8.0f;
+    mMapBox_0x80.f.y = 8.0f;
     field_0x240 = 0;
     field_0x244 = 0;
     field_0x248 = 0;
@@ -28,20 +28,20 @@ void TinglesWallet_804A3948::init() {
     field_0x250 = 0.0f;
     field_0x24c = 0.0f;
     field_0x230 = 0;
-    field_0x11f = 1;
+    mUpdateWhilePaused_0x11f = 1;
 }
 
 void TinglesWallet_804A3948::update() {
-    addCalc2_801F71A4(&field_0x3c.x, field_0x24c, 0.3f, 1.0f);
-    addCalc2_801F71A4(&field_0x3c.y, field_0x250, 0.3f, 1.0f);
+    addCalc2_801F71A4(&mVel_0x3c.x, field_0x24c, 0.3f, 1.0f);
+    addCalc2_801F71A4(&mVel_0x3c.y, field_0x250, 0.3f, 1.0f);
     addCalc2_801F71A4(&field_0x258, field_0x264, 0.2f, 0.1f);
     addCalc2_801F71A4(&field_0x25c, field_0x268, 0.2f, 0.1f);
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
     switch (field_0x230) {
     case 0:
         if (field_0x94 != 0) {
             field_0x94 = 0;
-            field_0x3c.z = -3.0f;
+            mVel_0x3c.z = -3.0f;
             field_0x230 = 1;
         }
         break;
@@ -51,7 +51,7 @@ void TinglesWallet_804A3948::update() {
             field_0x25c = 0.8f;
             field_0x260 = 1.0f;
             mPos.z = 0.0f;
-            field_0x3c.z = 0.0f;
+            mVel_0x3c.z = 0.0f;
             field_0x230 = 2;
         }
         break;
@@ -89,7 +89,7 @@ void TinglesWallet_804A3948::draw() {
     params.field_0x20 = 0;
     params.field_0x2d = 1;
     drawSprite_801F06F0("enemy_both2_sob.bin", 0xE6, &params, 0, 1.0f, 1.0f);
-    fn_803075AC(mSerial, field_0x4, &mPos, 0xE6, false, 2, -1, 0, 0, 1);
+    showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, 0xE6, false, 2, -1, 0, 0, 1);
 }
 
 TinglesWallet_804A3948::~TinglesWallet_804A3948() {}

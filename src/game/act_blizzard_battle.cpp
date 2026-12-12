@@ -19,40 +19,41 @@ static inline void setCenter(JGeometry::TVec3f& pos, JGeometry::TBox2f box) {
     pos.z = 0.0f;
 }
 
-inline void cls_8049E7F0::stopEmitter() {
+inline void BlizzardBattle_8049E7F0::stopEmitter() {
     if (mEmitter != NULL) {
         mEmitter->stopCreateParticle();
     }
 }
 
-inline void cls_8049E7F0::playEmitter() {
+inline void BlizzardBattle_8049E7F0::playEmitter() {
     if (mEmitter != NULL) {
         mEmitter->playCreateParticle();
     }
 }
 
 // The SWEV actor (ACTOR_SWEV, the environment switch control) gets fn_802B39E8.
-inline void cls_8049E7F0::notifySwev() {
-    s32 serial = getActorManager_801F856C()->fn_801F7A08(ACTOR_SWEV);
+inline void BlizzardBattle_8049E7F0::notifySwev() {
+    s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_SWEV);
     ActorBase_804A5770* swev = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
     if (swev != NULL) {
-        static_cast<cls_804A8638*>(swev)->fn_802B39E8();
+        static_cast<EnvironmentSwitchControl_804A8638*>(swev)->fn_802B39E8();
     }
 }
 
 // A sound and a particle burst at the view's centre, from the camera's translation.
-inline void cls_8049E7F0::spawnPuff() {
+inline void BlizzardBattle_8049E7F0::spawnPuff() {
     JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
     Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-    pos.x = -camera->field_0x4[0][3];
-    pos.y = -camera->field_0x4[1][3];
+    pos.x = -camera->mViewMtx_0x4[0][3];
+    pos.y = -camera->mViewMtx_0x4[1][3];
+    pos.z = 0.0f;
     startSound_801F0E34(0x30036, 0);
-    spawnEmitter_8013CC50(field_0x4, &pos, 0x1bc, 2, 2, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x1bc, 2, 2, NULL, NULL, true, 1.0f);
     field_0x238 = 0;
 }
 
 // The phase dispatch: 0 stops the emitter, 1 starts it and notifies SWEV, 2 spawns the puff.
-inline void cls_8049E7F0::runPhase() {
+inline void BlizzardBattle_8049E7F0::runPhase() {
     switch (field_0x234) {
     case 0:
         stopEmitter();
@@ -68,7 +69,7 @@ inline void cls_8049E7F0::runPhase() {
     }
 }
 
-cls_8049E7F0::cls_8049E7F0() {
+BlizzardBattle_8049E7F0::BlizzardBattle_8049E7F0() {
     field_0x230 = 0;
     field_0x231 = 0;
     field_0x234 = 0;
@@ -76,47 +77,48 @@ cls_8049E7F0::cls_8049E7F0() {
     mEmitter = NULL;
 }
 
-cls_8049E7F0::~cls_8049E7F0() {
+BlizzardBattle_8049E7F0::~BlizzardBattle_8049E7F0() {
     releaseEmitter_801EE434(mEmitter);
     mEmitter = NULL;
 }
 
-// FIXME: 99.41 %. Regalloc only: the centre's x and y go to f0/f2 in the original
+// FIXME: 99.58 %, regalloc-only + reloc-name; behaviour clean.
+// Regalloc only: the centre's x and y go to f0/f2 in the original
 // (we use f3/f0), and the 0.5f literal's relocation is named differently.
-void cls_8049E7F0::init() {
+void BlizzardBattle_8049E7F0::init() {
     ActorBase_804A5770::init();
-    field_0x230 = field_0x90 & 1;
-    field_0x231 = (field_0x90 >> 1) & 1;
+    field_0x230 = mSpawnParam_0x90 & 1;
+    field_0x231 = (mSpawnParam_0x90 >> 1) & 1;
     if (mEmitter == NULL) {
         JGeometry::TVec3f pos;
         setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
-        mEmitter = spawnEmitter_8013CC50(field_0x4, &pos, 0x58, 1, 0, NULL, NULL, true, 1.0f);
+        mEmitter = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x58, 1, 0, NULL, NULL, true, 1.0f);
     }
     if (mEmitter != NULL) {
         mEmitter->stopCreateParticle();
     }
 }
 
-// FIXME: 97.18 %. spawnPuff's camera position: the original stores z = 0 a second
-// time between x and y (stfs f1, 0x24 after the x store), we store it once in the
-// zeroed TVec3f. Its .sdata2 literals (1.0f, 0.5f) also come out in another order.
-void cls_8049E7F0::update() {
+// Same instructions as the original; register numbers and the order of a few
+// loads/stores still differ (spawnPuff's position, the frame limit compare).
+// FIXME: 98.46 %, scheduling+regalloc; behaviour clean.
+void BlizzardBattle_8049E7F0::update() {
     ActorBase_804A5770::update();
     switch (field_0x234) {
     case 0:
-        if (vfunc_0x3C() == 0) {
+        if (getScreenFlagBit_0x3C() == 0) {
             field_0x234 = 1;
             runPhase();
-        } else if (vfunc_0x34()) {
+        } else if (isScreenFlagSet_0x34()) {
             field_0x234 = 1;
             runPhase();
             if (field_0x231 != 0) {
-                fn_801F0D20(6);
+                playSe_801F0D20(6);
             }
         }
         break;
     case 1:
-        if (vfunc_0x3C() > 0 && !vfunc_0x34()) {
+        if (getScreenFlagBit_0x3C() > 0 && !isScreenFlagSet_0x34()) {
             field_0x234 = 0;
             runPhase();
         }
@@ -130,7 +132,7 @@ void cls_8049E7F0::update() {
     case 2:
         startSound_801F0E34(0x30032, 0);
         for (s32 i = 0; i < 4; i++) {
-            if (field_0x4 != getPlayerLayer_8023DE58(i) || !fn_8023F264(i) || fn_80230188(i) || fn_8022F478(i) ||
+            if (mLayer_0x4 != getPlayerLayer_8023DE58(i) || !isPlayerActive_8023F264(i) || fn_80230188(i) || fn_8022F478(i) ||
                 fn_80236D14(i))
             {
                 continue;
@@ -139,7 +141,7 @@ void cls_8049E7F0::update() {
             JGeometry::TVec2<f32> p(player->x, player->y);
             p.x += 0.1f;
             p.y -= 0.1f;
-            fn_80238548(i, 1, &p, 1);
+            hitPlayerGroup_80238548(i, 1, &p, 1);
             lbl_80529DEC.field_0x239 |= (u8)(1 << i);
         }
         field_0x238++;

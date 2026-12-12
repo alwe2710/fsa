@@ -1,7 +1,7 @@
 #ifndef GAME_CLS_804A1E50_H
 #define GAME_CLS_804A1E50_H
 
-// Code: game/tu_8018A8D8.cpp.
+// Code: game/act_big_poe_2_8018A8D8.cpp.
 
 #include "game/ActorBase.h"
 
@@ -10,22 +10,22 @@
 // four TVec3f at 0x2F8). Named after its vtable, 0x804A1E50; its unit's
 // resources are boss_p_rantan.bti and enemy_both2_sob.bin. Only what the
 // functions written so far touch is declared.
-class cls_804A1E50 : public ActorBase_804A5770 {
+class BigPoe2_804A1E50 : public ActorBase_804A5770 {
 public:
-    cls_804A1E50() {}
-    /* 0x08 */ virtual ~cls_804A1E50();
+    BigPoe2_804A1E50() {}
+    /* 0x08 */ virtual ~BigPoe2_804A1E50();
     /* 0x0C */ virtual void init();   // fn_8018E5E4, not written yet
     /* 0x14 */ virtual void update(); // fn_8018AFFC, not written yet
     /* 0x20 */ virtual void draw();   // fn_8018A930
-    /* 0x24 */ virtual void vfunc_0x24();
+    /* 0x24 */ virtual void die_0x24();
 
     void fn_8018E894(s32 value);
     void fn_8018E30C(s32 anim);
     void fn_8018DFCC();
-    bool fn_8018DA6C();
+    BOOL fn_8018DA6C();
     void fn_8018DC70(s32 side);
 
-    // SHARED-EDIT: carved from field_0x230[] / field_0x270[] (game/tu_8018A8D8.cpp).
+    // SHARED-EDIT: carved from field_0x230[] / field_0x270[] (game/act_big_poe_2_8018A8D8.cpp).
     /* 0x230 */ s32 mState;
     /* 0x234 */ s32 field_0x234; // frame countdown, reloaded from lbl_804A1B70
     /* 0x238 */ s32 field_0x238;

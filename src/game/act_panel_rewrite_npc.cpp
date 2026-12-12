@@ -19,17 +19,17 @@ static const u32 lbl_8046D808[4] = {3, 0, 0, 0};
 // code under the actor.
 static inline void writeCell(PanelRewriteNPC_804A8E40* p) {
     if (0x30 == p->field_0x234 || p->field_0x234 == 0x10) {
-        gGameRoot2_8053AB10->field_0x20->fn_802F9974(p->field_0x4 + p->field_0x256, p->field_0x250, p->field_0x234);
+        gGameRoot2_8053AB10->field_0x20->setTile_802F9974(p->mLayer_0x4 + p->field_0x256, p->field_0x250, p->field_0x234);
     } else {
-        u16 tile = fn_80226998(&p->mPos, p->field_0x4);
+        u16 tile = getTileAt_80226998(reinterpret_cast<const JGeometry::TVec2f&>(p->mPos), p->mLayer_0x4);
         if (tile == 2) {
-            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->field_0x4 + p->field_0x256, 0xB8);
+            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->mLayer_0x4 + p->field_0x256, 0xB8);
         } else if (tile == 0xDC) {
-            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->field_0x4 + p->field_0x256, 0x9E);
+            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->mLayer_0x4 + p->field_0x256, 0x9E);
         } else if (tile == 0xDD) {
-            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->field_0x4 + p->field_0x256, 0x20);
+            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->mLayer_0x4 + p->field_0x256, 0x20);
         } else {
-            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->field_0x4 + p->field_0x256, p->field_0x234);
+            gBgRewrite_8053AC98->fn_802A3948(&p->mPos, 0, p->mLayer_0x4 + p->field_0x256, p->field_0x234);
         }
     }
 }
@@ -45,18 +45,19 @@ static inline void finishCell(PanelRewriteNPC_804A8E40* p) {
 }
 
 void PanelRewriteNPC_804A8E40::init() {
-    field_0x234 = field_0x90 & 0x3FF;
-    field_0x238 = (field_0x90 >> 16) & 0xF;
-    field_0x23c = (field_0x90 >> 20) & 7;
-    field_0x240 = (field_0x90 >> 23) & 7;
-    field_0x244 = (field_0x90 >> 12) & 0xF;
-    field_0x248 = (field_0x90 >> 10) & 3;
+    field_0x234 = mSpawnParam_0x90 & 0x3FF;
+    field_0x238 = (mSpawnParam_0x90 >> 16) & 0xF;
+    field_0x23c = (mSpawnParam_0x90 >> 20) & 7;
+    field_0x240 = (mSpawnParam_0x90 >> 23) & 7;
+    field_0x244 = (mSpawnParam_0x90 >> 12) & 0xF;
+    field_0x248 = (mSpawnParam_0x90 >> 10) & 3;
 }
 
-// FIXME: 99.35 %, missing/extra; behaviour clean.
 void PanelRewriteNPC_804A8E40::vfunc_0x10() {
-    u8 gameFlag = gGameRoot_8053AAF8->fn_80138A30();
+    u8 gameFlag = gGameRoot_8053AAF8->getPlayerCount_80138A30();
     s32 keep = 0;
+    u64 bit;
+    u64 mask;
     if (field_0x248 == 0) {
         keep = 1;
     } else if (field_0x248 == 1) {
@@ -74,13 +75,13 @@ void PanelRewriteNPC_804A8E40::vfunc_0x10() {
     }
 
     JGeometry::TVec2f pos(mPos.x, mPos.y);
-    field_0x250 = fn_80226BC4(&pos, field_0x4);
-    if (getGameView_802D6A9C()->fn_802D4ADC(field_0x4, field_0x250) == true && field_0x234 != 0x30) {
+    field_0x250 = getCellIndex_80226BC4(&pos, mLayer_0x4);
+    if (getGameView_802D6A9C()->fn_802D4ADC(mLayer_0x4, field_0x250) == true && field_0x234 != 0x30) {
         keep = 0;
     }
     if (keep == 1 || field_0x23c == 2) {
         if (field_0x238 != 0) {
-            if (field_0x4 < 8) {
+            if (mLayer_0x4 < 8) {
                 field_0x256 = 1;
             } else {
                 field_0x256 = 8;
@@ -88,27 +89,25 @@ void PanelRewriteNPC_804A8E40::vfunc_0x10() {
         } else {
             field_0x256 = 0;
         }
-        if (field_0x90 & 0x04000000) {
+        if (mSpawnParam_0x90 & 0x04000000) {
             field_0x24c = true;
         } else {
             field_0x24c = false;
         }
-        field_0x254 = gGameRoot2_8053AB10->field_0x20->fn_802F9908(field_0x4, field_0x250);
+        field_0x254 = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(mLayer_0x4, field_0x250);
         field_0x230 = 0;
 
         if (field_0x234 == 0x30) {
             field_0x240 = 2;
-            u64 bit;
-            u64 mask;
-            getGameView_802D6A9C()->fn_802D4874(field_0x4, field_0x250, &bit, &mask);
-            if (getGameView_802D6A9C()->fn_802D4ADC(field_0x4, field_0x250) == true) {
+            getGameView_802D6A9C()->fn_802D4874(mLayer_0x4, field_0x250, &bit, &mask);
+            if (getGameView_802D6A9C()->fn_802D4ADC(mLayer_0x4, field_0x250) == true) {
                 field_0x234 = 0x10;
-                gGameRoot2_8053AB10->field_0x20->fn_802F9974(field_0x4 + field_0x256, field_0x250, field_0x234);
+                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4 + field_0x256, field_0x250, field_0x234);
                 mAlive = false;
             }
         } else if (field_0x234 >= 0x8B && field_0x234 <= 0x8E) {
-            if (getGameView_802D6A9C()->fn_802D49A8(field_0x4, field_0x250) == true) {
-                gGameRoot2_8053AB10->field_0x20->fn_802F9974(field_0x4 + field_0x256, field_0x250, field_0x234);
+            if (getGameView_802D6A9C()->fn_802D49A8(mLayer_0x4, field_0x250) == true) {
+                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4 + field_0x256, field_0x250, field_0x234);
                 field_0x230 = 1;
             }
         } else if (field_0x234 == 0x17 || field_0x234 == 0x16) {
@@ -117,17 +116,19 @@ void PanelRewriteNPC_804A8E40::vfunc_0x10() {
             field_0x240 = 3;
         }
 
-        if ((field_0x90 >> 27) != 0) {
-            if (vfunc_0x34() == true) {
+        if ((mSpawnParam_0x90 >> 27) != 0) {
+            if (isScreenFlagSet_0x34() == true) {
                 field_0x24c = false;
             }
         }
-        if (field_0x23c == 2 && !vfunc_0x34()) {
+        if (field_0x23c == 2 && !isScreenFlagSet_0x34()) {
             field_0x230 = 3;
-            // FIXME: 99.35%. The 0x9E store block is laid out after the function's
-            // final branch in the original; ours keeps it inline (one branch fewer).
-            if (field_0x254 == field_0x234 && field_0x234 == 0x9E) {
-                field_0x254 = 0xDC;
+            if (field_0x254 == field_0x234) {
+                switch (field_0x234) {
+                case 0x9E:
+                    field_0x254 = 0xDC;
+                    break;
+                }
             }
             update();
         } else if (mAlive) {
@@ -141,16 +142,16 @@ void PanelRewriteNPC_804A8E40::vfunc_0x10() {
 PanelRewriteNPC_804A8E40::~PanelRewriteNPC_804A8E40() {
     if (field_0x23c == 2) {
         JGeometry::TVec2f pos(mPos.x, mPos.y);
-        s32 cell = fn_80226BC4(&pos, field_0x4);
-        s32 slot = getGameView_802D6A9C()->fn_802D4C10(field_0x4, cell);
+        s32 cell = getCellIndex_80226BC4(&pos, mLayer_0x4);
+        s32 slot = getGameView_802D6A9C()->fn_802D4C10(mLayer_0x4, cell);
         if (slot != -1) {
-            getGameView_802D6A9C()->fn_802D7D00(field_0x4, slot, false);
+            getGameView_802D6A9C()->setScreenMaskBit_802D7D00(mLayer_0x4, slot, false);
         }
     }
 }
 
 void PanelRewriteNPC_804A8E40::update() {
-    if ((field_0x90 >> 27) == 0) {
+    if ((mSpawnParam_0x90 >> 27) == 0) {
         mBox.i.x = -48.0f;
         mBox.i.y = -48.0f;
         mBox.f.x = 48.0f;
@@ -158,7 +159,7 @@ void PanelRewriteNPC_804A8E40::update() {
         JGeometry::TVec2f offset(mPos.x, mPos.y);
         JGeometry::TBox2f box(mBox);
         box.addPos(offset);
-        s32 hit = fn_8023AF14(&box, field_0x4, false, 0.0f);
+        s32 hit = fn_8023AF14(&box, mLayer_0x4, false, 0.0f);
         switch (field_0x230) {
         case 0:
             if (hit >= 0) {
@@ -168,7 +169,7 @@ void PanelRewriteNPC_804A8E40::update() {
             break;
         case 1:
             if (hit < 0) {
-                gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4 + field_0x256, field_0x254);
+                gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4 + field_0x256, field_0x254);
                 vfunc_0x54(0);
                 field_0x230 = 0;
             }
@@ -177,14 +178,14 @@ void PanelRewriteNPC_804A8E40::update() {
     } else {
         switch (field_0x230) {
         case 0:
-            if (vfunc_0x34() == true) {
+            if (isScreenFlagSet_0x34() == true) {
                 writeCell(this);
                 finishCell(this);
             }
             break;
         case 1:
-            if (!vfunc_0x34()) {
-                gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4 + field_0x256, field_0x254);
+            if (!isScreenFlagSet_0x34()) {
+                gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4 + field_0x256, field_0x254);
                 vfunc_0x54(0);
                 field_0x230 = 0;
             }
@@ -193,7 +194,7 @@ void PanelRewriteNPC_804A8E40::update() {
             // Nothing sets state 2 here; the original's dispatch still tests it.
             break;
         case 3:
-            gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4 + field_0x256, field_0x254);
+            gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4 + field_0x256, field_0x254);
             field_0x230 = 0;
             break;
         }
@@ -202,35 +203,36 @@ void PanelRewriteNPC_804A8E40::update() {
 
 void PanelRewriteNPC_804A8E40::draw() {}
 
-// FIXME: 98.41 %, scheduling+regalloc; behaviour clean.
 void PanelRewriteNPC_804A8E40::vfunc_0x54(u8 arg) {
     if (field_0x24c) {
-        if (field_0x4 >= 8) {
-            JGeometry::TVec3f pos(mPos.x + 8.0f, mPos.y + 8.0f, 0.0f);
-            // FIXME: 98.41%. The original stores the zero z before the y sum (scheduling).
+        if (mLayer_0x4 >= 8) {
+            JGeometry::TVec3f pos;
+            pos.x = mPos.x + 8.0f;
+            pos.y = mPos.y + 8.0f;
+            pos.z = 0.0f;
             u32 entry = lbl_8046D808[field_0x244];
-            getActorManager_801F856C()->spawnActor_801F9484('KMRI', field_0x4, &pos, entry, -1, -1);
+            getActorManager_801F856C()->spawnActor_801F9484('KMRI', mLayer_0x4, &pos, entry, -1, -1);
         } else {
             if (field_0x244 == 0) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x564, 0, 0, NULL, NULL, true, 0.5f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x564, 0, 0, NULL, NULL, true, 0.5f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
             } else if (field_0x244 == 1) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x59, 1, 0, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x5A, 1, 0, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x5B, 1, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x59, 1, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5A, 1, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5B, 1, 0, NULL, NULL, true, 1.0f);
             } else if (field_0x244 == 2) {
                 if (getGameView_802D6A9C()->field_0x40 == 0x11) {
-                    spawnEmitter_8013CC50(field_0x4, &mPos, 0xAD, 1, 0, NULL, NULL, true, 1.0f);
-                    spawnEmitter_8013CC50(field_0x4, &mPos, 0xB1, 1, 0, NULL, NULL, true, 1.0f);
-                    spawnEmitter_8013CC50(field_0x4, &mPos, 0xB2, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xAD, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xB1, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xB2, 1, 0, NULL, NULL, true, 1.0f);
                 } else {
-                    spawnEmitter_8013CC50(field_0x4, &mPos, 0xAD, 1, 0, NULL, NULL, true, 1.0f);
-                    spawnEmitter_8013CC50(field_0x4, &mPos, 0xAF, 1, 0, NULL, NULL, true, 1.0f);
-                    spawnEmitter_8013CC50(field_0x4, &mPos, 0xB0, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xAD, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xAF, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xB0, 1, 0, NULL, NULL, true, 1.0f);
                 }
             } else if (field_0x244 == 3) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x99, 1, 0, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x9A, 1, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x99, 1, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x9A, 1, 0, NULL, NULL, true, 1.0f);
             }
         }
         if (arg == 1) {
@@ -238,55 +240,45 @@ void PanelRewriteNPC_804A8E40::vfunc_0x54(u8 arg) {
                 startSound_801F0E34(0x30003, 0);
             }
             if (field_0x240 == 2) {
-                fn_801F0D20(0x42);
+                playSe_801F0D20(0x42);
             }
             if (field_0x240 == 3) {
-                fn_801F0D20(3);
+                playSe_801F0D20(3);
             }
         }
     }
 }
 
-// FIXME: 92.18 %, missing/extra; behaviour clean.
-// The original keeps `this` in r31 from entry and the layer
-// temporary in r30; ours swaps the saved registers for this, the serial and
-// the found actor.
+// The original keeps `this` in r31 from entry and the layer temporary in r30;
+// ours rotates the callee-saved registers for this, the temporary, and other.
+// FIXME: 96.65 %, scheduling+regalloc; behaviour clean.
 bool PanelRewriteNPC_804A8E40::vfunc_0x58() {
+    ActorBase_804A5770* other;
     s32 serial = -1;
-    if (viewLayerFlag(field_0x4)) {
+    if (viewLayerFlag(mLayer_0x4)) {
         return false;
     }
-    for (;;) {
-        serial = getActorManager_801F856C()->fn_801F78F4('KEY0', serial);
+    while (true) {
+        serial = getActorManager_801F856C()->findNextActorById_801F78F4('KEY0', serial);
         if (serial < 0) {
             return false;
         }
-        if (serial == mSerial) {
-            continue;
+        if (serial != mSerial) {
+            other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+            if (other != NULL) {
+                JGeometry::TVec3f otherPos = other->mPos;
+                if (mLayer_0x4 == other->mLayer_0x4 &&
+                    vfunc_0x5C(mPos.x + 8.0f, otherPos.x, 8.0f) &&
+                    vfunc_0x5C(mPos.y + 8.0f, otherPos.y, 8.0f) &&
+                    vfunc_0x5C(mPos.z, otherPos.z, 8.0f)) {
+                    SmallKey_804A8CD8* key = static_cast<SmallKey_804A8CD8*>(other);
+                    if (key->fn_802C1970(mLayer_0x4, &mPos)) {
+                        key->fn_802C2B64();
+                        return true;
+                    }
+                }
+            }
         }
-        ActorBase_804A5770* other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-        if (other == NULL) {
-            continue;
-        }
-        JGeometry::TVec3f otherPos = other->mPos;
-        if (field_0x4 != other->field_0x4) {
-            continue;
-        }
-        if (!vfunc_0x5C(mPos.x + 8.0f, otherPos.x, 8.0f)) {
-            continue;
-        }
-        if (!vfunc_0x5C(mPos.y + 8.0f, otherPos.y, 8.0f)) {
-            continue;
-        }
-        if (!vfunc_0x5C(mPos.z, otherPos.z, 8.0f)) {
-            continue;
-        }
-        SmallKey_804A8CD8* key = static_cast<SmallKey_804A8CD8*>(other);
-        if (!key->fn_802C1970(field_0x4, &mPos)) {
-            continue;
-        }
-        key->fn_802C2B64();
-        return true;
     }
 }
 

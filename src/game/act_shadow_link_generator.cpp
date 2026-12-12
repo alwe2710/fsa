@@ -41,13 +41,13 @@ ShadowLinkGenerator_804A4310::~ShadowLinkGenerator_804A4310() {
 
 void ShadowLinkGenerator_804A4310::init() {
     EnemyBase_804A4808::init();
-    mSlotFirst = (field_0x90 >> 8) & 0xFF;
-    mSlotLast = (field_0x90 >> 16) & 0xFF;
+    mSlotFirst = (mSpawnParam_0x90 >> 8) & 0xFF;
+    mSlotLast = (mSpawnParam_0x90 >> 16) & 0xFF;
     mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
     mBox2.set(mBox);
-    field_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
+    mMapBox_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
     field_0xb0 = 0;
-    field_0x98 = 2;
+    mDir_0x98 = 2;
     mFlags |= 0x380;
     mLife = 1000;
     mLifeBackup = mLife;
@@ -57,20 +57,21 @@ void ShadowLinkGenerator_804A4310::init() {
     mSpeed = 0.0f;
     mTargetSpeed = 0.0f;
     static const char* lbl_8053AC18 = "jen_8_3.bti";
-    mTexture = fn_804032E8('TIMG', lbl_8053AC18);
-    if (vfunc_0x34()) {
+    mTexture = getBossArchiveResource_804032E8('TIMG', lbl_8053AC18);
+    if (isScreenFlagSet_0x34()) {
         mState = 0xB;
     } else {
-        mEmitter = spawnEmitter_8013CC50(field_0x4, &mPos, 0x4F, 0, 0, NULL, NULL, true, 1.0f);
+        mEmitter = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x4F, 0, 0, NULL, NULL, true, 1.0f);
         for (s32 i = 0; i < 3; i++) {
-            mEmitters[i] = spawnEmitter_8013CC50(field_0x4, &mPos, lbl_8053EDA8[i], 0, 0, NULL, NULL, true, 1.0f);
+            mEmitters[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_8053EDA8[i], 0, 0, NULL, NULL, true, 1.0f);
         }
     }
-    fn_801C0D70()->field_0x50 = mSerial;
+    getShadowLinkFight_801C0D70()->field_0x50 = mSerial;
 }
 
-// FIXME(shotgun): 94.36 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 98.70 %, different; behaviour drift.
 void ShadowLinkGenerator_804A4310::update() {
+    s32 i;
     mPieces.fn_8021C2B4();
     mStateTimer++;
     if (mStateTimer < 0) {
@@ -78,14 +79,14 @@ void ShadowLinkGenerator_804A4310::update() {
     }
     switch (mState) {
     case 0:
-        if (fn_801C0D70()->field_0x0 & 0x40) {
+        if (getShadowLinkFight_801C0D70()->field_0x0 & 0x40) {
             mStateTimer = 0;
             mState = 1;
         }
         break;
     case 1:
         if (mStateTimer >= 0xB4) {
-            mWaitTimer = fn_801CD664(0x3D) + 0xB4;
+            mWaitTimer = randInt_801CD664(0x3D) + 0xB4;
             mStateTimer = 0;
             mState = 2;
         }
@@ -96,7 +97,7 @@ void ShadowLinkGenerator_804A4310::update() {
             if (mWaitTimer == 0) {
                 fn_801C186C();
             }
-        } else if (!(fn_801C0D70()->field_0x0 & 0x40)) {
+        } else if (!(getShadowLinkFight_801C0D70()->field_0x0 & 0x40)) {
             mStateTimer = 0;
             mState = 3;
         }
@@ -105,7 +106,7 @@ void ShadowLinkGenerator_804A4310::update() {
         break;
     case 4:
         if (mStateTimer >= 0x3C) {
-            for (s32 i = 0; i < 3; i++) {
+            for (i = 0; i < 3; i++) {
                 deleteEmitter(&mEmitters[i]);
             }
             mStateTimer = 0;
@@ -126,10 +127,10 @@ void ShadowLinkGenerator_804A4310::update() {
         if (mStateTimer == 0xB4) {
             startSound_801F0E34(0x5004B, 0);
         }
-        if (fn_801C0D70()->field_0x0 & 0x80) {
-            vfunc_0x30(0xFF, true);
-            for (s32 i = 0; i < 3; i++) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, lbl_8053EDB0[i], 0, 0, NULL, NULL, true, 1.0f);
+        if (getShadowLinkFight_801C0D70()->field_0x0 & 0x80) {
+            setScreenFlag_0x30(0xFF, true);
+            for (i = 0; i < 3; i++) {
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_8053EDB0[i], 0, 0, NULL, NULL, true, 1.0f);
             }
             mStateTimer = 0;
             mState = 6;
@@ -139,7 +140,7 @@ void ShadowLinkGenerator_804A4310::update() {
         startSound_801F0E34(0x5004C, 0);
         if (mStateTimer >= 0x78) {
             static const char* lbl_8053AC20 = "jen_8_3_tsume.bti";
-            mTexture = fn_804032E8('TIMG', lbl_8053AC20);
+            mTexture = getBossArchiveResource_804032E8('TIMG', lbl_8053AC20);
             JGeometry::TVec3f at(mPos.x, mPos.y + -32.0f, 0.0f);
             mSequence.fn_8021F9AC(&at);
             mStateTimer = 0;
@@ -149,28 +150,28 @@ void ShadowLinkGenerator_804A4310::update() {
     case 7:
         startSound_801F0E34(0x5004C, 0);
         if (mSequence.fn_8021F4B0()) {
-            for (s32 i = 0; i < 5; i++) {
+            for (i = 0; i < 5; i++) {
                 deleteEmitter(&mEmitters2[i]);
             }
-            s32 serial = getActorManager_801F856C()->fn_801F7884('DMZL', field_0x4);
+            s32 serial = getActorManager_801F856C()->fn_801F7884('DMZL', mLayer_0x4);
             if (serial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (actor != NULL) {
                     ((PrincessZeldaDemo_8049D208*)actor)->fn_8010F9F0();
                 }
             }
-            fn_801C0D70()->field_0x0 |= 0x1000;
+            getShadowLinkFight_801C0D70()->field_0x0 |= 0x1000;
             mStateTimer = 0;
             mState = 8;
         } else if (field_0x2ac != 0) {
             field_0x2ac--;
             if (field_0x2ac == 0) {
-                for (s32 i = 0; i < 5; i++) {
+                for (i = 0; i < 5; i++) {
                     deleteEmitter(&mEmitters2[i]);
                 }
             } else {
-                s32 alpha = (s32)(0.008333334f * (f32)field_0x2ac * 255.0f);
-                for (s32 i = 0; i < 5; i++) {
+                f32 alpha = 255.0f * (0.008333334f * (f32)field_0x2ac);
+                for (i = 0; i < 5; i++) {
                     if (mEmitters2[i] != NULL) {
                         mEmitters2[i]->setGlobalAlpha(alpha);
                     }
@@ -182,7 +183,7 @@ void ShadowLinkGenerator_804A4310::update() {
         break;
     case 8:
         startSound_801F0E34(0x5004C, 0);
-        if (!(fn_801C0D70()->field_0x0 & 0x1000)) {
+        if (!(getShadowLinkFight_801C0D70()->field_0x0 & 0x1000)) {
             mSequence.fn_8021F914(5);
             mStateTimer = 0;
             mState = 9;
@@ -191,8 +192,8 @@ void ShadowLinkGenerator_804A4310::update() {
     case 9:
         if (mStateTimer >= 0x5A) {
             mSequence.fn_8021F924();
-            for (s32 i = 0; i < 5; i++) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, lbl_80469418[i], 0, 0, NULL, NULL, true, 1.0f);
+            for (i = 0; i < 5; i++) {
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80469418[i], 0, 0, NULL, NULL, true, 1.0f);
             }
             startSound_801F0E34(0x5006F, 0);
             mStateTimer = 0;
@@ -219,8 +220,12 @@ void ShadowLinkGenerator_804A4310::update() {
             }
         }
     }
-    if (mState >= 4 && mState < 7) {
+    switch (mState) {
+    case 4:
+    case 5:
+    case 6:
         startSound_801F0E34(0x5004A, 0);
+        break;
     }
     mLife = mLifeBackup;
 }
@@ -231,10 +236,10 @@ void ShadowLinkGenerator_804A4310::draw() {
     if (mState != 0xB) {
         SpriteParams_801F5AE0 params;
         params.field_0x1d = -2;
-        s32 layer = field_0x4;
+        s32 layer = mLayer_0x4;
         void* res = mTexture;
         if (layer < 8) {
-            gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+            gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
         }
     }
 }
@@ -247,8 +252,8 @@ void ShadowLinkGenerator_804A4310::draw() {
 void ShadowLinkGenerator_804A4310::fn_801C186C() const {
     for (s32 i = 0; i < 4; i++) {
         u8 first = mSlotFirst;
-        s32 slot = first + fn_801CD664(mSlotLast - first + 1);
-        s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_SLK2, field_0x4, &mPos, fn_801C5660(8, 0, slot, 0, 0), -1, -1);
+        s32 slot = first + randInt_801CD664(mSlotLast - first + 1);
+        s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_SLK2, mLayer_0x4, &mPos, fn_801C5660(8, 0, slot, 0, 0), -1, -1);
         if (serial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (actor != NULL) {
@@ -263,10 +268,10 @@ void ShadowLinkGenerator_804A4310::fn_801C186C() const {
 void ShadowLinkGenerator_804A4310::fn_801C1768() {
     s32 i;
     for (i = 0; i < 5; i++) {
-        mEmitters2[i] = spawnEmitter_8013CC50(field_0x4, &mPos, lbl_80469424[i], 0, 0, NULL, NULL, true, 1.0f);
+        mEmitters2[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80469424[i], 0, 0, NULL, NULL, true, 1.0f);
     }
     for (i = 0; i < 4; i++) {
-        spawnEmitter_8013CC50(field_0x4, &mPos, lbl_8053EDB8[i], 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_8053EDB8[i], 0, 0, NULL, NULL, true, 1.0f);
     }
     releaseEmitter_801EE434(mEmitter);
     mEmitter = NULL;

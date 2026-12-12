@@ -12,13 +12,13 @@ void ForceGemRain_804A8010::init() {
     field_0x230 = 0;
     field_0x23c = 0;
     field_0x240 = 0;
-    field_0x244 = field_0x90 & 0xFF;
+    field_0x244 = mSpawnParam_0x90 & 0xFF;
     if (!(field_0x244 == 3 || field_0x244 == 0xC)) {
-        if (vfunc_0x34()) {
+        if (isScreenFlagSet_0x34()) {
             mAlive = false;
         }
     }
-    field_0x240 = (field_0x90 >> 12) & 0xFF;
+    field_0x240 = (mSpawnParam_0x90 >> 12) & 0xFF;
     if (field_0x240 == 0) {
         field_0x240 = 0x100;
     }
@@ -41,12 +41,11 @@ void ForceGemRain_804A8010::init() {
     }
 }
 
-// FIXME: 95.75 %, missing/extra + reloc-name; behaviour drift.
-// FIXME: the four `range == 0.0f` tests are materialised by mfcr/cntlzw in the
-// original; layer, spawnId and angle sit in r25, r30 and r28 instead of r27,
-// r28 and r30. Data: jumptable_804A8064 vs @NNN and sdata2 literals (@NNN vs lbl_).
+// FIXME: 98.25 %, different + reloc-name; behaviour near.
+// FIXME: the angle loop's setup (the original copies i's zero into a second register with mr) and
+// the order of the 32.0f circle's pos.set differ; also registers and literal names.
 void ForceGemRain_804A8010::update() {
-    s32 layer = field_0x4;
+    s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
     JGeometry::TBox2f* box = (layer < 8) ? &view->mVisibleBox : &view->field_0xdc;
     JGeometry::TVec3f pos;
@@ -54,15 +53,15 @@ void ForceGemRain_804A8010::update() {
     switch (field_0x230) {
     case 0: {
         if (field_0x244 == 3 || field_0x244 == 0xC) {
-            fn_801F0D20(3);
+            playSe_801F0D20(3);
             field_0x230 = 1;
             break;
         }
-        if (!vfunc_0x34()) {
+        if (!isScreenFlagSet_0x34()) {
             break;
         }
-        u32 spawnId;
         u32 spawnArg = 0;
+        u32 spawnId;
         if (field_0x248 > 0) {
             field_0x248--;
         }
@@ -72,16 +71,16 @@ void ForceGemRain_804A8010::update() {
         if (field_0x24c != 0) {
             if (field_0x244 == 0 || field_0x244 == 1 || field_0x244 == 0xB || field_0x244 == 0xD) {
                 Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-                if (cam->field_0x7f4 == 0) {
-                    cam->field_0x7f5 = 1;
+                if (cam->mFocusOverride_0x7f4 == 0) {
+                    cam->mShowWholeArea_0x7f5 = 1;
                 }
             }
             return;
         }
         if (field_0x244 == 0 || field_0x244 == 1 || field_0x244 == 0xB || field_0x244 == 0xD) {
             Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-            if (cam->field_0x7f4 == 0) {
-                cam->field_0x7f5 = 1;
+            if (cam->mFocusOverride_0x7f4 == 0) {
+                cam->mShowWholeArea_0x7f5 = 1;
             }
         }
         {
@@ -89,22 +88,22 @@ void ForceGemRain_804A8010::update() {
             case 0:
             case 6:
             case 7:
-                fn_801F0D20(3);
+                playSe_801F0D20(3);
                 field_0x230 = 1;
                 break;
             case 5:
                 field_0x240 = 0x80;
-                gAudioMgr_8053AF80->fn_80458880(6, -1);
+                gAudioMgr_8053AF80->playSystemSound_80458880(6, -1);
                 field_0x230 = 3;
                 break;
             case 1:
                 field_0x240 = 8;
-                gAudioMgr_8053AF80->fn_80458880(6, -1);
+                gAudioMgr_8053AF80->playSystemSound_80458880(6, -1);
                 field_0x230 = 3;
                 break;
             case 2:
                 field_0x240 = 8;
-                gAudioMgr_8053AF80->fn_80458880(6, -1);
+                gAudioMgr_8053AF80->playSystemSound_80458880(6, -1);
                 spawnId = 'HBMB';
                 spawnArg = 3;
                 break;
@@ -113,7 +112,7 @@ void ForceGemRain_804A8010::update() {
                 break;
             case 4:
                 field_0x240 = 8;
-                gAudioMgr_8053AF80->fn_80458880(6, -1);
+                gAudioMgr_8053AF80->playSystemSound_80458880(6, -1);
                 spawnId = 'SLR1';
                 spawnArg = 5 << 16;
                 break;
@@ -126,18 +125,18 @@ void ForceGemRain_804A8010::update() {
                 break;
             case 8:
                 field_0x240 = 2;
-                gAudioMgr_8053AF80->fn_80458880(6, -1);
+                gAudioMgr_8053AF80->playSystemSound_80458880(6, -1);
                 spawnId = 'HINO';
                 spawnArg = 1;
                 break;
             case 9:
                 field_0x240 = 8;
-                gAudioMgr_8053AF80->fn_80458880(6, -1);
+                gAudioMgr_8053AF80->playSystemSound_80458880(6, -1);
                 spawnId = 'STAL';
                 spawnArg = 4;
                 break;
             case 11:
-                gAudioMgr_8053AF80->fn_80458880(6, -1);
+                gAudioMgr_8053AF80->playSystemSound_80458880(6, -1);
             // fall through
             case 13:
                 spawnId = 'ROPE';
@@ -146,7 +145,6 @@ void ForceGemRain_804A8010::update() {
             }
             if (field_0x244 == 2 || field_0x244 == 4 || (u32)(field_0x244 - 8) <= 3 ||
                 field_0x244 == 0xD) {
-                s32 angle = 0;
                 for (s32 i = 0; i < field_0x240; i++) {
                     if (field_0x244 == 8) {
                         if (i == 0) {
@@ -164,9 +162,9 @@ void ForceGemRain_804A8010::update() {
                         pos.set(mPos);
                         pos.z = 400.0f;
                     } else if (field_0x244 == 0xB || field_0x244 == 0xD) {
-                        u32 n = (field_0x90 >> 8) & 0xF;
+                        u32 n = (mSpawnParam_0x90 >> 8) & 0xF;
                         f32 range = 8.0f * (f32)n;
-                        if (range == 0.0f) {
+                        if (!range) {
                             range = 64.0f;
                         }
                         f32 twoRange = 2.0f * range;
@@ -175,22 +173,22 @@ void ForceGemRain_804A8010::update() {
                             mPos.y + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
                             50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
                     } else {
-                        f32 s = JMath::sincosTable_.mTable[(u16)angle >> 5].first;
-                        f32 c = JMath::sincosTable_.mTable[(u16)angle >> 5].second;
+                        u16 angle = i * 0x2000;
+                        f32 s = JMath::sincosTable_.mTable[angle >> 5].first;
+                        f32 c = JMath::sincosTable_.mTable[angle >> 5].second;
                         pos.set(mPos.x + 32.0f * s, mPos.y + 32.0f * c, 1000.0f);
                     }
-                    if (viewLayerFlag(field_0x4)) {
+                    if (viewLayerFlag(mLayer_0x4)) {
                         pos.y = mPos.y;
                         pos.z = 0.0f;
                     }
-                    s32 serial = getActorManager_801F856C()->spawnActor_801F9484(spawnId, field_0x4, &pos, spawnArg, -1, -1);
+                    s32 serial = getActorManager_801F856C()->spawnActor_801F9484(spawnId, mLayer_0x4, &pos, spawnArg, -1, -1);
                     if (serial >= 0) {
                         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                         if (actor != NULL) {
-                            actor->field_0x3c = JGeometry::TVec3f(0.0f, 0.0f, -1.0f);
+                            actor->mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, -1.0f);
                         }
                     }
-                    angle += 0x2000;
                 }
                 field_0x248 = 0x28;
                 field_0x230 = 4;
@@ -202,28 +200,28 @@ void ForceGemRain_804A8010::update() {
     case 1: {
         switch (field_0x238) {
         case 1:
-            if (gGameRoot_8053AAF8->fn_80138A30() == 2) {
+            if (gGameRoot_8053AAF8->getPlayerCount_80138A30() == 2) {
                 field_0x240 = 0x50;
             }
-            if (gGameRoot_8053AAF8->fn_80138A30() > 2) {
+            if (gGameRoot_8053AAF8->getPlayerCount_80138A30() > 2) {
                 field_0x240 = 0x50;
                 field_0x234 = 2;
             }
             break;
         case 2:
-            if (gGameRoot_8053AAF8->fn_80138A30() == 2) {
+            if (gGameRoot_8053AAF8->getPlayerCount_80138A30() == 2) {
                 field_0x240 = 0xF0;
             }
-            if (gGameRoot_8053AAF8->fn_80138A30() > 2) {
+            if (gGameRoot_8053AAF8->getPlayerCount_80138A30() > 2) {
                 field_0x240 = 0xF0;
                 field_0x234 = 2;
             }
             break;
         case 3:
-            if (gGameRoot_8053AAF8->fn_80138A30() > 1) {
+            if (gGameRoot_8053AAF8->getPlayerCount_80138A30() > 1) {
                 field_0x240 = 0xFF;
-                if (gGameRoot_8053AAF8->fn_80138A30() > 2) {
-                    field_0x234 = gGameRoot_8053AAF8->fn_80138A30() - 1;
+                if (gGameRoot_8053AAF8->getPlayerCount_80138A30() > 2) {
+                    field_0x234 = gGameRoot_8053AAF8->getPlayerCount_80138A30() - 1;
                 }
             }
             break;
@@ -233,19 +231,18 @@ void ForceGemRain_804A8010::update() {
     // fall through
     case 2: {
         Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-        if (cam->field_0x7f4 == 0) {
-            cam->field_0x7f5 = 1;
+        if (cam->mFocusOverride_0x7f4 == 0) {
+            cam->mShowWholeArea_0x7f5 = 1;
         }
         pos.x = mPos.x;
         pos.y = mPos.y;
         pos.z = mPos.z;
-        s32 k = 0;
-        do {
-            if (viewLayerFlag(field_0x4)) {
+        for (s32 k = 0; k < 2; k++) {
+            if (viewLayerFlag(mLayer_0x4)) {
                 if (field_0x244 == 6 || field_0x244 == 7 || field_0x244 == 0xC) {
-                    u32 n = (field_0x90 >> 8) & 0xF;
+                    u32 n = (mSpawnParam_0x90 >> 8) & 0xF;
                     f32 range = 8.0f * (f32)n;
-                    if (range == 0.0f) {
+                    if (!range) {
                         range = 64.0f;
                     }
                     f32 twoRange = 2.0f * range;
@@ -256,9 +253,9 @@ void ForceGemRain_804A8010::update() {
                 pos.z = 0.0f;
             } else {
                 if (field_0x244 == 6 || field_0x244 == 7 || field_0x244 == 0xC) {
-                    u32 n = (field_0x90 >> 8) & 0xF;
+                    u32 n = (mSpawnParam_0x90 >> 8) & 0xF;
                     f32 range = 8.0f * (f32)n;
-                    if (range == 0.0f) {
+                    if (!range) {
                         range = 64.0f;
                     }
                     f32 twoRange = 2.0f * range;
@@ -282,9 +279,12 @@ void ForceGemRain_804A8010::update() {
             } else {
                 pick = 0;
             }
-            getActorManager_801F856C()->fn_801F8544('RUPY', field_0x4, &pos, pick);
+            getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &pos, pick);
             field_0x23c++;
-        } while (++k < 2 && field_0x23c < field_0x240);
+            if (field_0x23c >= field_0x240) {
+                break;
+            }
+        }
         if (field_0x23c < field_0x240) {
             break;
         }
@@ -292,13 +292,13 @@ void ForceGemRain_804A8010::update() {
             pos.x = mPos.x;
             pos.y = mPos.y;
             pos.z = mPos.z;
-            if (viewLayerFlag(field_0x4)) {
+            if (viewLayerFlag(mLayer_0x4)) {
                 pos.y = mPos.y;
                 pos.z = 0.0f;
             } else if (field_0x244 == 6 || field_0x244 == 7 || field_0x244 == 0xC) {
-                u32 n = (field_0x90 >> 8) & 0xF;
+                u32 n = (mSpawnParam_0x90 >> 8) & 0xF;
                 f32 range = 8.0f * (f32)n;
-                if (range == 0.0f) {
+                if (!range) {
                     range = 64.0f;
                 }
                 f32 twoRange = 2.0f * range;
@@ -313,40 +313,40 @@ void ForceGemRain_804A8010::update() {
                     50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
             }
             if (field_0x244 == 7) {
-                getActorManager_801F856C()->spawnActor_801F9484('LPLK', field_0x4, &mPos, 0x400, -1, -1);
+                getActorManager_801F856C()->spawnActor_801F9484('LPLK', mLayer_0x4, &mPos, 0x400, -1, -1);
                 break;
             }
-            getActorManager_801F856C()->fn_801F8544('RUPY', field_0x4, &pos, 4);
+            getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &pos, 4);
         }
         break;
     }
     case 3: {
         if (field_0x244 == 1) {
             Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-            if (cam->field_0x7f4 == 0) {
-                cam->field_0x7f5 = 1;
+            if (cam->mFocusOverride_0x7f4 == 0) {
+                cam->mShowWholeArea_0x7f5 = 1;
             }
         }
         pos.set(
             box->i.x + (box->f.x - box->i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
             box->i.y + (box->f.y - box->i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
             50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
-        if (viewLayerFlag(field_0x4)) {
+        if (viewLayerFlag(mLayer_0x4)) {
             pos.y = mPos.y;
             pos.z = 0.0f;
         }
         if (field_0x248 == 0) {
             if (field_0x244 == 1) {
-                s32 serial = getActorManager_801F856C()->spawnActor_801F9484('HBMB', field_0x4, &pos, 3, -1, -1);
+                s32 serial = getActorManager_801F856C()->spawnActor_801F9484('HBMB', mLayer_0x4, &pos, 3, -1, -1);
                 if (serial >= 0) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (actor != NULL) {
-                        actor->field_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 1.0f);
+                        actor->mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 1.0f);
                     }
                 }
                 field_0x248 = 0x1E;
             } else {
-                getActorManager_801F856C()->spawnActor_801F9484('POPO', field_0x4, &pos, 1, -1, -1);
+                getActorManager_801F856C()->spawnActor_801F9484('POPO', mLayer_0x4, &pos, 1, -1, -1);
             }
             field_0x23c++;
         }
@@ -355,12 +355,12 @@ void ForceGemRain_804A8010::update() {
     case 4:
         if (field_0x244 == 0xB || field_0x244 == 0xD) {
             Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-            if (cam->field_0x7f4 == 0) {
-                cam->field_0x7f5 = 1;
+            if (cam->mFocusOverride_0x7f4 == 0) {
+                cam->mShowWholeArea_0x7f5 = 1;
             }
         }
         if (field_0x248 == 0) {
-            fn_801F3668();
+            markDead_801F3668();
         }
         break;
     }
@@ -381,8 +381,8 @@ void ForceGemRain_804A8010::update() {
         return;
     }
     GameView_804A9950* v = getGameView_802D6A9C();
-    v->fn_802D8050((field_0x90 >> 22) & 0x1F, true, 0xFF);
-    fn_801F3668();
+    v->setSwitchBit_802D8050((mSpawnParam_0x90 >> 22) & 0x1F, true, 0xFF);
+    markDead_801F3668();
 }
 
 void ForceGemRain_804A8010::draw() {}

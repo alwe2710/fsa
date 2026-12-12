@@ -25,8 +25,8 @@ static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scaleX, f32
     m[2][2] = scaleZ * (cx * cy);
 }
 
-static inline bool contains(const JGeometry::TBox2f& b, const JGeometry::TVec3f& p) {
-    return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y;
+static inline bool contains(f32 minX, f32 minY, f32 maxX, f32 maxY, const JGeometry::TVec3f& p) {
+    return p.x >= minX && p.y >= minY && p.x < maxX && p.y < maxY;
 }
 
 inline bool ExtendingLift_804A78B0::isPlayerOn(s32 player) {
@@ -38,7 +38,7 @@ inline bool ExtendingLift_804A78B0::isPlayerOn(s32 player) {
         fn_8022E088(player, j, &pt);
         pt -= mPos;
         pt.z = 0.0f;
-        if (contains(mBox, pt)) {
+        if (contains(mBox.i.x, mBox.i.y, mBox.f.x, mBox.f.y, pt)) {
             fn_8022DF48(player);
             return true;
         }
@@ -46,19 +46,18 @@ inline bool ExtendingLift_804A78B0::isPlayerOn(s32 player) {
     return false;
 }
 
-// FIXME: 88.87%, missing/extra: ours has 2 fewer instrs (105 vs 107). The flags test loads 0x90 into r3 and reuses it; the original loads it into r0 for the test and reloads 0x90 (r31) for the oris.
 void ExtendingLift_804A78B0::init() {
-    if (!((field_0x90 >> 7) & 0x1F)) {
-        field_0x90 |= 0x80;
+    if (((getField_0x90() >> 7) & 0x1F) == 0) {
+        mSpawnParam_0x90 |= 0x80;
     }
-    if (!((field_0x90 >> 17) & 0x1F)) {
-        field_0x90 |= 0x20000;
+    if (((getField_0x90() >> 17) & 0x1F) == 0) {
+        mSpawnParam_0x90 |= 0x20000;
     }
 
     field_0x240 = static_cast<const ResTIMG*>(gGameRoot_8053AAF8->field_0xa4->getResource('????', lbl_8053A198[0]));
     mLife = 0;
 
-    switch ((field_0x90 >> 12) & 0x1F) {
+    switch ((mSpawnParam_0x90 >> 12) & 0x1F) {
     case 0:
         break;
     case 1:
@@ -71,30 +70,26 @@ void ExtendingLift_804A78B0::init() {
         break;
     }
 
-    if ((s32)((field_0x90 >> 12) & 0x1F) < 2) {
-        field_0x23c = 16.0f * (s32)((field_0x90 >> 7) & 0x1F);
-        field_0x238 = 0.0f;
+    if ((s32)((mSpawnParam_0x90 >> 12) & 0x1F) < 2) {
+        field_0x238.set(0.0f, 16.0f * (s32)((mSpawnParam_0x90 >> 7) & 0x1F));
     } else {
-        field_0x238 = 16.0f * (s32)((field_0x90 >> 7) & 0x1F);
-        field_0x23c = 0.0f;
+        field_0x238.set(16.0f * (s32)((mSpawnParam_0x90 >> 7) & 0x1F), 0.0f);
     }
 
-    u16 sizeX = field_0x240->mSizeX;
-    u16 sizeY = field_0x240->mSizeY;
-    field_0x230 = field_0x238 / sizeX;
-    field_0x234 = field_0x23c / sizeY;
+    field_0x230.set(field_0x238.x / field_0x240->mSizeX, field_0x238.y / field_0x240->mSizeY);
     field_0x244 = 0;
 }
 
-// FIXME: 90.58%, missing/extra: ours has 5 more instrs (318 vs 313). Ours saves an extra register (r28) in the player loop (the original loads mPos before the call; field_0x4 is read through getField_0x4()), and the field_0x230/0x234 divides are scheduled differently.
+// FIXME: 95.82 %, scheduling+regalloc; behaviour clean.
+// Instruction order and float registers around the field_0x230 divides still differ.
 void ExtendingLift_804A78B0::update() {
-    if (vfunc_0x34()) {
+    if (isScreenFlagSet_0x34()) {
         if (!field_0x244) {
             startSound_801F0E34(0x30041, 0);
         }
         field_0x244 = 1;
     } else {
-        if (!(field_0x90 & 0x7F)) {
+        if (!(mSpawnParam_0x90 & 0x7F)) {
             if (field_0x244 == 1) {
                 startSound_801F0E34(0x30041, 0);
             }
@@ -103,99 +98,98 @@ void ExtendingLift_804A78B0::update() {
     }
 
     if (field_0x244) {
-        if ((s32)((field_0x90 >> 12) & 0x1F) < 2) {
-            field_0x238 += 1.0f;
-            if (field_0x238 >= 16 * (s32)((field_0x90 >> 17) & 0x1F)) {
-                field_0x238 = 16 * (s32)((field_0x90 >> 17) & 0x1F);
+        if ((s32)((mSpawnParam_0x90 >> 12) & 0x1F) < 2) {
+            field_0x238.x += 1.0f;
+            if (field_0x238.x >= 16 * (s32)((mSpawnParam_0x90 >> 17) & 0x1F)) {
+                field_0x238.x = 16 * (s32)((mSpawnParam_0x90 >> 17) & 0x1F);
             }
         } else {
-            field_0x23c += 1.0f;
-            if (field_0x23c >= 16 * (s32)((field_0x90 >> 17) & 0x1F)) {
-                field_0x23c = 16 * (s32)((field_0x90 >> 17) & 0x1F);
+            field_0x238.y += 1.0f;
+            if (field_0x238.y >= 16 * (s32)((mSpawnParam_0x90 >> 17) & 0x1F)) {
+                field_0x238.y = 16 * (s32)((mSpawnParam_0x90 >> 17) & 0x1F);
             }
         }
     } else {
-        if ((s32)((field_0x90 >> 12) & 0x1F) < 2) {
-            field_0x238 -= 1.0f;
-            if (field_0x238 <= 0.0f) {
-                field_0x238 = 0.0f;
+        if ((s32)((mSpawnParam_0x90 >> 12) & 0x1F) < 2) {
+            field_0x238.x -= 1.0f;
+            if (field_0x238.x <= 0.0f) {
+                field_0x238.x = 0.0f;
             }
         } else {
-            field_0x23c -= 1.0f;
-            if (field_0x23c <= 0.0f) {
-                field_0x23c = 0.0f;
+            field_0x238.y -= 1.0f;
+            if (field_0x238.y <= 0.0f) {
+                field_0x238.y = 0.0f;
             }
         }
     }
 
-    JGeometry::TVec3f oldCenter((mBox.i.x - mBox.f.x) * 0.5f + mBox.f.x,
-                                (mBox.i.y - mBox.f.y) * 0.5f + mBox.f.y,
-                                0.0f);
+    JGeometry::TVec3f oldCenter;
+    oldCenter.x = (mBox.i.x - mBox.f.x) * 0.5f + mBox.f.x;
+    oldCenter.y = (mBox.i.y - mBox.f.y) * 0.5f + mBox.f.y;
+    oldCenter.z = 0.0f;
 
-    switch ((field_0x90 >> 12) & 0x1F) {
+    switch ((mSpawnParam_0x90 >> 12) & 0x1F) {
     case 0:
-        mBox.set(0.0f, 3.0f, field_0x238, field_0x23c - 3.0f);
+        mBox.set(0.0f, 3.0f, field_0x238.x, field_0x238.y - 3.0f);
         break;
     case 1:
-        mBox.set(-field_0x238, 3.0f, 0.0f, field_0x23c - 3.0f);
+        mBox.set(-field_0x238.x, 3.0f, 0.0f, field_0x238.y - 3.0f);
         break;
     case 2:
-        mBox.set(3.0f, 0.0f, field_0x238 - 3.0f, field_0x23c);
+        mBox.set(3.0f, 0.0f, field_0x238.x - 3.0f, field_0x238.y);
         break;
     case 3:
-        mBox.set(3.0f, -field_0x23c, field_0x238 - 3.0f, 0.0f);
+        mBox.set(3.0f, -field_0x238.y, field_0x238.x - 3.0f, 0.0f);
         break;
     }
 
-    u16 sizeX = field_0x240->mSizeX;
-    u16 sizeY = field_0x240->mSizeY;
-    field_0x230 = field_0x238 / sizeX;
-    field_0x234 = field_0x23c / sizeY;
+    field_0x230.set(field_0x238.x / field_0x240->mSizeX, field_0x238.y / field_0x240->mSizeY);
 
-    JGeometry::TVec3f newCenter((mBox.i.x - mBox.f.x) * 0.5f + mBox.f.x,
-                                (mBox.i.y - mBox.f.y) * 0.5f + mBox.f.y,
-                                0.0f);
+    JGeometry::TVec3f newCenter;
+    newCenter.x = (mBox.i.x - mBox.f.x) * 0.5f + mBox.f.x;
+    newCenter.y = (mBox.i.y - mBox.f.y) * 0.5f + mBox.f.y;
+    newCenter.z = 0.0f;
 
-    for (int i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (isPlayerOn(i)) {
             if (!(newCenter - oldCenter).isZero()) {
-                JGeometry::TVec3f delta = newCenter - oldCenter;
-                fn_8023DF68(i, &delta);
+                fn_8023DF68(i, &(newCenter - oldCenter));
             }
         }
     }
 }
 
-// FIXME: 95.52%, scheduling+regalloc: instruction scheduling and register allocation in setRotScaleMtxS16 and sprite setup.
+// FIXME: 96.53 %, scheduling+regalloc; behaviour clean.
+// instruction scheduling and register allocation in setRotScaleMtxS16 and sprite setup.
 void ExtendingLift_804A78B0::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x1d = -1;
 
     Mtx mtx;
-    switch ((field_0x90 >> 12) & 0x1F) {
+    switch ((mSpawnParam_0x90 >> 12) & 0x1F) {
     case 0:
         PSMTXTrans(mtx,
-                   0.5f * (field_0x240->mSizeX * field_0x230),
+                   (field_0x240->mSizeX * field_0x230.x) / 2.0f,
                    0.0f,
-                   0.5f * (-(s32)field_0x240->mSizeY * field_0x234));
+                   (-(s32)field_0x240->mSizeY * field_0x230.y) / 2.0f);
         break;
     case 1:
         PSMTXTrans(mtx,
-                   0.5f * (-(s32)field_0x240->mSizeX * field_0x230),
+                   (-(s32)field_0x240->mSizeX * field_0x230.x) / 2.0f,
                    0.0f,
-                   0.5f * (-(s32)field_0x240->mSizeY * field_0x234));
+                   (-(s32)field_0x240->mSizeY * field_0x230.y) / 2.0f);
         break;
     case 2:
         PSMTXTrans(mtx,
-                   0.5f * (field_0x240->mSizeX * field_0x230),
+                   (field_0x240->mSizeX * field_0x230.x) / 2.0f,
                    0.0f,
-                   0.5f * (-(s32)field_0x240->mSizeY * field_0x234));
+                   (-(s32)field_0x240->mSizeY * field_0x230.y) / 2.0f);
         break;
     case 3:
         PSMTXTrans(mtx,
-                   0.5f * (field_0x240->mSizeX * field_0x230),
+                   (field_0x240->mSizeX * field_0x230.x) / 2.0f,
                    0.0f,
-                   0.5f * (field_0x240->mSizeY * field_0x234));
+                   (field_0x240->mSizeY * field_0x230.y) / 2.0f);
         break;
     default:
         mtx[0][3] = 0.0f;
@@ -204,15 +198,16 @@ void ExtendingLift_804A78B0::draw() {
         break;
     }
 
-    setRotScaleMtxS16(mtx, 0, 0, 0, field_0x230, 1.0f, field_0x234);
+    setRotScaleMtxS16(mtx, 0, 0, 0, field_0x230.x, 1.0f, field_0x230.y);
 
     params.mMtx = mtx;
     params.field_0x21 = 1;
     params.field_0x1d = -2;
 
-    if (field_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', lbl_8053A198[0]);
-        gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+    const char* name = lbl_8053A198[0];
+    if (mLayer_0x4 < 8) {
+        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', name);
+        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
     }
 }
 

@@ -73,7 +73,7 @@ static inline void setCenter(JGeometry::TVec3f& pos, JGeometry::TBox2f box) {
     pos.z = 0.0f;
 }
 
-cls_8049DA0C::cls_8049DA0C()
+FourSwordCutscene_8049DA0C::FourSwordCutscene_8049DA0C()
     : field_0x230(0),
       field_0x231(0),
       field_0x234(0),
@@ -87,7 +87,7 @@ cls_8049DA0C::cls_8049DA0C()
     }
 }
 
-cls_8049DA0C::~cls_8049DA0C() {
+FourSwordCutscene_8049DA0C::~FourSwordCutscene_8049DA0C() {
     for (s32 i = 0; i < 4; i++) {
         releaseEmitter_801EE434(mEmitters288[i]);
         mEmitters288[i] = NULL;
@@ -100,23 +100,23 @@ cls_8049DA0C::~cls_8049DA0C() {
 
 // FIXME: 99.65 %, regalloc-only; behaviour clean.
 // (regalloc-only). Minor register allocation differences in visibleBox center computation.
-void cls_8049DA0C::init() {
-    cls_8049D140::init();
-    mAnim250.fn_801D2608(lbl_8049DA00, 3);
+void FourSwordCutscene_8049DA0C::init() {
+    DemoActorBase_8049D140::init();
+    mAnim250.setKeyTables_801D2608(lbl_8049DA00, 3);
     mAnim250.startAnim_801D22DC(0, 2, false);
-    mAnim250.fn_801D1F14(0.0f);
+    mAnim250.setFrame_801D1F14(0.0f);
     JGeometry::TVec3f pos;
     setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
-    mEmitter2a8 = spawnEmitter_8013CC50(field_0x4, &pos, 0x33e, 0, 0, NULL, NULL, true, 1.0f);
+    mEmitter2a8 = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33e, 0, 0, NULL, NULL, true, 1.0f);
 }
 
-// FIXME: 98.07 %, different; behaviour drift.
+// FIXME: 98.48 %, missing/extra; behaviour drift.
 // Same length. Differences: fn_8038BD08's result is converted from a byte in the original
 // (clrlwi / neg / or / srwi.; the shared declaration returns bool); the box corner adds store in another
 // order; case 2's camera setup reloads mPos.x / mPos.y where the original reuses registers; the loop
 // counters and base pointers of cases 5 and 8 sit in other saved registers.
-void cls_8049DA0C::update() {
-    cls_8049D140::update();
+void FourSwordCutscene_8049DA0C::update() {
+    DemoActorBase_8049D140::update();
     JGeometry::TBox2f box(mBox);
     box.i.x += mPos.x;
     box.i.y += mPos.y;
@@ -127,13 +127,13 @@ void cls_8049DA0C::update() {
     switch (field_0x234) {
     case 0:
         if (fn_8011921C()->field_0x0 == 0) {
-            fn_80239914(&box, field_0x4, mSerial);
+            fn_80239914(&box, mLayer_0x4, mSerial);
             if (checkPlayers()) {
                 if (field_0x231 != 0) {
                     break;
                 }
                 fn_8023077C();
-                fn_8022FE80(0, field_0x4, mSerial, 1, 0);
+                fn_8022FE80(0, mLayer_0x4, mSerial, 1, 0);
                 fn_8022FD8C(mSerial);
                 if (showMessage()) {
                     fn_80117074(1);
@@ -144,13 +144,13 @@ void cls_8049DA0C::update() {
         }
         break;
     case 1:
-        fn_8022FE80(0, field_0x4, mSerial, 1, 0);
-        if (fn_803865B8(0)) {
+        fn_8022FE80(0, mLayer_0x4, mSerial, 1, 0);
+        if (stepMessageWindow_803865B8(0)) {
             switch (fn_8037EFB4(0)) {
             case 0:
                 fn_80388CAC(0, mSerial);
                 for (s32 i = 0; i < 4; i++) {
-                    fn_80230BF4(i, 3);
+                    setPlayerFacing_80230BF4(i, 3);
                     fn_80230498(i, getPlayerPos_8023E724(i), 0x3f, 0xff, -128, -128, true);
                 }
                 fn_80230534(false);
@@ -175,24 +175,22 @@ void cls_8049DA0C::update() {
             field_0x244.z = mPos.z;
             field_0x244.y += 32.0f;
             for (s32 i = 0; i < 4; i++) {
-                fn_80230BF4(i, 2);
+                setPlayerFacing_80230BF4(i, 2);
                 fn_80230498(i, &field_0x244, 0x31a, 0xff, -128, -128, true);
             }
             mAnim250.startAnim_801D22DC(1, 0, false);
-            mAnim250.fn_801D1F14(0.0f);
+            mAnim250.setFrame_801D1F14(0.0f);
             mAnim250.mFrameCtrl.setRate(0.0f);
         }
         if (fn_8011921C()->field_0x8 > 60) {
             Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-            if (camera->field_0x840 == 0) {
-                camera->field_0x840 = 1;
-                camera->field_0x844.f.x = mPos.x;
-                camera->field_0x844.i.x = mPos.x;
-                camera->field_0x844.f.y = mPos.y;
-                camera->field_0x844.i.y = mPos.y;
-                camera->field_0x854 = 1.0f;
-                camera->field_0x1d4 = -1.0f;
-                camera->field_0x1d8 = -1.0f;
+            if (camera->mBlendBoxOn_0x840 == 0) {
+                camera->mBlendBoxOn_0x840 = 1;
+                camera->mBlendBox_0x844.i.x = camera->mBlendBox_0x844.f.x = mPos.x;
+                camera->mBlendBox_0x844.i.y = camera->mBlendBox_0x844.f.y = mPos.y;
+                camera->mBlendWeight_0x854 = 1.0f;
+                camera->mMargin_0x1d4 = -1.0f;
+                camera->mMinHalfWidth_0x1d8 = -1.0f;
             }
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
         }
@@ -216,9 +214,9 @@ void cls_8049DA0C::update() {
         if (fn_8011921C()->field_0x8 == lbl_80464A7C[9] - 30) {
             JGeometry::TVec3f pos;
             setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
-            spawnEmitter_8013CC50(field_0x4, &pos, 0x102, 0, 0, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(field_0x4, &pos, 0x103, 0, 0, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(field_0x4, &pos, 0x104, 0, 0, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x102, 0, 0, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x103, 0, 0, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x104, 0, 0, NULL, NULL, true, 1.0f);
             field_0x238 = 0;
         }
         break;
@@ -238,24 +236,24 @@ void cls_8049DA0C::update() {
             startSound_801F0E34(0x3007a, 0);
         }
     }
-    mAnim250.fn_801D1C18();
+    mAnim250.update_801D1C18();
 }
 
-void cls_8049DA0C::draw() {
-    cls_8049D140::draw();
+void FourSwordCutscene_8049DA0C::draw() {
+    DemoActorBase_8049D140::draw();
     SpriteParams_801F5AE0 params;
     if (mSpriteParams.mMtx == NULL) {
-        fn_801EF830(field_0x4, &mPos, &params, 1, "enemy_gc_sob.bin", 0x179, NULL);
+        drawShadow_801EF830(mLayer_0x4, &mPos, &params, 1, "enemy_gc_sob.bin", 0x179, NULL);
     }
     JGeometry::TVec3f pos = mPos;
     pos.y += 6.0f;
-    if (field_0x4 < 8) {
+    if (mLayer_0x4 < 8) {
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&pos, res, 0x179, NULL, 1.0f, 1.0f);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x179, NULL, 1.0f, 1.0f);
     }
 }
 
-void cls_8049DA0C::vfunc_0x54() {
+void FourSwordCutscene_8049DA0C::vfunc_0x54() {
     if (fn_8011921C()->field_0x4 == 2) {
         s32 value = fn_8011921C()->field_0x8;
         if (value == lbl_80464A7C[2]) {
@@ -280,11 +278,11 @@ void cls_8049DA0C::vfunc_0x54() {
     }
 }
 
-s32 cls_8049DA0C::vfunc_0x58() {
+s32 FourSwordCutscene_8049DA0C::vfunc_0x58() {
     return field_0x234;
 }
 
-s32 cls_8049DA0C::vfunc_0x5C() {
+u8 FourSwordCutscene_8049DA0C::vfunc_0x5C() {
     switch (field_0x234) {
     case 12:
         return 1;
@@ -293,16 +291,72 @@ s32 cls_8049DA0C::vfunc_0x5C() {
     }
 }
 
-// FIXME: 97.58 %, missing/extra; behaviour drift.
-// Case 7's emitter release loop: the original sets up its counter and base pointers with
-// one instruction more and other registers; the rest is register numbering.
-void cls_8049DA0C::fn_80117074(s32 index) {
+inline void FourSwordCutscene_8049DA0C::startState5() {
+    JGeometry::TVec3f pos;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        pos = *getPlayerPos_8023E724(i);
+        mEmitters288[i] = spawnEmitter_8013CC50(mLayer_0x4, &pos, lbl_8053C740[i], 0, -1, NULL, NULL, true, 1.0f);
+        mEmitters298[i] = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x475, 0, -1, NULL, NULL, true, 1.0f);
+    }
+    for (i = 0; i < 4; i++) {
+        fn_80230FD0(i, 0x20048);
+    }
+    field_0x23c = 0.0f;
+    fn_8011921C()->fn_80118454();
+}
+
+inline void FourSwordCutscene_8049DA0C::releaseEmitters() {
+    for (s32 i = 0; i < 4; i++) {
+        if (mEmitters288[i] != NULL) {
+            mEmitters288[i]->becomeInvalidEmitter();
+            mEmitters288[i] = NULL;
+        }
+        if (mEmitters298[i] != NULL) {
+            mEmitters298[i]->becomeInvalidEmitter();
+            mEmitters298[i] = NULL;
+        }
+    }
+}
+
+inline void FourSwordCutscene_8049DA0C::startState7() {
+    JGeometry::TVec3f pos;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        pos = *getPlayerPos_8023E724(i);
+        pos.x += 6.0f;
+        pos.y += -29.0f;
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0xcb, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0xcc, 0, 0, NULL, NULL, true, 1.0f);
+    }
+    releaseEmitters();
+}
+
+inline void FourSwordCutscene_8049DA0C::startState8() {
+    mAnim250.startAnim_801D22DC(2, 0, false);
+    mAnim250.setFrame_801D1F14(0.0f);
+    mAnim250.mFrameCtrl.setRate(1.0f);
+    for (s32 i = 0; i < 4; i++) {
+        fn_80230FD0(i, 0x20047);
+    }
+}
+
+inline void FourSwordCutscene_8049DA0C::startState11() {
+    spawnPlayerEffects();
+    for (s32 i = 0; i < 4; i++) {
+        setPlayerFacing_80230BF4(i, 3);
+        fn_80230498(i, getPlayerPos_8023E724(i), 0x3f, 0xff, -128, -128, true);
+        fn_80230FD0(i, 0x10015);
+    }
+}
+
+void FourSwordCutscene_8049DA0C::fn_80117074(s32 index) {
     switch (index) {
     case 2:
-        fn_80119DD0()->fn_80119998(120, 0, 2, 0, 1, 0, 0);
+        fn_80119DD0()->startFade_80119998(120, 0, 2, 0, 1, 0, 0);
         fn_80234810();
         fn_802382D0(0, false);
-        gAudioMgr_8053AF80->fn_80458FF0(0x01000020, 1, 0);
+        gAudioMgr_8053AF80->startBgm_80458FF0(0x01000020, 1, 0);
         if (mEmitter2a8 != NULL) {
             mEmitter2a8->becomeInvalidEmitter();
             mEmitter2a8 = NULL;
@@ -312,54 +366,19 @@ void cls_8049DA0C::fn_80117074(s32 index) {
         mAnim250.mFrameCtrl.setRate(1.0f);
         break;
     case 5:
-        for (s32 i = 0; i < 4; i++) {
-            JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
-            mEmitters288[i] = spawnEmitter_8013CC50(field_0x4, &pos, lbl_8053C740[i], 0, -1, NULL, NULL, true, 1.0f);
-            mEmitters298[i] = spawnEmitter_8013CC50(field_0x4, &pos, 0x475, 0, -1, NULL, NULL, true, 1.0f);
-        }
-        for (s32 i = 0; i < 4; i++) {
-            fn_80230FD0(i, 0x20048);
-        }
-        field_0x23c = 0.0f;
-        fn_8011921C()->fn_80118454();
+        startState5();
         break;
     case 6:
         fn_8011921C()->fn_801183BC();
         break;
     case 7:
-        for (s32 i = 0; i < 4; i++) {
-            JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
-            pos.x += 6.0f;
-            pos.y += -29.0f;
-            spawnEmitter_8013CC50(field_0x4, &pos, 0xcb, 0, 0, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(field_0x4, &pos, 0xcc, 0, 0, NULL, NULL, true, 1.0f);
-        }
-        for (s32 i = 0; i < 4; i++) {
-            if (mEmitters288[i] != NULL) {
-                mEmitters288[i]->becomeInvalidEmitter();
-                mEmitters288[i] = NULL;
-            }
-            if (mEmitters298[i] != NULL) {
-                mEmitters298[i]->becomeInvalidEmitter();
-                mEmitters298[i] = NULL;
-            }
-        }
+        startState7();
         break;
     case 8:
-        mAnim250.startAnim_801D22DC(2, 0, false);
-        mAnim250.fn_801D1F14(0.0f);
-        mAnim250.mFrameCtrl.setRate(1.0f);
-        for (s32 i = 0; i < 4; i++) {
-            fn_80230FD0(i, 0x20047);
-        }
+        startState8();
         break;
     case 11:
-        spawnPlayerEffects();
-        for (s32 i = 0; i < 4; i++) {
-            fn_80230BF4(i, 3);
-            fn_80230498(i, getPlayerPos_8023E724(i), 0x3f, 0xff, -128, -128, true);
-            fn_80230FD0(i, 0x10015);
-        }
+        startState11();
         break;
     case 12:
         break;
@@ -371,7 +390,8 @@ void cls_8049DA0C::fn_80117074(s32 index) {
 // whose own copies the linker dropped. The original's .sdata2 has their literals ahead of
 // fn_80117074's, in the order of these functions from the bottom up (tools/pool.py).
 // Entering state 11: effect 0x33a 16 above each player.
-void cls_8049DA0C::spawnPlayerEffects() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 11-line definition): split out only where the .sdata2 order needs it.
+void FourSwordCutscene_8049DA0C::spawnPlayerEffects() {
     JGeometry::TVec3f pos = mPos;
     for (s32 i = 0; i < 4; i++) {
         const JGeometry::TVec3f* playerPos = getPlayerPos_8023E724(i);
@@ -379,18 +399,19 @@ void cls_8049DA0C::spawnPlayerEffects() {
         pos.y = playerPos->y;
         pos.z = playerPos->z;
         pos.y += -16.0f;
-        spawnEmitter_8013CC50(field_0x4, &pos, 0x33a, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33a, 0, 0, NULL, NULL, true, 1.0f);
     }
 }
 
 // State 5: the players move apart sideways from field_0x244. True once the first is 24 away.
-bool cls_8049DA0C::spreadPlayers() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 16-line definition): split out only where the .sdata2 order needs it.
+bool FourSwordCutscene_8049DA0C::spreadPlayers() {
     bool flag = false;
     for (s32 i = 0; i < 4; i++) {
         JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
-        fn_801CD950(&field_0x23c, 0.3f, 0.03f);
-        fn_801CD950(&pos.x, field_0x244.x + 8.0f * (f32)lbl_80464AB0[i], field_0x23c * (f32)lbl_80464AB0[i]);
-        fn_80230BF4(i, 2);
+        moveToward_801CD950(&field_0x23c, 0.3f, 0.03f);
+        moveToward_801CD950(&pos.x, field_0x244.x + 8.0f * (f32)lbl_80464AB0[i], field_0x23c * (f32)lbl_80464AB0[i]);
+        setPlayerFacing_80230BF4(i, 2);
         fn_80230498(i, &pos, mAnim250.mCel, 0xff, -128, -128, true);
         mEmitters288[i]->setGlobalTranslation(pos);
         mEmitters298[i]->setGlobalTranslation(pos);
@@ -402,7 +423,8 @@ bool cls_8049DA0C::spreadPlayers() {
 }
 
 // State 9: the players rise to 80 above the actor. True once they are there.
-bool cls_8049DA0C::raisePlayers() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 13-line definition): split out only where the .sdata2 order needs it.
+bool FourSwordCutscene_8049DA0C::raisePlayers() {
     bool flag = false;
     for (s32 i = 0; i < 4; i++) {
         JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
@@ -411,26 +433,27 @@ bool cls_8049DA0C::raisePlayers() {
             pos.y = mPos.y + 80.0f;
             flag = true;
         }
-        fn_802303FC(i, &pos, true);
+        fn_802303FC(i, &pos, 0xFF);
     }
     return flag;
 }
 
 // State 0: whether all four players stand in front of the actor, facing it.
-bool cls_8049DA0C::checkPlayers() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 22-line definition): split out only where the .sdata2 order needs it.
+bool FourSwordCutscene_8049DA0C::checkPlayers() {
     for (s32 i = 0; i < 4; i++) {
         if (!fn_8023561C(i)) {
             return false;
         }
     }
-    if (fn_80230CFC(0) != 3) {
+    if (getPlayerFacing_80230CFC(0) != 3) {
         return false;
     }
     u16 angle;
     s32 dir;
     s32 player;
     f32 dist;
-    fn_801EEC98(mSerial, &angle, &dir, &dist, &player, 0, 0);
+    findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, &player, 0, 0);
     if (dir != 2) {
         return false;
     }
@@ -441,17 +464,16 @@ bool cls_8049DA0C::checkPlayers() {
 }
 
 // State 0: opens the message (0x4b2 the first time, 0x4b3 after a "no").
-bool cls_8049DA0C::showMessage() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 7-line definition): split out only where the .sdata2 order needs it.
+bool FourSwordCutscene_8049DA0C::showMessage() {
     u32 msg = 0x4b2;
     if (field_0x230 != 0) {
         msg = 0x4b3;
     }
-    return fn_8038BD08(0, (u16)msg, field_0x4, JGeometry::TVec3f(0.0f, -10.0f, 0.0f), 0x22);
+    return fn_8038BD08(0, (u16)msg, mLayer_0x4, JGeometry::TVec3f(0.0f, -10.0f, 0.0f), 0x22);
 }
 
-// FIXME: 97.80 %, scheduling+regalloc; behaviour clean.
-// (scheduling+regalloc). Instruction scheduling and register allocation in Camera focus point setting and interpolation.
-void cls_8049DA0C::fn_80116E8C() {
+void FourSwordCutscene_8049DA0C::fn_80116E8C() {
     if (field_0x234 >= 2 && field_0x234 <= 11) {
         if (fn_8011921C()->field_0x8 >= 50) {
             cls_804A03A8* obj = gGameRoot2_8053AB10->field_0x30;
@@ -471,14 +493,15 @@ void cls_8049DA0C::fn_80116E8C() {
     case 9: {
         JGeometry::TVec3f pos = mPos;
         pos.y += field_0x240;
-        fn_801CD950(&field_0x240, mPos.y + 32.0f, 0.5f);
+        moveToward_801CD950(&field_0x240, mPos.y + 32.0f, 0.5f);
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x840 == 0) {
-            camera->field_0x840 = 1;
-            camera->field_0x844.set(pos.x, pos.y, pos.x, pos.y);
-            camera->field_0x854 = 1.0f;
-            camera->field_0x1d4 = -1.0f;
-            camera->field_0x1d8 = -1.0f;
+        if (camera->mBlendBoxOn_0x840 == 0) {
+            camera->mBlendBoxOn_0x840 = 1;
+            camera->mBlendBox_0x844.i.x = camera->mBlendBox_0x844.f.x = pos.x;
+            camera->mBlendBox_0x844.i.y = camera->mBlendBox_0x844.f.y = pos.y;
+            camera->mBlendWeight_0x854 = 1.0f;
+            camera->mMargin_0x1d4 = -1.0f;
+            camera->mMinHalfWidth_0x1d8 = -1.0f;
         }
         break;
     }
@@ -487,23 +510,25 @@ void cls_8049DA0C::fn_80116E8C() {
         JGeometry::TVec3f pos = mPos;
         pos.y += field_0x240;
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x840 == 0) {
-            camera->field_0x840 = 1;
-            camera->field_0x844.set(pos.x, pos.y, pos.x, pos.y);
-            camera->field_0x854 = 1.0f;
-            camera->field_0x1d4 = -1.0f;
-            camera->field_0x1d8 = -1.0f;
+        if (camera->mBlendBoxOn_0x840 == 0) {
+            camera->mBlendBoxOn_0x840 = 1;
+            camera->mBlendBox_0x844.i.x = camera->mBlendBox_0x844.f.x = pos.x;
+            camera->mBlendBox_0x844.i.y = camera->mBlendBox_0x844.f.y = pos.y;
+            camera->mBlendWeight_0x854 = 1.0f;
+            camera->mMargin_0x1d4 = -1.0f;
+            camera->mMinHalfWidth_0x1d8 = -1.0f;
         }
         break;
     }
     default: {
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x840 == 0) {
-            camera->field_0x840 = 1;
-            camera->field_0x844.set(mPos.x, mPos.y, mPos.x, mPos.y);
-            camera->field_0x854 = 1.0f;
-            camera->field_0x1d4 = -1.0f;
-            camera->field_0x1d8 = -1.0f;
+        if (camera->mBlendBoxOn_0x840 == 0) {
+            camera->mBlendBoxOn_0x840 = 1;
+            camera->mBlendBox_0x844.i.x = camera->mBlendBox_0x844.f.x = mPos.x;
+            camera->mBlendBox_0x844.i.y = camera->mBlendBox_0x844.f.y = mPos.y;
+            camera->mBlendWeight_0x854 = 1.0f;
+            camera->mMargin_0x1d4 = -1.0f;
+            camera->mMinHalfWidth_0x1d8 = -1.0f;
         }
         gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
         break;

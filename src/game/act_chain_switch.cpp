@@ -3,14 +3,14 @@
 #include "game/GameView.h"
 
 void ChainSwitch_804AA3E8::init() {
-    mDelay = field_0x90 & 0x1FFFF;
-    mCallWhenDone = (field_0x90 >> 17) & 1;
-    mSwitchMode = (field_0x90 >> 18) & 3;
-    mSoundMode = (field_0x90 >> 20) & 3;
-    mSwitchBit = (field_0x90 >> 22) & 0x1F;
-    field_0x242 = field_0x90 >> 27;
+    mDelay = mSpawnParam_0x90 & 0x1FFFF;
+    mCallWhenDone = (mSpawnParam_0x90 >> 17) & 1;
+    mSwitchMode = (mSpawnParam_0x90 >> 18) & 3;
+    mSoundMode = (mSpawnParam_0x90 >> 20) & 3;
+    mSwitchBit = (mSpawnParam_0x90 >> 22) & 0x1F;
+    field_0x242 = mSpawnParam_0x90 >> 27;
     mTimer = 0;
-    mWasOn = vfunc_0x34();
+    mWasOn = isScreenFlagSet_0x34();
 }
 
 void ChainSwitch_804AA3E8::update() {
@@ -18,26 +18,26 @@ void ChainSwitch_804AA3E8::update() {
         mTimer--;
         if (mTimer == 0) {
             if (mSoundMode == 1) {
-                vfunc_0x30(0xFF, true);
+                setScreenFlag_0x30(0xFF, true);
             } else if (mSoundMode == 2) {
-                vfunc_0x30(0xFF, false);
+                setScreenFlag_0x30(0xFF, false);
             }
             if (mSwitchMode == 0) {
-                getGameView_802D6A9C()->fn_802D8050(mSwitchBit, true, 0xFF);
+                getGameView_802D6A9C()->setSwitchBit_802D8050(mSwitchBit, true, 0xFF);
             } else if (mSwitchMode == 1) {
-                getGameView_802D6A9C()->fn_802D8050(mSwitchBit, false, 0xFF);
+                getGameView_802D6A9C()->setSwitchBit_802D8050(mSwitchBit, false, 0xFF);
             }
             if (mCallWhenDone == 1) {
-                vfunc_0x24();
+                die_0x24();
             }
         }
     } else {
         if (!mWasOn) {
-            if (vfunc_0x34() == 1) {
+            if (isScreenFlagSet_0x34() == 1) {
                 mTimer = mDelay;
             }
         }
-        mWasOn = vfunc_0x34();
+        mWasOn = isScreenFlagSet_0x34();
     }
 }
 

@@ -6,19 +6,19 @@
 // fn_801E9AFC(). cls_801E9B54 is one of its two elements (named after its
 // empty constructor, 0x801E9B54).
 
-#include "game/act/tu_801E801C.h"
+#include "game/act/act_unknown_fsob_801E801C.h"
 #include "dolphin/gx.h"
 #include "JSystem/JGeometry.h"
 
 // Owner: game/tu_801E9AFC.cpp (defined there, 6.0f). Read by
-// game/tu_801E801C.cpp (0x801E9710) and game/tu_801E6D48.cpp (0x801E7030).
+// game/act_unknown_fsob_801E801C.cpp (0x801E9710) and game/act_iron_pot_801E6D48.cpp (0x801E7030).
 extern const f32 lbl_8053F650;
 
 // One tracked actor of an element: the FSOB actor spawned by fn_801EA75C
 // (0x0), the byte it is looked up by (0x4) and the word fn_801EA6D8 stores
 // (0x8, -1 when free).
 struct Slot_801E9B54 {
-    /* 0x0 */ cls_804A5568* actor;
+    /* 0x0 */ UnknownFSOB_804A5568* actor;
     /* 0x4 */ u8 id;
     /* 0x8 */ s32 value;
 }; // Size: 0xC
@@ -48,7 +48,7 @@ struct cls_801E9B54 {
     // Draws the outlines (fn_801E8080) of the slots' actors.
     inline void drawOutlines();
     // Draws the slots' sprites (fn_801E801C) and then those of the actors the
-    // serials name (a cls_804A5418's fn_801E6DE8).
+    // serials name (a IronPot_804A5418's fn_801E6DE8).
     inline void drawSprites();
     // 0x801EA594: drops the slots whose value is -1 (releasing their actor's
     // bytes 0x11C / 0x11D), sorts the rest with fn_801EA8C0 and hands each
@@ -95,7 +95,7 @@ cls_801E9AFC* fn_801E9AFC();
 // 0x801E9C00: sets *vec to (0, 4) rotated by angle plus or minus a quarter turn
 // (0x2000, by the angle's sign).
 // Half the side of the square an actor probes with before fn_801E9B58 (6.0f).
-// tu_801E6D48's vfunc_0x60 and tu_801E801C's init load it by this symbol.
+// act_iron_pot_801E6D48's vfunc_0x60 and act_unknown_fsob_801E801C's init load it by this symbol.
 extern const f32 lbl_8053F650;
 
 void fn_801E9C00(s16 angle, JGeometry::TVec2f* vec);
