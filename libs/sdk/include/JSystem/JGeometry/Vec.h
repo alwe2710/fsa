@@ -17,6 +17,10 @@ namespace JGeometry {
             stfs z, 8(dst)
             // clang-format on
         }
+#else
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
 #endif
     }
 
@@ -31,6 +35,10 @@ namespace JGeometry {
             psq_st xy, 0(dst), 0, 0
             // clang-format on
         }
+        dst[2] = -src[2];
+#else
+        dst[0] = -src[0];
+        dst[1] = -src[1];
         dst[2] = -src[2];
 #endif
     }
@@ -47,6 +55,10 @@ namespace JGeometry {
             psq_st res, 0(dst), 0, 0
             // clang-format on
         }
+        dst[2] = vec1[2] * vec2[2];
+#else
+        dst[0] = vec1[0] * vec2[0];
+        dst[1] = vec1[1] * vec2[1];
         dst[2] = vec1[2] * vec2[2];
 #endif
     }
@@ -112,6 +124,7 @@ namespace JGeometry {
         f32 dot(const TVec2<T> &other) const { return x * other.x + y * other.y; }
         f32 length() const { return TUtilf::sqrt(squared()); }
         f32 squared() const { return dot(*this); }
+        bool isZero() const { return (squared() <= TUtilf::epsilon()); }
 
         f32 normalize()
         {
@@ -132,9 +145,13 @@ namespace JGeometry {
         bool isAbove(const TVec2<T> &other) const { return (x >= other.x) && (y >= other.y) ? true : false; }
 
         // Operators as in later JGeometry (SMG's TVec.hpp, reference only): copy *this into a
-        // local, change it, return it by value. Evidence: game tu_8025EB18 fn_802604CC.
-        TVec2<T> operator+(const TVec2<T>& o) const { TVec2 ret(*this); ret.x += o.x; ret.y += o.y; return ret; }
-        TVec2<T> operator-(const TVec2<T>& o) const { TVec2 ret(*this); ret.x -= o.x; ret.y -= o.y; return ret; }
+        // local, change it, return it by value. Evidence: game player_8025EB18 fn_802604CC.
+        // + and - go through the compound operator on a temporary copy: the copy stays on the
+        // stack (game act_navi setState_8021DFAC, fn_8021E4F8).
+        TVec2<T>& operator+=(const TVec2<T>& o) { x += o.x; y += o.y; return *this; }
+        TVec2<T>& operator-=(const TVec2<T>& o) { x -= o.x; y -= o.y; return *this; }
+        TVec2<T> operator+(const TVec2<T>& o) const { return TVec2(*this) += o; }
+        TVec2<T> operator-(const TVec2<T>& o) const { return TVec2(*this) -= o; }
         TVec2<T> operator*(f32 s) const { TVec2 ret(*this); ret.x *= s; ret.y *= s; return ret; }
         T x, y;
     };
@@ -267,7 +284,7 @@ namespace JGeometry {
             return *this;
         }
 
-        TVec3 operator-(const TVec3 &operand)
+        TVec3 operator-(const TVec3 &operand) const
         {
             TVec3 tmp(*this);
             tmp -= operand;
@@ -437,9 +454,10 @@ namespace JGeometry {
     typedef TVec4<s16> TVec4s;
 
 
-    // These need to be specialized or explicitly instantiated here to emit them in the right order in RaceMgr, and
-    // MWCC doesn't allow explicitly instantiating template constructors, so they're probably both specialized
-    template <> template <> inline TVec3f::TVec3(f32 X, f32 Y, f32 Z) { set(X, Y, Z); }
+    // mkdd specialized TVec3f::TVec3(f32, f32, f32) here as well (inline) to order RaceMgr's copies. FSA has
+    // no RaceMgr, and its units that keep an out-of-line copy of that ctor among their own helpers define it
+    // themselves as a non-inline explicit specialization, which a header definition would forbid.
+    // MWCC doesn't allow explicitly instantiating template constructors.
     template <> template <> inline void TVec3f::set(f32 X, f32 Y, f32 Z) { x = X; y = Y; z = Z; }
 }
 

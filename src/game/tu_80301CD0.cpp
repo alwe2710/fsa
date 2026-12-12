@@ -116,11 +116,11 @@ static inline u8 isLinked(s32 player) {
 }
 
 // Whether the player's transfer queue holds anything.
-static inline bool isQueueBusy(s32 player) {
+static inline u8 isQueueBusy(s32 player) {
     if (lbl_80504A18[player] == lbl_80504A28[player]) {
-        return false;
+        return 0;
     }
-    return true;
+    return 1;
 }
 
 // __sinit_tu_80301CD0_cpp (compiler-generated: the two __construct_array calls for the sprite
@@ -135,11 +135,11 @@ static inline bool isQueueBusy(s32 player) {
 
 // Forward declarations.
 bool fn_80307830(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, u8 d, bool e, s32 f, u8 g);
-bool fn_803075AC(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, u8 d, s32 e, s32 player, bool g, u8 h, u8 i);
+bool showGbaSprite_803075AC(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, u8 d, s32 e, s32 player, bool g, u8 h, u8 i);
 
 // 0x8030905C
 // The transfer-queue loop loads its own zero for i (r10) instead of sharing r4, shifting the remaining pointers.
-// FIXME: 97.72 %, missing/extra + reloc-name; behaviour clean.
+// FIXME: 97.77 %, missing/extra; behaviour clean.
 cls_804AA8B8::cls_804AA8B8() {
     for (int p = 0; p < 4; p++) {
         lbl_80504A18[p] = 0;
@@ -193,11 +193,11 @@ cls_804AA8B8::cls_804AA8B8() {
         }
         lbl_8053AD0C[p] = 0;
         lbl_8053AD14[p] = 0;
-        lbl_8053AD04[p] = 0;
         lbl_8053AD1C[p] = 0;
         lbl_8053AD20[p] = 0;
         lbl_8053AD24[p] = 0;
         lbl_8053AD28[p] = 0;
+        lbl_8053AD04[p] = 0;
     }
     lbl_8053AD08 = 0;
 }
@@ -205,29 +205,26 @@ cls_804AA8B8::cls_804AA8B8() {
 // 0x80309014
 cls_804AA8B8::~cls_804AA8B8() {}
 
-// FIXME: 95.36 %, regalloc-only; behaviour clean.
-// Regalloc only: the same code as fn_80308D0C, but the original keeps the
-// player counter in r4, the list bases in r6 / r7 and the element in r5 (ours r7, r5 / r6, r4).
 // 0x80308E90
 void cls_804AA8B8::fn_80308E90() {
-    for (int player = 0; player < 4; player++) {
-        for (int i = 0; i < 16; i++) {
-            lbl_80504A38[player][i].reset();
-        }
-        for (int j = 0; j < 40; j++) {
-            lbl_80505438[player][j].resetAll();
-        }
-    }
+    fn_80308D0C();
 }
 
 // 0x80308D0C
 void fn_80308D0C() {
     for (s32 player = 0; player < 4; player++) {
         for (int i = 0; i < 16; i++) {
-            lbl_80504A38[player][i].reset();
+            lbl_80504A38[player][i].mActive = 0;
+            lbl_80504A38[player][i].mRemove = 0;
+            lbl_80504A38[player][i].mTimer = 0;
+            lbl_80504A38[player][i].mSerial = -1;
         }
         for (int j = 0; j < 40; j++) {
-            lbl_80505438[player][j].resetAll();
+            lbl_80505438[player][j].mActive = 0;
+            lbl_80505438[player][j].mRemove = 0;
+            lbl_80505438[player][j].mTimer = 0;
+            lbl_80505438[player][j].mSerial = -1;
+            lbl_80505438[player][j].field_0xc = -1;
         }
     }
 }
@@ -235,49 +232,54 @@ void fn_80308D0C() {
 // Fills the header of the player's record: player, size, layer, mode and
 // link flags, then the mode's status bits in bytes 4-7.
 // 0x803085A4
-// FIXME: 90.87 %, missing/extra; behaviour drift.
-void cls_804AA8B8::fn_803085A4(s32 player) {
-    s32 layer = fn_8022EA0C(player);
-    cls_804AA858Sub11C* record = &lbl_80506DE8[player];
-    record->f.field_0x3_0 = lbl_8053AD08;
-    record->f.mPlayer = layer;
+// FIXME: 97.08 %, missing/extra; behaviour near.
+void cls_804AA8B8::fillRecordHeader_803085A4(s32 player) {
+    s32 layer = getRepresentativePlayer_8022EA0C(player);
+    lbl_80506DE8[player].f.field_0x3_0 = lbl_8053AD08;
+    lbl_80506DE8[player].f.mPlayer = layer;
     if (getPlayerLayer_8023DE58(layer) < 8) {
-        record->f.mValid = 0;
+        lbl_80506DE8[player].f.mValid = 0;
     } else {
-        record->f.mValid = getPlayerLayer_8023DE58(layer) - 7;
+        lbl_80506DE8[player].f.mValid = getPlayerLayer_8023DE58(layer) - 7;
     }
-    record->f.mMode = lbl_80506D48[player];
-    if (lbl_8053ACD0 && isPlayerBitSet(gGameRoot_8053AAF8, player)) {
+    lbl_80506DE8[player].f.mMode = lbl_80506D48[player];
+    if (lbl_8053ACD0 && isPlayerBitSet(gGameRoot_8053AAF8, player) != 0) {
         if (gGameRoot_8053AAF8->field_0x4c == 9 || gGameRoot_8053AAF8->field_0x80 != 0
-            || (lbl_8053ACD8[player] && (fn_8037F1E4(player) < 1 || fn_8037F1E4(player) > 5))) {
-            record->f.field_0x2_5 = 1;
+            || (lbl_8053ACD8[player] && (getMessageWindowState_8037F1E4(player) < 1 || getMessageWindowState_8037F1E4(player) > 5))) {
+            lbl_80506DE8[player].f.field_0x2_5 = 1;
         } else {
-            record->f.field_0x2_5 = 0;
+            lbl_80506DE8[player].f.field_0x2_5 = 0;
         }
-        record->f.field_0x3_2 = lbl_8053ACEC[player] > 1 ? lbl_8053ACE8[player] : 0;
+        u8 value;
+        if (lbl_8053ACEC[player] > 1) {
+            value = lbl_8053ACE8[player];
+        } else {
+            value = 0;
+        }
+        lbl_80506DE8[player].f.field_0x3_2 = value;
     } else {
-        record->f.field_0x2_5 = 1;
-        record->f.field_0x3_2 = 0;
+        lbl_80506DE8[player].f.field_0x2_5 = 1;
+        lbl_80506DE8[player].f.field_0x3_2 = 0;
     }
-    record->f.mMask = 0;
-    record->f.field_0x1_0 = 0;
-    record->f.field_0x1_0 |= lbl_8053ACF8[0];
-    record->f.field_0x1_0 |= lbl_8053ACF8[1] << 1;
-    record->f.field_0x1_0 |= lbl_8053ACF8[2] << 2;
-    record->f.field_0x1_0 |= lbl_8053ACF8[3] << 3;
-    record->f.field_0x4.mWord = 0;
+    lbl_80506DE8[player].f.mMask = 0;
+    lbl_80506DE8[player].f.field_0x1_0 = 0;
+    lbl_80506DE8[player].f.field_0x1_0 |= lbl_8053ACF8[0];
+    lbl_80506DE8[player].f.field_0x1_0 |= lbl_8053ACF8[1] << 1;
+    lbl_80506DE8[player].f.field_0x1_0 |= lbl_8053ACF8[2] << 2;
+    lbl_80506DE8[player].f.field_0x1_0 |= lbl_8053ACF8[3] << 3;
+    lbl_80506DE8[player].f.field_0x4.mWord = 0;
     if (lbl_80506D48[player] == 1) {
-        record->f.field_0x4.mMode1.field_0x5_4 = 15;
+        lbl_80506DE8[player].f.field_0x4.mMode1.field_0x5_4 = 15;
     }
     if (lbl_8053AAF0->mState >= 4 && (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << player))) {
-        record->f.field_0x4.mOdd.field_0x4_0 = lbl_80506D38[player];
+        lbl_80506DE8[player].f.field_0x4.mOdd.field_0x4_0 = lbl_80506D38[player];
         lbl_80506D38[player] = 0;
         if (lbl_8053ACD0 || lbl_8053AD68->fn_80379F84()) {
             s32 mode = lbl_80506D48[player];
             if ((mode & 1) == 0) {
-                record->f.field_0x4.mEven.field_0x5_0 = lbl_80529DEC.field_0xd8[player];
-                record->f.field_0x4.mEven.field_0x4_5 = (u8)(lbl_80529DEC.field_0xc8[player] / 4 - 1);
-                record->f.field_0x4.mEven.field_0x6_0 = fn_8037EE8C(player);
+                lbl_80506DE8[player].f.field_0x4.mEven.field_0x5_0 = lbl_80529DEC.field_0xd8[player];
+                lbl_80506DE8[player].f.field_0x4.mEven.field_0x4_5 = (u8)(lbl_80529DEC.field_0xc8[player] / 4 - 1);
+                lbl_80506DE8[player].f.field_0x4.mEven.field_0x6_0 = fn_8037EE8C(player);
                 s32 v = lbl_80529DEC.field_0xe8[player] + 5000;
                 if (v > 14999) {
                     v = 14999;
@@ -285,34 +287,31 @@ void cls_804AA8B8::fn_803085A4(s32 player) {
                     v = 0;
                 }
                 lbl_80506DE8[player].f.field_0x4.mEven.field_0x7 = (v >> 6) & 0xFF;
-                record->f.field_0x4.mEven.field_0x6_2 = v & 0x3F;
+                lbl_80506DE8[player].f.field_0x4.mEven.field_0x6_2 = v & 0x3F;
             } else if (mode == 1) {
                 bool timed = gGameRoot_8053AAF8->field_0x4c == 11;
                 u8 count = gGameRoot_8053AAF8->field_0x88;
                 bool busy;
-                if (lbl_8053AEC8 != NULL) {
-                    u8 state = lbl_8053AEC8->field_0x40;
-                    if (state == 1 || (u8)(state - 3) <= 1 || state == 6) {
-                        busy = true;
-                    } else {
-                        busy = false;
-                    }
+                if (lbl_8053AEC8 != NULL
+                    && (lbl_8053AEC8->field_0x40 == 1 || (u8)(lbl_8053AEC8->field_0x40 - 3) <= 1
+                        || lbl_8053AEC8->field_0x40 == 6)) {
+                    busy = true;
                 } else {
                     busy = false;
                 }
-                record->f.field_0x4.mMode1.field_0x4_5 = count | (busy << 1) | timed;
-                record->f.field_0x4.mMode1.field_0x5_4 = lbl_80529DEC.field_0xf8[player];
+                lbl_80506DE8[player].f.field_0x4.mMode1.field_0x4_5 = count | (busy << 1) | timed;
+                lbl_80506DE8[player].f.field_0x4.mMode1.field_0x5_4 = lbl_80529DEC.field_0xf8[player];
             }
         }
         if (lbl_8053ACD0) {
             s32 mode = lbl_80506D48[player];
             if (mode == 2) {
-                record->f.field_0x4.mEven.field_0x5_7 = getGameView_802D6A9C()->fn_802D7804(getPlayerLayer_8023DE58(layer), 1);
+                lbl_80506DE8[player].f.field_0x4.mEven.field_0x5_7 = getGameView_802D6A9C()->testLayerFlags_802D7804(getPlayerLayer_8023DE58(layer), 1);
             } else if ((mode & 1) == 1) {
                 if (getPlayerLayer_8023DE58(layer) >= 8) {
-                    u8 skip;
+                    bool skip;
                     if (gGameRoot_8053AAF8->field_0x4c == 11) {
-                        skip = 1;
+                        skip = true;
                     } else {
                         skip = gGameRoot_8053AAF8->field_0x88 == 2;
                     }
@@ -341,22 +340,22 @@ void cls_804AA8B8::fn_803085A4(s32 player) {
                                 t = 20;
                             }
                         }
-                        record->f.field_0x4.mOdd.field_0x4_7 = t;
-                        record->f.field_0x4.mOdd.field_0x5_0 = (u8)(t >> 1);
+                        lbl_80506DE8[player].f.field_0x4.mOdd.field_0x4_7 = t;
+                        lbl_80506DE8[player].f.field_0x4.mOdd.field_0x5_0 = (u8)(t >> 1);
                     }
                 }
                 if (lbl_80506D48[player] == 3) {
-                    if (getGameView_802D6A9C()->fn_802D7804(getPlayerLayer_8023DE58(layer), 12)) {
-                        record->f.field_0x4.mOdd.mOffsetMode =
-                            (getGameView_802D6A9C()->field_0x131b8[getPlayerLayer_8023DE58(layer)] & 0xC) >> 2;
+                    if (getGameView_802D6A9C()->testLayerFlags_802D7804(getPlayerLayer_8023DE58(layer), 12)) {
+                        lbl_80506DE8[player].f.field_0x4.mOdd.mOffsetMode =
+                            getGameView_802D6A9C()->getBits(getPlayerLayer_8023DE58(layer), 0xC) >> 2;
                     } else {
-                        record->f.field_0x4.mOdd.mOffsetMode = fn_802351D8(layer) != 0;
+                        lbl_80506DE8[player].f.field_0x4.mOdd.mOffsetMode = fn_802351D8(layer) != 0;
                     }
-                    record->f.field_0x4.mOdd.field_0x4_5 =
-                        (getGameView_802D6A9C()->field_0x131b8[getPlayerLayer_8023DE58(layer)] & 0x3000) >> 12;
-                    record->f.field_0x4.mOdd.field_0x5_6 = (u8)(fn_80237060(player) - 1);
+                    lbl_80506DE8[player].f.field_0x4.mOdd.field_0x4_5 =
+                        getGameView_802D6A9C()->getBits(getPlayerLayer_8023DE58(layer), 0x3000) >> 12;
+                    lbl_80506DE8[player].f.field_0x4.mOdd.field_0x5_6 = (u8)(fn_80237060(player) - 1);
                     if (!fn_802DEBF8() && !fn_802DEBA0()) {
-                        record->f.field_0x4.mOdd.field_0x5_7 = 1;
+                        lbl_80506DE8[player].f.field_0x4.mOdd.field_0x5_7 = 1;
                     }
                 }
             }
@@ -364,9 +363,9 @@ void cls_804AA8B8::fn_803085A4(s32 player) {
         if (lbl_8053AD68->fn_80379F84()) {
             s32 mode = lbl_80506D48[player];
             if (mode == 0) {
-                record->f.field_0x4.mEven.field_0x5_7 = 1;
+                lbl_80506DE8[player].f.field_0x4.mEven.field_0x5_7 = 1;
             } else if (mode == 3) {
-                record->f.field_0x4.mOdd.field_0x5_7 = 1;
+                lbl_80506DE8[player].f.field_0x4.mOdd.field_0x5_7 = 1;
             }
         }
     }
@@ -375,9 +374,7 @@ void cls_804AA8B8::fn_803085A4(s32 player) {
 
 // Builds the player's first GBA record: the kind, the four marks and the hidden sprites,
 // then the checksum.
-// Still differs: the original has the checksum loop twice (branch on the queue head entry's mUsed).
 // 0x8030801C
-// FIXME: 83.08 %, missing/extra + reloc-name; behaviour drift.
 void cls_804AA8B8::fn_8030801C(s32 player) {
     if (lbl_8053AAF0->mState >= 4) {
         if (isGameMode(7) || gGameRoot_8053AAF8->field_0x4c == 11 ||
@@ -389,7 +386,7 @@ void cls_804AA8B8::fn_8030801C(s32 player) {
     } else {
         lbl_80506DE8[player].f.mKind = 13;
     }
-    fn_803085A4(player);
+    fillRecordHeader_803085A4(player);
     for (s32 i = 0; i < 4; i++) {
         lbl_80506DE8[player].f.mEntries[i].mXHigh = 1;
         lbl_80506DE8[player].f.mEntries[i].mXLow = 0x80;
@@ -403,18 +400,20 @@ void cls_804AA8B8::fn_8030801C(s32 player) {
     lbl_80506DE8[player].f.mEntries[2].mScroll = 0;
     lbl_80506DE8[player].f.mEntries[2].mScrollBit = 0;
     lbl_80506DE8[player].f.mEntries[3].mScroll = 0;
-    s32 layer = fn_8022EA0C(player);
+    s32 layer = getRepresentativePlayer_8022EA0C(player);
     if (lbl_8053AAF0->mState >= 4) {
-        u8 near = 0;
-        if (fn_8037F1E4(player) >= 1 && fn_8037F1E4(player) <= 5) {
-            near = 1;
+        u8 flag = 0;
+        if (getMessageWindowState_8037F1E4(player) >= 1) {
+            if (getMessageWindowState_8037F1E4(player) <= 5) {
+                flag = 1;
+            }
         }
-        lbl_80506DE8[player].f.mEntries[1].mScrollBit = near ? true : false;
+        lbl_80506DE8[player].f.mEntries[1].mScrollBit = flag ? true : false;
         if (lbl_8053ACD0 && (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << player))) {
-            u8 flag = 0;
+            flag = 0;
             if (fn_8022F5B0(layer)) {
-                s32 l = getPlayerLayer_8023DE58(layer);
-                if (!getGameView_802D6A9C()->fn_802D7804(l, 2)) {
+                s32 playerLayer = getPlayerLayer_8023DE58(layer);
+                if (!getGameView_802D6A9C()->testLayerFlags_802D7804(playerLayer, 2)) {
                     flag = 1;
                 }
             }
@@ -435,11 +434,21 @@ void cls_804AA8B8::fn_8030801C(s32 player) {
         lbl_80506DE8[player].f.field_0x18[i].f.mKind = 0;
         lbl_80506DE8[player].f.field_0x18[i].f.field_0x3_4 = 0;
     }
+    // The original holds the checksum loop twice (+41C and +4C8), once per state of the queue head entry.
     u8 sum = 0;
-    u8* bytes = (u8*)&lbl_80506DE8[player].f.mSprites[0];
-    s32 size = lbl_80541618[lbl_8053AD08] * 4;
-    for (s32 k = 8; k < size; k++) {
-        sum += *bytes++;
+    s32 k;
+    if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
+        u8* bytes = (u8*)&lbl_80506DE8[player].f.mSprites[0];
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        for (k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
+    } else {
+        u8* bytes = (u8*)&lbl_80506DE8[player].f.mSprites[0];
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        for (k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
     }
     lbl_80506DE8[player].f.field_0x0 = sum;
 }
@@ -468,23 +477,23 @@ static inline u32 swapBytes(u32 v) {
 }
 
 // Fills the player's record with the message words (mode 10 or 11), byte-swapped,
-// and its checksum. Still differs: the original has the checksum loop twice (branch on the
-// queue head entry's mUsed) and different register allocation.
+// and its checksum. Still differs: the original computes the addresses of lbl_8053AD0C[player]
+// and lbl_805071E8[player] again after the first loop (ours keeps them in registers).
 // 0x80307B58
-// FIXME: 71.74 %, missing/extra; behaviour drift.
+// FIXME: 92.43 %, missing/extra; behaviour near.
 void cls_804AA8B8::fn_80307B58(s32 player, bool flag) {
     if (flag) {
         lbl_80506DE8[player].f.mKind = 10;
     } else {
         lbl_80506DE8[player].f.mKind = 11;
     }
-    fn_803085A4(player);
+    fillRecordHeader_803085A4(player);
     s32 count = (lbl_80541618[lbl_8053AD08] - 2) * 2;
     s32 start = lbl_8053AD0C[player];
     s32 i;
     for (i = 0; i < count; i++) {
         lbl_805071E8[player][start + i] = fn_8037F0CC(player);
-        if (fn_8037F1E4(player) != 3) {
+        if (getMessageWindowState_8037F1E4(player) != 3) {
             lbl_8053AD24[player] = 1;
             lbl_8053AD1C[player] = 0;
             lbl_80506DE8[player].f.mKind = 12;
@@ -499,14 +508,23 @@ void cls_804AA8B8::fn_80307B58(s32 player, bool flag) {
     cls_804AA858Sub11C* record = &lbl_80506DE8[player];
     s32 n = lbl_80541618[lbl_8053AD08] - 2;
     for (s32 j = 0; j < n; j++) {
-        u32 w = (u16)lbl_805071E8[player][start + j * 2] | (u32)(u16)lbl_805071E8[player][start + j * 2 + 1] << 16;
+        u32 w = lbl_805071E8[player][start + j * 2] | lbl_805071E8[player][start + j * 2 + 1] << 16;
         record->f.mSprites[j].mWord = swapBytes(w);
     }
+    // The original holds the checksum loop twice, once per state of the queue head entry.
     u8 sum = 0;
-    u8* bytes = (u8*)&record->f.mSprites[0];
-    s32 size = lbl_80541618[lbl_8053AD08] * 4;
-    for (s32 k = 8; k < size; k++) {
-        sum += *bytes++;
+    if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        u8* bytes = (u8*)&record->f.mSprites[0];
+        for (s32 k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
+    } else {
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        u8* bytes = (u8*)&record->f.mSprites[0];
+        for (s32 k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
     }
     record->f.field_0x0 = sum;
 }
@@ -523,7 +541,7 @@ void fn_80307AC8(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, s3
     if (id < 0x45) {
         fn_80307830(serial, layer, pos, id, d != 0, false, e != 0, 4);
     } else {
-        fn_803075AC(serial, layer, pos, id + 0x400, d != 0, 2, f, 0, e != 0, 0);
+        showGbaSprite_803075AC(serial, layer, pos, id + 0x400, d != 0, 2, f, 0, e != 0, 0);
     }
 }
 
@@ -536,7 +554,7 @@ bool fn_80307830(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, u8
     }
     bool result = false;
     for (int p = 0; p < 4; p++) {
-        s32 slot = fn_8022EA0C(p);
+        s32 slot = getRepresentativePlayer_8022EA0C(p);
         if (!(gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << p))) {
             continue;
         }
@@ -594,14 +612,14 @@ bool fn_80307830(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, u8
 // `layer` (or of player `player` when it is 0 or more), in their 40-entry
 // lists; returns whether any list took it.
 // 0x803075AC
-bool fn_803075AC(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, u8 d, s32 e,
+bool showGbaSprite_803075AC(s32 serial, s32 layer, const JGeometry::TVec3f* pos, s32 id, u8 d, s32 e,
                  s32 player, bool g, u8 h, u8 i) {
     if (layer < 8 && layer != -1) {
         return false;
     }
     bool result = false;
     for (int p = 0; p < 4; p++) {
-        s32 slot = fn_8022EA0C(p);
+        s32 slot = getRepresentativePlayer_8022EA0C(p);
         if (!(gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << p))) {
             continue;
         }
@@ -690,20 +708,19 @@ s32 fn_803074A4(s32 kind, s32 id) {
 // Builds the player's regular GBA record: the kind, the other players' marks
 // (screen position and sprite), the mode's status bits, the scroll, the sprite
 // words sorted by kind, the layer's mask word and the checksum.
-// Still differs: the original has the checksum loop twice (branch on the queue head entry's mUsed).
 // 0x80306A94
-// FIXME: 94.97 %, missing/extra; behaviour drift.
+// FIXME: 98.09 %, missing/extra; behaviour drift.
 void cls_804AA8B8::fn_80306A94(s32 player) {
     if (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << player)) {
         lbl_80506DE8[player].f.mKind = 5;
     } else {
         lbl_80506DE8[player].f.mKind = 14;
     }
-    fn_803085A4(player);
-    s32 layer = fn_8022EA0C(player);
+    fillRecordHeader_803085A4(player);
+    s32 layer = getRepresentativePlayer_8022EA0C(player);
     for (s32 i = 0; i < 4; i++) {
         s32 idx = fn_802340A0(i);
-        if (!fn_8023F264(i) || !fn_8023188C(i) || getPlayerLayer_8023DE58(layer) < 8 ||
+        if (!isPlayerActive_8023F264(i) || !fn_8023188C(i) || getPlayerLayer_8023DE58(layer) < 8 ||
             (!fn_8022BC38(layer, getPlayerLayer_8023DE58(i), getPlayerPos_8023E724(i)) &&
              (getPlayerLayer_8023DE58(layer) > 8 || getPlayerLayer_8023DE58(i) > 8))) {
             lbl_80506DE8[player].f.mEntries[idx].mXHigh = 1;
@@ -757,83 +774,80 @@ void cls_804AA8B8::fn_80306A94(s32 player) {
             }
         }
     }
-        cls_804AA858Sub11C* record = &lbl_80506DE8[player];
-    record->f.mEntries[0].mScroll = (fn_8023CE10(layer) >> 5) & 0xF;
-    record->f.mEntries[0].mScrollBit = (fn_8023CE10(layer) >> 4) & 1;
-    record->f.mEntries[1].mScroll = fn_8023CE10(layer);
-    record->f.mEntries[2].mScroll = (fn_8023CD74(layer) >> 5) & 0xF;
-    record->f.mEntries[2].mScrollBit = (fn_8023CD74(layer) >> 4) & 1;
-    record->f.mEntries[3].mScroll = fn_8023CD74(layer);
+    lbl_80506DE8[player].f.mEntries[0].mScroll = (fn_8023CE10(layer) >> 5) & 0xF;
+    lbl_80506DE8[player].f.mEntries[0].mScrollBit = (fn_8023CE10(layer) >> 4) & 1;
+    lbl_80506DE8[player].f.mEntries[1].mScroll = fn_8023CE10(layer);
+    lbl_80506DE8[player].f.mEntries[2].mScroll = (fn_8023CD74(layer) >> 5) & 0xF;
+    lbl_80506DE8[player].f.mEntries[2].mScrollBit = (fn_8023CD74(layer) >> 4) & 1;
+    lbl_80506DE8[player].f.mEntries[3].mScroll = fn_8023CD74(layer);
     u8 near = 0;
-    if (fn_8037F1E4(player) >= 1 && fn_8037F1E4(player) <= 5) {
+    if (getMessageWindowState_8037F1E4(player) >= 1 && getMessageWindowState_8037F1E4(player) <= 5) {
         near = 1;
     }
-    record->f.mEntries[1].mScrollBit = near ? true : false;
+    lbl_80506DE8[player].f.mEntries[1].mScrollBit = near ? true : false;
     u8 flag = 0;
     if (fn_8022F5B0(layer)) {
-        s32 l = getPlayerLayer_8023DE58(layer);
-        if (!getGameView_802D6A9C()->fn_802D7804(l, 2)) {
+        if (!getGameView_802D6A9C()->testLayerFlags_802D7804(getPlayerLayer_8023DE58(layer), 2)) {
             flag = 1;
         }
     }
-    record->f.mEntries[3].mScrollBit = flag ? true : false;
-    GbaSprite_80506F88* sprite = record->f.field_0x18;
-    s32 words = lbl_80541618[lbl_8053AD08] - 7;
-    for (s32 i = 0; i < words; i++, sprite++) {
-        sprite->f.field_0x3_0 = 1;
-        sprite->f.field_0x2 = 0x80;
-        sprite->f.field_0x1 = 0xE0;
-        sprite->f.field_0x3_1 = 0;
-        sprite->f.field_0x0 = 0;
-        sprite->f.mKind = 0;
-        sprite->f.field_0x3_4 = 0;
+    lbl_80506DE8[player].f.mEntries[3].mScrollBit = flag ? true : false;
+    for (s32 i = 0; i < lbl_80541618[lbl_8053AD08] - 7; i++) {
+        lbl_80506DE8[player].f.field_0x18[i].f.field_0x3_0 = 1;
+        lbl_80506DE8[player].f.field_0x18[i].f.field_0x2 = 0x80;
+        lbl_80506DE8[player].f.field_0x18[i].f.field_0x1 = 0xE0;
+        lbl_80506DE8[player].f.field_0x18[i].f.field_0x3_1 = 0;
+        lbl_80506DE8[player].f.field_0x18[i].f.field_0x0 = 0;
+        lbl_80506DE8[player].f.field_0x18[i].f.mKind = 0;
+        lbl_80506DE8[player].f.field_0x18[i].f.field_0x3_4 = 0;
     }
     s32 count = 0;
-    if (fn_8023F264(player)) {
+    if (isPlayerActive_8023F264(player)) {
         count = fn_803066F0((s32)this, player, lbl_80541618[lbl_8053AD08] - 7);
     }
-    if (fn_8023F264(player)) {
+    if (isPlayerActive_8023F264(player)) {
         fn_803064A8((s32)this, player, lbl_80541618[lbl_8053AD08] - 7 - count, count);
     }
     for (s32 n = lbl_80541618[lbl_8053AD08] - 8; n > 0; n--) {
         for (s32 j = 0; j < n; j++) {
-            s32 a = spriteKind(record->f.field_0x18[j]);
-            s32 b = spriteKind(record->f.field_0x18[j + 1]);
-            if (record->f.field_0x18[j + 1].f.field_0x1 != 0xE0 &&
-                (a < b || (a == b && record->f.field_0x18[j].f.field_0x1 < record->f.field_0x18[j + 1].f.field_0x1))) {
-                u32 tmp = record->f.field_0x18[j + 1].mWord;
-                record->f.field_0x18[j + 1].mWord = record->f.field_0x18[j].mWord;
-                record->f.field_0x18[j].mWord = tmp;
+            s32 a = spriteKind(lbl_80506DE8[player].f.field_0x18[j]);
+            s32 b = spriteKind(lbl_80506DE8[player].f.field_0x18[j + 1]);
+            if (lbl_80506DE8[player].f.field_0x18[j + 1].f.field_0x1 != 0xE0 &&
+                (a < b || (a == b && lbl_80506DE8[player].f.field_0x18[j].f.field_0x1 < lbl_80506DE8[player].f.field_0x18[j + 1].f.field_0x1))) {
+                u32 tmp = lbl_80506DE8[player].f.field_0x18[j + 1].mWord;
+                lbl_80506DE8[player].f.field_0x18[j + 1].mWord = lbl_80506DE8[player].f.field_0x18[j].mWord;
+                lbl_80506DE8[player].f.field_0x18[j].mWord = tmp;
             }
         }
     }
+    cls_804AA858Sub11C* record = &lbl_80506DE8[player];
     if ((lbl_80506D48[player] & 1) == 0) {
         if (getPlayerLayer_8023DE58(layer) < 8) {
-            u64 mask = getGameView_802D6A9C()->fn_802D7AC4(8);
+            u64 mask = getGameView_802D6A9C()->getScreenLayerMask_802D7AC4(8);
             record->f.field_0x18[lbl_80541618[lbl_8053AD08] - 7].mWord = swapBytes(mask & 0xFFFFFFFF);
         } else {
-            u64 mask = getGameView_802D6A9C()->fn_802D7AC4(getPlayerLayer_8023DE58(layer));
+            u64 mask = getGameView_802D6A9C()->getScreenLayerMask_802D7AC4(getPlayerLayer_8023DE58(layer));
             record->f.field_0x18[lbl_80541618[lbl_8053AD08] - 7].mWord = swapBytes(mask & 0xFFFFFFFF);
         }
     } else {
         if (getPlayerLayer_8023DE58(layer) < 8) {
-            u64 mask = getGameView_802D6A9C()->fn_802D7AC4(8);
+            u64 mask = getGameView_802D6A9C()->getScreenLayerMask_802D7AC4(8);
             record->f.field_0x18[lbl_80541618[lbl_8053AD08] - 7].mWord = swapBytes(mask >> 32);
         } else {
-            u64 mask = getGameView_802D6A9C()->fn_802D7AC4(getPlayerLayer_8023DE58(layer));
+            u64 mask = getGameView_802D6A9C()->getScreenLayerMask_802D7AC4(getPlayerLayer_8023DE58(layer));
             record->f.field_0x18[lbl_80541618[lbl_8053AD08] - 7].mWord = swapBytes(mask >> 32);
         }
     }
     u8 sum = 0;
     if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
-        u8* bytes = (u8*)&record->f.mSprites[0];
         s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        u8* bytes = (u8*)&record->f.mSprites[0];
         for (s32 k = 8; k < size; k++) {
             sum += *bytes++;
         }
     } else {
-        u8* bytes = (u8*)&record->f.mSprites[0];
         s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        u8* bytes = (u8*)&record->f.mSprites[0];
         for (s32 k = 8; k < size; k++) {
             sum += *bytes++;
         }
@@ -844,7 +858,7 @@ void cls_804AA8B8::fn_80306A94(s32 player) {
 // Copies a record's sprite words into the half of the player's sprite table
 // its mode selects, hides the rest of that half and the kind-2 sprites below
 // 0x45 of the other half.
-// FIXME(shotgun): 99.10 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.51 %, regalloc-only; behaviour clean.
 // register allocation only.
 void fn_803068D0(cls_804AA858Sub11C* record) {
     if (record->f.mValid == 0) {
@@ -852,12 +866,12 @@ void fn_803068D0(cls_804AA858Sub11C* record) {
     }
     u32 half = record->f.mMode & 1;
     GbaSprite_80506F88* sprites = lbl_80506F88[fn_8022F340(record->f.mPlayer)][0];
+    GbaSprite_80506F88* src = record->f.field_0x18;
     GbaSprite_80506F88* dst = sprites + half * 19;
     s32 i;
-    GbaSprite_80506F88* src = record->f.field_0x18;
     u32 index = record->f.field_0x3_0;
-    for (i = 0; i < lbl_80541618[index] - 7; i++) {
-        dst[i].mWord = src[i].mWord;
+    for (i = 0; i < lbl_80541618[index] - 7; i++, src++) {
+        dst[i].mWord = src->mWord;
     }
     for (; i < 19; i++) {
         dst[i].f.field_0x3_0 = 1;
@@ -876,13 +890,11 @@ void fn_803068D0(cls_804AA858Sub11C* record) {
 // sprites (lbl_80504A38), timer 5 down to 0, at most `max` of them and four of
 // kind 4 or more; every sprite it looks at is marked for removal. Returns the
 // count written.
-// Remaining: register order in the record stores (scheduling+regalloc).
-// FIXME: 94.10 %, missing/extra; behaviour near.
 s32 fn_803066F0(s32 unused, s32 player, s32 max) {
     GbaSprite_80506F88* dst = lbl_80506DE8[player].f.field_0x18;
     s32 count = 0;
     s32 big = 0;
-    s32 slot = fn_8022EA0C(player);
+    s32 slot = getRepresentativePlayer_8022EA0C(player);
     for (s32 timer = 5; timer >= 0; timer--) {
         cls_803099FC* sprite = lbl_80504A38[player];
         for (s32 i = 0; i < 16; i++) {
@@ -910,9 +922,8 @@ s32 fn_803066F0(s32 unused, s32 player, s32 max) {
                     big++;
                 }
                 count++;
-                sprite->mRemove = 1;
                 dst->f.field_0x3_0 = x >> 8;
-                s32 id = sprite->mId;
+                u16 id = sprite->mId;
                 dst->f.field_0x2 = x;
                 dst->f.field_0x1 = y;
                 dst->f.field_0x3_1 = id >> 8;
@@ -920,6 +931,7 @@ s32 fn_803066F0(s32 unused, s32 player, s32 max) {
                 dst->f.mKind = sprite->field_0x20;
                 dst->f.field_0x3_4 = sprite->field_0x21;
                 dst->f.field_0x3_3 = sprite->field_0x22;
+                sprite->mRemove = 1;
                 if (count >= max) {
                     return count;
                 }
@@ -934,47 +946,45 @@ s32 fn_803066F0(s32 unused, s32 player, s32 max) {
 // Appends the player's long-list sprites (lbl_80505438), timer 5 down to 1
 // (or any timer for the player's own), to the record's sprite words after
 // fn_803066F0's `start` ones, until `max`; ids above 0x3FF are kind 2.
-// Remaining: cmpw operand order on the three field_0xc / mTimer checks.
-// FIXME: 99.79 %, regalloc-only; behaviour clean.
 void fn_803064A8(s32 unused, s32 player, s32 max, s32 start) {
     s32 count = start;
     if (max == 0) {
         return;
     }
-    s32 slot = fn_8022EA0C(player);
+    s32 slot = getRepresentativePlayer_8022EA0C(player);
     for (int timer = 5; timer > 0; timer--) {
         for (int i = 0; i < 40; i++) {
-            if (lbl_80505438[player][i].mActive == 0) {
+            cls_803099FC* entry = &lbl_80505438[player][i];
+            if (entry->mActive == 0) {
                 continue;
             }
-            if ((lbl_80505438[player][i].mLayer != getPlayerLayer_8023DE58(slot) &&
-                 lbl_80505438[player][i].field_0xc != player) ||
-                (gGameRoot_8053AAF8->field_0x4c == 11 && lbl_80505438[player][i].field_0x23 == 0)) {
-                lbl_80505438[player][i].mTimer = 0;
-                lbl_80505438[player][i].mRemove = 1;
+            if ((entry->mLayer != getPlayerLayer_8023DE58(slot) && entry->field_0xc != player) ||
+                (gGameRoot_8053AAF8->field_0x4c == 11 && entry->field_0x23 == 0)) {
+                entry->mTimer = 0;
+                entry->mRemove = 1;
                 continue;
             }
-            if (lbl_80505438[player][i].mTimer != timer && lbl_80505438[player][i].field_0xc != player) {
+            if (entry->mTimer != timer && entry->field_0xc != player) {
                 continue;
             }
-            if (lbl_80505438[player][i].field_0xc >= 0) {
+            if (entry->field_0xc >= 0) {
                 lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_0 =
-                    ((s32)lbl_80505438[player][i].mPos.x >> 8) & 1;
-                lbl_80506DE8[player].f.field_0x18[count].f.field_0x2 = (s32)lbl_80505438[player][i].mPos.x;
-                lbl_80506DE8[player].f.field_0x18[count].f.field_0x1 = (s32)lbl_80505438[player][i].mPos.y;
+                    ((s32)entry->mPos.x >> 8) & 1;
+                lbl_80506DE8[player].f.field_0x18[count].f.field_0x2 = (s32)entry->mPos.x;
+                lbl_80506DE8[player].f.field_0x18[count].f.field_0x1 = (s32)entry->mPos.y;
             } else {
-                u16 x = fn_8023D9B0(&lbl_80505438[player][i].mPos, slot) & 0x1FF;
-                u8 y = fn_8023D4F8(&lbl_80505438[player][i].mPos, slot);
+                u16 x = fn_8023D9B0(&entry->mPos, slot) & 0x1FF;
+                u8 y = fn_8023D4F8(&entry->mPos, slot);
                 if (x == 0x180 || y == 0xE0) {
-                    lbl_80505438[player][i].mTimer = 0;
-                    lbl_80505438[player][i].mRemove = 1;
+                    entry->mTimer = 0;
+                    entry->mRemove = 1;
                     continue;
                 }
                 lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_0 = (x >> 8) & 1;
                 lbl_80506DE8[player].f.field_0x18[count].f.field_0x2 = x;
                 lbl_80506DE8[player].f.field_0x18[count].f.field_0x1 = y;
             }
-            s32 id = lbl_80505438[player][i].mId;
+            s32 id = entry->mId;
             if (id > 0x3FF) {
                 id -= 0x400;
                 lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_1 = id >> 8;
@@ -983,11 +993,11 @@ void fn_803064A8(s32 unused, s32 player, s32 max, s32 start) {
             } else {
                 lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_1 = id >> 8;
                 lbl_80506DE8[player].f.field_0x18[count].f.field_0x0 = id;
-                lbl_80506DE8[player].f.field_0x18[count].f.mKind = lbl_80505438[player][i].field_0x20;
+                lbl_80506DE8[player].f.field_0x18[count].f.mKind = entry->field_0x20;
             }
-            lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_4 = lbl_80505438[player][i].field_0x21;
-            lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_3 = lbl_80505438[player][i].field_0x22;
-            lbl_80505438[player][i].mRemove = 1;
+            lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_4 = entry->field_0x21;
+            lbl_80506DE8[player].f.field_0x18[count].f.field_0x3_3 = entry->field_0x22;
+            entry->mRemove = 1;
             count++;
             if (count >= max) {
                 return;
@@ -996,12 +1006,31 @@ void fn_803064A8(s32 unused, s32 player, s32 max, s32 start) {
     }
 }
 
+// A record's checksum: the sum of its bytes from the sprite words on. The
+// original holds the loop twice, once per state of the player's queue head entry.
+static inline u8 recordChecksum(s32 player, const cls_804AA858Sub11C* record) {
+    u8 sum = 0;
+    if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        const u8* bytes = (const u8*)&record->f.mSprites[0];
+        for (s32 k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
+    } else {
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        const u8* bytes = (const u8*)&record->f.mSprites[0];
+        for (s32 k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
+    }
+    return sum;
+}
+
 // The per-frame GBA link update: counts the linked GBAs (the transfer length
 // index), then for every player either sends the regular record, feeds the
 // transfer queue (file words, kinds 6-8) or the message words (kinds 10-12).
-// Still differs: the original has each checksum loop twice (branch on the queue head entry's mUsed).
 // 0x80304FB0
-// FIXME: 77.05 %, missing/extra + reloc-name; behaviour drift.
+// FIXME: 94.21 %, missing/extra + reloc-name; behaviour near.
 void cls_804AA8B8::fn_80304FB0() {
     GbaClient_803007D0* client = lbl_804DB798;
     lbl_8053AD08 = 0;
@@ -1014,10 +1043,10 @@ void cls_804AA8B8::fn_80304FB0() {
         lbl_8053AD08 = (lbl_8053AD08 - 1) & 3;
     }
     for (s32 player = 0; player < 4; player++, client++) {
-        s32 layer = fn_8022EA0C(player);
+        s32 layer = getRepresentativePlayer_8022EA0C(player);
         cls_804AA858Sub11C* record = &lbl_80506DE8[player];
         if (lbl_8053AD30->fn_8030A364(getPlayerInputSlot_8030AAF4(player))) {
-            if (lbl_8053ACD0 && isPlayerBitSet(gGameRoot_8053AAF8, player)) {
+            if (lbl_8053ACD0 && isPlayerBitSet(gGameRoot_8053AAF8, player) != 0) {
                 fn_80306A94(player);
                 gGameRoot2_8053AB10->field_0x20->fn_802F53F4(player, record);
                 lbl_80506D78[player] += 0.7854;
@@ -1047,6 +1076,7 @@ void cls_804AA8B8::fn_80304FB0() {
                         }
                     }
                     break;
+                case 3:
                 default:
                     if (lbl_8053ACF0[player] == 0) {
                         lbl_8053ACE8[player] = 0;
@@ -1084,7 +1114,7 @@ void cls_804AA8B8::fn_80304FB0() {
                 } else {
                     do {
                         lbl_805071E8[player][lbl_8053AD0C[player]++] = fn_8037F0CC(player);
-                    } while (fn_8037F1E4(player) == 3);
+                    } while (getMessageWindowState_8037F1E4(player) == 3);
                     lbl_8053AD24[player] = 1;
                     lbl_8053AD1C[player] = 60;
                 }
@@ -1185,7 +1215,7 @@ void cls_804AA8B8::fn_80304FB0() {
                             lbl_8053AD24[player] = 0;
                             lbl_8053AD28[player] = 1;
                             record->f.mKind = 10;
-                            fn_803085A4(player);
+                            fillRecordHeader_803085A4(player);
                             s32 count = lbl_80541618[lbl_8053AD08] - 2;
                             s32 i;
                             for (i = 0; i < count; i++) {
@@ -1204,12 +1234,7 @@ void cls_804AA8B8::fn_80304FB0() {
                             for (; i < count; i++) {
                                 record->f.mSprites[i].mWord = 0;
                             }
-                            u8 sum = 0;
-                            u8* bytes = (u8*)&record->f.mSprites[0];
-                            s32 size = lbl_80541618[lbl_8053AD08] * 4;
-                            for (s32 k = 8; k < size; k++) {
-                                sum += *bytes++;
-                            }
+                            u8 sum = recordChecksum(player, record);
                             record->f.field_0x0 = sum;
                         } else {
                             fn_8030801C(player);
@@ -1217,7 +1242,7 @@ void cls_804AA8B8::fn_80304FB0() {
                     }
                 } else if (lbl_8053AD28[player] == 1) {
                     record->f.mKind = 11;
-                    fn_803085A4(player);
+                    fillRecordHeader_803085A4(player);
                     s32 count = lbl_80541618[lbl_8053AD08] - 2;
                     s32 i;
                     for (i = 0; i < count; i++) {
@@ -1236,17 +1261,12 @@ void cls_804AA8B8::fn_80304FB0() {
                     for (; i < count; i++) {
                         record->f.mSprites[i].mWord = 0;
                     }
-                    u8 sum = 0;
-                    u8* bytes = (u8*)&record->f.mSprites[0];
-                    s32 size = lbl_80541618[lbl_8053AD08] * 4;
-                    for (s32 k = 8; k < size; k++) {
-                        sum += *bytes++;
-                    }
+                    u8 sum = recordChecksum(player, record);
                     record->f.field_0x0 = sum;
                 } else {
                     fn_80307B58(player, false);
                 }
-            } else if (fn_8037F1E4(player) == 3 && isPlayerBitSet(gGameRoot_8053AAF8, player)) {
+            } else if (getMessageWindowState_8037F1E4(player) == 3 && isPlayerBitSet(gGameRoot_8053AAF8, player)) {
                 lbl_8053AD20[player] = 1;
                 lbl_8053AD24[player] = 0;
                 lbl_8053AD28[player] = 0;
@@ -1255,7 +1275,7 @@ void cls_804AA8B8::fn_80304FB0() {
                 lbl_8053AD04[player] = 0;
             }
             if (lbl_8053AD20[player] == 0) {
-                if (lbl_8053ACD0 && isPlayerBitSet(gGameRoot_8053AAF8, player)) {
+                if (lbl_8053ACD0 && isPlayerBitSet(gGameRoot_8053AAF8, player) != 0) {
                     fn_80306A94(player);
                 } else {
                     fn_8030801C(player);
@@ -1292,7 +1312,7 @@ void cls_804AA8B8::fn_80304FB0() {
             }
         } else if (entry->field_0x119 == 1) {
             record->f.mKind = 7;
-            fn_803085A4(player);
+            fillRecordHeader_803085A4(player);
             for (s32 i = 0; i < lbl_80541618[lbl_8053AD08] - 2; i++) {
                 record->f.mSprites[i].mWord = lbl_804DBC18[player][entry->field_0x104++];
                 if (entry->field_0x104 >= entry->mWords) {
@@ -1301,16 +1321,11 @@ void cls_804AA8B8::fn_80304FB0() {
                     break;
                 }
             }
-            u8 sum = 0;
-            u8* bytes = (u8*)&record->f.mSprites[0];
-            s32 size = lbl_80541618[lbl_8053AD08] * 4;
-            for (s32 k = 8; k < size; k++) {
-                sum += *bytes++;
-            }
+            u8 sum = recordChecksum(player, record);
             record->f.field_0x0 = sum;
         } else {
             record->f.mKind = 6;
-            fn_803085A4(player);
+            fillRecordHeader_803085A4(player);
             u16* src;
             if (entry->mAddress == 0x0600C000 || entry->mAddress == 0x0600E000) {
                 src = (u16*)fn_80403328(entry->mName);
@@ -1324,12 +1339,7 @@ void cls_804AA8B8::fn_80304FB0() {
             }
             record->f.mSprites[0].mWord = swapBytes(entry->field_0x11a);
             record->f.mSprites[1].mWord = swapBytes(entry->mAddress);
-            u8 sum = 0;
-            u8* bytes = (u8*)&record->f.mSprites[0];
-            s32 size = lbl_80541618[lbl_8053AD08] * 4;
-            for (s32 k = 8; k < size; k++) {
-                sum += *bytes++;
-            }
+            u8 sum = recordChecksum(player, record);
             entry->field_0x104 = 0;
             record->f.field_0x0 = sum;
             entry->field_0x119 = 1;
@@ -1342,20 +1352,19 @@ void cls_804AA8B8::fn_80304FB0() {
     fn_80304D64();
 }
 
-// FIXME: 98.47 %, regalloc-only; behaviour clean.
-// Regalloc only: the original keeps the list bases in r6 / r7 and the element in
-// r8 (ours r7 / r8 and r6).
-// 0x80304D64
-void fn_80304D64() {
+void cls_804AA8B8::fn_80304D64() {
+    cls_803099FC* entry;
     for (int player = 0; player < 4; player++) {
+        entry = lbl_80504A38[player];
         for (int i = 0; i < 16; i++) {
-            if (lbl_80504A38[player][i].mRemove == 1) {
-                lbl_80504A38[player][i].mActive = 0;
-                lbl_80504A38[player][i].mRemove = 0;
-                lbl_80504A38[player][i].mSerial = -1;
-            } else if (lbl_80504A38[player][i].mActive == 1 && lbl_80504A38[player][i].mTimer < 5) {
-                lbl_80504A38[player][i].mTimer++;
+            if (entry->mRemove == 1) {
+                entry->mActive = 0;
+                entry->mRemove = 0;
+                entry->mSerial = -1;
+            } else if (entry->mActive == 1 && entry->mTimer < 5) {
+                entry->mTimer++;
             }
+            entry++;
         }
         for (int i = 0; i < 40; i++) {
             if (lbl_80505438[player][i].mRemove == 1 && lbl_80505438[player][i].mTimer == 0) {
@@ -1375,7 +1384,7 @@ void fn_80304D64() {
 
 // Queues the file `name` for the player's GBA at `address`.
 // 0x80304C10
-bool fn_80304C10(s32 player, const char* name, u32 address, u8 arg3, s32 arg4) {
+bool queueGbaFile_80304C10(s32 player, const char* name, u32 address, u8 arg3, s32 arg4) {
     if (name == NULL) {
         return false;
     }
@@ -1496,21 +1505,21 @@ void fn_80303CE4(s32 player) {
     for (int i = 0; i < 0x2000; i++) {
         lbl_804DBC18[player][i] = 0xCDCDCDCD;
     }
-    fn_80304C10(player, "end_code_scl.bin", 0xAAAAAAAA, 0, 0);
-    fn_80304C10(player, "sound_data.szs", 0x02033000, 1, 0);
-    fn_80304C10(player, "gb_ch_obj_base_sch.szs", 0x06010000, 1, 0);
-    fn_80304C10(player, "gb_cl_obj_base_scl.szs", 0x05000201, 1, 0);
-    fn_80304C10(player, "player_sch.szs", 0x02034000, 1, 0);
-    fn_80304C10(player, "bg_a_spl.szs", 0x0203C000, 1, 0);
-    fn_80304C10(player, "player_sob.szs", 0x02010000, 1, 0);
-    fn_80304C10(player, "enemy_both_sob.szs", 0x02021000, 1, 0);
-    fn_80304C10(player, "enemy_both2_sob.szs", 0x02018E00, 1, 0);
+    queueGbaFile_80304C10(player, "end_code_scl.bin", 0xAAAAAAAA, 0, 0);
+    queueGbaFile_80304C10(player, "sound_data.szs", 0x02033000, 1, 0);
+    queueGbaFile_80304C10(player, "gb_ch_obj_base_sch.szs", 0x06010000, 1, 0);
+    queueGbaFile_80304C10(player, "gb_cl_obj_base_scl.szs", 0x05000201, 1, 0);
+    queueGbaFile_80304C10(player, "player_sch.szs", 0x02034000, 1, 0);
+    queueGbaFile_80304C10(player, "bg_a_spl.szs", 0x0203C000, 1, 0);
+    queueGbaFile_80304C10(player, "player_sob.szs", 0x02010000, 1, 0);
+    queueGbaFile_80304C10(player, "enemy_both_sob.szs", 0x02021000, 1, 0);
+    queueGbaFile_80304C10(player, "enemy_both2_sob.szs", 0x02018E00, 1, 0);
     if (fn_801365A8() == 2) {
-        fn_80304C10(player, "moji_japan_test_sch.szs", 0x02038000, 1, 0);
+        queueGbaFile_80304C10(player, "moji_japan_test_sch.szs", 0x02038000, 1, 0);
     } else if (fn_801365A8() == 0 || fn_801365A8() == 1) {
-        fn_80304C10(player, "moji_english_sch.szs", 0x02038000, 1, 0);
+        queueGbaFile_80304C10(player, "moji_english_sch.szs", 0x02038000, 1, 0);
     }
-    fn_80304C10(player, "end_code_scl.bin", 0xFFFFFFFF, 0, 0);
+    queueGbaFile_80304C10(player, "end_code_scl.bin", 0xFFFFFFFF, 0, 0);
 }
 
 // 0x80303870
@@ -1518,17 +1527,17 @@ void fn_80303CE4(s32 player) {
 void fn_80303870(s32 player) {
     char name[32];
     char name2[32];
-    const char* str = getGameView_802D6A9C()->fn_802D9C4C();
+    const char* str = getGameView_802D6A9C()->getStageBgName_802D9C4C();
     if (str[0] != 'c') {
         sprintf(name, "bg_%s_sch.szs", str);
-        fn_80304C10(player, name, 0x6000000, 1, 0);
+        queueGbaFile_80304C10(player, name, 0x6000000, 1, 0);
     } else {
-        fn_80304C10(player, "bg_c2_sch.szs", 0x6000000, 1, 0);
+        queueGbaFile_80304C10(player, "bg_c2_sch.szs", 0x6000000, 1, 0);
     }
     sprintf(name2, "bg_%s_gb_scl.szs", str);
-    fn_80304C10(player, name2, 0x5000001, 1, 0);
+    queueGbaFile_80304C10(player, name2, 0x5000001, 1, 0);
     sprintf(name, "gb_ch_obj_tr_sch%s.szs", getGameView_802D6A9C()->fn_802D9C1C());
-    fn_80304C10(player, name, 0x6017000, 1, 0);
+    queueGbaFile_80304C10(player, name, 0x6017000, 1, 0);
     lbl_8053ACE4[player] = 1;
 }
 
@@ -1549,9 +1558,6 @@ void fn_803037D4(s32 layer, u32 value) {
     }
 }
 
-// FIXME: 99.39 %, regalloc-only; behaviour clean.
-// Regalloc only: the busy flag is built in r0 and copied to r3 by the clrlwi.
-// the original builds it in r3 and tests it into r0.
 // 0x80303750
 u8 fn_80303750(s32 layer) {
     s32 player = fn_8022F340(layer);
@@ -1602,7 +1608,7 @@ void fn_8030361C() {
 
 // Draws one GBA sprite word on the map in the resource its kind selects, with a
 // scale (or rotation about y by `scale`) chosen by its flag bits.
-// FIXME: 95.48 %, different + reloc-name; behaviour clean.
+// FIXME: 95.50 %, scheduling+regalloc; behaviour clean.
 // FIXME: register order in the sin/cos matrix block and literal order differ.
 void fn_80302F9C(const GbaSprite_80506F88* sprite, f32 scale, u8 flag, bool set) {
     s32 x = sprite->f.field_0x3_0 << 8 | sprite->f.field_0x2;
@@ -1620,8 +1626,8 @@ void fn_80302F9C(const GbaSprite_80506F88* sprite, f32 scale, u8 flag, bool set)
     JGeometry::TVec3f pos((f32)x, (f32)y, 0.0f);
     SpriteParams_801F5AE0 params;
     Mtx mtx;
-    params.field_0x26 = 0;
     params.field_0x2c = 0;
+    params.field_0x26 = 0;
     params.field_0x2d = 0;
     if (!flag) {
         params.field_0x34 = 2;
@@ -1666,9 +1672,9 @@ void fn_80302F9C(const GbaSprite_80506F88* sprite, f32 scale, u8 flag, bool set)
     }
     params.mMtx = mtx;
     if (set) {
-        params.field_0x22 = 2;
+        params.field_0x1e = 2;
     } else {
-        params.field_0x22 = 1;
+        params.field_0x1e = 1;
     }
     if (sprite->f.mKind < 2) {
         if ((id >= 0x37 && id < 0x41) || (id >= 0x3CD && id < 0x3CE)) {
@@ -1677,27 +1683,25 @@ void fn_80302F9C(const GbaSprite_80506F88* sprite, f32 scale, u8 flag, bool set)
             id -= 3;
         }
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     } else if (sprite->f.mKind == 2) {
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     } else {
         if (sprite->f.mKind & 4) {
             params.field_0x0[7] = (sprite->f.mKind & 3) + 12;
         }
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     }
 }
 
 // Draws one GBA sprite word on the map: the "SOB " frame of its 10-bit id at
 // its (sign-extended 9 / 8-bit) x, y, tinted per player and scaled by the
 // player's lbl_8053ACFC count (or lbl_80506DB8's flag).
-// FIXME(shotgun): 99.63 %, regalloc-only + reloc-name; behaviour clean.
-// (control flow of the early return, the 16 tint stores)
 void fn_80302C34(const GbaSprite_80506F88* sprite, s32 record, s32 player, u8 mask, u8 flag) {
     SpriteParams_801F5AE0 params;
-    s32 x = sprite->f.field_0x2 | sprite->f.field_0x3_0 << 8;
+    s32 x = (sprite->f.field_0x3_0 << 8) | sprite->f.field_0x2;
     s32 y = sprite->f.field_0x1;
     if (x != 0x180 && y != 0xE0 && lbl_8053ACFC[player] < 0x11) {
         if (x >= 0x180) {
@@ -1723,8 +1727,8 @@ void fn_80302C34(const GbaSprite_80506F88* sprite, s32 record, s32 player, u8 ma
         JGeometry::TVec3f pos((f32)x, (f32)y, 0.0f);
         Mtx scale;
         if (lbl_8053ACFC[player] != 0) {
-            PSMTXScale(scale, 1.0f - 0.75f * lbl_8053ACFC[player] * 0.0625f, 1.0f,
-                       lbl_8053ACFC[player] * 0.0625f + 1.0f);
+            PSMTXScale(scale, 1.0f - (0.75f * lbl_8053ACFC[player]) / 16.0f, 1.0f,
+                       lbl_8053ACFC[player] / 16.0f + 1.0f);
         } else if (lbl_80506DB8[record][player] == 1) {
             PSMTXScale(scale, 1.0f, 1.0f, 0.5f);
         } else {
@@ -1740,7 +1744,7 @@ void fn_80302C34(const GbaSprite_80506F88* sprite, s32 record, s32 player, u8 ma
         params.field_0x38 = 0;
         params.mMtx = scale;
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     }
 }
 
@@ -1937,7 +1941,7 @@ void fn_803022C4(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set
 
 // Works out the link state lbl_8053ACE8[slot] (1-3, 0 for none) of a
 // connected player from the two layers a and b (8 counts as set, above 8
-// asks the view's fn_802D7804), stores them and the timer of `mode`.
+// asks the view's testLayerFlags_802D7804), stores them and the timer of `mode`.
 void fn_803020C8(s32 player, s32 a, s32 b, u8 mode) {
     s32 slot = fn_8022F340(player);
     if ((gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << slot)) == 0) {
@@ -1946,16 +1950,16 @@ void fn_803020C8(s32 player, s32 a, s32 b, u8 mode) {
     if (a < 8) {
         if (b < 8) {
             lbl_8053ACE8[slot] = 0;
-        } else if (b == 8 || getGameView_802D6A9C()->fn_802D7804(b, 1)) {
+        } else if (b == 8 || getGameView_802D6A9C()->testLayerFlags_802D7804(b, 1)) {
             lbl_8053ACE8[slot] = 1;
         } else {
             lbl_8053ACE8[slot] = 3;
         }
-    } else if (a == 8 || getGameView_802D6A9C()->fn_802D7804(a, 1)) {
+    } else if (a == 8 || getGameView_802D6A9C()->testLayerFlags_802D7804(a, 1)) {
         if (b < 8) {
             lbl_8053ACE8[slot] = 3;
             lbl_8053ACF8[player] = 1;
-        } else if (b == 8 || getGameView_802D6A9C()->fn_802D7804(b, 1)) {
+        } else if (b == 8 || getGameView_802D6A9C()->testLayerFlags_802D7804(b, 1)) {
             lbl_8053ACE8[slot] = 2;
         } else {
             lbl_8053ACE8[slot] = 2;
@@ -1964,7 +1968,7 @@ void fn_803020C8(s32 player, s32 a, s32 b, u8 mode) {
     } else {
         if (b < 8) {
             lbl_8053ACE8[slot] = 3;
-        } else if (b == 8 || getGameView_802D6A9C()->fn_802D7804(b, 1)) {
+        } else if (b == 8 || getGameView_802D6A9C()->testLayerFlags_802D7804(b, 1)) {
             lbl_8053ACE8[slot] = 1;
         } else {
             lbl_8053ACE8[slot] = 2;
@@ -1987,8 +1991,8 @@ void fn_803020C8(s32 player, s32 a, s32 b, u8 mode) {
 }
 
 // Resets the player's link state (or marks it 0xFF while lbl_8053ACF0 is
-// set), then does the same for the player fn_8023ECF0 names, while there is
-// one that is its own fn_8022EA0C.
+// set), then does the same for the player getPlayerHeldPlayer_8023ECF0 names, while there is
+// one that is its own getRepresentativePlayer_8022EA0C.
 void fn_80301D54(s32 player) {
     s32 slot = fn_8022F340(player);
     if (lbl_8053ACF0[slot] == 0) {
@@ -2000,8 +2004,8 @@ void fn_80301D54(s32 player) {
     }
     lbl_8053ACF8[player] = 0;
     if (fn_8023ED8C(player)) {
-        s32 other = fn_8023ECF0(player);
-        if (other == fn_8022EA0C(other)) {
+        s32 other = getPlayerHeldPlayer_8023ECF0(player);
+        if (other == getRepresentativePlayer_8022EA0C(other)) {
             fn_80301D54(other);
         }
     }

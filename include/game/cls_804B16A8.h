@@ -6,14 +6,14 @@
 class J2DScreen;
 class PaneCtrl_804AF86C;
 
-// Vtable 0x804B16A8, constructor fn_804372C4 (game/tu_80434370.cpp, owner
-// unit); 0x70 bytes (__nw__(0x70) in tu_803F0A54's and
-// tu_803E1668's constructors). A J2DScreen (0x4) with a state machine run
+// Vtable 0x804B16A8, constructor fn_804372C4 (game/rule_screen_80434370.cpp, owner
+// unit); 0x70 bytes (__nw__(0x70) in connect_screen_803F0A54's and
+// adv_entry_screen_803E1668's constructors). A J2DScreen (0x4) with a state machine run
 // through the pointer-to-member table lbl_804B1690 indexed by the byte 0x6B.
-class cls_804B16A8 {
+class RuleScreen_804B16A8 {
 public:
-    cls_804B16A8();
-    /* 0x08 */ virtual ~cls_804B16A8();
+    RuleScreen_804B16A8();
+    /* 0x08 */ virtual ~RuleScreen_804B16A8();
 
     void fn_80434370();
     void fn_80434724();
@@ -21,7 +21,7 @@ public:
     void fn_804361A8();
     void fn_8043651C();
     // 0x80436668: draws the screen at (0, 0) with gGameRoot2_8053AB10's grafcontext,
-    // then lbl_8053AED8's (fn_80440EE8).
+    // then lbl_8053AED8's (draw_80440EE8).
     void fn_80436668();
     // 0x804366B8: runs lbl_804B1690[field_0x6b], then returns whether
     // field_0x6b is 2 (subfic / cntlzw / srwi: a word, not a bool).

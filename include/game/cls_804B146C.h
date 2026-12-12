@@ -7,33 +7,33 @@
 class J2DScreen;
 class J2DOrthoGraph;
 class PaneCtrl_804AF86C;
-class cls_804B19E0;
+class PlayerWindowSelect_804B19E0;
 
 // Named after its vtable, 0x804B146C (stored by its destructor,
-// fn_80426AD4 in game/tu_8042165C.cpp; the constructor is fn_804257E4).
-// The object cls_804B1920 keeps at 0x294. Only the members that
-// cls_804B1920 calls are declared.
-class cls_804B146C {
+// fn_80426AD4 in game/battle_hud_8042165C.cpp; the constructor is fn_804257E4).
+// The object HudMgr_804B1920 keeps at 0x294. Only the members that
+// HudMgr_804B1920 calls are declared.
+class BattleHud_804B146C {
 public:
-    cls_804B146C();
-    virtual ~cls_804B146C(); // fn_80426AD4
-    // Owner: game/tu_8042165C.cpp (0x80425128). Called with only the object.
+    BattleHud_804B146C();
+    virtual ~BattleHud_804B146C(); // fn_80426AD4
+    // Owner: game/battle_hud_8042165C.cpp (0x80425128). Called with only the object.
     void fn_80425128();
-    // Owner: game/tu_8042165C.cpp (0x804253E0): steps player `player`'s displayed counters toward the real ones.
+    // Owner: game/battle_hud_8042165C.cpp (0x804253E0): steps player `player`'s displayed counters toward the real ones.
     void fn_804253E0(s32 player);
-    // Owner: game/tu_8042165C.cpp (0x80425234). Called with the three
-    // arguments cls_804B1920::fn_8043D874 received.
+    // Owner: game/battle_hud_8042165C.cpp (0x80425234). Called with the three
+    // arguments HudMgr_804B1920::fn_8043D874 received.
     void fn_80425234(s32 id, s32 arg1, u32 arg2);
-    // Owner: game/tu_8042165C.cpp (0x804263A8). Called with only the object by
-    // cls_804B1920::fn_8043EDF8.
+    // Owner: game/battle_hud_8042165C.cpp (0x804263A8). Called with only the object by
+    // HudMgr_804B1920::fn_8043EDF8.
     void fn_804263A8();
-    // Owner: game/tu_8042165C.cpp (0x804257E4). Called with only the object by
-    // cls_804B1920::fn_8043D8B4 (it stores no vtable).
+    // Owner: game/battle_hud_8042165C.cpp (0x804257E4). Called with only the object by
+    // HudMgr_804B1920::fn_8043D8B4 (it stores no vtable).
     void fn_804257E4();
-    // Owner: game/tu_8042165C.cpp (0x80425F6C). Called with only the object by
-    // cls_804B1920::fn_8043DC98 (its draw).
+    // Owner: game/battle_hud_8042165C.cpp (0x80425F6C). Called with only the object by
+    // HudMgr_804B1920::fn_8043DC98 (its draw).
     void fn_80425F6C();
-    // Owner: game/tu_8042165C.cpp (0x80425F24). Called with only the object by cls_804B1920::fn_8043D39C.
+    // Owner: game/battle_hud_8042165C.cpp (0x80425F24). Called with only the object by HudMgr_804B1920::fn_8043D39C.
     void fn_80425F24();
 
     void fn_80424148(s32 player, bool force);
@@ -43,6 +43,7 @@ public:
     void fn_80422824();
     void fn_8042215C(s32 player);
     void fn_80421D78(s32 player);
+    void updateGaugeBar(s32 player, s32 bar, s32& val);
     void fn_80421A34(s32 player, bool force);
     void fn_8042165C();
 
@@ -64,7 +65,7 @@ public:
     /* 0x0C0 */ PaneCtrl_804AF86C* field_0xc0[4];
     /* 0x0D0 */ PaneCtrl_804AF86C* field_0xd0[4];
     /* 0x0E0 */ PaneCtrl_804AF86C* field_0xe0[4];
-    /* 0x0F0 */ cls_804B19E0* field_0xf0;
+    /* 0x0F0 */ PlayerWindowSelect_804B19E0* field_0xf0;
     /* 0x0F4 */ f32 field_0xf4;
     /* 0x0F8 */ f32 field_0xf8[4];
     /* 0x108 */ f32 field_0x108[4];

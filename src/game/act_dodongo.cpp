@@ -10,12 +10,122 @@
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "game/act/act_dodongo.h"
 
-extern const f32 lbl_804A3108[];
-extern const f32 lbl_804A31C8[];
-extern const char* lbl_804A3208[];
-extern const s32 lbl_804689C0[];
+// The emitters' y rotation by direction.
+const s32 lbl_804689C0[4] = {0xC000, 0x4000, 0x8000, 0};
+// Mouth offsets by direction (x, y).
+f32 lbl_804A3108[4][2] = {
+    { 20.0f, 0.0f }, { -20.0f, 0.0f }, { 0.0f, 20.0f }, { 0.0f, -26.0f },
+};
+// Mouth offsets by direction for the large one (field_0x294 == 1).
+f32 lbl_804A3128[4][2] = {
+    { 36.0f, 8.0f }, { -36.0f, 8.0f }, { 0.0f, 28.0f }, { 0.0f, -28.0f },
+};
+// Body boxes by direction (x0, y0, x1, y1).
+f32 lbl_804A3148[4][4] = {
+    { -16.0f, -10.0f, 16.0f, 10.0f },
+    { -16.0f, -10.0f, 16.0f, 10.0f },
+    { -10.0f, -14.0f, 10.0f, 14.0f },
+    { -10.0f, -18.0f, 10.0f, 14.0f },
+};
+// Mouth boxes by direction (x0, y0, x1, y1).
+f32 lbl_804A3188[4][4] = {
+    { 8.0f, -12.0f, 32.0f, 10.0f },
+    { -32.0f, -12.0f, -8.0f, 10.0f },
+    { -10.0f, 8.0f, 10.0f, 32.0f },
+    { -10.0f, -36.0f, 10.0f, -12.0f },
+};
+// Boxes by direction (x0, y0, x1, y1).
+f32 lbl_804A31C8[4][4] = {
+    { 0.0f, -8.0f, 100.0f, 8.0f },
+    { -100.0f, -8.0f, 0.0f, 8.0f },
+    { -8.0f, 0.0f, 8.0f, 100.0f },
+    { -8.0f, -100.0f, 8.0f, 0.0f },
+};
+// Sprite names by animation frame.
+const char* lbl_804A3208[75] = {
+    "e-dod_aruki_yoko_0.bti",
+    "e-dod_aruki_yoko_1.bti",
+    "e-dod_aruki_yoko_2.bti",
+    "e-dod_aruki_yoko_0.bti",
+    "e-dod_aruki_yoko_1.bti",
+    "e-dod_aruki_yoko_2.bti",
+    "e-dod_aruki_mae_0.bti",
+    "e-dod_aruki_mae_1.bti",
+    "e-dod_aruki_mae_2.bti",
+    "e-dod_aruki_ushiro_0.bti",
+    "e-dod_aruki_ushiro_1.bti",
+    "e-dod_aruki_ushiro_2.bti",
+    "e-dod_aruki_yoko_0.bti",
+    "e-dod_kuchi_yoko_0.bti",
+    "e-dod_kuchi_yoko_1.bti",
+    "e-dod_aruki_yoko_0.bti",
+    "e-dod_kuchi_yoko_0.bti",
+    "e-dod_kuchi_yoko_1.bti",
+    "e-dod_aruki_mae_0.bti",
+    "e-dod_kuchi_mae_0.bti",
+    "e-dod_kuchi_mae_1.bti",
+    "e-dod_aruki_ushiro_0.bti",
+    "e-dod_kuchi_ushiro_0.bti",
+    "e-dod_kuchi_ushiro_1.bti",
+    "e-dod_kuchi_yoko_0.bti",
+    "e-dod_aruki_yoko_0.bti",
+    "e-dod_kuchi_yoko_0.bti",
+    "e-dod_aruki_yoko_0.bti",
+    "e-dod_kuchi_mae_0.bti",
+    "e-dod_aruki_mae_0.bti",
+    "e-dod_kuchi_ushiro_0.bti",
+    "e-dod_aruki_ushiro_0.bti",
+    "e-dod_hara_yoko.bti",
+    "e-dod_hara_yoko.bti",
+    "e-dod_hara_mae.bti",
+    "e-dod_hara_ushiro.bti",
+    "e-dod_aruki_yoko_l0.bti",
+    "e-dod_aruki_yoko_l1.bti",
+    "e-dod_aruki_yoko_l2.bti",
+    "e-dod_aruki_yoko_l0.bti",
+    "e-dod_aruki_yoko_l1.bti",
+    "e-dod_aruki_yoko_l2.bti",
+    "e-dod_aruki_mae_l0.bti",
+    "e-dod_aruki_mae_l1.bti",
+    "e-dod_aruki_mae_l2.bti",
+    "e-dod_aruki_ushiro_l0.bti",
+    "e-dod_aruki_ushiro_l1.bti",
+    "e-dod_aruki_ushiro_l2.bti",
+    "e-dod_aruki_yoko_l0.bti",
+    "e-dod_kuchi_yoko_l0.bti",
+    "e-dod_kuchi_yoko_l1.bti",
+    "e-dod_aruki_yoko_l0.bti",
+    "e-dod_kuchi_yoko_l0.bti",
+    "e-dod_kuchi_yoko_l1.bti",
+    "e-dod_aruki_mae_l0.bti",
+    "e-dod_kuchi_mae_l0.bti",
+    "e-dod_kuchi_mae_l1.bti",
+    "e-dod_aruki_ushiro_l0.bti",
+    "e-dod_kuchi_ushiro_l0.bti",
+    "e-dod_kuchi_ushiro_l1.bti",
+    "e-dod_kuchi_yoko_l0.bti",
+    "e-dod_aruki_yoko_l0.bti",
+    "e-dod_kuchi_yoko_l0.bti",
+    "e-dod_aruki_yoko_l0.bti",
+    "e-dod_kuchi_mae_l0.bti",
+    "e-dod_aruki_mae_l0.bti",
+    "e-dod_kuchi_ushiro_l0.bti",
+    "e-dod_aruki_ushiro_l0.bti",
+    "e-dod_hara_yokol.bti",
+    "e-dod_hara_yokol.bti",
+    "e-dod_hara_mael.bti",
+    "e-dod_hara_ushirol.bti",
+    "e-dod_kaiten_l2.bti",
+    "e-dod_kaiten_l1.bti",
+    "e-dod_kaiten_l0.bti",
+};
 u16 lbl_8053A110[] = { 0x168, 0x167, 0x166, 0x169 };
-extern s32 lbl_8053ABE0;
+s32 lbl_8053ABE0;
+u8 lbl_8053ABE8;
+s32 lbl_8053ABEC;
+u8 lbl_8053ABF0;
+u8 lbl_8053ABF8;
+u8 lbl_8053AC00;
 
 void Dodongo_804A3334::fn_801AE5AC() {
     if (mTimers[0] != 0) {
@@ -26,7 +136,7 @@ void Dodongo_804A3334::fn_801AE5AC() {
     case 0:
         mTimers[0] = 6;
         field_0x258 = field_0x28c;
-        field_0x258 += field_0x98 * 3 + field_0x24c;
+        field_0x258 += mDir_0x98 * 3 + field_0x24c;
         field_0x24c++;
         if (field_0x24c > 2) {
             field_0x24c = 0;
@@ -36,7 +146,7 @@ void Dodongo_804A3334::fn_801AE5AC() {
     case 1:
         mTimers[0] = 9;
         field_0x258 = field_0x28c;
-        field_0x258 += field_0x98 * 3 + field_0x24c;
+        field_0x258 += mDir_0x98 * 3 + field_0x24c;
         if (field_0x24c == 0) {
             startSound_801F0E34(0x5002A, 0);
         }
@@ -49,7 +159,7 @@ void Dodongo_804A3334::fn_801AE5AC() {
     case 2:
         mTimers[0] = 9;
         field_0x258 = field_0x28c;
-        field_0x258 += field_0x98 * 2 + field_0x24c;
+        field_0x258 += mDir_0x98 * 2 + field_0x24c;
         field_0x24c++;
         if (field_0x24c > 1) {
             field_0x24c = 1;
@@ -58,7 +168,7 @@ void Dodongo_804A3334::fn_801AE5AC() {
         break;
     case 3:
         field_0x258 = field_0x28c;
-        field_0x258 += field_0x98;
+        field_0x258 += mDir_0x98;
         break;
     case 4:
         if (field_0x24c > 2) {
@@ -79,13 +189,13 @@ void Dodongo_804A3334::init() {
     mBox.i.y = -8.0f;
     mBox.f.x = 8.0f;
     mBox.f.y = 8.0f;
-    field_0x80.i.x = -8.0f;
-    field_0x80.i.y = -8.0f;
-    field_0x80.f.x = 8.0f;
-    field_0x80.f.y = 8.0f;
+    mMapBox_0x80.i.x = -8.0f;
+    mMapBox_0x80.i.y = -8.0f;
+    mMapBox_0x80.f.x = 8.0f;
+    mMapBox_0x80.f.y = 8.0f;
 
-    field_0x234 = field_0x90 & 0xF;
-    field_0x294 = (field_0x90 >> 4) & 0xF;
+    field_0x234 = mSpawnParam_0x90 & 0xF;
+    field_0x294 = (mSpawnParam_0x90 >> 4) & 0xF;
 
     field_0x24c = 0;
     field_0x250 = 0;
@@ -109,8 +219,8 @@ void Dodongo_804A3334::init() {
     mTargetSerial = -1;
     field_0x298 = 0;
 
-    field_0x98 = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-    field_0x98 &= 3;
+    mDir_0x98 = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 &= 3;
 
     setAnim(0);
 
@@ -119,9 +229,9 @@ void Dodongo_804A3334::init() {
     field_0x268.z = 0.0f;
     field_0x268.y = 0.0f;
     field_0x268.x = 0.0f;
-    field_0x3c.z = 0.0f;
-    field_0x3c.y = 0.0f;
-    field_0x3c.x = 0.0f;
+    mVel_0x3c.z = 0.0f;
+    mVel_0x3c.y = 0.0f;
+    mVel_0x3c.x = 0.0f;
     mLife = 10000;
     field_0x25c = 3;
 
@@ -139,7 +249,7 @@ void Dodongo_804A3334::init() {
         break;
     case 2:
         if (lbl_8053ABE0 == 0) {
-            gAudioMgr_8053AF80->fn_80458F9C(0x3c);
+            gAudioMgr_8053AF80->stopBgm_80458F9C(0x3c);
             field_0x230 = 0;
             lbl_8053ABE0++;
         } else {
@@ -149,11 +259,12 @@ void Dodongo_804A3334::init() {
     }
 }
 
-// FIXME: 95.33 %. missing/extra + reloc-name: ours has 14 fewer instrs (1216 vs 1230). The original keeps TVec3f temporaries on the stack (stfs/lfs at 0x34-0x3C(r1), around 0x738 and 0xE38) that ours lacks, addresses lbl_804A3108 through a base register with lfsx, and schedules some loads differently.
+
+// FIXME: 99.93 %, scheduling+regalloc; behaviour near.
 void Dodongo_804A3334::fn_801ACFF4() {
-    const f32* data = lbl_804A3108;
-    f32 posY = mPos.y;
+    JGeometry::TVec3f pos;
     f32 posX = mPos.x;
+    f32 posY = mPos.y;
     f32 boxIX = mBox.i.x;
     f32 boxIY = mBox.i.y;
     f32 boxFX = mBox.f.x;
@@ -169,37 +280,35 @@ void Dodongo_804A3334::fn_801ACFF4() {
         scale = 1.75f;
     }
 
-    const f32* boxData = &data[16 + field_0x98 * 4];
-    mBox.i.x = scale * boxData[0];
-    mBox.i.y = scale * boxData[1];
-    mBox.f.x = scale * boxData[2];
-    mBox.f.y = scale * boxData[3];
-    field_0x80 = mBox;
+    mBox.set(scale * lbl_804A3148[mDir_0x98][0], scale * lbl_804A3148[mDir_0x98][1],
+             scale * lbl_804A3148[mDir_0x98][2], scale * lbl_804A3148[mDir_0x98][3]);
+    mMapBox_0x80 = mBox;
 
-    addCalc2_801F71A4(&field_0x3c.x, field_0x268.x, 0.3f, 1.0f);
-    addCalc2_801F71A4(&field_0x3c.y, field_0x268.y, 0.3f, 1.0f);
+    addCalc2_801F71A4(&mVel_0x3c.x, field_0x268.x, 0.3f, 1.0f);
+    addCalc2_801F71A4(&mVel_0x3c.y, field_0x268.y, 0.3f, 1.0f);
     addCalc2_801F71A4(&field_0x274[0], field_0x274[3], 0.1f, 0.1f);
-    fn_801F3D94(0);
+    updateHitReaction_801F3D94(0);
     field_0x274[1] = field_0x274[0];
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
 
     if (mTimers[3] == 0) {
         if (field_0x230 == 2 || field_0x230 == 5) {
-            fn_801F2B7C(-100, -1, 1);
+            damagePlayersInBox_801F2B7C(-100, -1, 1);
         }
     }
     fn_801EF510();
-    u8 hitWall = fn_801F2618(NULL, false);
+    u8 hitWall = sweepMapBox_801F2618(NULL, false);
 
     f32 centerX = (boxIX - boxFX) * 0.5f + boxFX;
     f32 centerY = (boxIY - boxFY) * 0.5f + boxFY;
 
     for (int i = 0; i < 4; i++) {
-        if (fn_801F285C(NULL, NULL, NULL, i) >= 0) {
+        s32 player = findOverlappingPlayer_801F285C(NULL, NULL, NULL, i);
+        if (player >= 0) {
             JGeometry::TVec2f center(centerX, centerY);
-            if (fn_80237948(0, &center)) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x118, 0, 1, NULL, NULL, true, 1.0f);
+            if (fn_80237948(player, &center)) {
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x118, 0, 1, NULL, NULL, true, 1.0f);
                 startSound_801F0E34(0x400D1, 0);
             }
         }
@@ -207,14 +316,14 @@ void Dodongo_804A3334::fn_801ACFF4() {
 
     switch (field_0x230) {
     case 0:
-        gAudioMgr_8053AF80->fn_80458FF0(0x10004, 0, 0);
+        gAudioMgr_8053AF80->startBgm_80458FF0(0x1000004, 0, 0);
         field_0x230 = 1;
         // fallthrough
     case 1:
-        field_0x3c.z = 0.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.x = 0.0f;
-        switch (field_0x98) {
+        mVel_0x3c.z = 0.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.x = 0.0f;
+        switch (mDir_0x98) {
         case 0:
             field_0x268.x = 0.7f;
             field_0x268.y = 0.0f;
@@ -246,33 +355,33 @@ void Dodongo_804A3334::fn_801ACFF4() {
             if (field_0x250 > 3) {
                 if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
                     s32 dir = -1;
-                    s32 r28 = field_0x98;
+                    s32 facing = mDir_0x98;
                     field_0x250 = 0;
                     if (field_0x294 == 1) {
-                        r28 = 3;
+                        facing = 3;
                         if (field_0x258 < 3) {
-                            r28 = 0;
+                            facing = 0;
                         }
                         if (field_0x258 >= 3 && field_0x258 <= 5) {
-                            r28 = 1;
+                            facing = 1;
                         }
                         if (field_0x258 >= 6 && field_0x258 <= 8) {
-                            r28 = 2;
+                            facing = 2;
                         }
                     }
-                    fn_801EEC98(mSerial, 0, &dir, 0, 0, 0, 0);
+                    findTargetPlayer_801EEC98(mSerial, 0, &dir, 0, 0, 0, 0);
                     if (dir >= 0) {
-                        field_0x98 = dir;
+                        mDir_0x98 = dir;
                         mTimers[0] = 2;
                     }
-                    if (field_0x294 == 0 || field_0x98 != 3) {
+                    if (field_0x294 == 0 || mDir_0x98 != 3) {
                         field_0x230 = 4;
                     } else {
                         field_0x230 = 10;
                         break;
                     }
                     if (field_0x294 == 1) {
-                        if ((r28 == 1 && field_0x98 == 0) || (r28 == 0 && field_0x98 == 1)) {
+                        if ((facing == 1 && mDir_0x98 == 0) || (facing == 0 && mDir_0x98 == 1)) {
                             setAnim(4);
                             field_0x230 = 3;
                             break;
@@ -290,18 +399,15 @@ void Dodongo_804A3334::fn_801ACFF4() {
         // fallthrough
     case 2:
         if (hitWall != 0 || mTimers[1] == 0) {
-            field_0x98 ^= 2;
+            mDir_0x98 ^= 2;
             if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
-                field_0x98 ^= 1;
+                mDir_0x98 ^= 1;
             }
-            JGeometry::TVec3f savedPos;
-            savedPos.x = mPos.x;
-            savedPos.y = mPos.y;
-            savedPos.z = mPos.z;
-            field_0x3c.z = 0.0f;
-            field_0x3c.y = 0.0f;
-            field_0x3c.x = 0.0f;
-            switch (field_0x98) {
+            pos.set(mPos);
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.x = 0.0f;
+            switch (mDir_0x98) {
             case 0:
                 field_0x268.x = 16.0f;
                 field_0x268.y = 0.0f;
@@ -324,34 +430,32 @@ void Dodongo_804A3334::fn_801ACFF4() {
                 break;
             }
             mPos += field_0x268;
-            if (fn_801F2618(NULL, false)) {
-                field_0x98 ^= 1;
+            if (sweepMapBox_801F2618(NULL, false)) {
+                mDir_0x98 ^= 1;
             }
-            mPos.x = savedPos.x;
-            mPos.y = savedPos.y;
-            mPos.z = savedPos.z;
+            mPos.set(pos);
             if (field_0x294 == 1) {
-                s32 r3 = 3;
+                s32 facing = 3;
                 if (field_0x258 < 3) {
-                    r3 = 0;
+                    facing = 0;
                 }
                 if (field_0x258 >= 3 && field_0x258 <= 5) {
-                    r3 = 1;
+                    facing = 1;
                 }
                 if (field_0x258 >= 6 && field_0x258 <= 8) {
-                    r3 = 2;
+                    facing = 2;
                 }
-                if ((r3 == 1 && field_0x98 == 0) || (r3 == 0 && field_0x98 == 1)) {
+                if ((facing == 1 && mDir_0x98 == 0) || (facing == 0 && mDir_0x98 == 1)) {
                     setAnim(4);
                     field_0x230 = 3;
                     break;
                 }
             }
             mTimers[0] = 2;
-            field_0x3c.z = 0.0f;
-            field_0x3c.y = 0.0f;
-            field_0x3c.x = 0.0f;
-            switch (field_0x98) {
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.x = 0.0f;
+            switch (mDir_0x98) {
             case 0:
                 field_0x268.x = 0.7f;
                 field_0x268.y = 0.0f;
@@ -381,9 +485,9 @@ void Dodongo_804A3334::fn_801ACFF4() {
         field_0x268.z = 0.0f;
         field_0x268.y = 0.0f;
         field_0x268.x = 0.0f;
-        field_0x3c.z = 0.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.x = 0.0f;
+        mVel_0x3c.z = 0.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.x = 0.0f;
         if (field_0x298 == 0) {
             break;
         }
@@ -393,9 +497,9 @@ void Dodongo_804A3334::fn_801ACFF4() {
         field_0x268.z = 0.0f;
         field_0x268.y = 0.0f;
         field_0x268.x = 0.0f;
-        field_0x3c.z = 0.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.x = 0.0f;
+        mVel_0x3c.z = 0.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.x = 0.0f;
         setAnim(1);
         if (field_0x298 == 0) {
             break;
@@ -406,49 +510,43 @@ void Dodongo_804A3334::fn_801ACFF4() {
     case 5:
         if (mTimers[1] != 0) {
             if (mTimers[1] == 1) {
-                JGeometry::TVec3f spawnPos;
-                spawnPos.x = mPos.x;
-                spawnPos.y = mPos.y;
-                spawnPos.z = mPos.z;
+                pos.set(mPos);
                 if (field_0x294 == 1) {
-                    const f32* p = &data[8];
-                    spawnPos.x += p[field_0x98 * 2];
-                    spawnPos.y += p[field_0x98 * 2 + 1];
+                    pos.x += lbl_804A3128[mDir_0x98][0];
+                    pos.y += lbl_804A3128[mDir_0x98][1];
                 } else {
-                    const f32* p = &data[0];
-                    spawnPos.x += p[field_0x98 * 2];
-                    spawnPos.y += p[field_0x98 * 2 + 1];
+                    pos.x += lbl_804A3108[mDir_0x98][0];
+                    pos.y += lbl_804A3108[mDir_0x98][1];
                 }
-                mTargetSerial = getActorManager_801F856C()->spawnActor_801F9484('DDGO', field_0x4, &spawnPos, (field_0x294 << 4) | 1, -1, -1);
-                if (mTargetSerial >= 0) {
-                    ActorBase_804A5770* child = getActorManager_801F856C()->findActorBySerial_801F666C(mTargetSerial);
-                    if (child != NULL) {
-                        mTimers[2] = 120;
-                        child->field_0x98 = field_0x98;
-                    } else {
+                mTargetSerial = getActorManager_801F856C()->spawnActor_801F9484('DDGO', mLayer_0x4, &pos, (field_0x294 << 4) | 1, -1, -1);
+                s32 serial = mTargetSerial;
+                if (serial >= 0) {
+                    ActorBase_804A5770* child = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+                    if (child == NULL) {
                         mTargetSerial = -1;
+                    } else {
+                        mTimers[2] = 120;
+                        child->mDir_0x98 = mDir_0x98;
                     }
                 }
                 break;
             } else {
-                f32 f4 = 1.0f;
+                f32 mouthScale = 1.0f;
                 if (field_0x294 == 1) {
-                    f4 = 1.2f;
+                    mouthScale = 1.2f;
                 }
-                const f32* p = &data[32 + field_0x98 * 4];
-                mBox.i.x = f4 * p[0];
-                mBox.i.y = f4 * p[1];
-                mBox.f.x = f4 * p[2];
-                mBox.f.y = f4 * p[3];
-                field_0x264 = fn_801F2718('HBMB');
-                if (field_0x264 >= 0) {
-                    ActorBase_804A5770* bombBase = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x264);
+                mBox.set(mouthScale * lbl_804A3188[mDir_0x98][0], mouthScale * lbl_804A3188[mDir_0x98][1],
+                         mouthScale * lbl_804A3188[mDir_0x98][2], mouthScale * lbl_804A3188[mDir_0x98][3]);
+                field_0x264 = findOverlappingActor_801F2718('HBMB');
+                s32 serial = field_0x264;
+                if (serial >= 0) {
+                    ActorBase_804A5770* bombBase = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (bombBase != NULL && bombBase->field_0x94 == 0) {
-                        if (field_0x294 != 1 || bombBase->field_0x90 == 8 || bombBase->field_0x90 == 9) {
+                        if (field_0x294 != 1 || bombBase->mSpawnParam_0x90 == 8 || bombBase->mSpawnParam_0x90 == 9) {
                             f32 dx = bombBase->mPos.x - mPos.x;
                             f32 dy = bombBase->mPos.y - mPos.y;
                             s16 angle = (s16)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
-                            if (fn_801F681C((u16)angle) == field_0x98) {
+                            if (angleToDir_801F681C((u16)angle) == mDir_0x98) {
                                 Bomb_8049F784* bomb = static_cast<Bomb_8049F784*>(bombBase);
                                 bomb->field_0x280 = 1;
                                 field_0x230 = 6;
@@ -461,8 +559,9 @@ void Dodongo_804A3334::fn_801ACFF4() {
             }
         } else {
             if (mTimers[2] == 10) {
-                if (mTargetSerial >= 0) {
-                    ActorBase_804A5770* child = getActorManager_801F856C()->findActorBySerial_801F666C(mTargetSerial);
+                s32 serial = mTargetSerial;
+                if (serial >= 0) {
+                    ActorBase_804A5770* child = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (child != NULL) {
                         mTargetSerial = -1;
                         child->mLife = 0;
@@ -478,39 +577,37 @@ void Dodongo_804A3334::fn_801ACFF4() {
         break;
     case 6:
         setAnim(2);
-        if (field_0x264 >= 0) {
-            ActorBase_804A5770* bombBase = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x264);
+        s32 serial = field_0x264;
+        if (serial >= 0) {
+            ActorBase_804A5770* bombBase = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (bombBase != NULL && bombBase->field_0x94 == 0) {
                 Bomb_8049F784* bomb = static_cast<Bomb_8049F784*>(bombBase);
-                f32 f4 = 1.0f;
+                f32 mouthScale = 1.0f;
                 f32 bombScale = bomb->field_0x274;
                 JGeometry::TVec3f bombPos;
                 bombPos.x = bomb->mPos.x;
                 bombPos.y = bomb->mPos.y;
                 bombPos.z = bomb->mPos.z;
-                JGeometry::TVec3f mouthPos;
-                mouthPos.x = mPos.x;
-                mouthPos.y = mPos.y;
-                mouthPos.z = mPos.z;
+                pos.set(mPos);
                 if (field_0x294 == 1) {
-                    f4 = 1.5f;
+                    mouthScale = 1.5f;
                 }
-                const f32* p = &data[field_0x98 * 2];
-                mouthPos.x += f4 * p[0];
-                mouthPos.y += f4 * p[1];
-                if ((field_0x98 & 1) == 0) {
-                    mouthPos.y += 12.0f * f4;
+                pos.x += mouthScale * lbl_804A3108[mDir_0x98][0];
+                pos.y += mouthScale * lbl_804A3108[mDir_0x98][1];
+                if ((mDir_0x98 & 2) == 0) {
+                    pos.y += 12.0f * mouthScale;
                 }
-                addCalc2_801F71A4(&bombPos.x, mouthPos.x, 0.3f, 2.0f);
-                addCalc2_801F71A4(&bombPos.y, mouthPos.y, 0.3f, 2.0f);
+                addCalc2_801F71A4(&bombPos.x, pos.x, 0.3f, 2.0f);
+                addCalc2_801F71A4(&bombPos.y, pos.y, 0.3f, 2.0f);
                 addCalc2_801F71A4(&bombScale, 0.0f, 0.5f, 0.5f);
                 bomb->mPos = bombPos;
                 bomb->field_0x274 = bombScale;
             }
         }
         if (field_0x298 != 0) {
-            if (field_0x264 >= 0) {
-                ActorBase_804A5770* bomb = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x264);
+            s32 serial = field_0x264;
+            if (serial >= 0) {
+                ActorBase_804A5770* bomb = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (bomb != NULL && bomb->field_0x94 == 0) {
                     bomb->mAlive = false;
                 }
@@ -534,33 +631,36 @@ void Dodongo_804A3334::fn_801ACFF4() {
                 if (field_0x294 == 1) {
                     type = 13;
                 }
-                s32 serial = getActorManager_801F856C()->spawnActor_801F9484('HBMB', field_0x4, &mPos, type, -1, -1);
+                s32 serial = getActorManager_801F856C()->spawnActor_801F9484('HBMB', mLayer_0x4, &mPos, type, -1, -1);
                 if (serial >= 0) {
                     ActorBase_804A5770* bombBase = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (bombBase != NULL) {
                         Bomb_8049F784* bomb = static_cast<Bomb_8049F784*>(bombBase);
-                        if (field_0x294 == 1) {
-                            bomb->field_0x27c = 2.5f;
-                        } else {
+                        if (field_0x294 != 1) {
                             bomb->field_0x27c = 1.5f;
+                        } else {
+                            bomb->field_0x27c = 2.5f;
                         }
                     }
                 }
-                gGameRoot_8053AAF8->fn_80134DE4(1, 0);
+                gGameRoot_8053AAF8->startRumble_80134DE4(1, 0);
             } else {
                 startSound_801F0E34(0x40005, 0);
             }
         }
         if (mTimers[1] == 0) {
-            f32 targetScale = (field_0x294 == 1) ? 2.0f : 1.0f;
+            f32 targetScale = 1.0f;
+            if (field_0x294 == 1) {
+                targetScale = 2.0f;
+            }
             if (field_0x274[0] < 1.1f) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, lbl_8053A110[field_0x98], 0, 0, NULL, NULL, true, targetScale);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_8053A110[mDir_0x98], 0, 0, NULL, NULL, true, targetScale);
                 if (field_0x25c > 0) {
                     field_0x250 = 0;
-                    field_0x230 = 11;
                     mTimers[1] = 63;
+                    field_0x230 = 11;
                 } else {
-                    vfunc_0x24();
+                    die_0x24();
                 }
             }
         }
@@ -579,9 +679,9 @@ void Dodongo_804A3334::fn_801ACFF4() {
         field_0x268.z = 0.0f;
         field_0x268.y = 0.0f;
         field_0x268.x = 0.0f;
-        field_0x3c.z = 0.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.x = 0.0f;
+        mVel_0x3c.z = 0.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.x = 0.0f;
         mTimers[1] = 30;
         setAnim(0);
         fn_801AE5AC();
@@ -602,7 +702,8 @@ void Dodongo_804A3334::fn_801ACFF4() {
     }
 }
 
-// FIXME: 96.62 %. different: same length, 3 opcodes differ. Register allocation (f30/f31, r29/r30) and boxData indexing.
+// FIXME: 99.27 %, regalloc-only; behaviour clean.
+// Register allocation (f30/f31, r29/r30).
 void Dodongo_804A3334::fn_801ACCF0() {
     f32 scale = 1.0f;
     if (field_0x294 == 1) {
@@ -611,7 +712,7 @@ void Dodongo_804A3334::fn_801ACCF0() {
 
     switch (field_0x230) {
     case 12:
-        mEmitters[0] = spawnEmitter_8013CC50(field_0x4, &mPos, 0x1ac, 1, 1, NULL, NULL, true, scale);
+        mEmitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1ac, 1, 1, NULL, NULL, true, scale);
         if (mEmitters[0] == NULL) {
             return;
         }
@@ -621,21 +722,18 @@ void Dodongo_804A3334::fn_801ACCF0() {
     case 13:
         if (mEmitters[0] != NULL) {
             s32 rotX = 0;
-            if (field_0x98 == 2) {
+            if (mDir_0x98 == 2) {
                 rotX = 0x4000;
             }
             setEmitterPos_8013CB44(mEmitters[0], &mPos, 1, 1, true);
-            JPAGetXYZRotateMtx(rotX, lbl_804689C0[field_0x98], -0x8000, mEmitters[0]->mGlobalRot);
+            JPAGetXYZRotateMtx(rotX, lbl_804689C0[mDir_0x98], -0x8000, mEmitters[0]->mGlobalRot);
             startSound_801F0E34(0x30011, 0);
         }
 
         if (mTimers[0] == 0) {
-            const f32* boxData = &lbl_804A31C8[field_0x98 * 4];
-            mBox.i.x = boxData[0] * scale;
-            mBox.i.y = boxData[1] * scale;
-            mBox.f.x = boxData[2] * scale;
-            mBox.f.y = boxData[3] * scale;
-            fn_801F2B7C(field_0x114, -1, 9);
+            mBox.set(scale * lbl_804A31C8[mDir_0x98][0], scale * lbl_804A31C8[mDir_0x98][1],
+                     scale * lbl_804A31C8[mDir_0x98][2], scale * lbl_804A31C8[mDir_0x98][3]);
+            damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 9);
             fn_801F2B20(5);
 
             JGeometry::TVec3f pos = mPos;
@@ -647,8 +745,8 @@ void Dodongo_804A3334::fn_801ACCF0() {
                 for (s32 i = 0; i < 8; i++) {
                     pos.y = mPos.y + mBox.i.y;
                     for (s32 j = 0; j < 8; j++) {
-                        if ((s32)fn_8022461C(&pos, field_0x4) == 0x21 || fn_8022517C(&pos, field_0x4) == 1) {
-                            getActorManager_801F856C()->spawnActor_801F9484('BLZE', field_0x4, &pos, 0xE0C0, -1, -1);
+                        if ((s32)getTileCollisionCode_8022461C(&pos, mLayer_0x4) == 0x21 || fn_8022517C(&pos, mLayer_0x4) == 1) {
+                            getActorManager_801F856C()->spawnActor_801F9484('BLZE', mLayer_0x4, &pos, 0xE0C0, -1, -1);
                         }
                         pos.y += stepY;
                     }
@@ -740,11 +838,11 @@ void Dodongo_804A3334::fn_801AC930() {
     void* res;
     if (field_0x294 == 1) {
         s32 index = texIdx + 0x24;
-        res = fn_804032E8('TIMG', lbl_804A3208[index]);
+        res = getBossArchiveResource_804032E8('TIMG', lbl_804A3208[index]);
     } else {
         res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', lbl_804A3208[texIdx]);
     }
-    fn_801EFD34(res, &params, 7, 0.0f, -2.0f, 0.0f);
+    drawSpriteRes_801EFD34(res, &params, 7, 0.0f, -2.0f, 0.0f);
 }
 
 void Dodongo_804A3334::draw() {

@@ -12,7 +12,7 @@
 #include "game/Player.h"
 #include "game/act/act_vaati_demo.h"
 #include "game/cls_804A8638.h"
-#include "game/tu_803B8C74.h"
+#include "game/save_data_803B8C74.h"
 
 // The animation table of field_0x238: (cel, duration) pairs ended by a cel < 0.
 static const s16 lbl_80464990[] = {0, 10, 1, 10, 2, 10, 3, 10, -1, -1};
@@ -29,7 +29,7 @@ static const char* lbl_8049D930[4] = {
     "e_gufu_1.bti", "e_gufu_2.bti", "e_gufu_3.bti", "e_gufu_4.bti",
 };
 
-cls_8049D940::cls_8049D940() : field_0x230(0), field_0x234(0) {
+VaatiCutscene_8049D940::VaatiCutscene_8049D940() : field_0x230(0), field_0x234(0) {
     field_0x314 = 0;
     field_0x318 = 0;
     field_0x32c = 0;
@@ -39,7 +39,7 @@ cls_8049D940::cls_8049D940() : field_0x230(0), field_0x234(0) {
     field_0x31c[3] = 0;
 }
 
-cls_8049D940::~cls_8049D940() {
+VaatiCutscene_8049D940::~VaatiCutscene_8049D940() {
     field_0x31c[0] = 0;
     field_0x31c[1] = 0;
     field_0x31c[2] = 0;
@@ -51,27 +51,27 @@ cls_8049D940::~cls_8049D940() {
     field_0x318 = NULL;
 }
 
-void cls_8049D940::init() {
-    cls_8049D140::init();
+void VaatiCutscene_8049D940::init() {
+    DemoActorBase_8049D140::init();
     for (s32 i = 0; i < 4; i++) {
-        field_0x31c[i] = fn_804032E8('TIMG', lbl_8049D930[i]);
+        field_0x31c[i] = getBossArchiveResource_804032E8('TIMG', lbl_8049D930[i]);
     }
     // '????' (escaped: "??'" would be a trigraph).
     field_0x32c = gGameRoot_8053AAF8->field_0xa4->getResource('?\?\?\?', "kk_black.bti");
     mPos.z = 20.0f;
-    field_0x3c.x = field_0x3c.y = field_0x3c.z = 0.0f;
+    mVel_0x3c.x = mVel_0x3c.y = mVel_0x3c.z = 0.0f;
     mDrawEnabled = false;
-    field_0x238.fn_801D2608(lbl_80539F08, 1);
+    field_0x238.setKeyTables_801D2608(lbl_80539F08, 1);
     field_0x238.startAnim_801D22DC(0, 2, false);
-    field_0x238.fn_801D1F14(0.0f);
-    field_0x270.fn_801D2608(lbl_80539F08, 1);
+    field_0x238.setFrame_801D1F14(0.0f);
+    field_0x270.setKeyTables_801D2608(lbl_80539F08, 1);
     field_0x270.startAnim_801D22DC(0, 2, false);
-    field_0x270.fn_801D1F14(0.0f);
+    field_0x270.setFrame_801D1F14(0.0f);
     field_0x308 = mPos;
 }
 
-void cls_8049D940::update() {
-    cls_8049D140::update();
+void VaatiCutscene_8049D940::update() {
+    DemoActorBase_8049D140::update();
     if (field_0x230 >= 2 && field_0x230 <= 10) {
         cls_804A03A8* sub = gGameRoot2_8053AB10->field_0x30;
         if (sub->field_0x284 == 0) {
@@ -81,13 +81,13 @@ void cls_8049D940::update() {
         gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
         JGeometry::TVec3f pos = mPos;
-        if (camera->field_0x7f5 == 0) {
-            camera->field_0x7f4 = 1;
-            camera->field_0x7f8 = 4;
-            camera->field_0x7fc.x = pos.x;
-            camera->field_0x7fc.y = pos.y;
-            camera->field_0x7fc.z = pos.z;
-            camera->field_0x7f6 = 0;
+        if (camera->mShowWholeArea_0x7f5 == 0) {
+            camera->mFocusOverride_0x7f4 = 1;
+            camera->mFocusMode_0x7f8 = 4;
+            camera->mFocusPos_0x7fc.x = pos.x;
+            camera->mFocusPos_0x7fc.y = pos.y;
+            camera->mFocusPos_0x7fc.z = pos.z;
+            camera->mOverrideBlend_0x7f6 = 0;
         }
     }
     switch (field_0x230) {
@@ -105,10 +105,10 @@ void cls_8049D940::update() {
                 field_0x234 = 0xFE;
             }
         }
-        updateBobbing();
+        pool_8053C724();
         break;
     case 7:
-        updateBobbing();
+        pool_8053C724();
         break;
     case 8:
         if (field_0x234 != 0) {
@@ -126,8 +126,8 @@ void cls_8049D940::update() {
             startSound_801F0E34(0x4006B, 0);
             break;
         }
-        fn_8022FE80(0, field_0x4, mSerial, true, false);
-        if (fn_803865B8(0)) {
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        if (stepMessageWindow_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C()->fn_801183BC();
         }
@@ -136,7 +136,7 @@ void cls_8049D940::update() {
     case 11:
         break;
     }
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
     if (field_0x230 <= 6) {
         field_0x308.x = mPos.x;
         field_0x308.y = mPos.y;
@@ -146,18 +146,18 @@ void cls_8049D940::update() {
     if (field_0x2a8.fn_801EB648()) {
         startSound_801F0E34(0x40051, 0);
     }
-    field_0x238.fn_801D1C18();
+    field_0x238.update_801D1C18();
 }
 
 // FIXME: 98.13 %, scheduling; behaviour clean.
 // The only differences are the literal references (lbl_ in the
 // original, @NNN here: data split) and &mPos, which the original computes a
 // few instructions earlier, before the layer test.
-void cls_8049D940::draw() {
+void VaatiCutscene_8049D940::draw() {
     if (field_0x230 >= 10) {
         fn_801158B8();
     }
-    cls_8049D140::draw();
+    DemoActorBase_8049D140::draw();
     SpriteParams_801F5AE0 params;
     Mtx mtx;
     params.field_0x30 = 8;
@@ -180,14 +180,14 @@ void cls_8049D940::draw() {
     if (field_0x238.mKey < 4) {
         void* res = field_0x31c[field_0x238.mKey];
         if (res != NULL) {
-            if (field_0x4 < 8) {
-                gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+            if (mLayer_0x4 < 8) {
+                gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
             }
         }
     }
 }
 
-void cls_8049D940::vfunc_0x54() {
+void VaatiCutscene_8049D940::vfunc_0x54() {
     if (fn_8011921C()->field_0x4 == 2) {
         s32 value = fn_8011921C()->field_0x8;
         if (value == lbl_804649A4[1]) {
@@ -216,11 +216,11 @@ void cls_8049D940::vfunc_0x54() {
     }
 }
 
-s32 cls_8049D940::vfunc_0x58() {
+s32 VaatiCutscene_8049D940::vfunc_0x58() {
     return field_0x230;
 }
 
-s32 cls_8049D940::vfunc_0x5C() {
+u8 VaatiCutscene_8049D940::vfunc_0x5C() {
     switch (field_0x230) {
     case 11:
         return 1;
@@ -229,31 +229,31 @@ s32 cls_8049D940::vfunc_0x5C() {
     }
 }
 
-// FIXME: 94.46 %, scheduling+regalloc; behaviour drift.
+// FIXME: 96.70 %, scheduling+regalloc; behaviour drift.
 // register allocation and instruction scheduling
 // in cases 9, 10 and 11, plus .sdata2 literal symbol names.
-void cls_8049D940::fn_80115F9C(s32 index) {
+void VaatiCutscene_8049D940::fn_80115F9C(s32 index) {
     switch (index) {
     case 1:
-        field_0x2a8.fn_801EB710(field_0x4, &field_0x308);
+        field_0x2a8.fn_801EB710(mLayer_0x4, &field_0x308);
         break;
     case 2:
         field_0x2a8.field_0x58 = 255.0f;
-        gGameRoot_8053AAF8->fn_80134DE4(5, 0);
+        gGameRoot_8053AAF8->startRumble_80134DE4(5, 0);
         break;
     case 3:
         fn_8011921C()->fn_80118454();
         break;
     case 4:
-        field_0x3c.y = 0.0f;
+        mVel_0x3c.y = 0.0f;
         for (s32 i = 0; i < 4; i++) {
             fn_80230FD0(i, 0x10003);
         }
         break;
     case 6:
         mDrawEnabled = true;
-        field_0x314 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x228, 1, 1, NULL, NULL, true, 1.0f);
-        field_0x318 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x229, 1, 1, NULL, NULL, true, 1.0f);
+        field_0x314 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x228, 1, 1, NULL, NULL, true, 1.0f);
+        field_0x318 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x229, 1, 1, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x40089, 0);
         break;
     case 7:
@@ -270,11 +270,11 @@ void cls_8049D940::fn_80115F9C(s32 index) {
         startSound_801F0E34(0x400BA, 0);
         break;
     case 9: {
-        fn_80119DD0()->fn_80119998(120, 0, 1, 0, 0, 70, 0);
-        s32 serial = getActorManager_801F856C()->fn_801F7A08('SWEV');
-        ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+        fn_80119DD0()->startFade_80119998(120, 0, 1, 0, 0, 70, 0);
+        ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(
+            getActorManager_801F856C()->findSerialByActorId_801F7A08('SWEV'));
         if (actor != NULL) {
-            static_cast<cls_804A8638*>(actor)->fn_802B3A3C();
+            static_cast<EnvironmentSwitchControl_804A8638*>(actor)->fn_802B3A3C();
         }
         break;
     }
@@ -284,18 +284,18 @@ void cls_8049D940::fn_80115F9C(s32 index) {
         pos.z = 0.0f;
         pos.y = (s32)JUTVideo::getManager()->getRenderMode()->efbHeight * 0.5f - 100.0f;
         pos.x = (s32)JUTVideo::getManager()->getRenderMode()->fbWidth * 0.5f;
-        fn_8022FE80(0, field_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, 0x4B4, field_0x4, pos, 0x62)) {
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        if (fn_8038BD08(0, 0x4B4, mLayer_0x4, pos, 0x62)) {
             fn_8011921C()->fn_80118454();
             startSound_801F0E34(0x4006C, 0);
         }
         break;
     }
     case 11:
-        lbl_80529DEC.field_0x237 = 6;
-        lbl_80529DEC.field_0x118 = 0;
-        lbl_80529DEC.field_0x11c = 0;
         lbl_8050EC80.getCurrentFile().field_0x65 |= 1;
+        lbl_80529DEC.field_0x237 = 6;
+        lbl_80529DEC.mStage_0x118 = 0;
+        lbl_80529DEC.mLevel_0x11c = 0;
         gGameRoot_8053AAF8->fn_80136798(6, 0);
         break;
     case 0:
@@ -306,7 +306,8 @@ void cls_8049D940::fn_80115F9C(s32 index) {
 
 // Two plain functions that update inlines; the linker dropped their own copies. Their literals stand
 // in the pool between fn_80115D8C's and fn_80115F9C's, so they are defined here.
-void cls_8049D940::updateBobbing() {
+// R2 pool helper (inlined at 2 call sites); was updateBobbing.
+void VaatiCutscene_8049D940::pool_8053C724() {
     static s16 lbl_8053AA88 = 0;
     mPos.z = 4.0f * JMath::sincosTable_.sinShort(lbl_8053AA88) + 20.0f;
     lbl_8053AA88 += 500;
@@ -318,11 +319,12 @@ void cls_8049D940::updateBobbing() {
     }
 }
 
-void cls_8049D940::updateDescent() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 10-line definition): split out only where the .sdata2 order needs it.
+void VaatiCutscene_8049D940::updateDescent() {
     if (mSpawnPos.y - mPos.y <= 24.0f) {
-        fn_801CD950(&field_0x3c.y, 0.4f, 0.002f);
+        moveToward_801CD950(&mVel_0x3c.y, 0.4f, 0.002f);
     } else {
-        fn_801CD950(&field_0x3c.y, 0.0f, -0.01f);
+        moveToward_801CD950(&mVel_0x3c.y, 0.0f, -0.01f);
     }
     if (mPos.y - mSpawnPos.y >= 48.0f) {
         fn_8011921C()->fn_801183BC();
@@ -335,7 +337,7 @@ void cls_8049D940::updateDescent() {
 // FIXME: 98.67 %, regalloc-only; behaviour clean.
 // FPR allocation in the distance and target position
 // math, plus .sdata2 literal symbol names.
-void cls_8049D940::fn_80115D8C(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) {
+void VaatiCutscene_8049D940::fn_80115D8C(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) {
     out->x = 0.0f;
     out->y = 0.0f;
     out->z = 0.0f;
@@ -353,7 +355,7 @@ void cls_8049D940::fn_80115D8C(const JGeometry::TVec3f* pos, JGeometry::TVec3f* 
                 rot.y = 0.1f;
             } else {
                 f32 len = rot.length();
-                fn_801CD950(&len, 20.0f, 0.9f);
+                moveToward_801CD950(&len, 20.0f, 0.9f);
                 rot.normalize();
                 rot.scale(len);
             }
@@ -371,11 +373,11 @@ void cls_8049D940::fn_80115D8C(const JGeometry::TVec3f* pos, JGeometry::TVec3f* 
 // Not auto-inlined: fn_80115A7C calls fn_80115BC4 out of line in the original (docs/INLINING.md, pragma
 // rule 1).
 #pragma auto_inline off
-// FIXME: 93.25 %, missing/extra; behaviour near.
+// FIXME: 97.37 %, missing/extra; behaviour near.
 // one extra frsp after the __fsel
 // (the intrinsic returns a double; the original scales by the fsel result directly),
 // plus .sdata2 literal symbol names.
-void cls_8049D940::fn_80115BC4(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) {
+void VaatiCutscene_8049D940::fn_80115BC4(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) {
     JGeometry::TVec3f pull(0.0f, 0.0f, 0.0f);
     if (pos->z <= 100.0f) {
         f32 dx = pos->x - mPos.x;
@@ -392,7 +394,8 @@ void cls_8049D940::fn_80115BC4(const JGeometry::TVec3f* pos, JGeometry::TVec3f* 
             pull.sub(mPos, *pos);
             pull.z = 0.0f;
             pull.normalize();
-            pull.scale(__fsel(dist - speed, speed, dist));
+            f32 len = __fsel(dist - speed, speed, dist);
+            pull.scale(len);
         }
     }
     JGeometry::TVec3f spin;
@@ -405,7 +408,7 @@ void cls_8049D940::fn_80115BC4(const JGeometry::TVec3f* pos, JGeometry::TVec3f* 
 // Not auto-inlined: update calls fn_80115A7C out of line in the original (docs/INLINING.md, pragma
 // rule 1).
 #pragma auto_inline off
-bool cls_8049D940::fn_80115A7C() {
+bool VaatiCutscene_8049D940::fn_80115A7C() {
     for (s32 i = 0; i < 4; i++) {
         JGeometry::TVec3f out;
         JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
@@ -422,7 +425,7 @@ bool cls_8049D940::fn_80115A7C() {
             fn_8023DFF4(i, &pos);
         }
     }
-    field_0x270.fn_801D1C18();
+    field_0x270.update_801D1C18();
     return true;
 }
 #pragma auto_inline reset
@@ -430,30 +433,33 @@ bool cls_8049D940::fn_80115A7C() {
 // Not auto-inlined: draw calls fn_801158B8 out of line in the original (docs/INLINING.md, pragma
 // rule 1).
 #pragma auto_inline off
-// FIXME: 88.70 %, missing/extra + reloc-name; behaviour clean.
-// The original loads the 64.0f and 1.0f literals again after the
-// PSMTXTrans call and uses other registers for them; the literal references
-// are lbl_ in the original and @NNN here (data split).
-void cls_8049D940::fn_801158B8() {
+// FIXME: 98.13 %, scheduling; behaviour clean.
+void VaatiCutscene_8049D940::fn_801158B8() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
     JGeometry::TVec3f pos;
     PSMTXTrans(mtx, 0.0f, 0.0f, 0.0f);
     mtx[0][0] = 64.0f;
+    mtx[0][1] = 0.0f;
+    mtx[0][2] = 0.0f;
+    mtx[1][0] = 0.0f;
     mtx[1][1] = 1.0f;
+    mtx[1][2] = 0.0f;
+    mtx[2][0] = 0.0f;
+    mtx[2][1] = 0.0f;
     mtx[2][2] = 64.0f;
-    params.mMtx = mtx;
     params.field_0x14.r = 0;
     params.field_0x14.g = 0;
     params.field_0x14.b = 0;
     params.field_0x14.a = 255;
+    params.mMtx = mtx;
     params.field_0x1c = 1;
     params.field_0x1d = 3;
     params.field_0x2d = 1;
     pos = mPos;
     pos.z = 0.0f;
-    if (field_0x4 < 8) {
-        gGameRoot2_8053AB10->field_0x20->fn_802F745C(&pos, field_0x32c, &params);
+    if (mLayer_0x4 < 8) {
+        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&pos, field_0x32c, &params);
     }
 }
 #pragma auto_inline reset

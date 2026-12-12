@@ -2,15 +2,15 @@
 #define GAME_TU_80379F84_H
 
 #include "types.h"
-#include "game/tu_803A8DFC.h"
-#include "game/tu_803B8C74.h"
+#include "game/result_screen_803A8DFC.h"
+#include "game/save_data_803B8C74.h"
 #include "JSystem/JGeometry.h"
 
 class JKRArchive;
 class J2DScreen;
 class J2DPicture;
 class J2DTextBox;
-class cls_804B20F8;
+class PlayerSoundObj_804B20F8;
 class ActorSoundObj_804578F4;
 class JPABaseEmitter;
 class PaneCtrl_804AF86C;
@@ -22,7 +22,7 @@ class J2DAnmTevRegKey;
 // its vtable (slot 0x08 is the destructor); their units are not written yet,
 // so only what game/tu_80379F84.cpp uses is declared here.
 
-// ResultScreen_804AF9A0 (vtable 0x804AF9A0) is declared in game/tu_803A8DFC.h.
+// ResultScreen_804AF9A0 (vtable 0x804AF9A0) is declared in game/result_screen_803A8DFC.h.
 
 // Vtable 0x804AFAB0; constructor fn_803B8414, destructor fn_803B82FC
 // (game/tu_803B7DCC.cpp). The constructor stores the object in lbl_8053ADA8.
@@ -38,7 +38,7 @@ public:
 
     /* 0x004 */ J2DPicture* field_0x4; // the screen's picture
     /* 0x008 */ u8 field_0x8[0x1C - 0x8];
-    /* 0x01C */ cls_804B20F8* field_0x1c; // sound object
+    /* 0x01C */ PlayerSoundObj_804B20F8* field_0x1c; // sound object
     /* 0x020 */ ActorSoundObj_804578F4* field_0x20;
     /* 0x024 */ JPABaseEmitter* field_0x24[50];
     /* 0x0EC */ JGeometry::TVec3f field_0xec; // the sound object's position
@@ -81,12 +81,12 @@ public:
 }; // Size: at least 0x2A0
 
 // Vtable 0x804B03D8; constructor fn_803D901C, destructor fn_803D8D74
-// (game/tu_803D7098.cpp). The constructor stores the object in lbl_8053ADC0.
-class cls_804B03D8 {
+// (game/total_screen_803D7098.cpp). The constructor stores the object in lbl_8053ADC0.
+class TotalScreen_804B03D8 {
 public:
-    cls_804B03D8(); // fn_803D901C
-    /* 0x08 */ virtual ~cls_804B03D8();
-    // game/tu_803D7098.cpp, not written yet; no other arguments.
+    TotalScreen_804B03D8(); // fn_803D901C
+    /* 0x08 */ virtual ~TotalScreen_804B03D8();
+    // game/total_screen_803D7098.cpp, not written yet; no other arguments.
     void fn_803D82EC();
     void fn_803D8364();
     void fn_803D8670();
@@ -138,16 +138,16 @@ public:
 }; // Size: at least 0x82
 
 // Vtable 0x804B0288; constructor fn_803D58E0, destructor fn_803D5710
-// (game/tu_803D2C34.cpp). The constructor stores the object in lbl_8053ADB8.
-class cls_804B0288 {
+// (game/save_screen_803D2C34.cpp). The constructor stores the object in lbl_8053ADB8.
+class SaveScreen_804B0288 {
 public:
-    cls_804B0288(JKRArchive* archive, bool flag); // fn_803D58E0
-    /* 0x08 */ virtual ~cls_804B0288();
-    // game/tu_803D2C34.cpp, not written yet; no other arguments.
+    SaveScreen_804B0288(JKRArchive* archive, bool flag); // fn_803D58E0
+    /* 0x08 */ virtual ~SaveScreen_804B0288();
+    // game/save_screen_803D2C34.cpp, not written yet; no other arguments.
     void fn_803D5090();
     void fn_803D521C();
     void fn_803D5554();
-    // The state handlers of game/tu_803D2C34.cpp (no other arguments), indexed by field_0x216c / 0x216d.
+    // The state handlers of game/save_screen_803D2C34.cpp (no other arguments), indexed by field_0x216c / 0x216d.
     void fn_803D2C34();
     void fn_803D2C9C();
     void fn_803D2E10();
@@ -230,10 +230,13 @@ public:
 // (fn_8037A708 calls their members with them; fn_80379F84, fn_8037A580 and
 // fn_8037A664 test them and use the screens' globals).
 struct cls_804AE9A0 {
-    // fn_8037A8D4; GameRoot's fn_80135020 (tu_80134C04) makes it with __nw__(0x20).
+    // fn_8037A8D4; GameRoot's createModeScreen_80135020 (game_root_80134C04) makes it with __nw__(0x20).
     cls_804AE9A0();
     /* 0x08 */ virtual ~cls_804AE9A0();
     bool fn_80379F84();
+    // Steps lbl_80529DEC's stage (0x118) and sub-stage (0x11C) and sets the flag bit
+    // of the current save file.
+    void fn_80379FF4();
     // 0x8037A174: the per-frame update: steps the active screen (the result screen's mode 5 asks fn_8037AA28
     // for the next stage: 0x1A moves on, 0x19 goes back).
     void fn_8037A174();
@@ -243,8 +246,8 @@ struct cls_804AE9A0 {
 
     /* 0x04 */ ResultScreen_804AF9A0* field_0x4;
     /* 0x08 */ cls_804AFAB0* field_0x8;
-    /* 0x0C */ cls_804B03D8* field_0xc;
-    /* 0x10 */ cls_804B0288* field_0x10; // the fourth screen (always made)
+    /* 0x0C */ TotalScreen_804B03D8* field_0xc;
+    /* 0x10 */ SaveScreen_804B0288* field_0x10; // the fourth screen (always made)
     /* 0x14 */ JKRArchive* field_0x14; // lbl_80529DEC's result archive; its resources are dropped by the destructor
     /* 0x18 */ JKRArchive* field_0x18; // the result screen's .blo/.btk archive (ResultScreen_804AF9A0's constructor)
     /* 0x1C */ u8 field_0x1c; // cleared by fn_8037A708
@@ -252,17 +255,17 @@ struct cls_804AE9A0 {
     /* 0x1E */ u8 field_0x1e;
 }; // Size: at least 0x1F
 
-// Owner: game/tu_80197070.cpp (0x8019CDE4 / 0x8019CE40). Set / test bit
-// stage * 4 + sub of the current save file's mFlags (game/tu_803B8C74.h; stage 0-7, sub 0-3;
+// Owner: game/act_princess_zelda_ganon_battle_80197070.cpp (0x8019CDE4 / 0x8019CE40). Set / test bit
+// stage * 4 + sub of the current save file's mFlags (game/save_data_803B8C74.h; stage 0-7, sub 0-3;
 // anything else is ignored / false).
 void fn_8019CDE4(s32 stage, s32 sub);
 BOOL fn_8019CE40(s32 stage, s32 sub);
 
 // .sbss 0x8053ADB8, 0x8053ADA0, 0x8053ADA8, 0x8053ADC0 (auto split, 8 bytes
 // each; stored by the constructors above, in units not written yet).
-extern cls_804B0288* lbl_8053ADB8;
+extern SaveScreen_804B0288* lbl_8053ADB8;
 extern cls_804AFAB0* lbl_8053ADA8;
-extern cls_804B03D8* lbl_8053ADC0;
+extern TotalScreen_804B03D8* lbl_8053ADC0;
 
 extern "C" {
 // Owner: game/tu_80379F84.cpp.
@@ -271,9 +274,6 @@ void fn_8037AA34(void);
 void fn_8037AA58(void);
 void fn_8037AA7C(void);
 u8 fn_8037A120(void);
-// Steps lbl_80529DEC's stage (0x118) and sub-stage (0x11C) and sets the flag bit
-// of the current save file.
-void fn_80379FF4(void);
 }
 
 #endif

@@ -2,8 +2,8 @@
 #include "game/act/act_gba_window.h"
 
 void GBAWindowControl_804AA440::init() {
-    field_0x234 = (field_0x90 >> 22) & 0x1F;
-    field_0x238 = field_0x90 & 0xFFF;
+    field_0x234 = (mSpawnParam_0x90 >> 22) & 0x1F;
+    field_0x238 = mSpawnParam_0x90 & 0xFFF;
     getGameView_802D6A9C()->fn_802D7870(field_0x234);
     field_0x230 = 0;
     field_0x23c = 0;
@@ -13,7 +13,7 @@ void GBAWindowControl_804AA440::init() {
 void GBAWindowControl_804AA440::update() {
     switch (field_0x230) {
     case 0:
-        if (field_0x234 == 0x1F && vfunc_0x34()) {
+        if (field_0x234 == 0x1F && isScreenFlagSet_0x34()) {
             field_0x230 = 1;
             field_0x23c = field_0x238;
         }

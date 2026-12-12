@@ -22,7 +22,8 @@ static s32 lbl_8049F2B8[16] = {0, 1, 2, 3, 4, 5, 2, 3, 6, 7, 8, 9, 10, 11, 8, 9}
 // Frames each sprite frame of lbl_8049F2B8 is held for, by field_0x238[8].
 static s32 lbl_8049F2F8[8] = {6, 6, 3, 3, 6, 6, 3, 3};
 
-// FIXME: 98.88 %. Regalloc only in the three random draws (the manager and
+// FIXME: 99.20 %, regalloc-only; behaviour drift.
+// Regalloc only in the three random draws (the manager and
 // LCG-constant registers swap) and the tail's row index (r3 in the original);
 // the literals and the jump table are @NNN vs lbl_/jumptable_ names (data
 // split, not code).
@@ -31,8 +32,8 @@ void Poe_8049F330::init() {
     mBox.i.y = -8.0f;
     mBox.f.x = 8.0f;
     mBox.f.y = 8.0f;
-    field_0x94 = field_0x90 & 0xFF;
-    field_0x26c = (field_0x90 >> 8) & 0xFFFF;
+    field_0x94 = mSpawnParam_0x90 & 0xFF;
+    field_0x26c = (mSpawnParam_0x90 >> 8) & 0xFFFF;
     field_0x238[0] = 0;
     field_0x238[1] = 0;
     field_0x238[2] = 0;
@@ -67,8 +68,8 @@ void Poe_8049F330::init() {
         field_0x270 = 0.0f;
         mPos.z = 24.0f;
         field_0x238[0] = 30;
-        field_0x3c.x = 5.0f * JMASinShort(field_0x26c);
-        field_0x3c.y = 5.0f * JMACosShort(field_0x26c);
+        mVel_0x3c.x = 5.0f * JMASinShort(field_0x26c);
+        mVel_0x3c.y = 5.0f * JMACosShort(field_0x26c);
         field_0x230 = 0;
         break;
     case 4:
@@ -101,18 +102,18 @@ void Poe_8049F330::init() {
         break;
     }
     s32 row = 0;
-    if (field_0x3c.x < 0.0f) {
+    if (mVel_0x3c.x < 0.0f) {
         row = 1;
     }
     field_0x25c = lbl_8049F2B8[row * 8 + field_0x238[8]];
 }
 
-// FIXME(shotgun): 99.51 %, different
+// FIXME(shotgun): 99.96 %, operands; behaviour clean.
 void Poe_8049F330::update() {
     u16 angle = 0;
     s32 dir = 0;
     if (field_0x238[7] == 0 && field_0x94 >= 4 && field_0x94 <= 7) {
-        if (!vfunc_0x34()) {
+        if (!isScreenFlagSet_0x34()) {
             return;
         }
         field_0x238[7] = 1;
@@ -122,27 +123,27 @@ void Poe_8049F330::update() {
         }
     }
     if (field_0x94 == 8) {
-        if (vfunc_0x34() || field_0x238[4] != 0) {
+        if (isScreenFlagSet_0x34() || field_0x238[4] != 0) {
             field_0x238[4]++;
             if (field_0x238[4] > 30) {
-                gAudioMgr_8053AF80->fn_80458FF0(0x1000004, false, 0);
+                gAudioMgr_8053AF80->startBgm_80458FF0(0x1000004, false, 0);
                 mAlive = false;
             }
         }
         return;
     }
     if (field_0x234 != 0) {
-        fn_801F37AC(0x80, &mPos, 3, 0, -1);
+        takeHit_801F37AC(0x80, &mPos, 3, 0, -1);
         field_0x234 = 0;
     }
-    if (fn_801F3D94(1) != 0) {
-        if (field_0xe0 == 0x1D) {
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x1FF, 1, 1, NULL, NULL, true, 1.0f);
+    if (updateHitReaction_801F3D94(1) != 0) {
+        if (mDeathTimer_0xe0 == 0x1D) {
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1FF, 1, 1, NULL, NULL, true, 1.0f);
             if (field_0x94 == 9) {
                 if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.7f) {
-                    getActorManager_801F856C()->spawnActor_801F9484('MTBO', field_0x4, &mPos, 1, -1, -1);
+                    getActorManager_801F856C()->spawnActor_801F9484('MTBO', mLayer_0x4, &mPos, 1, -1, -1);
                 } else {
-                    getActorManager_801F856C()->spawnActor_801F9484('HART', field_0x4, &mPos, 0, -1, -1);
+                    getActorManager_801F856C()->spawnActor_801F9484('HART', mLayer_0x4, &mPos, 0, -1, -1);
                 }
             }
         }
@@ -151,17 +152,17 @@ void Poe_8049F330::update() {
     switch (field_0x230) {
     case 0:
         addCalc2_801F71A4(&field_0x270, 255.0f, 0.3f, 10.0f);
-        mPos.add(field_0x3c);
+        mPos.add(mVel_0x3c);
         if (field_0x238[0] != 0) {
             break;
         }
-        field_0x3c.x = field_0x3c.y = field_0x3c.z = 0.0f;
+        mVel_0x3c.x = mVel_0x3c.y = mVel_0x3c.z = 0.0f;
         field_0x230 = 1;
     case 1:
         addCalc2_801F71A4(&mPos.z, 4.0f * JMath::sincosTable_.sinShort(field_0x238[5]) + 20.0f, 0.3f, 1.0f);
-        field_0x238[5] = (s32)(256.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + field_0x238[5] + 0x200;
+        field_0x238[5] += 0x200 + (s32)randomFloat(256.0f);
         if ((field_0x94 == 2 || field_0x94 == 6) && field_0x238[0] == 0) {
-            field_0x238[0] = (s32)(150.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 150;
+            field_0x238[0] = (s32)randomFloat(150.0f) + 150;
             field_0x238[4]++;
             field_0x238[4] &= 1;
             if (field_0x238[4] == 0) {
@@ -182,18 +183,18 @@ void Poe_8049F330::update() {
                 field_0xb0 = 0x201;
             }
             if (field_0x94 != 3 && field_0x94 != 7) {
-                if (fn_801F305C()) {
+                if (checkHits_801F305C()) {
                     field_0x270 = 255.0f;
                     startSound_801F0E34(0x40025, 0);
                     return;
                 }
-            } else if (fn_801F2718('SPOT') >= 0) {
+            } else if (findOverlappingActor_801F2718('SPOT') >= 0) {
                 startSound_801F0E34(0x40025, 0);
-                fn_801F37AC(0x80, &mPos, 3, 0, -1);
+                takeHit_801F37AC(0x80, &mPos, 3, 0, -1);
                 return;
             } else {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_801F285C(NULL, NULL, true, i) >= 0) {
+                    if (findOverlappingPlayer_801F285C(NULL, NULL, true, i) >= 0) {
                         startSound_801F0E34(0x40024, 0);
                         field_0x238[4] = 1;
                         field_0x238[0] = 20;
@@ -205,12 +206,12 @@ void Poe_8049F330::update() {
             field_0xb0 = 0;
         }
         if (field_0x238[1] == 0) {
-            field_0x238[1] = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+            field_0x238[1] = (s32)randomFloat(60.0f) + 60;
             field_0x238[6] ^= 1;
         }
-        fn_801EEC98(mSerial, &angle, &dir, NULL, NULL, 0, 0);
+        findTargetPlayer_801EEC98(mSerial, &angle, &dir, NULL, NULL, 0, 0);
         if (dir < 0 || field_0x94 == 3 || field_0x94 == 7) {
-            field_0x3c.y = 0.0f;
+            mVel_0x3c.y = 0.0f;
             f32 dx = mPos.x - field_0x260.x;
             if (std::sqrtf(dx * dx) > 64.0f) {
                 if (mPos.x > field_0x260.x) {
@@ -221,17 +222,17 @@ void Poe_8049F330::update() {
             }
         } else {
             JGeometry::TVec3f d;
-            fn_801EE8F4(&d, NULL, 0);
+            getNearestPlayerDir_801EE8F4(&d, NULL, 0);
             if (d.x < 0.0f) {
-                field_0x3c.x -= 0.01f;
+                mVel_0x3c.x -= 0.01f;
             } else {
-                field_0x3c.x += 0.01f;
+                mVel_0x3c.x += 0.01f;
             }
             if (field_0x94 != 2 && field_0x94 != 6) {
                 if (d.y < 0.0f) {
-                    field_0x3c.y -= 0.01f;
+                    mVel_0x3c.y -= 0.01f;
                 } else {
-                    field_0x3c.y += 0.01f;
+                    mVel_0x3c.y += 0.01f;
                 }
             }
             field_0x260.x = mPos.x;
@@ -239,23 +240,23 @@ void Poe_8049F330::update() {
             field_0x260.z = mPos.z;
         }
         if (field_0x238[6] != 0) {
-            field_0x3c.x -= 0.05f;
+            mVel_0x3c.x -= 0.05f;
         } else {
-            field_0x3c.x += 0.05f;
+            mVel_0x3c.x += 0.05f;
         }
-        field_0x3c.scale(0.97f);
-        mPos.add(field_0x3c);
+        mVel_0x3c.scale(0.97f);
+        mPos.add(mVel_0x3c);
         if (field_0x94 >= 4 && field_0x94 <= 7) {
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
         }
-        fn_801F2B7C(-100, -1, 1);
+        damagePlayersInBox_801F2B7C(-100, -1, 1);
         break;
     case 2: {
         f32 dist;
-        fn_801EE8F4(NULL, &dist, 0);
+        getNearestPlayerDir_801EE8F4(NULL, &dist, 0);
         if (dist < 16.0f) {
             field_0x270 = 200.0f;
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x1FD, 1, 1, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1FD, 1, 1, NULL, NULL, true, 1.0f);
             startSound_801F0E34(0x4001D, 0);
             field_0x230 = 1;
         }
@@ -264,7 +265,7 @@ void Poe_8049F330::update() {
     }
     if (field_0x238[3] == 0) {
         dir = 0;
-        if (field_0x3c.x < 0.0f) {
+        if (mVel_0x3c.x < 0.0f) {
             dir = 1;
         }
         field_0x238[3] = lbl_8049F2F8[field_0x238[8]];
@@ -288,7 +289,7 @@ void Poe_8049F330::update() {
 
 void Poe_8049F330::draw() {
     if (field_0x238[7] == 0 && field_0x94 >= 4 && field_0x94 <= 7) {
-        if (!vfunc_0x34()) {
+        if (!isScreenFlagSet_0x34()) {
             return;
         }
     }
@@ -298,7 +299,7 @@ void Poe_8049F330::draw() {
     if (field_0x230 == 1 || field_0x230 == 0) {
         SpriteParams_801F5AE0 params;
         Mtx mtx;
-        drawShadow(field_0x4, &mPos, JUtility::TColor(0, 0, 0, 0x80), 40.0f);
+        drawShadow(mLayer_0x4, &mPos, JUtility::TColor(0, 0, 0, 0x80), 40.0f);
         params.field_0x10.a = (u8)field_0x270;
         params.field_0x30 = 9;
         if (field_0x94 == 3 || field_0x94 == 7) {
@@ -322,7 +323,7 @@ void Poe_8049F330::draw() {
             mtx[2][3] = 0.0f;
             params.mMtx = mtx;
             void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', lbl_8049F318[index]);
-            fn_801EFD34(res, &params, 7, 0.0f, -8.0f, 0.0f);
+            drawSpriteRes_801EFD34(res, &params, 7, 0.0f, -8.0f, 0.0f);
         } else {
             drawSprite_801F06F0("enemy_gc_sob.bin", field_0x25c + 0x84, &params, 7, 1.0f, 1.0f);
         }

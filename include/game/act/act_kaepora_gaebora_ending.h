@@ -4,7 +4,7 @@
 // Code: game/act_kaepora_gaebora_ending.cpp.
 
 #include "game/ActorBase.h"
-#include "game/tu_8021A570.h"
+#include "game/head_sway_8021A570.h"
 
 class JPABaseEmitter;
 class UnknownENDM_804AA0FC;
@@ -37,9 +37,11 @@ public:
     void fn_8035FCD8();
     void fn_8035FD6C();
     bool advanceStep();
+    bool advanceStep(s32 idx);
+    void resetStep(s32 idx);
     void fn_8035FF70();
     void fn_8036003C();
-    void fn_80360914();
+    void nextCommand_80360914();
     void updateFacing();
     void pickStepTable();
     // Owned by this unit (0x8035F3C0); takes this and returns a byte, looped
@@ -51,6 +53,9 @@ public:
     // draw() helpers for mPtmfIndex 0 and 1.
     void fn_80361424();
     void fn_803616FC();
+    // The third draw() helper (any other mPtmfIndex); inlined into draw(): its
+    // SpriteParams sits below draw()'s own in the frame.
+    void drawOther();
 
     /* 0x230 */ s32 field_0x230;
     /* 0x234 */ s32 field_0x234;     // countdown, loaded from the table
@@ -76,15 +81,13 @@ public:
     /* 0x278 */ s32 mPtmfIndex;      // index into the member-function table (update)
     /* 0x27C */ s32 field_0x27C;
     /* 0x280 */ s32 field_0x280;
-    /* 0x284 */ const f32* field_0x284; // the command script fn_80360914 reads
-    /* 0x288 */ f32 field_0x288;
-    /* 0x28C */ f32 field_0x28C;
-    /* 0x290 */ f32 field_0x290;
+    /* 0x284 */ const f32* field_0x284; // the command script nextCommand_80360914 reads
+    /* 0x288 */ JGeometry::TVec3f field_0x288;
     /* 0x294 */ u8 field_0x294;
     /* 0x295 */ u8 field_0x295[0x3]; // not yet known
     /* 0x298 */ const KaeporaWaypoint* field_0x298; // the path (init, fn_8035F3C0)
     /* 0x29C */ UnknownENDM_804AA0FC* field_0x29C; // the live ENDM actor (init)
-    /* 0x2A0 */ cls_8021ACE0 mSway;
+    /* 0x2A0 */ HeadSway_8021ACE0 mSway;
     /* 0x2B0 */ u8 field_0x2B0;      // gates the sway logic (1 = active)
     /* 0x2B1 */ u8 field_0x2B1[0x3]; // not yet known
     /* 0x2B4 */ JPABaseEmitter* field_0x2B4; // effect emitter, drawn at mPos (update)

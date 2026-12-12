@@ -1,7 +1,7 @@
 #ifndef GAME_EFFECT_H
 #define GAME_EFFECT_H
 
-// The particle-effect system of game/tu_8013C5C8.cpp: one instance,
+// The particle-effect system of game/effect_system_8013C5C8.cpp: one instance,
 // allocated with __nw__(0x411C, heap, 0) and built by its constructor
 // fn_8013F3E4 in game/tu_8013AAD4.cpp (0x8013C29C), stored at
 // gGameRoot2_8053AB10->0x28; reach it with getEffectSystem_8013C824(). The constructor creates
@@ -55,11 +55,11 @@ public:
     // clearResourceManager, then destroys mHeap).
     virtual ~EffectSystem_8049F178();
 
-    // 2 units (act_all_enemies_defeated, tu_801EE24C). For player 0-3 and a
+    // 2 units (act_all_enemies_defeated, actor_base_801EE24C). For player 0-3 and a
     // non-NULL emitter, copies the colour mColors[player] to the emitter's
     // bytes 0xB8-0xBA.
     void fn_8013C830(s32 player, JPABaseEmitter* emitter);
-    // 1 unit (tu_802D39B8, 6 calls). deleteAllParticle() on every live
+    // 1 unit (game_view_802D39B8, 6 calls). deleteAllParticle() on every live
     // emitter whose id is 0x349-0x34B.
     void fn_8013C8CC();
     // The executeAfter callback of vtable 0x8049F15C (fn_8013F588 passes the
@@ -88,7 +88,7 @@ public:
     // Inlined into fn_8013DDEC (25 calls); its out-of-line copy was
     // dead-stripped. Creates a held emitter for `id` (draw group `group`) in
     // the next tracked slot, with `word` beside it.
-    void addTrackedEmitter(u16 id, u8 group, s32 word);
+    void inl_8013DDEC(u16 id, u8 group, s32 word);
 
     /* 0x0000 vtable */
     /* 0x0004 */ JKRSolidHeap* mHeap; // JKRSolidHeap::create(-1, heap)
@@ -109,10 +109,10 @@ public:
 }; // Size: 0x411C
 
 // Effect callbacks other units embed. Vtable 0x8049F140 derives from
-// JPAEmitterCallBack (0x10 bytes), cls_8049F140 in game/tu_8013C5C8.cpp:
+// JPAEmitterCallBack (0x10 bytes), cls_8049F140 in game/effect_system_8013C5C8.cpp:
 // destructor and execute (every 8 frames, while the stage allows it, spawns a 'PEFF'
 // actor at player field_0x4's position; field_0x8 0 or 1 picks the spawn
-// parameter, field_0xc counts the frames). tu_8023FBF0 holds two at 0x1398
+// parameter, field_0xc counts the frames). player_8023FBF0 holds two at 0x1398
 // and 0x13A8 and inlines their constructor (both vtables stored, field_0xc
 // zeroed). Declare it once JPAEmitterCallBack is in the JParticle headers.
 
@@ -120,7 +120,7 @@ public:
 EffectSystem_8049F178* getEffectSystem_8013C824(void);
 
 // 7 calls in 2 units (act_hyrule_castle_barrier, ...). For a non-NULL
-// emitter, builds a rotation of `angle` plus a constant (fn_8010F668), scales
+// emitter, builds a rotation of `angle` plus a constant (makeAxisRotation_8010F668), scales
 // it and sets it as the emitter's matrix at 0x68 (JPASetRMtxfromMtx);
 // returns 0 or 1.
 u8 fn_8013CAA4(JPABaseEmitter* emitter, f32 angle);
@@ -128,13 +128,13 @@ u8 fn_8013CAA4(JPABaseEmitter* emitter, f32 angle);
 // 66 units / 197 calls. Moves a non-NULL emitter to pos, lifted by
 // height * 1024 + depth * 128 in y and z (with `adjust`, a positive pos.z
 // raises height below 1 by one and lowers depth by one) and with z taken
-// from the ground under pos (TileMap_804AA858::fn_802F5E9C, game/Map.h, on gGameRoot2_8053AB10->0x20); stores
+// from the ground under pos (TileMap_804AA858::getHeightAt_802F5E9C, game/Map.h, on gGameRoot2_8053AB10->0x20); stores
 // the result in the emitter's translation (0xA4-0xAC). Returns 0 or 1.
 u8 setEmitterPos_8013CB44(JPABaseEmitter* emitter, const JGeometry::TVec3f* pos, s32 height, s32 depth,
                  bool adjust);
 
-// game/tu_801CB270.cpp (4 caller units: tu_801EE24C,
-// tu_8021AF28, tu_801E5FC8, tu_8020F798). Moves the emitter in *emitter to pos with
+// game/tu_801CB270.cpp (4 caller units: actor_base_801EE24C,
+// act_kaepora_gaebora_8021AF28, tu_801E5FC8, act_thief_8020F798). Moves the emitter in *emitter to pos with
 // setEmitterPos_8013CB44 (adjust true); or, when it is flagged (bit 0x8 of its word
 // 0xF4) and has no particles left (0xD0 + 0xDC == 0), deletes it with
 // JPAEmitterManager::forceDeleteEmitter and sets *emitter to NULL. Does
@@ -154,7 +154,7 @@ void fn_801CB71C(JPABaseEmitter** emitter, const JGeometry::TVec3f* pos, s32 hei
 // `scale`. On any other layer it spawns helper actors instead
 // ('KMRI', 'DMGE', 'PEFF' via spawnActor_801F9484) for a few ids. Callers: r3 the
 // actor's field_0x4, r5 li or a clrlwi 16 id, r6/r7 li or extsb, r8/r9
-// almost always 0, r10 li 1, f1 a constant (ActorBase_804A5770::vfunc_0x28
+// almost always 0, r10 li 1, f1 a constant (ActorBase_804A5770::startBossDeath_0x28
 // passes its int as height, depth 0, no callbacks and adjust 1).
 JPABaseEmitter* spawnEmitter_8013CC50(s32 layer, const JGeometry::TVec3f* pos, u16 id, s32 height,
                             s32 depth, JPAEmitterCallBack* emitterCB,
@@ -164,8 +164,8 @@ JPABaseEmitter* spawnEmitter_8013CC50(s32 layer, const JGeometry::TVec3f* pos, u
 // draw() passes a null matrix. a / b are summed into a depth offset.
 void fn_8013AC90(f32 scale, const Vec* pos, const JUtility::TColor* color, s32 a, s32 b, const Mtx m);
 
-// game/tu_801CB270.cpp (3 caller units: tu_801EE24C, tu_8021AF28,
-// tu_8020F798). NULL-checks the emitter, then makes it immortal and invalid
+// game/tu_801CB270.cpp (3 caller units: actor_base_801EE24C, act_kaepora_gaebora_8021AF28,
+// act_thief_8020F798). NULL-checks the emitter, then makes it immortal and invalid
 // (status bits 0x40 and 0x1 of word 0xF4, word 0x24 = 1).
 void fn_801CB7A0(JPABaseEmitter* emitter);
 

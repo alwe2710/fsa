@@ -5,9 +5,9 @@
 #include "JSystem/JGeometry.h"
 #include <math.h>
 
-// game/act_princess_zelda_demo.cpp (owner unit; the callers include tu_8013C5C8's fn_8013CAA4). The rotation of `angle` radians about `axis`
+// game/act_princess_zelda_demo.cpp (owner unit; the callers include effect_system_8013C5C8's fn_8013CAA4). The rotation of `angle` radians about `axis`
 // (normalised inside) into the 3x3 part of `m`; the translation is the caller's.
-void fn_8010F668(Mtx m, const JGeometry::TVec3f* axis, f32 angle);
+void makeAxisRotation_8010F668(Mtx m, const JGeometry::TVec3f* axis, f32 angle);
 
 // The rotation part of `m` from Euler angles x, y, z (radians; R = Rz Ry Rx),
 // every element times `scale`. Inlined in 20 functions of 19 units (draws
@@ -15,7 +15,7 @@ void fn_8010F668(Mtx m, const JGeometry::TVec3f* axis, f32 angle);
 // sin x, sin y, sin z, cos x, cos y, cos z through the double sin / cos
 // (bl sin; frsp), then the nine products, each multiplied by scale last.
 // The translation column is the caller's. Unproven: no caller is 100 % yet
-// (tu_801A908C fn_801A90D4, act_hardhat_beetle's draw: 99.0 %, regalloc).
+// (act_manhandla_801A908C fn_801A90D4, act_hardhat_beetle's draw: 99.0 %, regalloc).
 inline void setRotScaleMtx(Mtx m, const JGeometry::TVec3f& rot, f32 scale) {
     f32 sx = sin(rot.x);
     f32 sy = sin(rot.y);
@@ -32,6 +32,24 @@ inline void setRotScaleMtx(Mtx m, const JGeometry::TVec3f& rot, f32 scale) {
     m[0][2] = scale * (cx * cz * sy + sx * sz);
     m[1][2] = scale * (cx * sz * sy - sx * cz);
     m[2][2] = scale * (cx * cy);
+}
+
+// The diagonal scale matrix of `scale` into the 3x3 part of `m` (the three
+// components read first, z y x, then the nine stores); the translation column
+// is the caller's.
+inline void setScaleMtx(Mtx m, const JGeometry::TVec3f& scale) {
+    f32 x = scale.x;
+    f32 y = scale.y;
+    f32 z = scale.z;
+    m[0][0] = x;
+    m[0][1] = 0.0f;
+    m[0][2] = 0.0f;
+    m[1][0] = 0.0f;
+    m[1][1] = y;
+    m[1][2] = 0.0f;
+    m[2][0] = 0.0f;
+    m[2][1] = 0.0f;
+    m[2][2] = z;
 }
 
 #endif

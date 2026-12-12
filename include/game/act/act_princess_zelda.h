@@ -8,29 +8,27 @@
 
 // The ZLDA actor ("Princess Zelda", docs/names/actors.tsv, high confidence):
 // spawned by spawnActor_801F9484 (0x8010AFC4). Named after its vtable, 0x8049CEE0.
-class cls_8049CEE0 : public ActorBase_804A5770 {
+class PrincessZelda_8049CEE0 : public ActorBase_804A5770 {
 public:
-    cls_8049CEE0();
-    /* 0x08 */ virtual ~cls_8049CEE0();
+    PrincessZelda_8049CEE0();
+    /* 0x08 */ virtual ~PrincessZelda_8049CEE0();
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
 
     void fn_80109534();
-    bool fn_801096C8(s32 state);
+    bool setState_801096C8(s32 state);
     bool fn_80109AE0(JGeometry::TVec3f* outPos);
     bool stepRail();
+    bool canBeHit();
+    s32 findTalker();
+    void talkToFirstPlayer();
     // Plain functions without a copy of their own in the original (bottom of the .cpp).
     void stepSpeed(f32 dist);
-    void approachPlayerSide(JGeometry::TVec3f& ppos);
-    void followPlayerSide(JGeometry::TVec3f& ppos);
-    void spawnEffect33A();
-    void resetAnimFrame();
-
-    // fn_8038AD24 takes the position by value; serial and layer are loaded before that copy.
-    bool talk(u32 player, u32 msg, s32 serial, s32 layer, const JGeometry::TVec3f& pos, u32 flags) {
-        return fn_8038AD24(player, msg, serial, layer, pos, flags);
-    }
+    void approachPlayerSide();
+    void followPlayerSide();
+    void pool_8053C3E4();
+    void pool_8053C3E0();
 
     /* 0x230 */ cls_800FE3EC mRail;
     /* 0x2F8 */ u8 field_0x2f8;

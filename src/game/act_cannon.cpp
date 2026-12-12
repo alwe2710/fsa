@@ -31,7 +31,7 @@ Cannon_8049CCF0::Cannon_8049CCF0() {
 Cannon_8049CCF0::~Cannon_8049CCF0() {}
 
 f32 Cannon_8049CCF0::fn_801080B8() const {
-    if (field_0x4 == 0) {
+    if (mLayer_0x4 == 0) {
         return 8.0f;
     }
     if (field_0x26a != 0) {
@@ -40,36 +40,36 @@ f32 Cannon_8049CCF0::fn_801080B8() const {
     return 13.0f;
 }
 
-void readSwingRange(Cannon_8049CCF0* self);
+void pool_8053C300(Cannon_8049CCF0* self);
 
 void Cannon_8049CCF0::init() {
-    if ((field_0x90 & 0xF) == 1) {
+    if ((mSpawnParam_0x90 & 0xF) == 1) {
         field_0x274 = 1;
     }
-    field_0x27c = field_0x90 >> 4 & 0xF;
-    readSwingRange(this);
-    if ((field_0x90 >> 16 & 1) == 1) {
+    field_0x27c = mSpawnParam_0x90 >> 4 & 0xF;
+    pool_8053C300(this);
+    if ((mSpawnParam_0x90 >> 16 & 1) == 1) {
         field_0x26a = 1;
     } else {
         field_0x26a = 0;
     }
     mBox.set(-8.0f, -8.0f, 8.0f, -6.0f);
     mBox2.set(mBox);
-    field_0x80.set(0.0f, 0.0f, 0.0f, 0.0f);
+    mMapBox_0x80.set(0.0f, 0.0f, 0.0f, 0.0f);
     mLife = 0;
     field_0xb0 = 0x50303;
-    mAnim.fn_801D2608(lbl_80539ED0, 1);
+    mAnim.setKeyTables_801D2608(lbl_80539ED0, 1);
     mAnim.startAnim_801D22DC(0, 2, false);
-    mAnim.fn_801D1F14(0.0f);
+    mAnim.setFrame_801D1F14(0.0f);
     mHomePos.set(mPos);
-    if (vfunc_0x3C()) {
-        if (vfunc_0x34()) {
+    if (getScreenFlagBit_0x3C()) {
+        if (isScreenFlagSet_0x34()) {
             field_0x269 = 1;
         }
     }
 }
 
-void swing(Cannon_8049CCF0* c);
+void pool_8053C2F8(Cannon_8049CCF0* c);
 
 s32 findOwner(Cannon_8049CCF0* c, const JGeometry::TBox2f* box);
 
@@ -79,20 +79,20 @@ void updateRecoil(Cannon_8049CCF0* self);
 
 void updateRise(Cannon_8049CCF0* self);
 
-void spawnTakenEffect(Cannon_8049CCF0* self);
+void pool_8053C2F4(Cannon_8049CCF0* self);
 
-// FIXME: 95.41 %, missing/extra + reloc-name; behaviour drift.
+// FIXME: 99.95 %, operands; behaviour drift.
 void Cannon_8049CCF0::update() {
-    if (vfunc_0x3C()) {
+    if (getScreenFlagBit_0x3C()) {
         if (field_0x274 == 0 || field_0x274 == 1) {
-            if (!vfunc_0x34()) {
+            if (!isScreenFlagSet_0x34()) {
                 field_0x269 = 0;
                 return;
             }
             if (field_0x269 == 0) {
-                spawnTakenEffect(this);
+                pool_8053C2F4(this);
                 startSound_801F0E34(0x30003, 0);
-                fn_801F0D20(0x42);
+                playSe_801F0D20(0x42);
             }
             field_0x269 = 1;
         }
@@ -111,20 +111,22 @@ void Cannon_8049CCF0::update() {
             // fn_80107360's FIXME); the box and the sin lookup are placed as
             // the original's, but the box corners are not added in its order.
             switch (field_0x274) {
+            case 1:
+                break;
             case 2:
                 fn_80230FD0(field_0x26c, 0x20035);
                 break;
-            case 1:
+            case 3:
                 break;
             }
         }
     }
     switch (field_0x274) {
     case 0:
-        swing(this);
+        pool_8053C2F8(this);
         break;
     case 2:
-        swing(this);
+        pool_8053C2F8(this);
         updateRise(this);
         if (mPos.y < mHomePos.y) {
             mPos.y = mHomePos.y;
@@ -139,7 +141,7 @@ void Cannon_8049CCF0::update() {
         } else if (field_0x270 >= 300) {
             fn_80231590(field_0x26c, mSerial);
         }
-        if (fn_801F285C(NULL, NULL, true, -1) >= 0) {
+        if (findOverlappingPlayer_801F285C(NULL, NULL, true, -1) >= 0) {
             fn_80231590(field_0x26c, mSerial);
         } else {
             // Declared in this order: MWCC gives the later aggregate the lower
@@ -148,34 +150,36 @@ void Cannon_8049CCF0::update() {
             JGeometry::TBox2f box;
             JGeometry::TVec2f out;
             out.set(0.0f, 0.0f);
-            box.set(mBox2);
             JGeometry::TVec2f p(mPos.x, mPos.y - mPos.z);
+            box.set(mBox2);
             box.addPos(p);
-            bool hit = false;
-            if (fn_8023AA18(&box, field_0x4, &out) >= 0) {
+            bool hit;
+            if (fn_8023AA18(&box, mLayer_0x4, &out) >= 0) {
                 hit = true;
             } else {
-                s32 player = fn_8023AE34(&box, field_0x4, &out);
+                s32 player = fn_8023AE34(&box, mLayer_0x4, &out);
                 if (player >= 0) {
                     fn_801CC820(player, NULL);
                     hit = true;
                 } else {
-                    player = fn_8023AC74(&box, field_0x4, &out);
+                    player = fn_8023AC74(&box, mLayer_0x4, &out);
                     if (player >= 0) {
                         fn_801CC538(player, &out, &vec, NULL);
                         hit = true;
                     } else {
-                        player = fn_8023AD54(&box, field_0x4, &out);
+                        player = fn_8023AD54(&box, mLayer_0x4, &out);
                         if (player >= 0) {
                             fn_801CC640(player, NULL, NULL);
                             hit = true;
+                        } else {
+                            hit = false;
                         }
                     }
                 }
             }
             if (hit) {
                 fn_80231590(field_0x26c, mSerial);
-            } else if (fn_801F2DB4(mActorId, 'NULL', NULL)) {
+            } else if (checkActorHit_801F2DB4(mActorId, 'NULL', NULL)) {
                 fn_80231590(field_0x26c, mSerial);
             }
         }
@@ -184,13 +188,13 @@ void Cannon_8049CCF0::update() {
         updateRecoil(this);
         break;
     }
-    mAnim.fn_801D1C18();
+    mAnim.update_801D1C18();
 }
 
 void Cannon_8049CCF0::draw() {
-    if (vfunc_0x3C()) {
+    if (getScreenFlagBit_0x3C()) {
         if (field_0x274 == 0 || field_0x274 == 1) {
-            if (!vfunc_0x34()) {
+            if (!isScreenFlagSet_0x34()) {
                 return;
             }
         }
@@ -199,14 +203,13 @@ void Cannon_8049CCF0::draw() {
     params.field_0x1d = 1;
     s32 frame = mAnim.mCel + 0x14C;
     JGeometry::TVec3f* pos = &mPos;
-    if (field_0x4 < 8) {
+    if (mLayer_0x4 < 8) {
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->fn_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
     }
-    fn_803075AC(mSerial, field_0x4, &mPos, mAnim.mCel + 0x14C, false, 1, -1, 0, 0, 0);
+    showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mAnim.mCel + 0x14C, false, 1, -1, 0, 0, 0);
 }
 
-// FIXME: 98.39 %, missing/extra; behaviour clean.
 bool Cannon_8049CCF0::fn_80107360() {
     if (field_0x274 != 2) {
         return false;
@@ -214,22 +217,22 @@ bool Cannon_8049CCF0::fn_80107360() {
     mPos.y = mHomePos.y;
     JGeometry::TVec3f pos = mPos;
     pos.y -= 16.0f;
-    if (field_0x4 == 0) {
-        spawnEmitter_8013CC50(field_0x4, &pos, 0x5A, 0, 1, NULL, NULL, true, 1.0f);
+    if (mLayer_0x4 == 0) {
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x5A, 0, 1, NULL, NULL, true, 1.0f);
     }
     fn_80230FD0(field_0x26c, 0x20036);
-    gGameRoot_8053AAF8->fn_80134DE4(1, 0);
+    gGameRoot_8053AAF8->startRumble_80134DE4(1, 0);
     field_0x278 = field_0x274;
     field_0x274 = 3;
-    // FIXME: 98.15 %. Only the branch layout differs: the original has one
-    // more unreachable `b` after the dispatch (beq, bge, b, b; ours beq,
-    // bge, b). The empty case 1 is there to produce the bge/b pair; its
-    // meaning is unknown (init() sets state 1 for some spawns).
+    // States 1 and 3 have nothing to start: the original's dispatch keeps
+    // a branch for each side of state 2 (beq, bge, b, b).
     switch (field_0x274) {
+    case 1:
+        break;
     case 2:
         fn_80230FD0(field_0x26c, 0x20035);
         break;
-    case 1:
+    case 3:
         break;
     }
     field_0x284 = 0.0f;
@@ -239,13 +242,15 @@ bool Cannon_8049CCF0::fn_80107360() {
 // From here down: plain functions that update and init inline and whose own copies the linker
 // dropped. The original's .sdata2 has their literals ahead of fn_80107360's, in the order of these
 // functions from the bottom of the file up, so they were generated before it (tools/pool.py).
-void readSwingRange(Cannon_8049CCF0* self) {
-    self->field_0x280 = (f32)(self->field_0x90 >> 8 & 0x1F);
+// R2 pool helper (one-statement body); was readSwingRange.
+void pool_8053C300(Cannon_8049CCF0* self) {
+    self->field_0x280 = (f32)(self->mSpawnParam_0x90 >> 8 & 0x1F);
 }
 
 // The swing (state 0 and 2): moves mPos.x between mHomePos.x +- 8 * field_0x280
 // with a speed that falls off near the ends.
-void swing(Cannon_8049CCF0* c) {
+// R2 pool helper (inlined at 2 call sites); was swing.
+void pool_8053C2F8(Cannon_8049CCF0* c) {
     if (c->field_0x280 <= 0.0f) {
         return;
     }
@@ -256,6 +261,7 @@ void swing(Cannon_8049CCF0* c) {
         speed = 1.0f;
         rate = 4.0f;
         break;
+    case 0:
     default:
         speed = 0.5f;
         rate = 2.0f;
@@ -266,15 +272,15 @@ void swing(Cannon_8049CCF0* c) {
         speed -= rate * (dist - 0.8f);
     }
     if (c->field_0x268 != 0) {
-        c->field_0x3c.x = speed;
-        c->field_0x3c.y = 0.0f;
-        c->field_0x3c.z = 0.0f;
+        c->mVel_0x3c.x = speed;
+        c->mVel_0x3c.y = 0.0f;
+        c->mVel_0x3c.z = 0.0f;
     } else {
-        c->field_0x3c.x = -speed;
-        c->field_0x3c.y = 0.0f;
-        c->field_0x3c.z = 0.0f;
+        c->mVel_0x3c.x = -speed;
+        c->mVel_0x3c.y = 0.0f;
+        c->mVel_0x3c.z = 0.0f;
     }
-    c->mPos += c->field_0x3c;
+    c->mPos += c->mVel_0x3c;
     if (c->mPos.x >= c->mHomePos.x + 8.0f * c->field_0x280) {
         c->mPos.x = c->mHomePos.x + 8.0f * c->field_0x280;
         c->field_0x268 = 0;
@@ -284,16 +290,18 @@ void swing(Cannon_8049CCF0* c) {
     }
 }
 
-void spawnTakenEffect(Cannon_8049CCF0* self) {
-    spawnEmitter_8013CC50(self->field_0x4, &self->mPos, 0x503, 0, 0, NULL, NULL, true, 1.5f);
+// R2 pool helper (one-statement body); was spawnTakenEffect.
+void pool_8053C2F4(Cannon_8049CCF0* self) {
+    spawnEmitter_8013CC50(self->mLayer_0x4, &self->mPos, 0x503, 0, 0, NULL, NULL, true, 1.5f);
 }
 
 // Returns the first player that can take the cannon, or -1.
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 15-line definition): split out only where the .sdata2 order needs it.
 s32 findOwner(Cannon_8049CCF0* c, const JGeometry::TBox2f* box) {
     for (s32 i = 0; i < 4; i++) {
         u8 bit = 1 << i;
         if ((gGameRoot_8053AAF8->mPlayerMask & bit) != 0 || fn_8022CAF8(i) == 4) {
-            if (fn_8023B0F4(i, box, c->field_0x4, false, 1000.0f)) {
+            if (fn_8023B0F4(i, box, c->mLayer_0x4, false, 1000.0f)) {
                 if (c->field_0x26c < 0) {
                     if (fn_8023162C(i, c->mSerial)) {
                         return i;
@@ -305,6 +313,7 @@ s32 findOwner(Cannon_8049CCF0* c, const JGeometry::TBox2f* box) {
     return -1;
 }
 
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 8-line definition): split out only where the .sdata2 order needs it.
 void updateRise(Cannon_8049CCF0* self) {
     self->field_0x284 += 0.05f;
     {
@@ -314,10 +323,11 @@ void updateRise(Cannon_8049CCF0* self) {
     }
 }
 
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 37-line definition): split out only where the .sdata2 order needs it.
 void updateRecoil(Cannon_8049CCF0* self) {
     static s32 lbl_8053AA70 = 0;
     static f32 lbl_8053AA78 = 0.0f;
-    lbl_8053AA78 = lbl_8053AA78 + 0.1f;
+    lbl_8053AA78 += 0.1f;
     if (lbl_8053AA78 >= 1.0f) {
         lbl_8053AA78 = 1.0f;
     }
@@ -336,13 +346,13 @@ void updateRecoil(Cannon_8049CCF0* self) {
         self->mPos.y = self->mHomePos.y;
     }
     {
-        bool done = false;
-        if (lbl_8053AA78 >= 1.0f) {
-            if (lbl_8053AA70 >= 30) {
-                lbl_8053AA70 = 0;
-                lbl_8053AA78 = 0.0f;
-                done = true;
-            }
+        bool done;
+        if (lbl_8053AA78 >= 1.0f && lbl_8053AA70 >= 30) {
+            lbl_8053AA70 = 0;
+            lbl_8053AA78 = 0.0f;
+            done = true;
+        } else {
+            done = false;
         }
         if (done) {
             self->field_0x270 = 0;
@@ -352,6 +362,7 @@ void updateRecoil(Cannon_8049CCF0* self) {
     }
 }
 
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 4-line definition): split out only where the .sdata2 order needs it.
 void setBounceHeight(Cannon_8049CCF0* self, s16 a) {
     f32 sinv = JMath::sincosTable_.sinDegree(a);
     self->mPos.y = self->mHomePos.y + (f32)(12 * ((200 - (self->field_0x270 - 180)) / 200) + 2) * sinv;

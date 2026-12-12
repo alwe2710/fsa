@@ -6,7 +6,8 @@
 #include "game/GameView.h"
 #include "game/Message.h"
 #include "game/tu_803944C8.h"
-#include "game/tu_803B8C74.h"
+#include "portable/BigEndian.h"
+#include "game/save_data_803B8C74.h"
 #include "game/tu_80379F84.h"
 #include "game/act/act_small_key.h"
 #include "JSystem/JMessage/TControl.h"
@@ -16,6 +17,7 @@
 #include "JSystem/J2D/J2DGrafContext.h"
 #include "JSystem/JMessage/TResource.h"
 #include "game/cls_804B20F8.h"
+#include "game/PlayerBit.h"
 #include "JSystem/JMessage/TParse.h"
 #include "JSystem/JMessage/TControl.h"
 
@@ -90,7 +92,7 @@ static const SjisGlyph_80475830 lbl_80475830[317] = {
     {0x0079, 0x3980}, {0x007A, 0x39A0}, {0x002E, 0x39C0}, {0x0027, 0x39E0}, {0x002B, 0x0000}, {0x0028, 0x0020},
     {0x0029, 0x0040}, {0x003A, 0x0060}, {0x0025, 0x0080}, {0x0022, 0x3CA0}, {0xFFFF, 0xFFFF},
 };
-// The buffers fn_8039F540 / fn_8039C9A0 / fn_8039ACD0 / fn_8039A638 format the colour code "\033CR[%d]" into.
+// The buffers do_character (0x8039F540) / fn_8039C9A0 / fn_8039ACD0 / fn_8039A638 format the colour code "\033CR[%d]" into.
 static char lbl_8050E518[16];
 static char lbl_8050E528[16];
 static char lbl_8050E538[16];
@@ -130,11 +132,11 @@ s32 SmallKey_804A8CD8::fn_803A3220() {
 }
 
 s32 fn_803A3210() {
-    return lbl_80529DEC.field_0x118;
+    return lbl_80529DEC.mStage_0x118;
 }
 
 s32 fn_803A3200() {
-    return lbl_80529DEC.field_0x11c;
+    return lbl_80529DEC.mLevel_0x11c;
 }
 
 void fn_803A31AC(u8 index, s32 bit, bool set) {
@@ -146,7 +148,7 @@ bool fn_803A3168(u8 index, s32 bit) {
 }
 
 void fn_803A3144() {
-    gGameRoot_8053AAF8->fn_80138B7C();
+    gGameRoot_8053AAF8->startStageMusic_80138B7C();
 }
 
 u8 cls_804AF5A0::fn_803A313C() {
@@ -204,7 +206,7 @@ void cls_804AF5A0::fn_803A30A4(u8 a, u32 b) {
 }
 
 
-cls_804B20F8* cls_804AF5A0::fn_803A309C() {
+PlayerSoundObj_804B20F8* cls_804AF5A0::fn_803A309C() {
     return field_0x3bc;
 }
 
@@ -242,11 +244,11 @@ s32 cls_804AF5A0::fn_803A3050() {
 }
 
 u16 fn_803A3034() {
-    return lbl_8050EC80.getCurrentFile().field_0x14;
+    return lbl_8050EC80.getCurrentFile().field_0x14[0];
 }
 
 u16 fn_803A3018() {
-    return lbl_8050EC80.getCurrentFile().field_0x16;
+    return lbl_8050EC80.getCurrentFile().field_0x14[1];
 }
 
 u8 fn_803A300C() {
@@ -264,7 +266,7 @@ void fn_803A2FEC() {
 s32 fn_803A2FE0() {
     return lbl_8053AD78->field_0x10c;
 }
-void cls_804AF774::fn_803A2F74() {
+void MessageSequenceProcessor_804AF774::fn_803A2F74() {
     field_0x4c = 0;
     field_0x54 = 0;
     field_0x50 = 0;
@@ -281,34 +283,31 @@ void cls_804AF774::fn_803A2F74() {
 
 // Adds the number of characters `value` prints as (a sign, then its digits
 // without leading zeros, at most five) to the column count.
-// FIXME: 93.87 %, scheduling+regalloc; behaviour clean.
-// scheduling+regalloc: in the ten-thousands step the original
-// computes value % 10000 before the digit test (the later steps match).
-void cls_804AF774::fn_803A2E48(s32 value) {
+void MessageSequenceProcessor_804AF774::addNumberLength_803A2E48(s32 value) {
     bool started = false;
     if (value < 0) {
         field_0x50++;
         value *= -1;
     }
+    s32 rest = value % 10000;
     s32 digit = value / 10000;
-    value %= 10000;
     if (digit != 0) {
         field_0x50++;
         started = true;
     }
-    digit = value / 1000;
-    value %= 1000;
+    digit = rest / 1000;
+    rest %= 1000;
     if (digit != 0 || started) {
         field_0x50++;
         started = true;
     }
-    digit = value / 100;
-    value %= 100;
+    digit = rest / 100;
+    rest %= 100;
     if (digit != 0 || started) {
         field_0x50++;
         started = true;
     }
-    if (value / 10 != 0 || started) {
+    if (rest / 10 != 0 || started) {
         field_0x50++;
     }
     field_0x50++;
@@ -317,7 +316,7 @@ void cls_804AF774::fn_803A2E48(s32 value) {
 // Adds the length of the counted noun that follows a number (singular when
 // count is 1): the unit's " Force Gem" / " Force Gems" ... " Force Fairy" /
 // " Force Fairies" strings (lbl_80475DC8), plus one.
-void cls_804AF774::fn_803A2CB0(u8 noun, s32 count) {
+void MessageSequenceProcessor_804AF774::addCountedNounLength_803A2CB0(u8 noun, s32 count) {
     switch (noun) {
     case 1:
         if (count == 1) {
@@ -386,7 +385,7 @@ void cls_804AF774::fn_803A2CB0(u8 noun, s32 count) {
     field_0x50++;
 }
 
-void cls_804AF774::do_reset() {
+void MessageSequenceProcessor_804AF774::do_reset() {
     field_0x4c = 0;
     field_0x54 = 0;
     field_0x50 = 0;
@@ -409,11 +408,11 @@ void cls_804AF774::do_reset() {
     }
 }
 
-void cls_804AF774::do_begin(const void*, const char*) {
+void MessageSequenceProcessor_804AF774::do_begin(const void*, const char*) {
     field_0x5c = 1;
 }
 
-void cls_804AF774::do_end() {
+void MessageSequenceProcessor_804AF774::do_end() {
     field_0x60->field_0x3af = 0;
     if (field_0x60->field_0x1aa == 0) {
         field_0x60->field_0x3ae = 8;
@@ -422,7 +421,7 @@ void cls_804AF774::do_end() {
     }
 }
 
-bool cls_804AF774::do_isReady() {
+bool MessageSequenceProcessor_804AF774::do_isReady() {
     if (field_0x60->field_0x1aa == 0) {
         if (field_0x4c == 0) {
             return true;
@@ -469,7 +468,7 @@ bool cls_804AF774::do_isReady() {
 }
 
 
-void cls_804AF774::do_character(int c) {
+void MessageSequenceProcessor_804AF774::do_character(int c) {
     if (field_0x60->field_0x1aa == 0) {
         s8 lead = (c >> 8) & 0xFF;
         if (c == '\n') {
@@ -489,7 +488,7 @@ void cls_804AF774::do_character(int c) {
                 field_0x4c = lbl_8050DB0C.field_0x4c[0];
             }
         }
-        gAudioMgr_8053AF80->fn_80458880(8, -1);
+        gAudioMgr_8053AF80->playSystemSound_80458880(8, -1);
         if (field_0x58 == 2 || field_0x54 >= 3 || field_0x50 >= 0xFF) {
             field_0x4c = 99999;
             field_0x60->field_0x3ae = 8;
@@ -515,8 +514,8 @@ static const u32 lbl_805431D0[2] = {0, 0x1000007};
 // Counts and acts on a message tag: the window's choices, flags, rupees and
 // item tests, and in the text-image windows (window fn_803A313C) the
 // characters the tag's glyphs take.
-// FIXME: 97.35 %, missing/extra; behaviour drift.
-bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
+// FIXME: 98.47 %, missing/extra; behaviour near.
+bool MessageSequenceProcessor_804AF774::do_tag(u32 tag, const void* data, u32) {
     const u8* p = (const u8*)data;
     s32 work[4];
     if (field_0x60->fn_803A313C() == 0) {
@@ -550,7 +549,7 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         case 0x2000A:
         case 0x20012:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
             field_0x60->fn_803A3114();
             return true;
         case 0x20001:
@@ -559,15 +558,15 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A30E4();
             return true;
         case 0x20011:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30F0();
             field_0x60->fn_803A30E4();
             return true;
         case 0x20009:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30F0();
             field_0x60->fn_803A30D0();
@@ -583,7 +582,7 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         case 0x2000C:
         case 0x20014:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
             field_0x60->fn_803A3114();
             return true;
         case 0x20003:
@@ -592,15 +591,15 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A30E4();
             return true;
         case 0x20013:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30C4();
             field_0x60->fn_803A30E4();
             return true;
         case 0x2000B:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30C4();
             field_0x60->fn_803A30D0();
@@ -611,21 +610,24 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A30D0();
             return true;
         case 0x20004:
-            field_0x4c = *(const u16*)data;
+            field_0x4c = be_read_u16(data);
             return true;
         case 0x20005:
             return true;
-        case 0x20006:
+        case 0x20006: {
+            u32 flag = p[0];
             if (p[1] != 0) {
-                fn_8018E8DC(p[0], true, 0xFF);
+                setScreenFlag_8018E8DC(flag, true, 0xFF);
             } else {
-                fn_8018E8DC(p[0], false, 0xFF);
+                setScreenFlag_8018E8DC(flag, false, 0xFF);
             }
             return true;
+        }
         case 0x20007: {
-            work[0] = *(const s32*)(p + 1);
-            work[1] = *(const s32*)(p + 5);
-            if (fn_8018E930(p[0])) {
+            u8 bit = p[0];
+            work[0] = be_read_s32(p + 1);
+            work[1] = be_read_s32(p + 5);
+            if (fn_8018E930(bit)) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
                 field_0x60->fn_803A30DC(work[1]);
@@ -639,16 +641,16 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             u32 set = p[3];
             if (fn_8018E930(check != 0 && state == 1) || !fn_8018E930(check != 0 && state == 0)) {
                 if (set != 0) {
-                    fn_8018E8DC(bit, true, 0xFF);
+                    setScreenFlag_8018E8DC(bit, true, 0xFF);
                 } else {
-                    fn_8018E8DC(bit, false, 0xFF);
+                    setScreenFlag_8018E8DC(bit, false, 0xFF);
                 }
             }
             return true;
         }
         case 0x2000D: {
-            work[0] = *(const s32*)data;
-            u8 who = p[5];
+            work[0] = be_read_s32(data);
+            u32 who = p[5];
             u32 add = p[4];
             u32 keep = p[6];
             if (who == 5) {
@@ -718,9 +720,9 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         case 0x2000E: {
             u8 amount = p[0];
             if (amount == 0) {
-                fn_80236554(field_0x60->fn_803A30BC(), fn_80237810(field_0x60->fn_803A30BC()), false);
+                healPlayerGroup_80236554(field_0x60->fn_803A30BC(), getPlayerMaxLife_80237810(field_0x60->fn_803A30BC()), false);
             } else {
-                fn_80236554(field_0x60->fn_803A30BC(), amount * 4, false);
+                healPlayerGroup_80236554(field_0x60->fn_803A30BC(), amount * 4, false);
             }
             return true;
         }
@@ -735,8 +737,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         }
         case 0x20010: {
             u32 kind = p[0];
-            work[0] = *(const s32*)(p + 1);
-            work[1] = *(const s32*)(p + 5);
+            work[0] = be_read_s32(p + 1);
+            work[1] = be_read_s32(p + 5);
             u32 take = p[9];
             work[2] = work[1];
             switch (kind) {
@@ -744,69 +746,69 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             case 1:
             case 2:
             case 16:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'KEY0') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'KEY0') {
                     SmallKey_804A8CD8* key = static_cast<SmallKey_804A8CD8*>(
-                        fn_8015445C(fn_8023EF50(fn_8022EA0C(field_0x60->fn_803A30BC()))));
+                        findActorBySerial_8015445C(fn_8023EF50(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()))));
                     if ((key->fn_803A3220() == 0 && kind == 0) || (key->fn_803A3220() == 1 && kind == 1) ||
                         (key->fn_803A3220() == 2 && kind == 2) || (key->fn_803A3220() == 9 && kind == 16)) {
                         work[2] = work[0];
                         if (take != 0) {
-                            fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                            fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                         }
                     }
                 }
                 break;
             case 3:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'BORD') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'BORD') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 4:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'STON') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'STON') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 5:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'HBMB') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'HBMB') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 6:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'NIWA') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'NIWA') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 7:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'GRAS') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'GRAS') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 8:
             case 9:
             case 10:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'TUBO') {
-                    ActorBase_804A5770* pot = fn_8015445C(fn_8022EA0C(fn_8023EF50(field_0x60->fn_803A30BC())));
-                    if ((((pot->fn_801544C8() >> 7) & 0x1F) == 0 && kind == 10) ||
-                        (((pot->fn_801544C8() >> 7) & 0x1F) == 1 && kind == 8) ||
-                        (((pot->fn_801544C8() >> 7) & 0x1F) == 2 && kind == 9)) {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'TUBO') {
+                    ActorBase_804A5770* pot = findActorBySerial_8015445C(getRepresentativePlayer_8022EA0C(fn_8023EF50(field_0x60->fn_803A30BC())));
+                    if ((((pot->getSpawnParam_801544C8() >> 7) & 0x1F) == 0 && kind == 10) ||
+                        (((pot->getSpawnParam_801544C8() >> 7) & 0x1F) == 1 && kind == 8) ||
+                        (((pot->getSpawnParam_801544C8() >> 7) & 0x1F) == 2 && kind == 9)) {
                         work[2] = work[0];
                         if (take != 0) {
-                            fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                            fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                         }
                     }
                 }
@@ -815,17 +817,17 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             case 12:
             case 13:
             case 14:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'PLAY') {
-                    if ((fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 0 && kind == 11) ||
-                        (fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 1 && kind == 12) ||
-                        (fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 2 && kind == 13) ||
-                        (fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 3 && kind == 14)) {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'PLAY') {
+                    if ((getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 0 && kind == 11) ||
+                        (getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 1 && kind == 12) ||
+                        (getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 2 && kind == 13) ||
+                        (getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 3 && kind == 14)) {
                         work[2] = work[0];
                     }
                 }
                 break;
             case 15:
-                if (!fn_8023EFEC(fn_8022EA0C(field_0x60->fn_803A30BC()))) {
+                if (!fn_8023EFEC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()))) {
                     work[2] = work[0];
                 }
                 break;
@@ -834,8 +836,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20015: {
-            u8 b = p[4];
-            work[0] = *(const s32*)data;
+            u32 b = p[4];
+            work[0] = be_read_s32(data);
             if (b == 0) {
                 field_0x60->fn_803A30B0();
             }
@@ -847,28 +849,28 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         case 0x20017: {
             u8 range = p[0];
-            s32 pick = (s32)(range * fn_80154744()) + 1;
+            s32 pick = (s32)(range * randFloat_80154744()) + 1;
             if (pick > range) {
                 pick = range;
             }
             work[0] = fn_803846A4(field_0x60->fn_803A3094());
             work[0] += pick;
-            work[1] = fn_803846BC(work[0]);
+            work[1] = findMessageIndex_803846BC(work[0]);
             field_0x60->fn_803A30DC(work[1]);
             return true;
         }
         case 0x20018: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
-            work[2] = ((const s32*)data)[2];
-            work[3] = ((const s32*)data)[3];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
+            work[2] = be_read_s32((const s32*)data + 2);
+            work[3] = be_read_s32((const s32*)data + 3);
             field_0x60->fn_803A30DC(work[fn_8018E89C() - 1]);
             return true;
         }
         case 0x2001D: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
-            work[2] = ((const s32*)data)[2];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
+            work[2] = be_read_s32((const s32*)data + 2);
             if (fn_80236100(field_0x60->fn_803A30BC()) >= work[0]) {
                 field_0x60->fn_803A30DC(work[1]);
             } else {
@@ -881,12 +883,12 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         case 0x2001F:
             return true;
         case 0x20020:
-            work[0] = ((const s32*)data)[field_0x60->fn_803A30BC()];
+            work[0] = be_read_s32((const s32*)data + field_0x60->fn_803A30BC());
             field_0x60->fn_803A30DC(work[0]);
             return true;
         case 0x20021: {
-            work[0] = *(const s32*)data;
-            work[1] = *(const s32*)data;
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32(data);
             if (fn_8019CE40(fn_803A3210(), fn_803A3200())) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
@@ -895,9 +897,9 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20022: {
-            u8 who = p[0];
-            s32 bit = *(const u16*)(p + 1);
-            u8 set = p[3];
+            u32 who = p[0];
+            s32 bit = be_read_u16(p + 1);
+            u32 set = p[3];
             if (who == 5) {
                 if (set != 0) {
                     fn_803A31AC(0, bit, true);
@@ -926,11 +928,11 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20023: {
-            u8 who = p[0];
-            work[0] = *(const s32*)(p + 3);
-            work[1] = *(const s32*)(p + 7);
-            u16 bit = *(const u16*)(p + 1);
-            u8 player;
+            u32 who = p[0];
+            work[0] = be_read_s32(p + 3);
+            work[1] = be_read_s32(p + 7);
+            u32 bit = be_read_u16(p + 1);
+            u32 player;
             if (who >= 1 && who <= 4) {
                 player = who - 1;
             } else {
@@ -944,9 +946,9 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20024: {
-            u8 who = p[0];
+            u32 who = p[0];
             s32 item = p[1];
-            u8 table = p[2];
+            u32 table = p[2];
             switch (who) {
             case 1:
             case 2:
@@ -969,21 +971,22 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             }
             for (s32 i = 0; i < 4; i++) {
                 if (fn_8018A614(i) && (i == work[0] || who == 5)) {
-                    field_0x60->fn_803A3084(i, fn_80154310('TKRA', getPlayerLayer_8023DE58(fn_8022EA0C(i)),
-                                                           getPlayerPos_8023E724(fn_8022EA0C(i)),
-                                                           (fn_8022EA0C(i) << 12) | 0x100 | code, -1, -1));
+                    s32 serial = spawnActor_80154310('TKRA', getPlayerLayer_8023DE58(getRepresentativePlayer_8022EA0C(i)),
+                                                     getPlayerPos_8023E724(getRepresentativePlayer_8022EA0C(i)),
+                                                     (getRepresentativePlayer_8022EA0C(i) << 12) | 0x100 | code, -1, -1);
+                    field_0x60->fn_803A3084(i, serial);
                 }
             }
             return true;
         }
         case 0x20025: {
-            work[0] = *(const s32*)data;
+            work[0] = be_read_s32(data);
             field_0x60->fn_803A30A4(0, work[0]);
             field_0x60->fn_803A30B0();
             return true;
         }
         case 0x20026: {
-            work[0] = *(const s32*)data;
+            work[0] = be_read_s32(data);
             u8 a = p[4];
             u8 b = p[5];
             if (!fn_803A300C()) {
@@ -1005,8 +1008,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A3070(p[0]);
             return true;
         case 0x2002C: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
             if (fn_8013997C(field_0x60->fn_803A30BC()) == 2) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
@@ -1015,7 +1018,7 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x2002D:
-            fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+            fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
             return true;
         case 0x2002E:
             if (field_0x60->fn_803A30BC() >= 0 && field_0x60->fn_803A30BC() < 4 &&
@@ -1027,8 +1030,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         case 0x2002F:
             return true;
         case 0x20030: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
             if (fn_8022CAF8(field_0x60->fn_803A30BC()) != 4) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
@@ -1041,24 +1044,24 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             if (music == 0) {
                 fn_803A3144();
             } else {
-                gAudioMgr_8053AF80->fn_80458FF0(lbl_805431D0[music], true, 0);
+                gAudioMgr_8053AF80->startBgm_80458FF0(lbl_805431D0[music], true, 0);
             }
             return true;
         }
         case 0x20032:
-            if (fn_802373EC(fn_8022EA0C(field_0x60->fn_803A30BC())) != 0) {
-                fn_80154310('LSTI', getPlayerLayer_8023DE58(fn_8022EA0C(field_0x60->fn_803A30BC())),
-                            getPlayerPos_8023E724(fn_8022EA0C(field_0x60->fn_803A30BC())),
-                            (fn_8023725C(fn_8022EA0C(field_0x60->fn_803A30BC())) << 22) |
-                                fn_802373EC(fn_8022EA0C(field_0x60->fn_803A30BC())),
+            if (fn_802373EC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) != 0) {
+                spawnActor_80154310('LSTI', getPlayerLayer_8023DE58(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())),
+                            getPlayerPos_8023E724(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())),
+                            (fn_8023725C(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) << 22) |
+                                fn_802373EC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())),
                             -1, -1);
-                fn_802372F8(fn_8022EA0C(field_0x60->fn_803A30BC()), 0, 1);
+                fn_802372F8(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()), 0, 1);
             }
             return true;
         case 0x20033: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
-            if (fn_802373EC(fn_8022EA0C(field_0x60->fn_803A30BC())) == 1) {
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
+            if (fn_802373EC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 1) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
                 field_0x60->fn_803A30DC(work[1]);
@@ -1066,36 +1069,36 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x30000:
-            fn_803A2E48(field_0x60->fn_803A3068());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3068());
+            addNumberLength_803A2E48(field_0x60->fn_803A3068());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3068());
             return true;
         case 0x30001:
             return true;
         case 0x30002:
-            fn_803A2E48(field_0x60->fn_803A3060());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3060());
+            addNumberLength_803A2E48(field_0x60->fn_803A3060());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3060());
             return true;
         case 0x30003:
-            fn_803A2E48(field_0x60->fn_803A3058());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3058());
+            addNumberLength_803A2E48(field_0x60->fn_803A3058());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3058());
             return true;
         case 0x30004:
-            fn_803A2E48(field_0x60->fn_803A3050());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3050());
+            addNumberLength_803A2E48(field_0x60->fn_803A3050());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3050());
             return true;
         case 0x30005:
             return true;
         case 0x30006:
-            fn_803A2E48(fn_803A3034());
-            fn_803A2CB0(4, fn_803A3034());
+            addNumberLength_803A2E48(fn_803A3034());
+            addCountedNounLength_803A2CB0(4, fn_803A3034());
             return true;
         case 0x30007:
-            fn_803A2E48(fn_803A3018());
-            fn_803A2CB0(4, fn_803A3018());
+            addNumberLength_803A2E48(fn_803A3018());
+            addCountedNounLength_803A2CB0(4, fn_803A3018());
             return true;
         case 0x30008:
-            fn_803A2E48(fn_803A2FE0());
-            fn_803A2CB0(6, fn_803A2FE0());
+            addNumberLength_803A2E48(fn_803A2FE0());
+            addCountedNounLength_803A2CB0(6, fn_803A2FE0());
             return true;
         }
     } else {
@@ -1133,7 +1136,7 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         case 0x2000A:
         case 0x20012:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
             field_0x60->fn_803A3114();
             return true;
         case 0x20001:
@@ -1142,8 +1145,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A30E4();
             return true;
         case 0x20011:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30F0();
             field_0x60->fn_803A30E4();
@@ -1154,8 +1157,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A30D0();
             return true;
         case 0x20009:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30F0();
             field_0x60->fn_803A30D0();
@@ -1166,7 +1169,7 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         case 0x2000C:
         case 0x20014:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
             field_0x60->fn_803A3114();
             return true;
         case 0x20003:
@@ -1175,8 +1178,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A30E4();
             return true;
         case 0x20013:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30C4();
             field_0x60->fn_803A30E4();
@@ -1187,28 +1190,31 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A30D0();
             return true;
         case 0x2000B:
-            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), *(const s32*)data);
-            field_0x60->fn_803A30DC(*(const s32*)data);
+            field_0x60->fn_803A30FC(field_0x60->fn_803A310C(), be_read_s32(data));
+            field_0x60->fn_803A30DC(be_read_s32(data));
             field_0x60->fn_803A3114();
             field_0x60->fn_803A30C4();
             field_0x60->fn_803A30D0();
             return true;
         case 0x20004:
-            field_0x4c = *(const u16*)data;
+            field_0x4c = be_read_u16(data);
             return true;
         case 0x20005:
             return true;
-        case 0x20006:
+        case 0x20006: {
+            u32 flag = p[0];
             if (p[1] != 0) {
-                fn_8018E8DC(p[0], true, 0xFF);
+                setScreenFlag_8018E8DC(flag, true, 0xFF);
             } else {
-                fn_8018E8DC(p[0], false, 0xFF);
+                setScreenFlag_8018E8DC(flag, false, 0xFF);
             }
             return true;
+        }
         case 0x20007: {
-            work[0] = *(const s32*)(p + 1);
-            work[1] = *(const s32*)(p + 5);
-            if (fn_8018E930(p[0])) {
+            u8 bit = p[0];
+            work[0] = be_read_s32(p + 1);
+            work[1] = be_read_s32(p + 5);
+            if (fn_8018E930(bit)) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
                 field_0x60->fn_803A30DC(work[1]);
@@ -1222,16 +1228,16 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             u32 set = p[3];
             if (fn_8018E930(check != 0 && state == 1) || !fn_8018E930(check != 0 && state == 0)) {
                 if (set != 0) {
-                    fn_8018E8DC(bit, true, 0xFF);
+                    setScreenFlag_8018E8DC(bit, true, 0xFF);
                 } else {
-                    fn_8018E8DC(bit, false, 0xFF);
+                    setScreenFlag_8018E8DC(bit, false, 0xFF);
                 }
             }
             return true;
         }
         case 0x2000D: {
-            work[0] = *(const s32*)data;
-            u8 who = p[5];
+            work[0] = be_read_s32(data);
+            u32 who = p[5];
             u32 add = p[4];
             u32 keep = p[6];
             if (who == 5) {
@@ -1301,9 +1307,9 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         case 0x2000E: {
             u8 amount = p[0];
             if (amount == 0) {
-                fn_80236554(field_0x60->fn_803A30BC(), fn_80237810(field_0x60->fn_803A30BC()), false);
+                healPlayerGroup_80236554(field_0x60->fn_803A30BC(), getPlayerMaxLife_80237810(field_0x60->fn_803A30BC()), false);
             } else {
-                fn_80236554(field_0x60->fn_803A30BC(), amount * 4, false);
+                healPlayerGroup_80236554(field_0x60->fn_803A30BC(), amount * 4, false);
             }
             return true;
         }
@@ -1318,8 +1324,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         }
         case 0x20010: {
             u32 kind = p[0];
-            work[0] = *(const s32*)(p + 1);
-            work[1] = *(const s32*)(p + 5);
+            work[0] = be_read_s32(p + 1);
+            work[1] = be_read_s32(p + 5);
             u32 take = p[9];
             work[2] = work[1];
             switch (kind) {
@@ -1327,69 +1333,69 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             case 1:
             case 2:
             case 16:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'KEY0') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'KEY0') {
                     SmallKey_804A8CD8* key = static_cast<SmallKey_804A8CD8*>(
-                        fn_8015445C(fn_8023EF50(fn_8022EA0C(field_0x60->fn_803A30BC()))));
+                        findActorBySerial_8015445C(fn_8023EF50(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()))));
                     if ((key->fn_803A3220() == 0 && kind == 0) || (key->fn_803A3220() == 1 && kind == 1) ||
                         (key->fn_803A3220() == 2 && kind == 2) || (key->fn_803A3220() == 9 && kind == 16)) {
                         work[2] = work[0];
                         if (take != 0) {
-                            fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                            fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                         }
                     }
                 }
                 break;
             case 3:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'BORD') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'BORD') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 4:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'STON') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'STON') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 5:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'HBMB') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'HBMB') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 6:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'NIWA') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'NIWA') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 7:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'GRAS') {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'GRAS') {
                     work[2] = work[0];
                     if (take != 0) {
-                        fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                        fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                     }
                 }
                 break;
             case 8:
             case 9:
             case 10:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'TUBO') {
-                    ActorBase_804A5770* pot = fn_8015445C(fn_8023EF50(fn_8022EA0C(field_0x60->fn_803A30BC())));
-                    if ((((pot->fn_801544C8() >> 7) & 0x1F) == 0 && kind == 10) ||
-                        (((pot->fn_801544C8() >> 7) & 0x1F) == 1 && kind == 8) ||
-                        (((pot->fn_801544C8() >> 7) & 0x1F) == 2 && kind == 9)) {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'TUBO') {
+                    ActorBase_804A5770* pot = findActorBySerial_8015445C(fn_8023EF50(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())));
+                    if ((((pot->getSpawnParam_801544C8() >> 7) & 0x1F) == 0 && kind == 10) ||
+                        (((pot->getSpawnParam_801544C8() >> 7) & 0x1F) == 1 && kind == 8) ||
+                        (((pot->getSpawnParam_801544C8() >> 7) & 0x1F) == 2 && kind == 9)) {
                         work[2] = work[0];
                         if (take != 0) {
-                            fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+                            fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
                         }
                     }
                 }
@@ -1398,17 +1404,17 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             case 12:
             case 13:
             case 14:
-                if (fn_8023EEB4(fn_8022EA0C(field_0x60->fn_803A30BC())) == 'PLAY') {
-                    if ((fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 0 && kind == 11) ||
-                        (fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 1 && kind == 12) ||
-                        (fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 2 && kind == 13) ||
-                        (fn_8023ECF0(fn_8022EA0C(field_0x60->fn_803A30BC())) == 3 && kind == 14)) {
+                if (getPlayerHeldActorId_8023EEB4(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 'PLAY') {
+                    if ((getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 0 && kind == 11) ||
+                        (getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 1 && kind == 12) ||
+                        (getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 2 && kind == 13) ||
+                        (getPlayerHeldPlayer_8023ECF0(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 3 && kind == 14)) {
                         work[2] = work[0];
                     }
                 }
                 break;
             case 15:
-                if (!fn_8023EFEC(fn_8022EA0C(field_0x60->fn_803A30BC()))) {
+                if (!fn_8023EFEC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()))) {
                     work[2] = work[0];
                 }
                 break;
@@ -1417,7 +1423,7 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20015:
-            work[0] = *(const s32*)data;
+            work[0] = be_read_s32(data);
             field_0x60->fn_803A30A4(p[4], work[0]);
             return true;
         case 0x20016: {
@@ -1429,28 +1435,28 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         }
         case 0x20017: {
             u8 range = p[0];
-            s32 pick = (s32)(range * fn_80154744()) + 1;
+            s32 pick = (s32)(range * randFloat_80154744()) + 1;
             if (pick > range) {
                 pick = range;
             }
             work[0] = fn_803846A4(field_0x60->fn_803A3094());
             work[0] += pick;
-            work[1] = fn_803846BC(work[0]);
+            work[1] = findMessageIndex_803846BC(work[0]);
             field_0x60->fn_803A30DC(work[1]);
             return true;
         }
         case 0x20018: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
-            work[2] = ((const s32*)data)[2];
-            work[3] = ((const s32*)data)[3];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
+            work[2] = be_read_s32((const s32*)data + 2);
+            work[3] = be_read_s32((const s32*)data + 3);
             field_0x60->fn_803A30DC(work[fn_8018E89C() - 1]);
             return true;
         }
         case 0x2001D: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
-            work[2] = ((const s32*)data)[2];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
+            work[2] = be_read_s32((const s32*)data + 2);
             if (fn_80236100(field_0x60->fn_803A30BC()) >= work[0]) {
                 field_0x60->fn_803A30DC(work[1]);
             } else {
@@ -1463,12 +1469,12 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         case 0x2001F:
             return true;
         case 0x20020:
-            work[0] = ((const s32*)data)[field_0x60->fn_803A30BC()];
+            work[0] = be_read_s32((const s32*)data + field_0x60->fn_803A30BC());
             field_0x60->fn_803A30DC(work[0]);
             return true;
         case 0x20021: {
-            work[0] = *(const s32*)data;
-            work[1] = *(const s32*)data;
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32(data);
             if (fn_8019CE40(fn_803A3210(), fn_803A3200())) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
@@ -1477,9 +1483,9 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20022: {
-            u8 who = p[0];
-            s32 bit = *(const u16*)(p + 1);
-            u8 set = p[3];
+            u32 who = p[0];
+            s32 bit = be_read_u16(p + 1);
+            u32 set = p[3];
             if (who == 5) {
                 if (set != 0) {
                     fn_803A31AC(0, bit, true);
@@ -1508,11 +1514,11 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20023: {
-            u8 who = p[0];
-            work[0] = *(const s32*)(p + 3);
-            work[1] = *(const s32*)(p + 7);
-            u16 bit = *(const u16*)(p + 1);
-            u8 player;
+            u32 who = p[0];
+            work[0] = be_read_s32(p + 3);
+            work[1] = be_read_s32(p + 7);
+            u32 bit = be_read_u16(p + 1);
+            u32 player;
             if (who >= 1 && who <= 4) {
                 player = who - 1;
             } else {
@@ -1526,9 +1532,9 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x20024: {
-            u8 who = p[0];
+            u32 who = p[0];
             s32 item = p[1];
-            u8 table = p[2];
+            u32 table = p[2];
             switch (who) {
             case 1:
             case 2:
@@ -1551,21 +1557,22 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             }
             for (s32 i = 0; i < 4; i++) {
                 if (fn_8018A614(i) && (i == work[0] || who == 5)) {
-                    field_0x60->fn_803A3084(i, fn_80154310('TKRA', getPlayerLayer_8023DE58(fn_8022EA0C(i)),
-                                                           getPlayerPos_8023E724(fn_8022EA0C(i)),
-                                                           (fn_8022EA0C(i) << 12) | 0x100 | code, -1, -1));
+                    s32 serial = spawnActor_80154310('TKRA', getPlayerLayer_8023DE58(getRepresentativePlayer_8022EA0C(i)),
+                                                     getPlayerPos_8023E724(getRepresentativePlayer_8022EA0C(i)),
+                                                     (getRepresentativePlayer_8022EA0C(i) << 12) | 0x100 | code, -1, -1);
+                    field_0x60->fn_803A3084(i, serial);
                 }
             }
             return true;
         }
         case 0x20025: {
-            work[0] = *(const s32*)data;
+            work[0] = be_read_s32(data);
             field_0x60->fn_803A30A4(0, work[0]);
             field_0x60->fn_803A30B0();
             return true;
         }
         case 0x20026: {
-            work[0] = *(const s32*)data;
+            work[0] = be_read_s32(data);
             u8 a = p[4];
             u8 b = p[5];
             if (!fn_803A300C()) {
@@ -1587,8 +1594,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             field_0x60->fn_803A3070(p[0]);
             return true;
         case 0x2002C: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
             if (fn_8013997C(field_0x60->fn_803A30BC()) == 2) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
@@ -1597,7 +1604,7 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x2002D:
-            fn_8023EE28(fn_8022EA0C(field_0x60->fn_803A30BC()));
+            fn_8023EE28(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()));
             return true;
         case 0x2002E:
             if (field_0x60->fn_803A30BC() >= 0 && field_0x60->fn_803A30BC() < 4 &&
@@ -1609,8 +1616,8 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
         case 0x2002F:
             return true;
         case 0x20030: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
             if (fn_8022CAF8(field_0x60->fn_803A30BC()) != 4) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
@@ -1623,24 +1630,24 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             if (music == 0) {
                 fn_803A3144();
             } else {
-                gAudioMgr_8053AF80->fn_80458FF0(lbl_805431D0[music], true, 0);
+                gAudioMgr_8053AF80->startBgm_80458FF0(lbl_805431D0[music], true, 0);
             }
             return true;
         }
         case 0x20032:
-            if (fn_802373EC(fn_8022EA0C(field_0x60->fn_803A30BC())) != 0) {
-                fn_80154310('LSTI', getPlayerLayer_8023DE58(fn_8022EA0C(field_0x60->fn_803A30BC())),
-                            getPlayerPos_8023E724(fn_8022EA0C(field_0x60->fn_803A30BC())),
-                            (fn_8023725C(fn_8022EA0C(field_0x60->fn_803A30BC())) << 22) |
-                                fn_802373EC(fn_8022EA0C(field_0x60->fn_803A30BC())),
+            if (fn_802373EC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) != 0) {
+                spawnActor_80154310('LSTI', getPlayerLayer_8023DE58(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())),
+                            getPlayerPos_8023E724(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())),
+                            (fn_8023725C(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) << 22) |
+                                fn_802373EC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())),
                             -1, -1);
-                fn_802372F8(fn_8022EA0C(field_0x60->fn_803A30BC()), 0, 1);
+                fn_802372F8(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC()), 0, 1);
             }
             return true;
         case 0x20033: {
-            work[0] = ((const s32*)data)[0];
-            work[1] = ((const s32*)data)[1];
-            if (fn_802373EC(fn_8022EA0C(field_0x60->fn_803A30BC())) == 1) {
+            work[0] = be_read_s32(data);
+            work[1] = be_read_s32((const s32*)data + 1);
+            if (fn_802373EC(getRepresentativePlayer_8022EA0C(field_0x60->fn_803A30BC())) == 1) {
                 field_0x60->fn_803A30DC(work[0]);
             } else {
                 field_0x60->fn_803A30DC(work[1]);
@@ -1648,47 +1655,47 @@ bool cls_804AF774::do_tag(u32 tag, const void* data, u32) {
             return true;
         }
         case 0x30000:
-            fn_803A2E48(field_0x60->fn_803A3068());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3068());
+            addNumberLength_803A2E48(field_0x60->fn_803A3068());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3068());
             return true;
         case 0x30001:
             return true;
         case 0x30002:
-            fn_803A2E48(field_0x60->fn_803A3060());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3060());
+            addNumberLength_803A2E48(field_0x60->fn_803A3060());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3060());
             return true;
         case 0x30003:
-            fn_803A2E48(field_0x60->fn_803A3058());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3058());
+            addNumberLength_803A2E48(field_0x60->fn_803A3058());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3058());
             return true;
         case 0x30004:
-            fn_803A2E48(field_0x60->fn_803A3050());
-            fn_803A2CB0(p[0], field_0x60->fn_803A3050());
+            addNumberLength_803A2E48(field_0x60->fn_803A3050());
+            addCountedNounLength_803A2CB0(p[0], field_0x60->fn_803A3050());
             return true;
         case 0x30005:
             return true;
         case 0x30006:
-            fn_803A2E48(fn_803A3034());
-            fn_803A2CB0(4, fn_803A3034());
+            addNumberLength_803A2E48(fn_803A3034());
+            addCountedNounLength_803A2CB0(4, fn_803A3034());
             return true;
         case 0x30007:
-            fn_803A2E48(fn_803A3018());
-            fn_803A2CB0(4, fn_803A3018());
+            addNumberLength_803A2E48(fn_803A3018());
+            addCountedNounLength_803A2CB0(4, fn_803A3018());
             return true;
         case 0x30008:
-            fn_803A2E48(fn_803A2FE0());
-            fn_803A2CB0(6, fn_803A2FE0());
+            addNumberLength_803A2E48(fn_803A2FE0());
+            addCountedNounLength_803A2CB0(6, fn_803A2FE0());
             return true;
         }
     }
     return false;
 }
 
-bool cls_804AF774::do_jump_isReady() {
+bool MessageSequenceProcessor_804AF774::do_jump_isReady() {
     return true;
 }
 
-void cls_804AF774::do_jump(const void*, const char*) {}
+void MessageSequenceProcessor_804AF774::do_jump(const void*, const char*) {}
 
 void cls_804AF72C::do_reset() {
     *field_0x2c0 = 0;
@@ -1755,23 +1762,24 @@ void cls_804AF72C::do_end() {
     field_0x2c0[field_0x2d0++] = -2;
 }
 
-// FIXME(shotgun): 99.07 %, different; behaviour near.
-// (the text pointer is formed before the clearing store)
-void cls_804AF72C::fn_8039F540(int c) {
+// FIXME(shotgun): 99.83 %, scheduling+regalloc; behaviour clean.
+// (registers only: the float temporaries of the centring offset and the tail's length/shown values)
+void cls_804AF72C::do_character(int c) {
     char* text = field_0x2d8->field_0x3ab;
-    field_0x2d8->field_0x3ab[0] = 0;
+    text[0] = 0;
     if (field_0x2d8->field_0x1aa == 0) {
         char newline[2];
         newline[1] = 0;
         if (c == '\n') {
             field_0x2cc++;
-            if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c] + 1) {
-                field_0x2d6 = 1;
-                newline[0] = c;
-                strcat(field_0x2c0, newline);
-                strcat(field_0x2c4, newline);
-                field_0x2d0++;
+            if (field_0x2cc <= (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c] + 1) {
+                return;
             }
+            field_0x2d6 = 1;
+            newline[0] = c;
+            strcat(field_0x2c0, newline);
+            strcat(field_0x2c4, newline);
+            field_0x2d0++;
         }
         if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
             if (field_0x2d6 != 0) {
@@ -1785,7 +1793,7 @@ void cls_804AF72C::fn_8039F540(int c) {
                         pos = field_0x38.field_0x4c[index];
                     } else {
                         base = window->field_0xf0;
-                        pos = field_0x38.field_0x4c[index] + (field_0x38.field_0xf4[index] - 3.0f);
+                        pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
                     }
                     s32 offset = (s32)((base - pos) * 0.5f + 0.5f);
                     if (offset > 0) {
@@ -1800,19 +1808,17 @@ void cls_804AF72C::fn_8039F540(int c) {
             if (c == '\n') {
                 return;
             }
+            s8 high = (c >> 8) & 0xFF;
             s32 length = 0;
-            s8 high = c >> 8;
             if (high != 0) {
                 field_0x2d0++;
                 c &= 0xFF;
-                length = 1;
-                text[0] = high;
+                text[length++] = high;
             }
             field_0x2d0++;
             text[length] = c;
-            s32 shown = field_0x2d0 - (length + 1);
-            if (shown != field_0x2d8->field_0x170) {
-                field_0x2d8->field_0x170 = shown;
+            if (field_0x2d8->field_0x170 != field_0x2d0 - (length + 1)) {
+                field_0x2d8->field_0x170 = field_0x2d0 - (length + 1);
             }
             strcat(field_0x2c0, text);
             strcat(field_0x2c4, text);
@@ -2025,7 +2031,7 @@ bool cls_804AF72C::do_tag(u32 tag, const void* data, u32) {
         case 0x30000:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
                 fn_8039C9A0(field_0x2d8->field_0x190);
-                fn_8039C630(*(const u8*)data, field_0x2d8->field_0x190);
+                appendCountedNoun_8039C630(*(const u8*)data, field_0x2d8->field_0x190);
             }
             return true;
         case 0x30001:
@@ -2033,19 +2039,19 @@ bool cls_804AF72C::do_tag(u32 tag, const void* data, u32) {
         case 0x30002:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
                 fn_8039C9A0(field_0x2d8->field_0x192);
-                fn_8039C630(*(const u8*)data, field_0x2d8->field_0x192);
+                appendCountedNoun_8039C630(*(const u8*)data, field_0x2d8->field_0x192);
             }
             return true;
         case 0x30003:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
                 fn_8039C9A0(field_0x2d8->field_0x178);
-                fn_8039C630(*(const u8*)data, field_0x2d8->field_0x178);
+                appendCountedNoun_8039C630(*(const u8*)data, field_0x2d8->field_0x178);
             }
             return true;
         case 0x30004:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
                 fn_8039C9A0(field_0x2d8->field_0x17c);
-                fn_8039C630(*(const u8*)data, field_0x2d8->field_0x17c);
+                appendCountedNoun_8039C630(*(const u8*)data, field_0x2d8->field_0x17c);
             }
             return true;
         case 0x30005:
@@ -2055,20 +2061,20 @@ bool cls_804AF72C::do_tag(u32 tag, const void* data, u32) {
             return true;
         case 0x30006:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
-                fn_8039C9A0(lbl_8050EC80.getCurrentFile().field_0x14);
-                fn_8039C630(4, lbl_8050EC80.getCurrentFile().field_0x14);
+                fn_8039C9A0(lbl_8050EC80.getCurrentFile().field_0x14[0]);
+                appendCountedNoun_8039C630(4, lbl_8050EC80.getCurrentFile().field_0x14[0]);
             }
             return true;
         case 0x30007:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
-                fn_8039C9A0(lbl_8050EC80.getCurrentFile().field_0x16);
-                fn_8039C630(4, lbl_8050EC80.getCurrentFile().field_0x16);
+                fn_8039C9A0(lbl_8050EC80.getCurrentFile().field_0x14[1]);
+                appendCountedNoun_8039C630(4, lbl_8050EC80.getCurrentFile().field_0x14[1]);
             }
             return true;
         case 0x30008:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
                 fn_8039C9A0(lbl_8053AD78->field_0x10c);
-                fn_8039C630(6, lbl_8053AD78->field_0x10c);
+                appendCountedNoun_8039C630(6, lbl_8053AD78->field_0x10c);
             }
             return true;
         }
@@ -2342,14 +2348,14 @@ bool cls_804AF72C::do_tag(u32 tag, const void* data, u32) {
             return true;
         case 0x30006:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
-                fn_8039C258(lbl_8050EC80.getCurrentFile().field_0x14);
-                fn_8039B3EC(4, lbl_8050EC80.getCurrentFile().field_0x14);
+                fn_8039C258(lbl_8050EC80.getCurrentFile().field_0x14[0]);
+                fn_8039B3EC(4, lbl_8050EC80.getCurrentFile().field_0x14[0]);
             }
             return true;
         case 0x30007:
             if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
-                fn_8039C258(lbl_8050EC80.getCurrentFile().field_0x16);
-                fn_8039B3EC(4, lbl_8050EC80.getCurrentFile().field_0x16);
+                fn_8039C258(lbl_8050EC80.getCurrentFile().field_0x14[1]);
+                fn_8039B3EC(4, lbl_8050EC80.getCurrentFile().field_0x14[1]);
             }
             return true;
         case 0x30008:
@@ -2363,8 +2369,8 @@ bool cls_804AF72C::do_tag(u32 tag, const void* data, u32) {
     return false;
 }
 
-// FIXME(shotgun): 96.37 %, missing/extra; behaviour drift.
-// (the u8 line count is subtracted as an int in the original)
+// FIXME(shotgun): 98.56 %, missing/extra; behaviour near.
+// (the original zero-extends the u8 line count once more before the subtraction)
 void cls_804AF72C::fn_8039D30C(u8 value) {
     s32 index = field_0x2cc;
     s32 offset = 0;
@@ -2380,7 +2386,7 @@ void cls_804AF72C::fn_8039D30C(u8 value) {
         if (window->field_0x1a1 != 0) {
             u8 lines = field_0x38.field_0x1ee[field_0x2d4];
             s8 first = field_0x38.field_0x202[window->field_0x15c];
-            if (lines - first == 1) {
+            if (lines - first - 1 == 0) {
                 field_0x2c0[field_0x2d0++] = lines + 0x20 - first;
                 break;
             }
@@ -2390,13 +2396,13 @@ void cls_804AF72C::fn_8039D30C(u8 value) {
     }
     case 1: {
         field_0x2c0[field_0x2d0++] = -2;
-        field_0x2c0[field_0x2d0++] = offset + (s8)field_0x38.field_0x1fe[field_0x2d4] + 0x40;
+        field_0x2c0[field_0x2d0++] = 0x40 + offset + (s8)field_0x38.field_0x1fe[field_0x2d4];
         field_0x2c0[field_0x2d0++] = -2;
         cls_804AF5A0* window = field_0x2d8;
         if (window->field_0x1a1 != 0) {
             u8 lines = field_0x38.field_0x1ee[field_0x2d4];
             s8 first = field_0x38.field_0x202[window->field_0x15c];
-            if (lines - first == 1) {
+            if (lines - first - 1 == 0) {
                 field_0x2c0[field_0x2d0++] = lines + 0x60 - first;
                 break;
             }
@@ -2406,13 +2412,13 @@ void cls_804AF72C::fn_8039D30C(u8 value) {
     }
     case 2: {
         field_0x2c0[field_0x2d0++] = -2;
-        field_0x2c0[field_0x2d0++] = offset + (s8)field_0x38.field_0x1fe[field_0x2d4] + 0x80;
+        field_0x2c0[field_0x2d0++] = 0x80 + offset + (s8)field_0x38.field_0x1fe[field_0x2d4];
         field_0x2c0[field_0x2d0++] = -2;
         cls_804AF5A0* window = field_0x2d8;
         if (window->field_0x1a1 != 0) {
             u8 lines = field_0x38.field_0x1ee[field_0x2d4];
             s8 first = field_0x38.field_0x202[window->field_0x15c];
-            if (lines - first == 1) {
+            if (lines - first - 1 == 0) {
                 field_0x2c0[field_0x2d0++] = lines + 0xa0 - first;
                 break;
             }
@@ -2425,14 +2431,14 @@ void cls_804AF72C::fn_8039D30C(u8 value) {
     field_0x2d4++;
 }
 
-// FIXME(shotgun): 82.48 %, different; behaviour near.
-// (schedule of the window load / int conversion)
+// FIXME(shotgun): 98.53 %, scheduling+regalloc; behaviour clean.
+// (float registers of the pos / base computation)
 void cls_804AF72C::fn_8039D0DC(u8 value) {
     s32 offset = 0;
     s32 index = field_0x2cc;
     if (!field_0x38.isMasked(index) && !(field_0x2d8->field_0x16c != 0 && field_0x38.isMasked(index))) {
-        f32 base;
         f32 pos;
+        f32 base;
         if (!(field_0x2d8->field_0x3b8->field_0x28 & 0x40)) {
             base = field_0x2d8->field_0xe8;
             pos = field_0x38.field_0x4c[index];
@@ -2442,15 +2448,15 @@ void cls_804AF72C::fn_8039D0DC(u8 value) {
         }
         offset = (s32)((base - pos) * 0.5f + 0.5f);
     }
-    cls_804AF5A0* window = field_0x2d8;
-    u8 slot = field_0x2d4;
-    window->field_0x124[slot] = (f32)offset + field_0x38.field_0x19c[slot];
-    window->field_0x130[slot] = (f32)(field_0x38.field_0x1ee[slot] - field_0x38.field_0x202[window->field_0x15c] - 1);
+    field_0x2d8->setSlotPos(
+        field_0x2d4,
+        (f32)offset + field_0x38.field_0x19c[field_0x2d4],
+        (f32)(field_0x38.field_0x1ee[field_0x2d4] - field_0x38.field_0x202[field_0x2d8->field_0x15c] - 1));
     field_0x2d8->field_0x3b2[field_0x2d4] = value;
     field_0x2d4++;
 }
 
-// FIXME(shotgun): 98.43 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.59 %, regalloc-only; behaviour clean.
 void cls_804AF72C::fn_8039CDF8(u8 value) {
     if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
         strcat(field_0x2c0, "  ");
@@ -2463,33 +2469,25 @@ void cls_804AF72C::fn_8039CDF8(u8 value) {
     s32 index = field_0x2cc;
     s32 offset = 0;
     if (!field_0x38.isMasked(index) && !(field_0x2d8->field_0x16c != 0 && field_0x38.isMasked(index))) {
-        f32 base;
         f32 pos;
+        f32 base;
         if (!(field_0x2d8->field_0x3b8->field_0x28 & 0x40)) {
             base = field_0x2d8->field_0xe8;
             pos = field_0x38.field_0x4c[index];
         } else {
             base = field_0x2d8->field_0xf0;
-            pos = field_0x38.field_0x4c[index] + (field_0x38.field_0xf4[index] - 3.0f);
+            pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
         }
         offset = (s32)((base - pos) * 0.5f + 0.5f);
     }
-    cls_804AF5A0* window = field_0x2d8;
-    u8 slot = field_0x2d5;
-    f32 x = (f32)offset + field_0x38.field_0x19c[slot + 3];
-    f32 y = (f32)(field_0x38.field_0x1ee[slot + 3] - (s8)field_0x38.field_0x202[window->field_0x15c] - 1);
-    for (int i = 0; i < 12; i++) {
-        if (window->field_0x68[i]->field_0x8 == 0xFF) {
-            window->field_0x68[i]->field_0x0 = x;
-            window->field_0x68[i]->field_0x4 = y;
-            window->field_0x68[i]->field_0x8 = value;
-            break;
-        }
-    }
+    field_0x2d8->setEntry0x68(
+        (f32)offset + field_0x38.field_0x19c[field_0x2d5 + 3],
+        (f32)(field_0x38.field_0x1ee[field_0x2d5 + 3] - (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c] - 1),
+        value);
     field_0x2d5++;
 }
 
-// FIXME(shotgun): 99.71 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.96 %, regalloc-only; behaviour clean.
 void cls_804AF72C::fn_8039C9A0(s32 number) {
     bool started = false;
     bool negative = false;
@@ -2510,7 +2508,7 @@ void cls_804AF72C::fn_8039C9A0(s32 number) {
                     base = field_0x2d8->field_0xf0;
                     pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
                 }
-                s32 offset = (s32)((base - pos) * 0.5f + 0.5f);
+                s32 offset = (s32)((base - pos) / 2.0f + 0.5f);
                 if (offset > 0) {
                     snprintf(lbl_8050E528, 15, "\033CR[%d]", offset);
                     strcat(field_0x2c0, lbl_8050E528);
@@ -2530,37 +2528,37 @@ void cls_804AF72C::fn_8039C9A0(s32 number) {
         appendText(ch);
     }
     s32 digit = number / 10000;
-    number %= 10000;
+    s32 rem = number % 10000;
     if (digit != 0) {
         ch[0] = digit + '0';
         started = true;
         appendText(ch);
     }
-    digit = number / 1000;
-    number %= 1000;
+    digit = rem / 1000;
+    rem %= 1000;
     if (digit != 0 || started) {
         ch[0] = digit + '0';
         started = true;
         appendText(ch);
     }
-    digit = number / 100;
-    number %= 100;
+    digit = rem / 100;
+    rem %= 100;
     if (digit != 0 || started) {
         ch[0] = digit + '0';
         started = true;
         appendText(ch);
     }
-    digit = number / 10;
-    number %= 10;
+    digit = rem / 10;
+    rem %= 10;
     if (digit != 0 || started) {
         ch[0] = digit + '0';
         appendText(ch);
     }
-    ch[0] = number + '0';
+    ch[0] = rem + '0';
     appendText(ch);
 }
 
-void cls_804AF72C::fn_8039C630(u8 noun, s32 count) {
+void cls_804AF72C::appendCountedNoun_8039C630(u8 noun, s32 count) {
     switch (noun) {
     case 1:
         if (count == 1) {
@@ -2660,7 +2658,7 @@ void cls_804AF72C::fn_8039C258(s32 number) {
     appendGlyph(findGlyph(number + '0'));
 }
 
-// The nouns of fn_8039C630 as glyph codes in the first line buffer.
+// The nouns of appendCountedNoun_8039C630 as glyph codes in the first line buffer.
 void cls_804AF72C::fn_8039B3EC(u8 noun, s32 count) {
     switch (noun) {
     case 1: // " Force Gem"
@@ -2785,7 +2783,7 @@ void cls_804AF72C::fn_8039B3EC(u8 noun, s32 count) {
 }
 
 // The play time (minutes, seconds) of the message manager as text (mode 0) or glyph codes.
-// FIXME: 94.34 %, missing/extra + reloc-name; behaviour clean.
+// FIXME: 99.43 %, missing/extra; behaviour clean.
 void cls_804AF72C::fn_8039ACD0(s16 mode) {
     char ch[3];
     ch[2] = 0;
@@ -2809,7 +2807,7 @@ void cls_804AF72C::fn_8039ACD0(s16 mode) {
                         pos = field_0x38.field_0x4c[index];
                     } else {
                         base = field_0x2d8->field_0xf0;
-                        pos = field_0x38.field_0x4c[index] + (field_0x38.field_0xf4[index] - 3.0f);
+                        pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
                     }
                     s32 offset = (s32)((base - pos) * 0.5f + 0.5f);
                     if (offset > 0) {
@@ -2827,8 +2825,8 @@ void cls_804AF72C::fn_8039ACD0(s16 mode) {
                 minutes = 99;
                 seconds = 59;
             }
-            s32 ones = minutes % 10;
             s32 digit = minutes / 10;
+            s32 ones = minutes % 10;
             if (digit > 0) {
                 ch[0] = digit + '0';
                 appendText(ch);
@@ -2840,8 +2838,8 @@ void cls_804AF72C::fn_8039ACD0(s16 mode) {
         if (seconds > 59) {
             seconds = 59;
         }
-        s32 ones = seconds % 10;
         s32 digit = seconds / 10;
+        s32 ones = seconds % 10;
         if (digit > 0 || minutes > 0) {
             ch[0] = digit + '0';
             appendText(ch);
@@ -2854,8 +2852,8 @@ void cls_804AF72C::fn_8039ACD0(s16 mode) {
             minutes = 99;
             seconds = 59;
         }
-        s32 ones = minutes % 10;
         s32 digit = minutes / 10;
+        s32 ones = minutes % 10;
         if (minutes > 0) {
             if (digit > 0) {
                 appendGlyph(findGlyph(digit + '0'));
@@ -2866,8 +2864,8 @@ void cls_804AF72C::fn_8039ACD0(s16 mode) {
         if (seconds > 59) {
             seconds = 59;
         }
-        ones = seconds % 10;
         digit = seconds / 10;
+        ones = seconds % 10;
         if (digit > 0) {
             appendGlyph(findGlyph(digit + '0'));
         }
@@ -2949,10 +2947,6 @@ void cls_804AF72C::fn_8039A638(s16 mode) {
     }
 }
 
-// FIXME: 93.42 %, scheduling; behaviour clean.
-// scheduling (+ the unsplit 0.0f literal): the original
-// interleaves the field_0x1fe stores and field_0x1fd with the first three
-// iterations of the unrolled 15-entry loop.
 void cls_804AF6E4::do_begin(const void*, const char*) {
     field_0x3c = -1;
     field_0x40 = -1;
@@ -2964,12 +2958,14 @@ void cls_804AF6E4::do_begin(const void*, const char*) {
     field_0x281 = 0;
     field_0x282 = 0;
     for (int i = 0; i < 3; i++) {
+        field_0x19c[i] = 0.0f;
+        field_0x1ee[i] = 0;
         field_0x1fe[i] = 0;
     }
     field_0x1fd = 0;
-    for (int i = 0; i < 15; i++) {
-        field_0x19c[i] = 0.0f;
-        field_0x1ee[i] = 0;
+    for (int i = 0; i < 12; i++) {
+        field_0x19c[i + 3] = 0.0f;
+        field_0x1ee[i + 3] = 0;
     }
     field_0x202[field_0x281] = -1;
     field_0x257[field_0x281] = 0;
@@ -3006,7 +3002,7 @@ void cls_804AF6E4::do_character(int c) {
     }
 }
 
-// FIXME: 99.76 %, missing/extra; behaviour near.
+// FIXME: 99.91 %, scheduling+regalloc; behaviour clean.
 bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
     f32 ratio = field_0x48 / field_0x38->getCellWidth();
     switch (tag) {
@@ -3180,17 +3176,17 @@ bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
         fn_80398A34(field_0x1e4);
         fn_80398700(*(const u8*)data, field_0x1e4);
         return true;
-    // The original reads the save file through a 0xC8-stride row at lbl_8050EC80 (no addi 0x20).
     case 0x30005:
-        fn_80398EF4(lbl_8050EC80.getCurrentFile().field_0x59, lbl_8050EC80.getCurrentFile().field_0x58);
+        fn_80398EF4(lbl_8050EC80.mFiles[lbl_8050EC80.mCurrentFile].field_0x59,
+                    lbl_8050EC80.mFiles[lbl_8050EC80.mCurrentFile].field_0x58);
         return true;
     case 0x30006:
-        fn_80398A34(lbl_8050EC80.getCurrentFile().field_0x14);
-        fn_80398700(4, lbl_8050EC80.getCurrentFile().field_0x14);
+        fn_80398A34(lbl_8050EC80.getCurrentFile().field_0x14[0]);
+        fn_80398700(4, lbl_8050EC80.getCurrentFile().field_0x14[0]);
         return true;
     case 0x30007:
-        fn_80398A34(lbl_8050EC80.getCurrentFile().field_0x16);
-        fn_80398700(4, lbl_8050EC80.getCurrentFile().field_0x16);
+        fn_80398A34(lbl_8050EC80.getCurrentFile().field_0x14[1]);
+        fn_80398700(4, lbl_8050EC80.getCurrentFile().field_0x14[1]);
         return true;
     case 0x30008:
         fn_80398A34(lbl_8053AD78->field_0x10c);
@@ -3227,18 +3223,17 @@ void cls_804AF6E4::fn_8039934C(s32 minutes, s32 seconds) {
     addSecondsMarkWidth(ratio);
 }
 
-// FIXME(shotgun): 98.97 %, regalloc-only; behaviour clean.
 void cls_804AF6E4::fn_80398EF4(s32 minutes, s32 seconds) {
     f32 ratio = field_0x48 / field_0x38->getCellWidth();
     if (minutes > 99) {
         minutes = 99;
     }
     s32 digit = minutes / 10;
-    minutes %= 10;
+    s32 ones = minutes % 10;
     if (digit > 0) {
         addCharWidth(ratio, digit + '0');
     }
-    addCharWidth(ratio, minutes + '0');
+    addCharWidth(ratio, ones + '0');
     addCharWidth(ratio, '\'');
     if (seconds > 99) {
         seconds = 99;
@@ -3366,20 +3361,19 @@ void cls_804AF6E4::fn_80398700(u8 noun, s32 count) {
 
 cls_804AF6E4::~cls_804AF6E4() {}
 
-// FIXME: 99.93 %, operands; behaviour clean.
-// Regalloc + stack slots + reloc-name: the message font goes
-// through r27 instead of r28 (the eight setFont calls); the random draw's
-// and the two parse_next pointers' stack slots differ (0x8 / 0x10 / 0xC);
+// FIXME: 99.93 %, regalloc-only; behaviour clean.
+// Regalloc + reloc-name: the message font goes
+// through r27 instead of r28 (the eight setFont calls);
 // the string offsets are relative to the section base (lbl_80475768+0x670..)
 // in the original, to the string pool in ours (same addresses).
-// The font is read into a local before each search, as in tu_803E1668.
+// The font is read into a local before each search, as in adv_entry_screen_803E1668.
 cls_804AF5A0::cls_804AF5A0(MessageWindow_804AF490* window, s32 index, const char* bmgName) {
     JUTResFont* font;
     const ResTIMG* timg;
 
     field_0x3c0 = this;
     field_0x3b8 = window;
-    field_0x18 = gGameRoot_8053AAF8->field_0xa8->getResource('????', bmgName);
+    field_0x18 = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('????', bmgName);
     field_0x1c = NULL;
     field_0x15c = 0;
     field_0x164 = 0;
@@ -3425,38 +3419,38 @@ cls_804AF5A0::cls_804AF5A0(MessageWindow_804AF490* window, s32 index, const char
     field_0xa4.x = 0.0f;
     field_0xa4.y = 0.0f;
     field_0xa4.z = 0.0f;
-    field_0x3bc = new cls_804B20F8(index, &field_0xa4, NULL, 8);
+    field_0x3bc = new PlayerSoundObj_804B20F8(index, &field_0xa4, NULL, 8);
 
     field_0x20[0] = new J2DScreen;
-    field_0x20[0]->setPriority("hukidashi.blo", 0x1100000, lbl_80529DEC.field_0x20);
+    field_0x20[0]->setPriority("hukidashi.blo", 0x1100000, lbl_80529DEC.mMain2DArchive_0x20);
     field_0x20[1] = new J2DScreen;
-    field_0x20[1]->setPriority("hukidashi_wood.blo", 0x1100000, lbl_80529DEC.field_0x20);
+    field_0x20[1]->setPriority("hukidashi_wood.blo", 0x1100000, lbl_80529DEC.mMain2DArchive_0x20);
     field_0x20[2] = new J2DScreen;
-    field_0x20[2]->setPriority("hukidashi_stone.blo", 0x1100000, lbl_80529DEC.field_0x20);
+    field_0x20[2]->setPriority("hukidashi_stone.blo", 0x1100000, lbl_80529DEC.mMain2DArchive_0x20);
     field_0x20[3] = new J2DScreen;
-    field_0x20[3]->setPriority("op_zelda.blo", 0x1100000, lbl_80529DEC.field_0x20);
+    field_0x20[3]->setPriority("op_zelda.blo", 0x1100000, lbl_80529DEC.mMain2DArchive_0x20);
 
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "kk_linkGr_01.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_linkGr_01.bti");
     field_0x30[0] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "kk_linkRe_01.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_linkRe_01.bti");
     field_0x30[1] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "kk_linkBl_01.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_linkBl_01.bti");
     field_0x30[2] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "kk_linkPu_01.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_linkPu_01.bti");
     field_0x30[3] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "kk_angou_01.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_angou_01.bti");
     field_0x30[4] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "kk_angou_02.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_angou_02.bti");
     field_0x30[5] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "kk_angou_03.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "kk_angou_03.bti");
     field_0x30[6] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "heart.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "heart.bti");
     field_0x30[7] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "heart_01.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "heart_01.bti");
     field_0x30[8] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "heart_02.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "heart_02.bti");
     field_0x30[9] = new J2DPicture(timg);
-    timg = (const ResTIMG*)fn_804030C4('TIMG', "heart_03.bti");
+    timg = (const ResTIMG*)getMain2DResource_804030C4('TIMG', "heart_03.bti");
     field_0x30[10] = new J2DPicture(timg);
 
     field_0xb8 = field_0x20[0]->search('Pm00')->getWidth();
@@ -3492,21 +3486,21 @@ cls_804AF5A0::cls_804AF5A0(MessageWindow_804AF490* window, s32 index, const char
     field_0x114 = field_0x20[3]->search('P1ar')->getHeight();
     field_0x1a3 = field_0x20[3]->search('P1ar')->getAlpha();
 
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[0]->search('Tm01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[1]->search('Tm01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[2]->search('Tm01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[3]->search('Tm01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[3]->search('Tm02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[0]->search('Tm02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[1]->search('Tm02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
+    font = lbl_8053AD78->getFont();
     static_cast<J2DTextBox*>(field_0x20[2]->search('Tm02'))->setFont(font);
     static_cast<J2DTextBox*>(field_0x20[0]->search('Tm02'))->setBlackWhite(
         JUtility::TColor(lbl_8050DB0C.field_0x304[3], lbl_8050DB0C.field_0x304[4], lbl_8050DB0C.field_0x304[5], 0),
@@ -3519,7 +3513,7 @@ cls_804AF5A0::cls_804AF5A0(MessageWindow_804AF490* window, s32 index, const char
     field_0x5c->setBlackWhite(JUtility::TColor(0xFF, 0xFF, 0x8C, 0), JUtility::TColor(0xFF, 0xFF, 0x8C, 0xFF));
     field_0x5c->rotate(9.6f, 9.6f * 1.5f, J2DROTATE_Z, -96.0f);
     field_0x118 = 0.0f;
-    field_0x198 = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+    field_0x198 = (s32)gGameRoot_8053AAF8->mRandom.get_ufloat(11.0f) + 10;
     field_0x19a = -0x60;
     field_0x19c = 0;
 
@@ -3528,9 +3522,9 @@ cls_804AF5A0::cls_804AF5A0(MessageWindow_804AF490* window, s32 index, const char
     field_0x8 = NULL;
     field_0x8 = new JMessage::TControl;
     field_0xc = NULL;
-    field_0xc = new cls_804AF6D4;
+    field_0xc = new MessageReference_804AF6D4;
     field_0x10 = NULL;
-    field_0x10 = new cls_804AF774(field_0xc, field_0x8);
+    field_0x10 = new MessageSequenceProcessor_804AF774(field_0xc, field_0x8);
     field_0x10->field_0x60 = field_0x3c0;
     field_0x14 = NULL;
     field_0x14 = new cls_804AF72C(field_0xc);
@@ -3561,9 +3555,9 @@ cls_804AF5A0::cls_804AF5A0(MessageWindow_804AF490* window, s32 index, const char
     field_0x8->resetResourceCache();
 }
 
-cls_804AF6D4::~cls_804AF6D4() {}
+MessageReference_804AF6D4::~MessageReference_804AF6D4() {}
 
-cls_804AF774::~cls_804AF774() {}
+MessageSequenceProcessor_804AF774::~MessageSequenceProcessor_804AF774() {}
 
 cls_804AF72C::~cls_804AF72C() {}
 
@@ -3618,7 +3612,7 @@ inline void cls_804AF5A0::playMoveSound() {
     if (field_0x1aa) {
         fn_803037D4(field_0x160, 9);
     } else {
-        gAudioMgr_8053AF80->fn_80458880(0x26, -1);
+        gAudioMgr_8053AF80->playSystemSound_80458880(0x26, -1);
     }
 }
 
@@ -3865,21 +3859,22 @@ void cls_804AF5A0::fn_80395BE8() {
 // Pops a window pane in: its alpha rises over 10 frames; once it is full, its size
 // follows a five-point curve per axis over the frame counts of the layout constants, then
 // the pane is moved so that it stays centred on the box.
-// FIXME(shotgun): 99.24 %, regalloc-only; behaviour clean.
-// (setAlpha argument masking, window load order)
+// FIXME(shotgun): 99.91 %, scheduling; behaviour clean.
+// (the pane's alpha and the target alpha are loaded in the other order)
 void cls_804AF5A0::fn_80395834(J2DPane* pane) {
-    s16 t0 = lbl_8050DB0C.field_0x4c[(0x286 - 0x4C) / 2];
+    s32 t0 = lbl_8050DB0C.field_0x4c[(0x286 - 0x4C) / 2];
     s32 t1 = t0 + lbl_8050DB0C.field_0x4c[(0x288 - 0x4C) / 2];
     s32 t2 = t1 + lbl_8050DB0C.field_0x4c[(0x28A - 0x4C) / 2];
     s32 t3 = t2 + lbl_8050DB0C.field_0x4c[(0x28C - 0x4C) / 2];
     s32 t4 = t3 + lbl_8050DB0C.field_0x4c[(0x28E - 0x4C) / 2];
     field_0x194++;
-    if (pane->getAlpha() < field_0x1a3) {
+    u32 alpha = field_0x1a3;
+    if (pane->getAlpha() < alpha) {
         if (field_0x194 == 10) {
             field_0x194 = 0;
             pane->setAlpha(field_0x1a3);
         } else {
-            pane->setAlpha(field_0x1a3 * ((f32)field_0x194 / 10.0f));
+            pane->setAlpha(alpha * ((f32)field_0x194 / 10.0f));
         }
         return;
     }
@@ -3887,8 +3882,8 @@ void cls_804AF5A0::fn_80395834(J2DPane* pane) {
     f32 width;
     s16 frame = field_0x194;
     if (frame <= t0) {
-        height = 1.0f;
-        width = height;
+        width = 1.0f;
+        height = width;
     } else if (frame <= t1) {
         f32 df = (f32)(frame - t0);
         f32 dt = (f32)(t1 - t0);
@@ -3902,8 +3897,8 @@ void cls_804AF5A0::fn_80395834(J2DPane* pane) {
         width = lbl_80475D78[1] + r * (lbl_80475D78[2] - lbl_80475D78[1]);
         height = lbl_80475D8C[1] + r * (lbl_80475D8C[2] - lbl_80475D8C[1]);
     } else if (frame <= t3) {
-        f32 dt = (f32)(t3 - t2);
         f32 df = (f32)(frame - t2);
+        f32 dt = (f32)(t3 - t2);
         f32 r = (df * df) / (dt * dt);
         width = lbl_80475D78[2] + r * (lbl_80475D78[3] - lbl_80475D78[2]);
         height = lbl_80475D8C[2] + r * (lbl_80475D8C[3] - lbl_80475D8C[2]);
@@ -3914,18 +3909,18 @@ void cls_804AF5A0::fn_80395834(J2DPane* pane) {
         width = lbl_80475D78[3] + r * (lbl_80475D78[4] - lbl_80475D78[3]);
         height = lbl_80475D8C[3] + r * (lbl_80475D8C[4] - lbl_80475D8C[3]);
     } else {
-        height = 1.0f;
+        width = 1.0f;
         field_0x194 = 0;
-        width = height;
+        height = width;
     }
     f32 w = width * field_0x100;
     f32 h = height * field_0x104;
     pane->resize(w, h);
-    pane->move(field_0xf8 + field_0x100 * 0.5f - w * 0.5f, (field_0xfc + field_0x104) - h);
+    pane->move(field_0xf8 + field_0x100 / 2.0f - w / 2.0f, (field_0xfc + field_0x104) - h);
 }
 
-// FIXME(shotgun): 99.60 %, regalloc-only; behaviour clean.
-// (setAlpha argument masking, window load order)
+// FIXME(shotgun): 99.91 %, scheduling; behaviour clean.
+// (the pane's alpha and the target alpha are loaded in the other order)
 void cls_804AF5A0::fn_80395480(J2DPane* pane) {
     s32 t0 = lbl_8050DB0C.field_0x4c[(0x286 - 0x4C) / 2];
     s32 t1 = t0 + lbl_8050DB0C.field_0x4c[(0x288 - 0x4C) / 2];
@@ -3933,12 +3928,13 @@ void cls_804AF5A0::fn_80395480(J2DPane* pane) {
     s32 t3 = t2 + lbl_8050DB0C.field_0x4c[(0x28C - 0x4C) / 2];
     s32 t4 = t3 + lbl_8050DB0C.field_0x4c[(0x28E - 0x4C) / 2];
     field_0x194++;
-    if (pane->getAlpha() < field_0x1a4) {
+    u32 alpha = field_0x1a4;
+    if (pane->getAlpha() < alpha) {
         if (field_0x194 == 10) {
             field_0x194 = 0;
             pane->setAlpha(field_0x1a4);
         } else {
-            pane->setAlpha(field_0x1a4 * ((f32)field_0x194 / 10.0f));
+            pane->setAlpha(alpha * ((f32)field_0x194 / 10.0f));
         }
         return;
     }
@@ -3980,10 +3976,10 @@ void cls_804AF5A0::fn_80395480(J2DPane* pane) {
     f32 w = width * field_0x110;
     f32 h = height * field_0x114;
     pane->resize(w, h);
-    pane->move(field_0x108 + field_0x110 * 0.5f - w * 0.5f, (field_0x10c + field_0x114) - h);
+    pane->move(field_0x108 + field_0x110 / 2.0f - w / 2.0f, (field_0x10c + field_0x114) - h);
 }
 
-void part4047_fn_8039499C(cls_804AF5A0* self, int i, f32 px, f32 py);
+void pool_805431D8(cls_804AF5A0* self, int i, f32 px, f32 py);
 
 void cls_804AF5A0::fn_8039499C(bool flag) {
     if (field_0x1aa == 0) {
@@ -4027,7 +4023,7 @@ void cls_804AF5A0::fn_8039499C(bool flag) {
         tm01->resize(100.0f + field_0xe8, field_0xec);
         tm02->move(field_0xc8 + field_0xd0, field_0xd4 + (field_0xcc + offset));
         tm02->resize(100.0f + field_0xe8, field_0xec);
-        gGameRoot2_8053AB10->fn_8013B490();
+        gGameRoot2_8053AB10->setPort_8013B490();
         screen->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
 
         // The pictures placed in the text (cls_804AF72C::fn_8039CDF8).
@@ -4040,7 +4036,7 @@ void cls_804AF5A0::fn_8039499C(bool flag) {
                 } else if (field_0x164 == 2) {
                     py -= 13.0f;
                 }
-                part4047_fn_8039499C(this, i, px, py);
+                pool_805431D8(this, i, px, py);
             }
         }
 
@@ -4151,7 +4147,7 @@ void cls_804AF5A0::fn_80394690() {
         strcpy(static_cast<J2DTextBox*>(field_0x20[3]->search('Tm02'))->getStringPtr(), line2);
         field_0x20[3]->search('Tm01')->move(field_0xd8, lbl_8050DB0C.field_0x30[3] + (field_0x98.y + offset));
         field_0x20[3]->search('Tm02')->move(field_0xd8 + field_0xe0, field_0xe4 + (lbl_8050DB0C.field_0x30[3] + (field_0x98.y + offset)));
-        gGameRoot2_8053AB10->fn_8013B490();
+        gGameRoot2_8053AB10->setPort_8013B490();
         field_0x20[3]->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
     }
 }
@@ -4168,7 +4164,11 @@ void cls_804AF5A0::fn_803944EC(f32 scale) {
     field_0x14->setScale(scale, field_0x60);
 }
 
-void part4047_fn_8039499C(cls_804AF5A0* self, int i, f32 px, f32 py) {
+// Draws picture `i` of the text at (px, py), 29 x 29. A plain function that fn_8039499C inlines
+// and whose own copy the linker dropped: its 29.0f stands in the original's .sdata2 where a
+// function defined here puts it (tools/pool.py).
+// R2 pool helper (one-statement body); was drawTextPicture.
+void pool_805431D8(cls_804AF5A0* self, int i, f32 px, f32 py) {
     self->field_0x30[self->field_0x68[i]->field_0x8]->draw(px, py, 29.0f, 29.0f, false, false, false);
 }
 

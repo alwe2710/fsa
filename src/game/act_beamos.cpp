@@ -19,27 +19,27 @@ Beamos_804A40E0::Beamos_804A40E0() {
 
 void Beamos_804A40E0::init() {
     EnemyBase_804A4808::init();
-    u32 count = field_0x90 & 0xFF;
+    u32 count = mSpawnParam_0x90 & 0xFF;
     if (count > 0xF) {
         count = 0xF;
     } else if (count < 1) {
         count = 1;
     }
     field_0x2ac = count;
-    field_0x2b0 = (field_0x90 >> 22) & 0x1F;
-    field_0x2b4 = field_0x90 >> 27;
+    field_0x2b0 = (mSpawnParam_0x90 >> 22) & 0x1F;
+    field_0x2b4 = mSpawnParam_0x90 >> 27;
     if (field_0x2b0 != 0) {
         mFlags |= 0x2000;
     }
     mBox.set(-8.0f, -16.0f, 8.0f, 8.0f);
     mBox2.set(-8.0f, -20.0f, 8.0f, 8.0f);
-    field_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
-    field_0x98 = 2;
+    mMapBox_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
+    mDir_0x98 = 2;
     mFlags |= ENEMY_FLAG_NO_HURT | ENEMY_FLAG_NO_ATTACK;
-    field_0x2a8 = fn_801CD664(0x10000);
+    field_0x2a8 = randInt_801CD664(0x10000);
     mState = 0;
     mStateTimer = 0;
-    field_0x250 = fn_801CD664(1) + 0x5A;
+    field_0x250 = randInt_801CD664(1) + 0x5A;
     mSpeed = 0.0f;
     mTargetSpeed = 0.0f;
     if (field_0x2aa != 0) {
@@ -49,7 +49,7 @@ void Beamos_804A40E0::init() {
     }
 }
 
-// Not auto-inlined: fn_801BE6C4 calls fn_801BE86C out of line in the original, and vfunc_0x90
+// Not auto-inlined: fn_801BE6C4 calls fn_801BE86C out of line in the original, and updateState_0x90
 // calls fn_801BE6C4 out of line (bl in its asm); docs/INLINING.md pragma rule 1.
 #pragma auto_inline off
 // FIXME: 80.85 %, scheduling+regalloc + reloc-name; behaviour clean.
@@ -59,7 +59,7 @@ void Beamos_804A40E0::init() {
 void Beamos_804A40E0::fn_801BE86C() {
     JGeometry::TVec3f pos(mPos.x + 10.0f * JMASinShort(field_0x2a8),
                           -15.0f + (6.0f * JMACosShort(field_0x2a8) + mPos.y), mPos.z);
-    s32 serial = getActorManager_801F856C()->spawnActor_801F9484('LNBM', field_0x4, &pos, mSerial, -1, -1);
+    s32 serial = getActorManager_801F856C()->spawnActor_801F9484('LNBM', mLayer_0x4, &pos, mSerial, -1, -1);
     if (serial < 0) {
         return;
     }
@@ -75,13 +75,13 @@ void Beamos_804A40E0::fn_801BE86C() {
     JGeometry::TVec2f dir(10.0f * JMASinShort(field_0x2a8), 6.0f * JMACosShort(field_0x2a8));
     dir.normalize();
     dir.scale(10.5f);
-    actor->field_0x3c = JGeometry::TVec3f(dir.x, dir.y, 0.0f);
+    actor->mVel_0x3c = JGeometry::TVec3f(dir.x, dir.y, 0.0f);
 }
 
 void Beamos_804A40E0::fn_801BE6C4(s32 state) {
     switch (state) {
     case 0:
-        field_0x250 = fn_801CD664(1) + 0x5A;
+        field_0x250 = randInt_801CD664(1) + 0x5A;
         break;
     case 2: {
         const JMath::TSinCosTable<11, f32>& sincos = JMath::sincosTable_;
@@ -91,14 +91,14 @@ void Beamos_804A40E0::fn_801BE6C4(s32 state) {
         if (pos.y >= -15.0f + mPos.y) {
             depth = 1;
         }
-        spawnEmitter_8013CC50(field_0x4, &pos, 0x1C, 0, depth, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &pos, 0x1D, 0, depth, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x1C, 0, depth, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x1D, 0, depth, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x30062, 0);
         field_0x2aa = 60;
         break;
     }
     case 3:
-        field_0x250 = fn_801CD664(1) + 0x5A;
+        field_0x250 = randInt_801CD664(1) + 0x5A;
         fn_801BE86C();
         startSound_801F0E34(0x30063, 0);
         break;
@@ -113,16 +113,18 @@ void Beamos_804A40E0::fn_801BE6C4(s32 state) {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 95.66 %, missing/extra; behaviour drift.
-void Beamos_804A40E0::vfunc_0x90(u8 mapHit) {
-    if ((mFlags & 0x2000) && field_0x2b0 != 0) {
-        if (getGameView_802D6A9C()->fn_802D800C(field_0x2b0)) {
+// FIXME(shotgun): 99.05 %, regalloc-only; behaviour clean.
+void Beamos_804A40E0::updateState_0x90(u8 mapHit) {
+    if (mFlags & 0x2000) {
+        s32 sw = field_0x2b0;
+        if (sw != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(sw)) {
             mFlags &= ~0x2000;
             fn_801BE6C4(0);
         }
     }
-    if (!(mFlags & 0x2000) && field_0x2b4 != 0) {
-        if (getGameView_802D6A9C()->fn_802D800C(field_0x2b4)) {
+    if (!(mFlags & 0x2000)) {
+        s32 sw = field_0x2b4;
+        if (sw != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(sw)) {
             mFlags |= 0x2000;
         }
     }
@@ -136,22 +138,22 @@ void Beamos_804A40E0::vfunc_0x90(u8 mapHit) {
             }
             break;
         case 1:
-            if (mStateTimer == 0) {
+            if (!(mFlags & 0x2000)) {
                 startSound_801F0E34(0x400C1, 0);
             }
             field_0x2a8 += 0x100;
             if (mStateTimer >= 30) {
+                s32 target = -1;
                 const JMath::TSinCosTable<11, f32>& sincos = JMath::sincosTable_;
                 s16 heading = (s32)(JMath::atanTable_.atan2_(10.0f * sincos.sinShort(field_0x2a8),
-                                                              6.0f * sincos.cosShort(field_0x2a8)) *
+                                                             6.0f * sincos.cosShort(field_0x2a8)) *
                                     10430.378f);
-                s32 target = -1;
                 for (s32 i = 0; i < 4; i++) {
                     if (fn_801D08B4(i, &mPos, 16.0f * field_0x2ac)) {
                         f32 dy = getPlayerPos_8023E724(i)->y - (-15.0f + mPos.y);
                         f32 dx = getPlayerPos_8023E724(i)->x - mPos.x;
                         s32 angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f);
-                        if (0.000030517578f * std::fabsf((f32)(s16)(heading - angle)) <= 0.02f) {
+                        if (0.000030517578f * JMAAbs((s16)(heading - angle)) <= 0.02f) {
                             target = i;
                             break;
                         }
@@ -176,43 +178,40 @@ void Beamos_804A40E0::vfunc_0x90(u8 mapHit) {
     }
 }
 
-// FIXME: 80.85 %, missing/extra; behaviour clean.
-// The original keeps `this` in r30 and loads the layer and
-// serial into r30 and r31 before the fn_8020D58C call (ours loads them after
-// it, so only r31 is saved); its box corners also load mPos.y before the 8.0f
-// constant and add it as (y, c) where ours adds (c, y).
-void Beamos_804A40E0::vfunc_0x9C(u8 mapHit) {
+// FIXME: 90.76 %, scheduling+regalloc; behaviour clean.
+// FIXME: The original keeps `this` in r30 (ours uses r31), and its box corners
+// load mPos.y before 8.0f and add as (y, c) where ours adds (c, y).
+void Beamos_804A40E0::updateBehavior_0x9C(u8 mapHit) {
     JGeometry::TBox2f listBox;
     fn_801CE2BC(mapHit);
     if (field_0x2aa != 0) {
         field_0x2aa--;
     }
     JGeometry::TBox2f box(mPos.x - 8.0f, mPos.y - 8.0f, mPos.x + 8.0f, mPos.y + 8.0f);
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     if (field_0x2aa == 0) {
         listBox.set(mPos.x - 8.0f, mPos.y - 8.0f, mPos.x + 8.0f, mPos.y + 8.0f);
-        CollisionBoxes_8020D58C* boxes = fn_8020D58C();
-        boxes->mLists[boxes->field_0x0].fn_8020D8C0(&listBox, field_0x4, mSerial);
+        fn_8020D58C()->addBox(&listBox, mLayer_0x4, mSerial);
     }
 }
 
-void Beamos_804A40E0::vfunc_0x98() {}
+void Beamos_804A40E0::move_0x98() {}
 
-u8 Beamos_804A40E0::vfunc_0x60() {
+u8 Beamos_804A40E0::checkHitByActor_0x60() {
     u32 includeId = field_0x2aa != 0 ? 'NULL' : mActorId;
-    return fn_801F2DB4(includeId, 'SWBM', NULL);
+    return checkActorHit_801F2DB4(includeId, 'SWBM', NULL);
 }
 
-u8 Beamos_804A40E0::vfunc_0x5C() {
+u8 Beamos_804A40E0::checkHitByPlayer_0x5C() {
     u8 hit = 0;
     if (mState == 2) {
         for (s32 i = 0; i < 4; i++) {
-            if (i == fn_801F285C(NULL, NULL, true, i)) {
+            if (i == findOverlappingPlayer_801F285C(NULL, NULL, true, i)) {
                 fn_8023B6CC(i);
                 if (!fn_8023E854(i)) {
                     JGeometry::TVec2f center;
-                    fn_801F3128(&center);
-                    if (fn_80238548(i, field_0x114, &center, 10)) {
+                    getBoxCenter_801F3128(&center);
+                    if (hitPlayerGroup_80238548(i, mParamAtcp_0x114, &center, 10)) {
                         hit = 1;
                     }
                 }
@@ -227,11 +226,11 @@ u8 Beamos_804A40E0::vfunc_0x5C() {
     return hit;
 }
 
-void Beamos_804A40E0::vfunc_0x24() {
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x70, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x71, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x72, 0, 0, NULL, NULL, true, 1.0f);
-    ActorBase_804A5770::vfunc_0x24();
+void Beamos_804A40E0::die_0x24() {
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x70, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x71, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x72, 0, 0, NULL, NULL, true, 1.0f);
+    ActorBase_804A5770::die_0x24();
 }
 
 void Beamos_804A40E0::draw() {

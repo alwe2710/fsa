@@ -6,13 +6,13 @@
 // An ActorBase-derived actor whose vtable is lbl_804A1630 (0x54 bytes, the 21
 // base slots). Its constructor (fn_8020231C, not written yet) stores the vtable
 // and builds its members; named after the vtable, like the other unnamed ones.
-// Its destructor (game/tu_8017EF40.cpp) releases the two emitters at 0x318 and
+// Its destructor (game/act_helmaroc_king_8017EF40.cpp) releases the two emitters at 0x318 and
 // 0x31C and then runs the base destructor.
-class cls_804A1630 : public ActorBase_804A5770 {
+class HelmarocKing_804A1630 : public ActorBase_804A5770 {
 public:
-    /* 0x08 */ virtual ~cls_804A1630();
-    // 0x8017EF40: starts sound 0x40038, then vfunc_0x28(2, 0.0f, -24.0f).
-    /* 0x24 */ virtual void vfunc_0x24();
+    /* 0x08 */ virtual ~HelmarocKing_804A1630();
+    // 0x8017EF40: starts sound 0x40038, then startBossDeath_0x28(2, 0.0f, -24.0f).
+    /* 0x24 */ virtual void die_0x24();
 
     /* 0x0C */ virtual void init();   // fn_801820B4
     /* 0x14 */ virtual void update(); // fn_8017FB10, not written yet
@@ -21,7 +21,7 @@ public:
     // position; mode 0 stores the players' positions, mode 1 steps the animation.
     void fn_80181BC8(s32 row, s32 mode);
 
-    // SHARED-EDIT: carved from field_0x230[0x64] / field_0x2f4[0x24] (game/tu_8017EF40.cpp).
+    // SHARED-EDIT: carved from field_0x230[0x64] / field_0x2f4[0x24] (game/act_helmaroc_king_8017EF40.cpp).
     /* 0x230 */ s32 mState;
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ s32 field_0x238;

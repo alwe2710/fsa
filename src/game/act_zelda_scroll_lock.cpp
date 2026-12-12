@@ -15,16 +15,16 @@ void ZeldaScrollLock_804AC708::init() {
 void ZeldaScrollLock_804AC708::update() {
     switch (mState) {
     case 0:
-        if (!getGameView_802D6A9C()->fn_802DCD0C()) {
+        if (!getGameView_802D6A9C()->isInTransition_802DCD0C()) {
             fn_8022ADE4();
             mState = 1;
         }
         break;
     case 1:
         fn_8022ADE4();
-        if (vfunc_0x34() == true) {
+        if (isScreenFlagSet_0x34() == true) {
             fn_8022ADCC();
-            fn_801F3668();
+            markDead_801F3668();
         }
         break;
     }

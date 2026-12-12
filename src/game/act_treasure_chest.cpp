@@ -10,28 +10,28 @@
 #include "game/Player.h"
 #include "game/ViewLayer.h"
 #include "game/cls_804AE9B0.h"
-#include "game/tu_803B8C74.h"
+#include "game/save_data_803B8C74.h"
 #include "game/act/act_liftable_item.h"
 #include "game/act/act_treasure_chest.h"
 #include "game/StageFlag.h"
 
 void TreasureChest_804AA178::init() {
-    field_0x234 = field_0x90 & 0xFF;
-    field_0x238 = (field_0x90 >> 8) & 0xF;
-    field_0x244 = (field_0x90 >> 12) & 0xF;
+    field_0x234 = mSpawnParam_0x90 & 0xFF;
+    field_0x238 = (mSpawnParam_0x90 >> 8) & 0xF;
+    field_0x244 = (mSpawnParam_0x90 >> 12) & 0xF;
     if (field_0x244 >= 4) {
         field_0x244 = -1;
     }
     if ((field_0x234 >= 0x1A && field_0x234 < 0x20) || (field_0x234 >= 0x26 && field_0x234 < 0x2A) ||
         (field_0x234 >= 0x3B && field_0x234 < 0x40) || field_0x234 >= 0x4B ||
-        (field_0x234 == 0x2E && field_0x4 >= 8)) {
+        (field_0x234 == 0x2E && mLayer_0x4 >= 8)) {
         field_0x234 = 0;
     }
 
     field_0x25c = mPos;
     mPos.x += 8.0f;
     mPos.y += 12.0f;
-    if (viewLayerFlag(field_0x4)) {
+    if (viewLayerFlag(mLayer_0x4)) {
         mBox.i.x = -10.0f;
         mBox.i.y = 4.0f;
         mBox.f.x = 10.0f;
@@ -44,8 +44,8 @@ void TreasureChest_804AA178::init() {
     }
 
     JGeometry::TVec2f cell(field_0x25c.x, field_0x25c.y);
-    mCell = fn_80226BC4(&cell, field_0x4);
-    if (getGameView_802D6A9C()->fn_802D49A8(field_0x4, (u16)mCell) == true) {
+    mCell = getCellIndex_80226BC4(&cell, mLayer_0x4);
+    if (getGameView_802D6A9C()->fn_802D49A8(mLayer_0x4, (u16)mCell) == true) {
         mAlive = false;
     }
 
@@ -63,13 +63,13 @@ void TreasureChest_804AA178::init() {
     field_0x24c[3] = -1;
 }
 
-// FIXME: 96.27 %, different; behaviour clean.
+// FIXME: 96.79 %, scheduling+regalloc; behaviour clean.
 // In state 2 the spawn code is built in other registers (the
 // original compares field_0x244 with i as `cmpw r29, r0` and reloads
 // field_0x234 off r28), and the literals are @NNN, not lbl_805413C0 onwards.
 void TreasureChest_804AA178::update() {
     JGeometry::TVec2f pos(mPos.x, mPos.y);
-    s32 layer = field_0x4;
+    s32 layer = mLayer_0x4;
     if (viewLayerFlag(layer)) {
         mBox.i.x = -10.0f;
         mBox.i.y = 2.0f;
@@ -81,26 +81,24 @@ void TreasureChest_804AA178::update() {
         mBox.f.x = 6.0f;
         mBox.f.y = 5.0f;
     }
-    {
-        JGeometry::TBox2f box(mBox);
-        box.addPos(pos);
-        field_0x240 = fn_8023AF14(&box, field_0x4, false, 0.0f);
-    }
+    JGeometry::TBox2f box(mBox);
+    box.addPos(pos);
+    field_0x240 = fn_8023AF14(&box, mLayer_0x4, false, 0.0f);
 
     switch (field_0x230) {
     case 0:
-        if (gGameRoot2_8053AB10->field_0x20->fn_802F9908(field_0x4, mCell) == 0x30) {
+        if (gGameRoot2_8053AB10->field_0x20->getTile_802F9908(mLayer_0x4, mCell) == 0x30) {
             field_0x230 = 1;
         }
         break;
     case 1: {
         bool result = false;
         if (field_0x240 >= 0) {
-            if (viewLayerFlag(field_0x4)) {
-                if (fn_80230CFC(field_0x240) == 3 || fn_80230CFC(field_0x240) == 0 || fn_80230CFC(field_0x240) == 1) {
+            if (viewLayerFlag(mLayer_0x4)) {
+                if (getPlayerFacing_80230CFC(field_0x240) == 3 || getPlayerFacing_80230CFC(field_0x240) == 0 || getPlayerFacing_80230CFC(field_0x240) == 1) {
                     result = true;
                 }
-            } else if (fn_80230CFC(field_0x240) == 3) {
+            } else if (getPlayerFacing_80230CFC(field_0x240) == 3) {
                 result = true;
             }
             if (result == true) {
@@ -108,17 +106,17 @@ void TreasureChest_804AA178::update() {
                 mBox.i.y = -18.0f;
                 mBox.f.x = 20.0f;
                 mBox.f.y = 18.0f;
-                JGeometry::TBox2f box(mBox);
+                box.set(mBox);
                 box.addPos(pos);
-                fn_8022FEB8(&box, field_0x4, mSerial, true, true);
+                fn_8022FEB8(&box, mLayer_0x4, mSerial, true, true);
             }
             field_0x248 = field_0x240;
-            if (fn_8022F514(field_0x240)) {
-                field_0x248 = fn_8022F3DC(field_0x240);
+            if (hasPlayerLeader_8022F514(field_0x240)) {
+                field_0x248 = getPlayerLeader_8022F3DC(field_0x240);
             }
             if (result == true) {
                 if (!fn_8023EFEC(field_0x240)) {
-                    if (fn_8022EA0C(field_0x240) == field_0x240) {
+                    if (getRepresentativePlayer_8022EA0C(field_0x240) == field_0x240) {
                         if (lbl_8053AD30->fn_80309D6C(getPlayerInputSlot_8030AAF4(field_0x248), 0x100) != 0) {
                             if (vfunc_0x54()) {
                                 mAlive = false;
@@ -133,8 +131,8 @@ void TreasureChest_804AA178::update() {
     case 2:
         field_0x240 = field_0x244;
         field_0x248 = field_0x240;
-        if (fn_8022F514(field_0x240)) {
-            field_0x248 = fn_8022F3DC(field_0x240);
+        if (hasPlayerLeader_8022F514(field_0x240)) {
+            field_0x248 = getPlayerLeader_8022F3DC(field_0x240);
         }
         for (s32 i = 0; i < 4; i++) {
             JGeometry::TVec3f from = *getPlayerPos_8023E724(i);
@@ -142,24 +140,24 @@ void TreasureChest_804AA178::update() {
             at.x = from.x + 1.0f;
             at.y = from.y - 12.0f;
             at.z = from.z;
-            if (fn_8022F514(i) == true) {
-                if (field_0x244 == i) {
-                    u32 code = ((field_0x244 << 26) + 0x80000000) + ((i << 24) + field_0x234);
+            if (hasPlayerLeader_8022F514(i) == true) {
+                if (i == field_0x244) {
+                    u32 code = (field_0x234 + (i << 24)) + ((field_0x244 << 26) + 0x80000000);
                     s32 spawnLayer = getPlayerLayer_8023DE58(i);
                     field_0x24c[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, spawnLayer, &at, code, -1, -1);
                 }
             } else {
-                if (field_0x244 == i) {
-                    u32 code = ((field_0x244 << 26) + 0x80000000) + ((i << 24) + field_0x234);
+                if (i == field_0x244) {
+                    u32 code = (field_0x234 + (i << 24)) + ((field_0x244 << 26) + 0x80000000);
                     s32 spawnLayer = getPlayerLayer_8023DE58(i);
                     field_0x24c[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, spawnLayer, &at, code, -1, -1);
                 }
             }
         }
-        if (field_0x238 == 1) {
-            field_0x230 = 4;
-        } else {
+        if (field_0x238 != 1) {
             mAlive = false;
+        } else {
+            field_0x230 = 4;
         }
         break;
     case 4:
@@ -168,8 +166,8 @@ void TreasureChest_804AA178::update() {
     case 3:
         field_0x240 = field_0x244;
         field_0x248 = field_0x240;
-        if (fn_8022F514(field_0x240)) {
-            field_0x248 = fn_8022F3DC(field_0x240);
+        if (hasPlayerLeader_8022F514(field_0x240)) {
+            field_0x248 = getPlayerLeader_8022F3DC(field_0x240);
         }
         if (vfunc_0x54()) {
             mAlive = false;
@@ -181,7 +179,7 @@ void TreasureChest_804AA178::update() {
 void TreasureChest_804AA178::draw() {}
 
 // Differs only in register numbers.
-// FIXME: 95.09 %, missing/extra; behaviour clean.
+// FIXME: 99.40 %, scheduling+regalloc; behaviour clean.
 bool TreasureChest_804AA178::vfunc_0x54() {
     bool ok = false;
     bool result = false;
@@ -195,17 +193,17 @@ bool TreasureChest_804AA178::vfunc_0x54() {
     }
     if (ok == true) {
         if (gGameRoot_8053AAF8->field_0x7e == 1) {
-            BOOL open = isStageFlagSet(lbl_80529DEC.field_0x118, lbl_80529DEC.field_0x11c);
+            BOOL open = isStageFlagSet(lbl_80529DEC.mStage_0x118, lbl_80529DEC.mLevel_0x11c);
             if (open && (field_0x234 <= 2 || field_0x234 == 0x2F)) {
-                s32 count = gGameRoot_8053AAF8->fn_80138A30();
+                s32 count = gGameRoot_8053AAF8->getPlayerCount_80138A30();
                 if (getActorManager_801F856C()->fn_801F6058(count - 1) == field_0x240) {
                     s32 limit = 20;
-                    if (gGameRoot_8053AAF8->fn_80138A30() == 3) {
+                    if (gGameRoot_8053AAF8->getPlayerCount_80138A30() == 3) {
                         limit = 30;
-                    } else if (gGameRoot_8053AAF8->fn_80138A30() == 4) {
+                    } else if (gGameRoot_8053AAF8->getPlayerCount_80138A30() == 4) {
                         limit = 50;
                     }
-                    if (fn_801CD664(100) <= limit) {
+                    if (randInt_801CD664(100) <= limit) {
                         field_0x234 = 0x20;
                     }
                 }
@@ -218,11 +216,11 @@ bool TreasureChest_804AA178::vfunc_0x54() {
             at.x = pos.x + 1.0f;
             at.y = pos.y - 12.0f;
             at.z = pos.z;
-            if (field_0x234 >= 0x30) {
+            if (0x30 <= field_0x234) {
                 if (gGameRoot_8053AAF8->field_0x7e == 1) {
-                    if (fn_8022F514(i) == true) {
-                        if (field_0x248 == fn_8022F3DC(i)) {
-                            if (field_0x240 == i) {
+                    if (hasPlayerLeader_8022F514(i) == true) {
+                        if (field_0x248 == getPlayerLeader_8022F3DC(i)) {
+                            if (i == field_0x240) {
                                 u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
                                 s32 layer = getPlayerLayer_8023DE58(i);
                                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
@@ -232,8 +230,8 @@ bool TreasureChest_804AA178::vfunc_0x54() {
                                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                             }
                         }
-                    } else if (field_0x248 == i) {
-                        if (field_0x240 == i) {
+                    } else if (i == field_0x248) {
+                        if (i == field_0x240) {
                             u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
                             s32 layer = getPlayerLayer_8023DE58(i);
                             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
@@ -244,7 +242,7 @@ bool TreasureChest_804AA178::vfunc_0x54() {
                         }
                     }
                 } else {
-                    if (field_0x240 == i) {
+                    if (i == field_0x240) {
                         u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
                         s32 layer = getPlayerLayer_8023DE58(i);
                         getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
@@ -255,11 +253,11 @@ bool TreasureChest_804AA178::vfunc_0x54() {
                     }
                 }
             } else {
-                if (fn_8022F514(i) == true && fn_8022F3DC(i) == field_0x248 && field_0x240 == i) {
+                if (hasPlayerLeader_8022F514(i) == true && getPlayerLeader_8022F3DC(i) == field_0x248 && i == field_0x240) {
                     u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000;
                     s32 layer = getPlayerLayer_8023DE58(i);
                     getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
-                } else if (field_0x248 == i && field_0x240 == i) {
+                } else if (i == field_0x248 && i == field_0x240) {
                     u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000;
                     s32 layer = getPlayerLayer_8023DE58(i);
                     getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
@@ -269,36 +267,33 @@ bool TreasureChest_804AA178::vfunc_0x54() {
 
         if (field_0x238 == 0) {
             fn_80230FD0(field_0x240, 0x20013);
-            gBgRewrite_8053AC98->fn_802A3948(&field_0x25c, 0, field_0x4, 0x10);
-            s32 bit = getGameView_802D6A9C()->fn_802D4C10(field_0x4, (u16)mCell);
+            gBgRewrite_8053AC98->fn_802A3948(&field_0x25c, 0, mLayer_0x4, 0x10);
+            s32 bit = getGameView_802D6A9C()->fn_802D4C10(mLayer_0x4, (u16)mCell);
             if (bit != -1) {
-                getGameView_802D6A9C()->fn_802D7D00(field_0x4, bit, true);
+                getGameView_802D6A9C()->setScreenMaskBit_802D7D00(mLayer_0x4, bit, true);
             }
             JGeometry::TVec3f fxA(field_0x25c.x + 8.0f, field_0x25c.y + 8.0f, 0.0f);
-            spawnEmitter_8013CC50(field_0x4, &fxA, 0xD0, 0, 0, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &fxA, 0xD0, 0, 0, NULL, NULL, true, 1.0f);
             JGeometry::TVec3f fxB(field_0x25c.x + 8.0f, field_0x25c.y + 8.0f, 0.0f);
-            spawnEmitter_8013CC50(field_0x4, &fxB, 0xD1, 0, 1, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &fxB, 0xD1, 0, 1, NULL, NULL, true, 1.0f);
         }
         result = true;
     }
     return result;
 }
 
-// FIXME: 97.11 %, missing/extra; behaviour clean.
 bool TreasureChest_804AA178::fn_802EB27C() {
-    // FIXME: 97.11 %. The original copies findActorBySerial_801F666C's result through r0
-    // (mr r0, r3; mr. r30, r0) where ours tests it directly (mr. r30, r3).
     s32 serial;
     bool result = false;
     for (s32 i = 0; i < 4; i++) {
         serial = field_0x24c[i];
-        if (serial < 0) {
-            continue;
-        }
-        LiftableItem_804A01D0* item = static_cast<LiftableItem_804A01D0*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
-        if (item != NULL && item->fn_801597B8() == 3) {
-            item->fn_801597C0();
-            result = true;
+        if (serial >= 0) {
+            ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+            LiftableItem_804A01D0* item = static_cast<LiftableItem_804A01D0*>(actor);
+            if (item != NULL && item->fn_801597B8() == 3) {
+                item->fn_801597C0();
+                result = true;
+            }
         }
     }
     return result;

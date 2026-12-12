@@ -1,6 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/act/act_knight_of_hyrule.h"
-#include "game/act/tu_802ED538.h"
+#include "game/act/act_giant_generator_effect_802ED538.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/BgRewrite.h"
@@ -20,12 +20,12 @@ static s32 lbl_804AAB98[4] = { 2, 0, 1, 3 };
 // Updates the Knight of Hyrule cutscene state machine.
 void KnightOfHyrule_804AABA8::init() {
     mPos.z = 34.0f;
-    field_0x3c.z = 0.0f;
+    mVel_0x3c.z = 0.0f;
     field_0x284 = 0.002f;
     mState = 0;
-    field_0x234 = field_0x90 & 3;
+    field_0x234 = mSpawnParam_0x90 & 3;
     mTimer = 120;
-    field_0x23c = field_0x90 >> 27;
+    field_0x23c = mSpawnParam_0x90 >> 27;
     field_0x244 = -1;
     field_0x248 = -1;
     field_0x240 = 0;
@@ -38,9 +38,8 @@ void KnightOfHyrule_804AABA8::init() {
     field_0x282 = 0xFF;
 }
 
-// FIXME: 99.73% (regalloc-only: r29/r30 swap for mActorEnd and the mActors[i] byte offset).
 void KnightOfHyrule_804AABA8::vfunc_0x10() {
-    s32 end = getActorManager_801F856C()->mActorEnd;
+    s32 end = getActorManager_801F856C()->getActorEnd();
     for (s32 i = 0; i < end; i++) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
         if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
@@ -54,13 +53,13 @@ void KnightOfHyrule_804AABA8::vfunc_0x10() {
     field_0x24c.i.y += mPos.y;
     field_0x24c.f.x += mPos.x;
     field_0x24c.f.y += mPos.y;
-    s8 dx = (field_0x90 >> 12) & 0xFF;
+    s8 dx = (mSpawnParam_0x90 >> 12) & 0xFF;
     if (dx == 0) {
         field_0x25c.x = mPos.x - 24.0f;
     } else {
         field_0x25c.x = mPos.x + dx;
     }
-    s8 dy = (field_0x90 >> 4) & 0xFF;
+    s8 dy = (mSpawnParam_0x90 >> 4) & 0xFF;
     if (dy == 0) {
         field_0x25c.y = 100.0f + mPos.y + 8.0f;
     } else {
@@ -72,15 +71,14 @@ void KnightOfHyrule_804AABA8::vfunc_0x10() {
     field_0x268.z = 0.0f;
 }
 
-// FIXME: 98.62% (different: getActorManager_801F856C()->mActors[slot] indexing uses addi+lwzx
-// instead of add+lwz 0x8; fn_802303FC's 3rd arg is declared bool in Player.h so it passes 1
-// instead of 0xFF; and f0..f5 register allocation in the camera box setup).
+// slot uses r29 instead of r30.
 void KnightOfHyrule_804AABA8::update() {
+    s32 slot2;
     JGeometry::TVec3f pos;
     switch (mState) {
     case 0:
-        if (getGameView_802D6A9C()->fn_802D800C(field_0x23c)) {
-            gAudioMgr_8053AF80->fn_80458F9C(60);
+        if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x23c)) {
+            gAudioMgr_8053AF80->stopBgm_80458F9C(60);
             mState = 1;
         } else {
             break;
@@ -100,12 +98,12 @@ void KnightOfHyrule_804AABA8::update() {
                 if (getPlayerLayer_8023DE58(i) != 0) {
                     fn_8022CA6C(i, 5, false);
                     fn_80230C6C(i);
-                    if (!fn_8022F514(i)) {
-                        fn_802317F0(i, 0, getPlayerPos_8023E724(i), &pos, 0x1F);
+                    if (!hasPlayerLeader_8022F514(i)) {
+                        startPlayerTransition_802317F0(i, 0, getPlayerPos_8023E724(i), &pos, 0x1F);
                     }
                 } else if (fn_8023188C(i)) {
                     fn_80230C6C(i);
-                    fn_80230BF4(i, 3);
+                    setPlayerFacing_80230BF4(i, 3);
                     fn_80230AD4(i);
                     fn_8022CA6C(i, 5, false);
                     field_0x240 |= (1 << i);
@@ -114,11 +112,10 @@ void KnightOfHyrule_804AABA8::update() {
             pos.x += 16.0f;
         }
         if (field_0x27e == 0 && allLayer0 == true) {
-            s32 slot = field_0x278;
-            if (slot >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+            if (field_0x278 >= 0) {
+                ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(field_0x278);
                 if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                    static_cast<cls_804AA350*>(actor)->field_0x276 = 1;
+                    static_cast<GiantGeneratorEffect_804AA350*>(actor)->field_0x276 = 1;
                 }
             }
             field_0x27e = 1;
@@ -135,20 +132,20 @@ void KnightOfHyrule_804AABA8::update() {
         if (mTimer <= 0) {
             pos.set(field_0x25c);
             field_0x244 = lbl_804AAB98[field_0x234];
-            field_0x248 = fn_8022EA0C(field_0x244);
+            field_0x248 = getRepresentativePlayer_8022EA0C(field_0x244);
             pos.x += 24.0f;
             pos.y -= 8.0f;
             fn_80230498(field_0x244, &pos, 0x3F, 0xFF, -0x80, -0x80, true);
-            fn_80230BF4(field_0x244, 3);
+            setPlayerFacing_80230BF4(field_0x244, 3);
             for (s32 i = 0; i < 4; i++) {
-                if (i != field_0x244 && fn_8022E438(i, field_0x244)) {
+                if (i != field_0x244 && arePlayersInSameGroup_8022E438(i, field_0x244)) {
                     pos.set(*getPlayerPos_8023E724(i));
                     pos.y += 32.0f;
                     fn_80230498(i, &pos, 0x3F, 0xFF, -0x80, -0x80, true);
                 }
             }
             gBgRewrite_8053AC98->fn_8029D898(0x1A);
-            gAudioMgr_8053AF80->fn_8045815C(false);
+            gAudioMgr_8053AF80->setMusicSlow_8045815C(false);
             mState = 3;
             mTimer = 10;
         }
@@ -167,7 +164,7 @@ void KnightOfHyrule_804AABA8::update() {
         if (mTimer <= 0) {
             fn_80230498(field_0x244, &pos, 0x3F, 0xFF, -0x80, -0x80, true);
         } else {
-            fn_802303FC(field_0x244, &pos, true);
+            fn_802303FC(field_0x244, &pos, 0xFF);
         }
         if (mTimer <= 0) {
             mState = 5;
@@ -189,15 +186,15 @@ void KnightOfHyrule_804AABA8::update() {
         }
         break;
     case 8:
-        fn_8022FE80(field_0x248, field_0x4, mSerial, false, false);
+        fn_8022FE80(field_0x248, mLayer_0x4, mSerial, false, false);
         if (field_0x248 == fn_8022FD8C(mSerial)) {
-            if (fn_8038AD24(field_0x248, lbl_804714A0[field_0x234], mSerial, field_0x4, JGeometry::TVec3f(0.0f, -10.0f, 0.0f), 0x4102)) {
+            if (openMessage_8038AD24(field_0x248, lbl_804714A0[field_0x234], mSerial, mLayer_0x4, JGeometry::TVec3f(0.0f, -10.0f, 0.0f), 0x4102)) {
                 mState = 9;
             }
         }
         break;
     case 9:
-        fn_8022FE80(field_0x248, field_0x4, mSerial, true, false);
+        fn_8022FE80(field_0x248, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x248, mSerial)) {
             mState = 10;
             mTimer = 40;
@@ -215,17 +212,16 @@ void KnightOfHyrule_804AABA8::update() {
     case 12:
         mTimer--;
         if (mTimer <= 0) {
-            s32 slot = field_0x278;
-            if (slot >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+            if (field_0x278 >= 0) {
+                ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(field_0x278);
                 if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                    static_cast<cls_804AA350*>(actor)->field_0x277 = 1;
+                    static_cast<GiantGeneratorEffect_804AA350*>(actor)->field_0x277 = 1;
                 }
             }
             mState = 13;
             mPos.y -= 32.0f;
             mPos.z = 0.0f;
-            field_0x3c.z = 0.4f;
+            mVel_0x3c.z = 0.4f;
         }
         break;
     case 13: {
@@ -233,15 +229,14 @@ void KnightOfHyrule_804AABA8::update() {
             mPos.z = 40.0f;
             mState = 14;
             mTimer = 90;
-            field_0x3c.z = 0.0f;
+            mVel_0x3c.z = 0.0f;
         }
-        s32 slot = field_0x278;
-        if (slot >= 0) {
-            ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+        if (field_0x278 >= 0) {
+            ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(field_0x278);
             if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                if (static_cast<cls_804AA350*>(actor)->fn_802ED7F0(mPos.z)) {
-                    mPos.z += field_0x3c.z;
-                    addCalc2_801F71A4(&field_0x3c.z, 0.01f, 0.008f, 0.005f);
+                if (static_cast<GiantGeneratorEffect_804AA350*>(actor)->fn_802ED7F0(mPos.z)) {
+                    mPos.z += mVel_0x3c.z;
+                    addCalc2_801F71A4(&mVel_0x3c.z, 0.01f, 0.008f, 0.005f);
                     field_0x27c = 1;
                 }
             }
@@ -251,11 +246,10 @@ void KnightOfHyrule_804AABA8::update() {
     case 14:
         mTimer--;
         if (mTimer <= 0) {
-            s32 slot = field_0x278;
-            if (slot >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+            if (field_0x278 >= 0) {
+                ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(field_0x278);
                 if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                    static_cast<cls_804AA350*>(actor)->field_0x278 = 1;
+                    static_cast<GiantGeneratorEffect_804AA350*>(actor)->field_0x278 = 1;
                 }
             }
             mState = 15;
@@ -276,16 +270,15 @@ void KnightOfHyrule_804AABA8::update() {
         if (mTimer <= 0) {
             fn_80230498(field_0x244, &pos, 0x3F, 0xFF, -0x80, -0x80, true);
         } else {
-            fn_802303FC(field_0x244, &pos, true);
+            fn_802303FC(field_0x244, &pos, 0xFF);
         }
         if (mTimer < 60) {
-            addCalc2_801F71A4(&field_0x3c.z, -0.2f, 0.02f, 0.01f);
-            mPos.z += field_0x3c.z;
-            s32 slot = field_0x278;
-            if (slot >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+            addCalc2_801F71A4(&mVel_0x3c.z, -0.2f, 0.02f, 0.01f);
+            mPos.z += mVel_0x3c.z;
+            if (field_0x278 >= 0) {
+                ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(field_0x278);
                 if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                    static_cast<cls_804AA350*>(actor)->fn_802ED7F0(mPos.z);
+                    static_cast<GiantGeneratorEffect_804AA350*>(actor)->fn_802ED7F0(mPos.z);
                 }
             }
             if (mTimer <= 0) {
@@ -296,31 +289,30 @@ void KnightOfHyrule_804AABA8::update() {
         break;
     }
     case 18: {
-        mPos.z += field_0x3c.z;
-        s32 slot = field_0x278;
-        if (slot >= 0) {
-            ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+        mPos.z += mVel_0x3c.z;
+        if (field_0x278 >= 0) {
+            ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(field_0x278);
             if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                static_cast<cls_804AA350*>(actor)->fn_802ED7F0(mPos.z);
+                static_cast<GiantGeneratorEffect_804AA350*>(actor)->fn_802ED7F0(mPos.z);
             }
         }
         if (mPos.z <= 2.0f) {
             mState = 19;
             mTimer = 30;
         } else if (mPos.z <= 10.0f && field_0x27d == 0) {
-            s32 slot2 = field_0x278;
+            slot2 = field_0x278;
             if (slot2 >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot2];
+                ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(slot2);
                 if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                    static_cast<cls_804AA350*>(actor)->fn_802ED7D8();
+                    static_cast<GiantGeneratorEffect_804AA350*>(actor)->fn_802ED7D8();
                     field_0x27d = 1;
                 }
             }
         }
         if (field_0x27d == 1) {
-            addCalc2_801F71A4(&field_0x3c.z, -0.01f, 0.02f, 0.05f);
+            addCalc2_801F71A4(&mVel_0x3c.z, -0.01f, 0.02f, 0.05f);
         } else {
-            addCalc2_801F71A4(&field_0x3c.z, -0.2f, 0.02f, 0.01f);
+            addCalc2_801F71A4(&mVel_0x3c.z, -0.2f, 0.02f, 0.01f);
         }
         break;
     }
@@ -340,10 +332,10 @@ void KnightOfHyrule_804AABA8::update() {
     case 20:
         switch (mTimer) {
         case 0:
-            if (fn_8038BD08(field_0x248, lbl_804714B0[field_0x234], field_0x4, JGeometry::TVec3f(0.0f, -10.0f, 0.0f), 0x4102)) {
+            if (fn_8038BD08(field_0x248, lbl_804714B0[field_0x234], mLayer_0x4, JGeometry::TVec3f(0.0f, -10.0f, 0.0f), 0x4102)) {
                 mState = 21;
             }
-            gGameRoot_8053AAF8->fn_80138B7C();
+            gGameRoot_8053AAF8->startStageMusic_80138B7C();
             break;
         case 80:
             fn_80230F44(field_0x244, 0x1000002);
@@ -362,7 +354,7 @@ void KnightOfHyrule_804AABA8::update() {
             lbl_8053AD70->fn_8037AD70(field_0x234);
             mState = 22;
             for (s32 i = 0; i < 4; i++) {
-                if (i != field_0x244 && fn_8022E438(i, field_0x244)) {
+                if (i != field_0x244 && arePlayersInSameGroup_8022E438(i, field_0x244)) {
                     fn_80230498(i, getPlayerPos_8023E724(field_0x244), 0x3F, 0xFF, -0x80, -0x80, true);
                 }
             }
@@ -371,20 +363,19 @@ void KnightOfHyrule_804AABA8::update() {
     case 22:
         fn_80230534(false);
         fn_8022CC20(field_0x248);
-        getGameView_802D6A9C()->fn_802D8050((field_0x90 >> 20) & 0x1F, true, 0xFF);
+        getGameView_802D6A9C()->setSwitchBit_802D8050((mSpawnParam_0x90 >> 20) & 0x1F, true, 0xFF);
         for (s32 i = 0; i < 4; i++) {
             fn_8022CA6C(i, 5, true);
         }
         fn_8022ADCC();
-        fn_801F35AC();
+        markDead_801F35AC();
         break;
     case 17: {
-        mPos.z += field_0x3c.z;
-        s32 slot = field_0x278;
-        if (slot >= 0) {
-            ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+        mPos.z += mVel_0x3c.z;
+        if (field_0x278 >= 0) {
+            ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(field_0x278);
             if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                static_cast<cls_804AA350*>(actor)->fn_802ED7F0(mPos.z);
+                static_cast<GiantGeneratorEffect_804AA350*>(actor)->fn_802ED7F0(mPos.z);
             }
         }
     }
@@ -401,36 +392,30 @@ void KnightOfHyrule_804AABA8::update() {
     if (mState >= 3) {
         if (mState < 13 || (mState == 13 && field_0x27c == 0)) {
             Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-            if (cam->field_0x840 == 0) {
-                cam->field_0x840 = 1;
-                cam->field_0x844.i.x = cam->field_0x844.f.x = field_0x268.x;
-                cam->field_0x844.i.y = cam->field_0x844.f.y = field_0x268.y;
-                cam->field_0x854 = 1.0f;
-                cam->field_0x1d8 = cam->field_0x1d4 = -1.0f;
+            if (cam->mBlendBoxOn_0x840 == 0) {
+                cam->mBlendBoxOn_0x840 = 1;
+                cam->mBlendBox_0x844.i.x = cam->mBlendBox_0x844.f.x = field_0x268.x;
+                cam->mBlendBox_0x844.i.y = cam->mBlendBox_0x844.f.y = field_0x268.y;
+                cam->mBlendWeight_0x854 = 1.0f;
+                cam->mMinHalfWidth_0x1d8 = cam->mMargin_0x1d4 = -1.0f;
             }
         } else {
-            f32 x0, y0, x1, y1;
+            JGeometry::TBox2f box;
             if (gGameRoot_8053AAF8->field_0x7e != 0) {
-                x0 = -30.0f;
-                y0 = -38.0f;
-                x1 = 30.0f;
-                y1 = 22.0f;
+                box.set(-30.0f, -38.0f, 30.0f, 22.0f);
             } else {
-                x0 = -10.0f;
-                y0 = -18.0f;
-                x1 = 10.0f;
-                y1 = 2.0f;
+                box.set(-10.0f, -18.0f, 10.0f, 2.0f);
             }
-            x0 += field_0x268.x;
-            x1 += field_0x268.x;
-            y0 += field_0x268.y;
-            y1 += field_0x268.y;
+            box.i.x += field_0x268.x;
+            box.f.x += field_0x268.x;
+            box.i.y += field_0x268.y;
+            box.f.y += field_0x268.y;
             Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-            if (cam->field_0x7f5 == 0) {
-                cam->field_0x7f4 = 1;
-                cam->field_0x7f8 = 5;
-                cam->field_0x808.set(x0, y0, x1, y1);
-                cam->field_0x7f6 = 0;
+            if (cam->mShowWholeArea_0x7f5 == 0) {
+                cam->mFocusOverride_0x7f4 = 1;
+                cam->mFocusMode_0x7f8 = 5;
+                cam->mFocusBox_0x808.set(box);
+                cam->mOverrideBlend_0x7f6 = 0;
             }
         }
         cls_804A03A8* unk30 = gGameRoot2_8053AB10->field_0x30;
@@ -464,15 +449,13 @@ void KnightOfHyrule_804AABA8::update() {
     }
 }
 
-// FIXME: 99.32% (different: getActorManager_801F856C()->mActors[slot] indexing uses addi+lwzx
-// instead of add+lwz 0x8).
 void KnightOfHyrule_804AABA8::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x1f = 0;
     if (mState >= 6 && mState < 13) {
-        mPos.z += field_0x3c.z;
-        field_0x3c.z += field_0x284;
-        if (field_0x3c.z <= -0.05f || field_0x3c.z >= 0.05f) {
+        mPos.z += mVel_0x3c.z;
+        mVel_0x3c.z += field_0x284;
+        if (mVel_0x3c.z <= -0.05f || mVel_0x3c.z >= 0.05f) {
             field_0x284 = -field_0x284;
         }
         params.field_0x10.a = field_0x28c;
@@ -483,16 +466,16 @@ void KnightOfHyrule_804AABA8::draw() {
         drawSprite_801F06F0("enemy_gc_sob.bin", field_0x234 + 0x27B, &params, -1, 1.0f, 1.0f);
     } else if (mState >= 13 && field_0x27c == 1) {
         if ((mState >= 14 && mState < 16) || (mState == 16 && mTimer > 60)) {
-            mPos.z += field_0x3c.z;
-            field_0x3c.z += field_0x284;
-            if (field_0x3c.z <= -0.04f || field_0x3c.z >= 0.04f) {
+            mPos.z += mVel_0x3c.z;
+            mVel_0x3c.z += field_0x284;
+            if (mVel_0x3c.z <= -0.04f || mVel_0x3c.z >= 0.04f) {
                 field_0x284 = -field_0x284;
             }
             s32 slot = field_0x278;
             if (slot >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[slot];
+                ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(slot);
                 if (actor != NULL && actor->mActorId == ACTOR_GNEF) {
-                    static_cast<cls_804AA350*>(actor)->fn_802ED7F0(mPos.z);
+                    static_cast<GiantGeneratorEffect_804AA350*>(actor)->fn_802ED7F0(mPos.z);
                 }
             }
         }

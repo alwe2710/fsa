@@ -17,7 +17,7 @@ public:
     /* 0x20 */ virtual void draw();
     // Not in the binary: plain functions that update inlines.
     void steer();
-    bool pickTarget();
+    void pickTarget();
     /* 0x230 */ cls_801EB8CC field_0x230;
     /* 0x290 */ f32 field_0x290; // centre of mViewBox, x (init)
     /* 0x294 */ f32 field_0x294; // centre of mViewBox, y, plus 96
@@ -34,7 +34,7 @@ public:
     /* 0x2CC */ u16 field_0x2cc;
     /* 0x2CE */ s16 field_0x2ce;
     /* 0x2D0 */ u16 field_0x2d0;
-    /* 0x2D4 */ u32 field_0x2d4; // RGBA colour word, from fn_8018330C
+    /* 0x2D4 */ u32 field_0x2d4; // RGBA colour word, from getShadowColor_8018330C
     /* 0x2D8 */ f32 field_0x2d8;     // colour channels as floats
     /* 0x2DC */ f32 field_0x2dc;
     /* 0x2E0 */ f32 field_0x2e0;

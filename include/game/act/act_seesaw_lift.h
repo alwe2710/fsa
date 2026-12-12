@@ -27,12 +27,13 @@ public:
     s32 fn_8035AE9C(s32 player);
     void checkContactBox(s32 player);
     void pushPlayer(s32 player);
-    void spawnSandEmitters();
-    bool isPlayerInside(s32 player) const;
-    void fillTiles(s32 state);
+    void pool_80542878();
+    bool isClearOfPlayers();
+    u8 isPlayerInside(s32 player) const;
+    void pool_8054286C(s32 state);
 
-    s32 getMode() const { return field_0x90 & 0x7F; }
-    s32 getKind() const { return (field_0x90 >> 7) & 0x1F; }
+    s32 getMode() const { return mSpawnParam_0x90 & 0x7F; }
+    s32 getKind() const { return (mSpawnParam_0x90 >> 7) & 0x1F; }
 
     /* 0x230 */ s16 field_0x230; // tilt angle
     /* 0x232 */ u8 field_0x232[0x234 - 0x232];

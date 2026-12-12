@@ -10,10 +10,10 @@
 
 static const char* lbl_80539F40[] = {"yuki_l.bti", NULL};
 
-cls_8049E8A0::cls_8049E8A0()
+SnowWall_8049E8A0::SnowWall_8049E8A0()
     : field_0x230(0), field_0x234(0), field_0x238(1.0f), field_0x23c(NULL), field_0x240(NULL), field_0x244(NULL) {}
 
-cls_8049E8A0::~cls_8049E8A0() {
+SnowWall_8049E8A0::~SnowWall_8049E8A0() {
     if (field_0x240 != NULL) {
         releaseEmitter_801EE434(field_0x240);
         field_0x240 = NULL;
@@ -24,7 +24,7 @@ cls_8049E8A0::~cls_8049E8A0() {
     }
 }
 
-void cls_8049E8A0::init() {
+void SnowWall_8049E8A0::init() {
     ActorBase_804A5770::init();
     mBox.i.x = -24.0f;
     mBox.i.y = -32.0f;
@@ -34,47 +34,47 @@ void cls_8049E8A0::init() {
     mBox2.i.y = mBox.i.y;
     mBox2.f.x = mBox.f.x;
     mBox2.f.y = mBox.f.y;
-    field_0x80.i.x = mBox.i.x;
-    field_0x80.i.y = mBox.i.y;
-    field_0x80.f.x = mBox.f.x;
-    field_0x80.f.y = mBox.f.y;
+    mMapBox_0x80.i.x = mBox.i.x;
+    mMapBox_0x80.i.y = mBox.i.y;
+    mMapBox_0x80.f.x = mBox.f.x;
+    mMapBox_0x80.f.y = mBox.f.y;
     mLife = 1000;
     field_0xb8 = 1;
-    field_0xf8 = 2;
+    mKnockbackKind_0xf8 = 2;
     field_0xbc = 3;
     field_0x1a4 = 1;
     field_0xb0 = 0x0a040304;
     if (field_0x23c == NULL) {
-        field_0x23c = fn_804032E8('TIMG', lbl_80539F40[0]);
+        field_0x23c = getBossArchiveResource_804032E8('TIMG', lbl_80539F40[0]);
     }
     if (field_0x240 == NULL) {
-        field_0x240 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x452, 0, 0, NULL, NULL, true, 1.0f);
+        field_0x240 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x452, 0, 0, NULL, NULL, true, 1.0f);
     }
     if (field_0x244 == NULL) {
-        field_0x244 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x453, 0, 0, NULL, NULL, true, 1.0f);
+        field_0x244 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x453, 0, 0, NULL, NULL, true, 1.0f);
     }
 }
 
-void cls_8049E8A0::update() {
+void SnowWall_8049E8A0::update() {
     ActorBase_804A5770::update();
     JGeometry::TBox2f box(mBox);
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     switch (field_0x230) {
     case 0: {
         startSound_801F0E34(0x50069, 0);
-        fn_801F2DB4('NULL', 'NULL', NULL);
-        s32 player = fn_801F285C(NULL, NULL, true, -1);
+        checkActorHit_801F2DB4('NULL', 'NULL', NULL);
+        s32 player = findOverlappingPlayer_801F285C(NULL, NULL, true, -1);
         if (player >= 0) {
             startSound_801F0E34(0x400d1, 0);
             // fn_802379E4 reads only x / y (as in tu_8022AD64), the original stores just those two.
             JGeometry::TVec2f pos(mPos.x, mPos.y);
             fn_802379E4(player, (const JGeometry::TVec3f*)&pos);
         }
-        s32 fireSerial = fn_801F2718('FIRE');
+        s32 fireSerial = findOverlappingActor_801F2718('FIRE');
         bool hasFire;
         if (fireSerial <= 0) {
             hasFire = false;
@@ -107,7 +107,7 @@ void cls_8049E8A0::update() {
 
 // FIXME: 93.67%. scheduling+regalloc. Same instructions modulo registers,
 // different order; target loads y before x when filling the scale matrix.
-void cls_8049E8A0::draw() {
+void SnowWall_8049E8A0::draw() {
     ActorBase_804A5770::draw();
     SpriteParams_801F5AE0 params;
     SpriteParams_801F5AE0 sp; // unused: the original constructs a second SpriteParams here (its reset loop at 0x8012E014)
@@ -130,8 +130,8 @@ void cls_8049E8A0::draw() {
         mtx[1][3] = (1.0f - field_0x238) * 32.0f;
         params.mMtx = mtx;
     }
-    if (field_0x4 < 8) {
-        gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, field_0x23c, &params);
+    if (mLayer_0x4 < 8) {
+        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, field_0x23c, &params);
     }
 }
 
@@ -143,29 +143,31 @@ void cls_8049E8A0::draw() {
 // 16.0f / 1.0f lowest, then shrink's run) and from inlining (update stays at
 // 100 % with no new bl; the whole switch as one helper is not inlined): each
 // is exactly the case body update inlines, nothing else is proven.
-void cls_8049E8A0::shrink() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 16-line definition): split out only where the .sdata2 order needs it.
+void SnowWall_8049E8A0::shrink() {
     mDrawEnabled = false;
     bool done;
-    if (field_0x238 >= 0.5f && fn_801CD950(&field_0x238, 0.5f, -0.005f) != 0) {
+    if (field_0x238 >= 0.5f && moveToward_801CD950(&field_0x238, 0.5f, -0.005f) != 0) {
         done = false;
-    } else if (fn_801CD950(&field_0x238, 0.1f, -0.05f) == 0) {
+    } else if (moveToward_801CD950(&field_0x238, 0.1f, -0.05f) == 0) {
         done = true;
     } else {
         done = false;
     }
     if (done) {
         field_0x230 = 2;
-        fn_801F0D20(3);
-        fn_801F3668();
+        playSe_801F0D20(3);
+        markDead_801F3668();
     }
 }
 
-void cls_8049E8A0::melt() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 19-line definition): split out only where the .sdata2 order needs it.
+void SnowWall_8049E8A0::melt() {
     if (field_0x234 == 0) {
         JGeometry::TVec3f pos = mPos;
         pos.y += 16.0f;
-        spawnEmitter_8013CC50(field_0x4, &pos, 0x28d, 0, 0, NULL, NULL, true, field_0x238);
-        spawnEmitter_8013CC50(field_0x4, &pos, 0x28e, 0, 0, NULL, NULL, true, field_0x238);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x28d, 0, 0, NULL, NULL, true, field_0x238);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x28e, 0, 0, NULL, NULL, true, field_0x238);
         startSound_801F0E34(0x30061, 0);
     }
     field_0x234++;
@@ -173,9 +175,9 @@ void cls_8049E8A0::melt() {
         field_0x230 = 1;
         releaseEmitter_801EE434(field_0x240);
         releaseEmitter_801EE434(field_0x244);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x44f, 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x450, 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x451, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x44f, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x450, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x451, 0, 0, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x5006a, 0);
     }
 }

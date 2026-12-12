@@ -79,42 +79,32 @@ struct NPCLaunchSpriteInfo {
     s32 baseSpriteId;
 };
 
-struct NPCLaunchTable {
-    NPCLaunchAnimInfo animInfo[11];
-    NPCLaunchSpriteInfo spriteInfo[11];
-    char enemyBothSob[20];
-    char enemyGcSob[20];
+static const NPCLaunchAnimInfo lbl_80472390[11] = {
+    { lbl_804ACE88, lbl_804ACE98, lbl_804ACDC8, lbl_804ACE48 },
+    { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
+    { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
+    { lbl_804ACEB8, lbl_804ACEB8, lbl_804ACDC8, lbl_804ACE08 },
+    { lbl_804ACEA8, lbl_804ACEB8, lbl_804ACDC8, lbl_804ACE08 },
+    { lbl_804ACEC8, lbl_804ACED8, lbl_804ACEE8, lbl_804ACF28 },
+    { lbl_804ABB40, lbl_804ABB50, lbl_804ACF88, lbl_804ACFC8 },
+    { lbl_804ACF68, lbl_804ACF78, lbl_804ACF88, lbl_804ACFC8 },
+    { lbl_804AD008, lbl_804AD018, lbl_804AD028, lbl_804AD068 },
+    { lbl_804AD0A8, lbl_804AD0B8, lbl_804AD0C8, lbl_804AD108 },
+    { lbl_804ACEA8, lbl_804ACEB8, lbl_804AD148, lbl_804AD188 },
 };
 
-static const NPCLaunchTable lbl_80472390 = {
-    {
-        { lbl_804ACE88, lbl_804ACE98, lbl_804ACDC8, lbl_804ACE48 },
-        { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
-        { lbl_804ABB40, lbl_804ABB50, lbl_804ACDC8, lbl_804ACE48 },
-        { lbl_804ACEB8, lbl_804ACEB8, lbl_804ACDC8, lbl_804ACE08 },
-        { lbl_804ACEA8, lbl_804ACEB8, lbl_804ACDC8, lbl_804ACE08 },
-        { lbl_804ACEC8, lbl_804ACED8, lbl_804ACEE8, lbl_804ACF28 },
-        { lbl_804ABB40, lbl_804ABB50, lbl_804ACF88, lbl_804ACFC8 },
-        { lbl_804ACF68, lbl_804ACF78, lbl_804ACF88, lbl_804ACFC8 },
-        { lbl_804AD008, lbl_804AD018, lbl_804AD028, lbl_804AD068 },
-        { lbl_804AD0A8, lbl_804AD0B8, lbl_804AD0C8, lbl_804AD108 },
-        { lbl_804ACEA8, lbl_804ACEB8, lbl_804AD148, lbl_804AD188 },
-    },
-    {
-        { 0, 0x516 },
-        { 0, 0x4E2 },
-        { 0, 0x4F0 },
-        { 0, 0x4FE },
-        { 0, 0x50A },
-        { 1, 0x13A },
-        { 0, 0x540 },
-        { 0, 0x537 },
-        { 0, 0x53B },
-        { 1, 0x14C },
-        { 0, 0x530 },
-    },
-    "enemy_both_sob.bin",
-    "enemy_gc_sob.bin"
+static const NPCLaunchSpriteInfo lbl_80472440[11] = {
+    { 0, 0x516 },
+    { 0, 0x4E2 },
+    { 0, 0x4F0 },
+    { 0, 0x4FE },
+    { 0, 0x50A },
+    { 1, 0x13A },
+    { 0, 0x540 },
+    { 0, 0x537 },
+    { 0, 0x53B },
+    { 1, 0x14C },
+    { 0, 0x530 },
 };
 
 // FIXME: 94.43 %, scheduling+regalloc + reloc-name; behaviour clean.
@@ -122,7 +112,7 @@ static const NPCLaunchTable lbl_80472390 = {
 void NPCLaunchedByThwomp2_804AD1C8::init() {
     field_0x230 = 0;
     field_0xb0 = 0;
-    field_0x3c.set(0.0f, 0.0f, 0.0f);
+    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
     mLife = 10000;
     field_0x23c = 0;
     field_0x26c = mSpawnPos;
@@ -136,31 +126,31 @@ void NPCLaunchedByThwomp2_804AD1C8::init() {
     field_0x244 = 0;
     field_0x248 = 3;
 
-    field_0x258 = (field_0x90 >> 22) & 7;
-    if ((field_0x90 >> 25) & 1) {
+    field_0x258 = (mSpawnParam_0x90 >> 22) & 7;
+    if ((mSpawnParam_0x90 >> 25) & 1) {
         field_0x258 = -field_0x258;
     }
     field_0x278.x = mSpawnPos.x + field_0x258 * 16.0f;
 
-    field_0x25c = (field_0x90 >> 18) & 7;
-    if ((field_0x90 >> 21) & 1) {
+    field_0x25c = (mSpawnParam_0x90 >> 18) & 7;
+    if ((mSpawnParam_0x90 >> 21) & 1) {
         field_0x25c = -field_0x25c;
     }
     field_0x278.y = mSpawnPos.y + field_0x25c * 16.0f;
     field_0x278.z = 0.0f;
 
     field_0x24c = -1;
-    field_0x264 = (field_0x90 & 0xFFF) + 0x12b;
-    field_0x250 = (field_0x90 >> 12) & 0xF;
+    field_0x264 = (mSpawnParam_0x90 & 0xFFF) + 0x12b;
+    field_0x250 = (mSpawnParam_0x90 >> 12) & 0xF;
     field_0x240 = 0;
     field_0x260 = 0.0f;
     field_0x254 = 1;
 
-    field_0x268 = (field_0x90 >> 26) & 1;
+    field_0x268 = (mSpawnParam_0x90 >> 26) & 1;
     if (field_0x268 == 1) {
         field_0x230 = 2;
         field_0x254 = 0;
-        if (!fn_801F6758(&field_0x278, field_0x4, 0.0f)) {
+        if (!isOutsideView_801F6758(0.0f, &field_0x278, mLayer_0x4)) {
             field_0x230 = 1;
             mPos = field_0x278;
         }
@@ -168,43 +158,49 @@ void NPCLaunchedByThwomp2_804AD1C8::init() {
 
     fn_8035680C();
 
-    field_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
+    mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
 
-    field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays0[0];
+    field_0x234 = lbl_80472390[field_0x250].animDelays0[0];
     field_0x194 = 1;
 }
 
-// FIXME: 96.05 %, different; behaviour near.
-// Stack frame size (0x80 vs 0x70) and float temporary layout in inlined launch(), plus switch dispatch ordering in updateAnim().
+// Scheduling of lwz r5/r6 vs psq_l/lfs around openMessageById_8038C678 by-value TVec3f copy.
 void NPCLaunchedByThwomp2_804AD1C8::update() {
     JGeometry::TBox2f box = mBox;
     box.i.x -= 2.0f;
     box.f.x += 2.0f;
     if (field_0x254 == 1 && (field_0x230 == 0 || field_0x230 == 4 || field_0x230 == 1)) {
-        box.addPos(field_0x26c.x, field_0x26c.y);
+        box.i.x += field_0x26c.x;
+        box.i.y += field_0x26c.y;
+        box.f.x += field_0x26c.x;
+        box.f.y += field_0x26c.y;
     } else {
-        box.addPos(mPos.x, mPos.y);
+        box.i.x += mPos.x;
+        box.i.y += mPos.y;
+        box.f.x += mPos.x;
+        box.f.y += mPos.y;
     }
 
     if (field_0x230 != 2) {
-        fn_80239914(&box, field_0x4, mSerial);
+        fn_80239914(&box, mLayer_0x4, mSerial);
     }
 
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
 
     switch (field_0x230) {
     case 0:
         if (field_0x268 == 0 && fn_8023A30C()) {
-            launch();
+            pool_805427F0();
+            field_0x230 = 3;
             break;
         }
-        fn_8022FEB8(&box, field_0x4, mSerial, 1, 0);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, 1, 0);
         field_0x24c = fn_8022FD8C(mSerial);
         if (field_0x24c >= 0) {
             if (getPlayerPos_8023E724(field_0x24c)->z == 0.0f) {
                 if (fn_802300EC(field_0x24c)) {
-                    if (fn_8038C678(field_0x24c, field_0x264, mSerial, field_0x4, mPos, 0)) {
+                    if (openMessageById_8038C678(field_0x24c, field_0x264, getSerial(), getField_0x4(), mPos, 0)) {
                         field_0x230 = 4;
                     }
                 }
@@ -213,7 +209,7 @@ void NPCLaunchedByThwomp2_804AD1C8::update() {
         break;
 
     case 1:
-        fn_8022FEB8(&box, field_0x4, mSerial, 1, 0);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, 1, 0);
         field_0x24c = fn_8022FD8C(mSerial);
         if (field_0x24c >= 0) {
             if (getPlayerPos_8023E724(field_0x24c)->z != 0.0f) {
@@ -222,7 +218,7 @@ void NPCLaunchedByThwomp2_804AD1C8::update() {
             if (!fn_802300EC(field_0x24c)) {
                 break;
             }
-            if (fn_8038C678(field_0x24c, field_0x264, mSerial, field_0x4, mPos, 0)) {
+            if (openMessageById_8038C678(field_0x24c, field_0x264, getSerial(), getField_0x4(), mPos, 0)) {
                 field_0x230 = 4;
                 break;
             }
@@ -230,11 +226,11 @@ void NPCLaunchedByThwomp2_804AD1C8::update() {
         // Fallthrough to case 2
 
     case 2:
-        if (vfunc_0x34() == 1 && !getGameView_802D6A9C()->fn_802DCD0C()) {
+        if (isScreenFlagSet_0x34() == 1 && !getGameView_802D6A9C()->isInTransition_802DCD0C()) {
             field_0x254 = 1;
-            field_0x23c = ((field_0x90 >> 16) & 3) * 70 + 30;
+            field_0x23c = ((mSpawnParam_0x90 >> 16) & 3) * 70 + 30;
             mPos = field_0x278;
-            field_0x3c = JGeometry::TVec3f(
+            mVel_0x3c = JGeometry::TVec3f(
                 (mSpawnPos.x - mPos.x) / (f32)field_0x23c,
                 (mSpawnPos.y - mPos.y) / (f32)field_0x23c,
                 0.0f
@@ -242,18 +238,18 @@ void NPCLaunchedByThwomp2_804AD1C8::update() {
             field_0x240 = field_0x23c;
             field_0x230 = 5;
             field_0x238 = 0;
-            field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays1[0];
+            field_0x234 = lbl_80472390[field_0x250].animDelays1[0];
         }
         break;
 
     case 3:
         if (mPos.z > 0.0f) {
-            field_0x3c.z -= field_0x260;
-        } else if (mPos.z <= 0.0f && field_0x3c.z < 0.0f) {
+            mVel_0x3c.z -= field_0x260;
+        } else if (mPos.z <= 0.0f && mVel_0x3c.z < 0.0f) {
             mPos.z = 0.0f;
-            field_0x23c = ((field_0x90 >> 16) & 3) * 70 + 30;
+            field_0x23c = ((mSpawnParam_0x90 >> 16) & 3) * 70 + 30;
             mPos = field_0x278;
-            field_0x3c = JGeometry::TVec3f(
+            mVel_0x3c = JGeometry::TVec3f(
                 (mSpawnPos.x - mPos.x) / (f32)field_0x23c,
                 (mSpawnPos.y - mPos.y) / (f32)field_0x23c,
                 0.0f
@@ -261,27 +257,28 @@ void NPCLaunchedByThwomp2_804AD1C8::update() {
             field_0x240 = field_0x23c;
             field_0x230 = 5;
             field_0x238 = 0;
-            field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays1[0];
+            field_0x234 = lbl_80472390[field_0x250].animDelays1[0];
         }
         break;
 
     case 5:
         if (field_0x268 == 0 && fn_8023A30C()) {
-            launch();
+            pool_805427F0();
             field_0x240 = 0;
+            field_0x230 = 3;
             field_0x238 = 0;
-            field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays1[0];
+            field_0x234 = lbl_80472390[field_0x250].animDelays1[0];
         } else if (field_0x240 <= 0 || (mPos.x == mSpawnPos.x && mPos.y == mSpawnPos.y)) {
             mPos = mSpawnPos;
-            field_0x3c.set(0.0f, 0.0f, 0.0f);
+            mVel_0x3c.zero();
             field_0x230 = 0;
             field_0x238 = 0;
-            field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays0[0];
+            field_0x234 = lbl_80472390[field_0x250].animDelays0[0];
         }
         break;
 
     case 4:
-        fn_8022FEB8(&box, field_0x4, mSerial, 1, 0);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, 1, 0);
         if (fn_80388CAC(field_0x24c, mSerial)) {
             if (field_0x254 == 1) {
                 field_0x230 = 0;
@@ -304,34 +301,36 @@ void NPCLaunchedByThwomp2_804AD1C8::update() {
 // Plain function whose out-of-line copy the linker dropped (inlined into update).
 // Compiled between draw (unwritten, see below) and update, it pools 40.0f / 4.0f / 0.2f before update's 2.0f
 // as in the original (docs/RULES_CARD.md (3)).
-void NPCLaunchedByThwomp2_804AD1C8::launch() {
-    field_0x3c = JGeometry::TVec3f(
+// R2 pool helper (inlined at 2 call sites); was launch.
+void NPCLaunchedByThwomp2_804AD1C8::pool_805427F0() {
+    mVel_0x3c = JGeometry::TVec3f(
         (field_0x278.x - mPos.x) / 40.0f,
         (field_0x278.y - mPos.y) / 40.0f,
         4.0f
     );
     field_0x260 = 0.2f;
-    field_0x230 = 3;
 }
 
-// FIXME(shotgun): 74.78 %, different; behaviour drift.
+// FIXME: 99.37 %, same-text; behaviour clean.
 void NPCLaunchedByThwomp2_804AD1C8::draw() {
-    const char* name = lbl_80472390.enemyGcSob;
     if (field_0x230 == 2) {
         return;
     }
-    if (lbl_80472390.spriteInfo[field_0x250].sobType == 1) {
-        name = lbl_80472390.enemyBothSob;
+    const char* name;
+    if (lbl_80472440[field_0x250].sobType == 1) {
+        name = "enemy_both_sob.bin";
+    } else {
+        name = "enemy_gc_sob.bin";
     }
     s32 frame;
     if (field_0x230 == 0 || field_0x230 == 3 || field_0x230 == 4 || field_0x230 == 1) {
-        frame = lbl_80472390.spriteInfo[field_0x250].baseSpriteId + lbl_80472390.animInfo[field_0x250].spriteFrames0[field_0x248][field_0x238];
+        frame = lbl_80472440[field_0x250].baseSpriteId + lbl_80472390[field_0x250].spriteFrames0[field_0x248][field_0x238];
     } else {
-        frame = lbl_80472390.spriteInfo[field_0x250].baseSpriteId + lbl_80472390.animInfo[field_0x250].spriteFrames1[field_0x248][field_0x238];
+        frame = lbl_80472440[field_0x250].baseSpriteId + lbl_80472390[field_0x250].spriteFrames1[field_0x248][field_0x238];
     }
     drawSprite_801F06F0(name, frame, NULL, 0, 1.0f, 1.0f);
     if (field_0x250 == 5) {
-        fn_80307AC8(mSerial, field_0x4, &mPos, frame, 0, 0, -1);
+        fn_80307AC8(mSerial, mLayer_0x4, &mPos, frame, 0, 0, -1);
     }
 }
 
@@ -346,7 +345,7 @@ void NPCLaunchedByThwomp2_804AD1C8::fn_8035680C() {
         return;
     case 1:
     case 3:
-        if (field_0x268 == 1 && getGameView_802D6A9C()->field_0x4 == 1 && getGameView_802D6A9C()->field_0x8 == 1) {
+        if (field_0x268 == 1 && getGameView_802D6A9C()->mStage_0x4 == 1 && getGameView_802D6A9C()->mLevel_0x8 == 1) {
             field_0x248 = 0;
             return;
         }
@@ -365,7 +364,7 @@ void NPCLaunchedByThwomp2_804AD1C8::fn_8035680C() {
         field_0x244 = 20;
         JGeometry::TVec3f diff;
         f32 dist;
-        fn_801EE558(&diff, &dist, 0);
+        getNearestPlayerDir_801EE558(&diff, &dist, 0);
 
         if (dist < 100.0f) {
             u16 angle = (s32)(JMath::atanTable_.atan2_(-diff.x, -diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
@@ -414,12 +413,17 @@ inline void NPCLaunchedByThwomp2_804AD1C8::updateAnim() {
         case 0:
         case 1:
         case 2:
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
             if (field_0x230 == 0 || field_0x230 == 1 || field_0x230 == 3 || field_0x230 == 4) {
                 field_0x238 &= 1;
-                field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays0[field_0x238];
+                field_0x234 = lbl_80472390[field_0x250].animDelays0[field_0x238];
             } else if (field_0x230 == 5) {
                 field_0x238 &= 3;
-                field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays1[field_0x238];
+                field_0x234 = lbl_80472390[field_0x250].animDelays1[field_0x238];
             }
             break;
         case 3:
@@ -427,16 +431,16 @@ inline void NPCLaunchedByThwomp2_804AD1C8::updateAnim() {
         case 10:
             if (field_0x230 == 0 || field_0x230 == 1 || field_0x230 == 3 || field_0x230 == 4) {
                 field_0x238 &= 1;
-                field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays0[field_0x238];
+                field_0x234 = lbl_80472390[field_0x250].animDelays0[field_0x238];
             } else if (field_0x230 == 5) {
                 field_0x238 &= 1;
-                field_0x234 = lbl_80472390.animInfo[field_0x250].animDelays1[field_0x238];
+                field_0x234 = lbl_80472390[field_0x250].animDelays1[field_0x238];
             }
             break;
         }
 
         if (field_0x238 == 0) {
-            addRandomDelay();
+            pool_805427E0();
         }
     }
 }
@@ -446,6 +450,7 @@ NPCLaunchedByThwomp2_804AD1C8::~NPCLaunchedByThwomp2_804AD1C8() {}
 // Plain function whose out-of-line copy the linker dropped (inlined into updateAnim/update).
 // Compiled first (the bottom of the file), it gives the .sdata2 pool its leading 3.0f and 1.0f
 // ahead of fn_8035680C's 100.0f / 10430.378f, as in the original (docs/RULES_CARD.md (3)).
-void NPCLaunchedByThwomp2_804AD1C8::addRandomDelay() {
+// R2 pool helper (one-statement body); was addRandomDelay.
+void NPCLaunchedByThwomp2_804AD1C8::pool_805427E0() {
     field_0x234 += (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
 }
