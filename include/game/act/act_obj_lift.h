@@ -15,10 +15,11 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
-    /* 0x4C */ virtual bool vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos);
+    /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
     // 0x803513C0: breaks the lift apart (effects and sound).
     void fn_803513C0();
     void showBreakEffect(s32 layer);
+    s32 checkPushDir();
     // 0x80351020: whether a player's hit point `player` (8 per player) lands inside the lift's box.
     bool fn_80351020(s32 player);
     // 0x8035001C: sets the push velocity for direction `dir`.
@@ -50,7 +51,7 @@ public:
     /* 0x274 */ s32 field_0x274; // pushing player
     /* 0x278 */ u8 field_0x278[4]; // not yet known
     /* 0x27C */ s32 field_0x27c;
-    /* 0x280 */ u8 field_0x280;
+    /* 0x280 */ bool field_0x280;
     /* 0x281 */ u8 field_0x281;
     /* 0x282 */ u8 field_0x282;
     /* 0x283 */ u8 field_0x283[4]; // per player: hit by / standing on the lift (fn_80350974)

@@ -6,7 +6,7 @@
 #include "game/Map.h"
 #include "JSystem/JMath/JMath.h"
 
-static const char* lbl_804A90F0[99] = {
+static const char* lbl_804A90F0[81] = {
     "d_iriguti_a.bti",
     "yaminosinden.bti",
     "koorinoshinden.bti",
@@ -88,6 +88,9 @@ static const char* lbl_804A90F0[99] = {
     "jen_red_tsume.bti",
     "hiroba.bti",
     "honoonotou_soto.bti",
+};
+
+static const char* lbl_804A9234[15] = {
     "d_iriguti_a_light.bti",
     "yaminosinden.bti",
     "koorinoshinden.bti",
@@ -103,6 +106,9 @@ static const char* lbl_804A90F0[99] = {
     "d_iriguti_h_light.bti",
     "d_iriguti_i_light.bti",
     "d_iriguti_k_light.bti",
+};
+
+static const char* lbl_804A9270[3] = {
     "umaana_1_hidari_kabuse.bti",
     "umaana_1_migi_kabuse.bti",
     "umaana_1_mae_kabuse.bti",
@@ -133,17 +139,17 @@ static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scaleX, f32
 }
 
 void BTINPC_804A927C::init() {
-    field_0x234 = field_0x90 & 0xFFF;
-    field_0x23c = (field_0x90 >> 12) & 0xF;
-    field_0x238 = (field_0x90 >> 16) & 0xF;
-    field_0x240 = (field_0x90 >> 20) & 0xF;
-    field_0x244 = (field_0x90 >> 25) & 1;
+    field_0x234 = mSpawnParam_0x90 & 0xFFF;
+    field_0x23c = (mSpawnParam_0x90 >> 12) & 0xF;
+    field_0x238 = (mSpawnParam_0x90 >> 16) & 0xF;
+    field_0x240 = (mSpawnParam_0x90 >> 20) & 0xF;
+    field_0x244 = (mSpawnParam_0x90 >> 25) & 1;
     if (field_0x244 != 0) {
         field_0x259 = 1;
     } else {
         field_0x259 = 0;
     }
-    if ((field_0x90 & 0x4000000) != 0) {
+    if ((mSpawnParam_0x90 & 0x4000000) != 0) {
         field_0x258 = 1;
     } else {
         field_0x258 = 0;
@@ -179,23 +185,23 @@ void BTINPC_804A927C::init() {
         field_0x248 = 0;
     }
     update();
-    field_0x11f = 1;
+    mUpdateWhilePaused_0x11f = 1;
 }
 
 void BTINPC_804A927C::update() {
     JGeometry::TVec3f pos;
     switch (field_0x230) {
     case 0:
-        if ((field_0x90 >> 27) == 0 || vfunc_0x34() == true) {
+        if ((mSpawnParam_0x90 >> 27) == 0 || isScreenFlagSet_0x34() == true) {
             if (field_0x258 != 0) {
-                if (field_0x4 >= 8) {
+                if (mLayer_0x4 >= 8) {
                     pos.x = mPos.x + 8.0f;
                     pos.y = mPos.y + 8.0f;
                     pos.z = 0.0f;
-                    getActorManager_801F856C()->spawnActor_801F9484('KMRI', field_0x4 + field_0x259, &pos, 0, -1, -1);
+                    getActorManager_801F856C()->spawnActor_801F9484('KMRI', mLayer_0x4 + field_0x259, &pos, 0, -1, -1);
                 } else {
-                    spawnEmitter_8013CC50(field_0x4 + field_0x259, &mPos, 0x564, 0, 0, NULL, NULL, true, 0.5f);
-                    spawnEmitter_8013CC50(field_0x4 + field_0x259, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4 + field_0x259, &mPos, 0x564, 0, 0, NULL, NULL, true, 0.5f);
+                    spawnEmitter_8013CC50(mLayer_0x4 + field_0x259, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
                 }
                 startSound_801F0E34(0x30003, 0);
             }
@@ -204,16 +210,16 @@ void BTINPC_804A927C::update() {
         break;
     case 1:
         if (field_0x240 == 2 || field_0x240 == 3) {
-            if (!vfunc_0x34()) {
+            if (!isScreenFlagSet_0x34()) {
                 if (field_0x258 != 0) {
-                    if (field_0x4 >= 8) {
+                    if (mLayer_0x4 >= 8) {
                         pos.x = mPos.x + 8.0f;
                         pos.y = mPos.y + 8.0f;
                         pos.z = 0.0f;
-                        getActorManager_801F856C()->spawnActor_801F9484('KMRI', field_0x4 + field_0x259, &pos, 0, -1, -1);
+                        getActorManager_801F856C()->spawnActor_801F9484('KMRI', mLayer_0x4 + field_0x259, &pos, 0, -1, -1);
                     } else {
-                        spawnEmitter_8013CC50(field_0x4 + field_0x259, &mPos, 0x564, 0, 0, NULL, NULL, true, 0.5f);
-                        spawnEmitter_8013CC50(field_0x4 + field_0x259, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4 + field_0x259, &mPos, 0x564, 0, 0, NULL, NULL, true, 0.5f);
+                        spawnEmitter_8013CC50(mLayer_0x4 + field_0x259, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
                     }
                     startSound_801F0E34(0x30003, 0);
                 }
@@ -222,7 +228,7 @@ void BTINPC_804A927C::update() {
             }
         }
         if (field_0x240 == 4) {
-            if (vfunc_0x34() == true) {
+            if (isScreenFlagSet_0x34() == true) {
                 field_0x230 = 2;
             }
         }
@@ -230,7 +236,8 @@ void BTINPC_804A927C::update() {
     }
 }
 
-// FIXME: 91.39%, missing/extra + reloc-name: ours has 2 more instrs (477 vs 475). The original hoists lbl_804A90F0's base into r29 (and the unit's string-literal base into r30) and schedules setRotScaleMtxS16's sincosTable_ products differently.
+// FIXME: 97.59 %, scheduling+regalloc; behaviour clean.
+// FIXME: register choice and order in the inlined setRotScaleMtxS16 differ.
 void BTINPC_804A927C::draw() {
     if (field_0x230 == 1) {
         Mtx mtx;
@@ -240,7 +247,7 @@ void BTINPC_804A927C::draw() {
         params.field_0x24 = 1;
         if (field_0x234 >= 0x1B && field_0x234 <= 0x1E) {
             PSMTXIdentity(mtx);
-            setRotScaleMtxS16(mtx, 0, 0, field_0x248, field_0x24c, field_0x250, field_0x254);
+            setRotScaleMtxS16(mtx, 0, field_0x248, 0, field_0x24c, field_0x250, field_0x254);
             params.mMtx = mtx;
         } else if (field_0x234 == 0x15) {
             params.field_0x2d = 1;
@@ -249,21 +256,21 @@ void BTINPC_804A927C::draw() {
             params.field_0x23 = 1;
         }
         if (field_0x234 == 0x22) {
-            if (vfunc_0x34() == true) {
-                void* res = fn_804032E8('TIMG', "en_8_3_koware.bti");
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+            if (isScreenFlagSet_0x34() == true) {
+                void* res = getBossArchiveResource_804032E8('TIMG', "en_8_3_koware.bti");
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
                 }
             } else {
-                void* res = fn_804032E8('TIMG', lbl_804A90F0[field_0x234]);
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+                void* res = getBossArchiveResource_804032E8('TIMG', lbl_804A90F0[field_0x234]);
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
                 }
             }
         } else {
-            void* res = fn_804032E8('TIMG', lbl_804A90F0[field_0x234]);
-            if (field_0x4 + field_0x259 < 8) {
-                gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+            void* res = getBossArchiveResource_804032E8('TIMG', lbl_804A90F0[field_0x234]);
+            if (mLayer_0x4 + field_0x259 < 8) {
+                gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
             }
             params.reset();
             params.field_0x1c = lbl_80540E28[field_0x238] + 1;
@@ -273,56 +280,56 @@ void BTINPC_804A927C::draw() {
                 params.field_0x10.a = 0x96;
                 params.field_0x2c = 0;
                 params.field_0x24 = 0;
-                void* res2 = fn_804032E8('TIMG', lbl_804A90F0[0x51 + field_0x234]);
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', lbl_804A9234[field_0x234]);
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             } else if (field_0x234 == 0x15) {
                 params.field_0x2d = 1;
-                void* res2 = fn_804032E8('TIMG', "rouya_a.bti");
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', "rouya_a.bti");
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             } else if (field_0x234 == 0x31) {
-                void* res2 = fn_804032E8('TIMG', "tent_a.bti");
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', "tent_a.bti");
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             } else if (field_0x234 == 0x33) {
                 params.field_0x24 = 1;
-                void* res2 = fn_804032E8('TIMG', "kairo_ue.bti");
+                void* res2 = getBossArchiveResource_804032E8('TIMG', "kairo_ue.bti");
                 JGeometry::TVec3f pos(mPos.x, mPos.y - 144.0f, 0.0f);
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&pos, res2, &params);
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&pos, res2, &params);
                 }
             } else if (field_0x234 == 0x34) {
-                void* res2 = fn_804032E8('TIMG', "naporu_tent_a.bti");
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', "naporu_tent_a.bti");
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             } else if (field_0x234 >= 0x37 && field_0x234 <= 0x39) {
                 params.field_0x2c = 0;
                 params.field_0x24 = 1;
-                void* res2 = fn_804032E8('TIMG', lbl_804A90F0[0x60 + field_0x234 - 0x37]);
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', lbl_804A9270[field_0x234 - 0x37]);
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             } else if (field_0x234 == 0x3E) {
-                void* res2 = fn_804032E8('TIMG', "piramid_s_kabuse.bti");
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', "piramid_s_kabuse.bti");
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             } else if (field_0x234 == 0x42) {
                 params.field_0x24 = 1;
-                void* res2 = fn_804032E8('TIMG', "kanban_hidari_a.bti");
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', "kanban_hidari_a.bti");
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             } else if (field_0x234 == 0x43) {
                 params.field_0x24 = 1;
-                void* res2 = fn_804032E8('TIMG', "kanban_migi_a.bti");
-                if (field_0x4 + field_0x259 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res2, &params);
+                void* res2 = getBossArchiveResource_804032E8('TIMG', "kanban_migi_a.bti");
+                if (mLayer_0x4 + field_0x259 < 8) {
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res2, &params);
                 }
             }
         }

@@ -8,7 +8,7 @@
 
 #include "game/EnemyBase.h"
 #include "game/cls_8021C2B4.h"
-#include "game/tu_8021F4B0.h"
+#include "game/emitter_move_seq_8021F4B0.h"
 
 class JPABaseEmitter;
 
@@ -31,7 +31,7 @@ public:
     // each one that is found to its state 0xD.
     void fn_801C186C() const;
 
-    // The slot range comes from the spawn argument field_0x90 (init: bits
+    // The slot range comes from the spawn argument mSpawnParam_0x90 (init: bits
     // 8-15 and 16-23); fn_801C5660 keeps the low nibble of a slot.
     /* 0x2A8 */ u8 mSlotFirst;
     /* 0x2A9 */ u8 mSlotLast;
@@ -42,9 +42,9 @@ public:
     /* 0x2B0 */ JPABaseEmitter* mEmitter; // effect 0x4F at mPos (init)
     /* 0x2B4 */ JPABaseEmitter* mEmitters[3]; // effects 0x4B-0x4D (init)
     /* 0x2C0 */ JPABaseEmitter* mEmitters2[5]; // effects 0x3FC-0x400 (fn_801C1768)
-    /* 0x2D4 */ void* mTexture; // fn_804032E8('TIMG', "jen_8_3.bti") (init)
-    /* 0x2D8 */ cls_8021C2B4 mPieces; // four thrown pieces (fn_8021C2B4 per frame)
-    /* 0x3F8 */ cls_8021FB44 mSequence; // the three-emitter sequence
+    /* 0x2D4 */ void* mTexture; // getBossArchiveResource_804032E8('TIMG', "jen_8_3.bti") (init)
+    /* 0x2D8 */ FlyingPieces_8021C2B4 mPieces; // four thrown pieces (fn_8021C2B4 per frame)
+    /* 0x3F8 */ EmitterMoveSeq_8021FB44 mSequence; // the three-emitter sequence
 }; // Size: 0x438
 
 #endif

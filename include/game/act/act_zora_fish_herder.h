@@ -19,6 +19,14 @@ public:
     /* 0x20 */ virtual void draw();
     void fn_801A68DC();
     void fn_801A7C48();
+    void faceTalkingPlayer_801A68DC();
+    void setAnimMode(s32 mode) {
+        if (field_0x250 != mode) {
+            field_0x250 = mode;
+            field_0x234 = 0;
+            field_0x240 = 0;
+        }
+    }
 
     /* 0x230 */ s32 mState;
     /* 0x234 */ s32 field_0x234; // animation frames left (set to 8 / 15 by fn_801A7C48)
@@ -32,7 +40,7 @@ public:
     /* 0x254 */ s32 field_0x254; // sprite frame offset (0x303 + this in draw)
     /* 0x258 */ s32 field_0x258; // fishing time in frames, -1 for none
     /* 0x25C */ s32 field_0x25c; // fish count shown on the HUD
-    /* 0x260 */ s32 mKind;       // field_0x90 & 0xF
+    /* 0x260 */ s32 mKind;       // mSpawnParam_0x90 & 0xF
     /* 0x264 */ s32 field_0x264;
     /* 0x268 */ s32 field_0x268;
     /* 0x26C */ s32 field_0x26c;

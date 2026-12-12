@@ -7,7 +7,7 @@
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/act/act_on_off_switch.h"
-#include "game/act/tu_801BEDBC.h"
+#include "game/act/act_unknown_lnbm_801BEDBC.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 
 // Stops an emitter (it runs out) and forgets it (as act_rank_display).
@@ -23,15 +23,15 @@ static const s32 lbl_8046D8F8[4] = {0x16, 0x11, 0xC, 7};
 void OnOffSwitch_804A8FC8::init() {
     mPos.x += 8.0f;
     mPos.y += 8.0f;
-    field_0x244 = field_0x90 >> 27;
-    field_0x24c = field_0x90 & 0xFFF;
-    field_0x240 = (field_0x90 >> 12) & 7;
-    field_0x248 = (field_0x90 >> 25) & 3;
+    field_0x244 = mSpawnParam_0x90 >> 27;
+    field_0x24c = mSpawnParam_0x90 & 0xFFF;
+    field_0x240 = (mSpawnParam_0x90 >> 12) & 7;
+    field_0x248 = (mSpawnParam_0x90 >> 25) & 3;
     field_0x23c = 0;
     field_0x254 = 0;
     mEmitter230 = NULL;
     mEmitter234 = NULL;
-    u8 players = gGameRoot_8053AAF8->fn_80138A30();
+    u8 players = gGameRoot_8053AAF8->getPlayerCount_80138A30();
     s32 active = 0;
     if (field_0x248 == 0) {
         active = 1;
@@ -49,38 +49,38 @@ void OnOffSwitch_804A8FC8::init() {
     if (active == 1) {
         if (field_0x240 == 3 || field_0x240 == 4) {
             if (getGameView_802D6A9C()->fn_802D7888(field_0x244) == true) {
-                gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, field_0x4, 0xBE);
+                gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, mLayer_0x4, 0xBE);
                 if (mEmitter230 == NULL) {
-                    mEmitter230 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
+                    mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
                 }
                 if (mEmitter234 == NULL) {
-                    mEmitter234 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
+                    mEmitter234 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
                 }
-                vfunc_0x30(0xFF, true);
+                setScreenFlag_0x30(0xFF, true);
                 if (field_0x240 == 3) {
                     mState = 2;
                 } else {
                     mState = 4;
                 }
             } else {
-                gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4, 0xBF);
-                vfunc_0x30(0xFF, false);
+                gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4, 0xBF);
+                setScreenFlag_0x30(0xFF, false);
                 mState = 0;
             }
         } else {
-            gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4, 0xBF);
-            vfunc_0x30(0xFF, false);
+            gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4, 0xBF);
+            setScreenFlag_0x30(0xFF, false);
             mState = 0;
         }
     } else {
-        gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, field_0x4, 0xBE);
+        gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, mLayer_0x4, 0xBE);
         if (mEmitter230 == NULL) {
-            mEmitter230 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
+            mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
         }
         if (mEmitter234 == NULL) {
-            mEmitter234 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
+            mEmitter234 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
         }
-        vfunc_0x30(0xFF, true);
+        setScreenFlag_0x30(0xFF, true);
         mState = 4;
     }
     mBox.i.x = -9.0f;
@@ -93,23 +93,23 @@ void OnOffSwitch_804A8FC8::init() {
 // the byte offset of the array index in r30; we have them the other way round
 // (declaring the count in the for-init made it worse).
 void OnOffSwitch_804A8FC8::vfunc_0x10() {
-    s32 end = getActorManager_801F856C()->mActorEnd;
+    s32 end = getActorManager_801F856C()->getActorEnd();
     for (s32 i = 0; i < end; i++) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
         if (actor != NULL && (actor->mActorId == ACTOR_SWT4 || actor->mActorId == ACTOR_LOSW) &&
             field_0x170 == actor->field_0x170)
         {
-            u32 params = actor->field_0x90;
+            u32 params = actor->mSpawnParam_0x90;
             for (s32 j = 0; j < 4; j++) {
                 if (field_0x244 == ((params >> lbl_8046D8F8[j]) & 0x1F)) {
                     field_0x258 = params >> 27;
-                    if (getGameView_802D6A9C()->fn_802D800C(field_0x258)) {
-                        gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, field_0x4, 0xBE);
+                    if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x258)) {
+                        gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, mLayer_0x4, 0xBE);
                         if (mEmitter230 == NULL) {
-                            mEmitter230 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
+                            mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
                         }
                         if (mEmitter234 == NULL) {
-                            mEmitter234 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
+                            mEmitter234 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
                         }
                         mState = 4;
                         break;
@@ -138,22 +138,22 @@ void OnOffSwitch_804A8FC8::update() {
     mBox.f.y = 8.0f;
     box.set(mBox);
     box.addPos(p);
-    s32 playerA = fn_8023AE34(&box, field_0x4, &p);
+    s32 playerA = fn_8023AE34(&box, mLayer_0x4, &p);
     mBox.i.x = -5.0f;
     mBox.i.y = -5.0f;
     mBox.f.x = 5.0f;
     mBox.f.y = 5.0f;
     box.set(mBox);
     box.addPos(p);
-    s32 playerB = fn_8023BA68(&box, field_0x4, &p, true);
+    s32 playerB = fn_8023BA68(&box, mLayer_0x4, &p, true);
     if (playerB < 0) {
         playerB = playerA;
     }
-    s32 playerC = fn_8023A6CC(&box, field_0x4);
-    s32 lnbmSerial = fn_801F8108(this, ACTOR_LNBM, -1, 32.0f);
-    s32 tuboSerial = fn_801F8108(this, ACTOR_TUBO, -1, 32.0f);
-    s32 hbmbSerial = fn_801F2718(ACTOR_HBMB);
-    field_0xd8 = 0;
+    s32 playerC = fn_8023A6CC(&box, mLayer_0x4);
+    s32 lnbmSerial = findOverlappingActorById_801F8108(this, ACTOR_LNBM, -1, 32.0f);
+    s32 tuboSerial = findOverlappingActorById_801F8108(this, ACTOR_TUBO, -1, 32.0f);
+    s32 hbmbSerial = findOverlappingActor_801F2718(ACTOR_HBMB);
+    mHitTimer_0xd8 = 0;
 
     switch (mState) {
     case 0:
@@ -161,7 +161,7 @@ void OnOffSwitch_804A8FC8::update() {
             if (lnbmSerial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(lnbmSerial);
                 if (actor != NULL && actor->mActorId == ACTOR_LNBM) {
-                    static_cast<cls_804A4188*>(getActorManager_801F856C()->findActorBySerial_801F666C(lnbmSerial))->fn_801BEDBC();
+                    static_cast<UnknownLNBM_804A4188*>(getActorManager_801F856C()->findActorBySerial_801F666C(lnbmSerial))->fn_801BEDBC();
                 }
             } else if (hbmbSerial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(hbmbSerial);
@@ -172,14 +172,14 @@ void OnOffSwitch_804A8FC8::update() {
             if (field_0x240 == 3 || field_0x240 == 4) {
                 getGameView_802D6A9C()->fn_802D78B4(field_0x244, true);
             }
-            gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, field_0x4, 0xBE);
-            vfunc_0x30(0xFF, true);
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x42B, 1, 0, NULL, NULL, true, 1.0f);
+            gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, mLayer_0x4, 0xBE);
+            setScreenFlag_0x30(0xFF, true);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x42B, 1, 0, NULL, NULL, true, 1.0f);
             if (mEmitter230 == NULL) {
-                mEmitter230 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
+                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
             }
             if (mEmitter234 == NULL) {
-                mEmitter234 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
+                mEmitter234 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
             }
             if (field_0x240 == 1 || field_0x240 == 3) {
                 mState = 2;
@@ -194,13 +194,13 @@ void OnOffSwitch_804A8FC8::update() {
             field_0x254 = 1;
         } else {
             if (field_0x240 == 3 && getGameView_802D6A9C()->fn_802D7888(field_0x244) == true) {
-                gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, field_0x4, 0xBE);
-                vfunc_0x30(0xFF, true);
+                gBgRewrite_8053AC98->fn_802A3948(&mPos, 0, mLayer_0x4, 0xBE);
+                setScreenFlag_0x30(0xFF, true);
                 if (mEmitter230 == NULL) {
-                    mEmitter230 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
+                    mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x428, 1, 0, NULL, NULL, true, 1.0f);
                 }
                 if (mEmitter234 == NULL) {
-                    mEmitter234 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
+                    mEmitter234 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x429, 1, 0, NULL, NULL, true, 1.0f);
                 }
                 mState = 2;
                 field_0x23c = 25;
@@ -217,7 +217,7 @@ void OnOffSwitch_804A8FC8::update() {
                 if (lnbmSerial >= 0) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(lnbmSerial);
                     if (actor != NULL && actor->mActorId == ACTOR_LNBM) {
-                        static_cast<cls_804A4188*>(getActorManager_801F856C()->findActorBySerial_801F666C(lnbmSerial))->fn_801BEDBC();
+                        static_cast<UnknownLNBM_804A4188*>(getActorManager_801F856C()->findActorBySerial_801F666C(lnbmSerial))->fn_801BEDBC();
                     }
                 } else if (hbmbSerial >= 0) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(hbmbSerial);
@@ -228,16 +228,16 @@ void OnOffSwitch_804A8FC8::update() {
                 if (field_0x240 == 3) {
                     getGameView_802D6A9C()->fn_802D78B4(field_0x244, false);
                 }
-                gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4, 0xBF);
-                vfunc_0x30(0xFF, false);
+                gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4, 0xBF);
+                setScreenFlag_0x30(0xFF, false);
                 mState = 3;
                 field_0x23c = 25;
                 startSound_801F0E34(0x30009, 0);
                 releaseEmitter(mEmitter230);
                 releaseEmitter(mEmitter234);
             } else if (field_0x240 == 3 && getGameView_802D6A9C()->fn_802D7888(field_0x244) == false) {
-                gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4, 0xBF);
-                vfunc_0x30(0xFF, false);
+                gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4, 0xBF);
+                setScreenFlag_0x30(0xFF, false);
                 mState = 3;
                 field_0x23c = 25;
                 releaseEmitter(mEmitter230);
@@ -258,8 +258,8 @@ void OnOffSwitch_804A8FC8::update() {
             if (field_0x240 == 3) {
                 getGameView_802D6A9C()->fn_802D78B4(field_0x244, false);
             }
-            gBgRewrite_8053AC98->fn_802A3884(&mPos, 0, field_0x4, 0xBF);
-            vfunc_0x30(0xFF, false);
+            gBgRewrite_8053AC98->writeTileMarkView_802A3884(&mPos, 0, mLayer_0x4, 0xBF);
+            setScreenFlag_0x30(0xFF, false);
             mState = 3;
             startSound_801F0E34(0x30009, 0);
             field_0x23c = 25;
@@ -283,6 +283,6 @@ void OnOffSwitch_804A8FC8::update() {
 
 void OnOffSwitch_804A8FC8::draw() {
     if (mState == 2 || mState == 1) {
-        drawShadow(field_0x4, &mPos, JUtility::TColor(0, 0, 0, 0x80), 70.0f);
+        drawShadow(mLayer_0x4, &mPos, JUtility::TColor(0, 0, 0, 0x80), 70.0f);
     }
 }

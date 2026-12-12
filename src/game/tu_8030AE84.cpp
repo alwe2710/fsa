@@ -47,7 +47,7 @@ void cls_804AA8D8::fn_8030B97C() {
             v.x = 512.0f;
             break;
         }
-        u16 tile = fn_80226850(&v, layer);
+        u16 tile = getRawTile_80226850(&v, layer);
         if (tile >= 8 && tile < 16 && (tile & 1)) {
             break;
         }
@@ -63,7 +63,7 @@ void cls_804AA8D8::fn_8030B97C() {
             v.x = 0.0f;
             break;
         }
-        u16 tile = fn_80226850(&v, layer);
+        u16 tile = getRawTile_80226850(&v, layer);
         if (tile >= 8 && tile < 16 && (tile & 1)) {
             v.x += 8.0f;
             break;
@@ -83,7 +83,7 @@ void cls_804AA8D8::fn_8030B97C() {
             v.y = 512.0f;
             break;
         }
-        u16 tile = fn_80226850(&v, layer);
+        u16 tile = getRawTile_80226850(&v, layer);
         if (tile >= 8 && tile < 16 && (tile & 1)) {
             break;
         }
@@ -99,7 +99,7 @@ void cls_804AA8D8::fn_8030B97C() {
             v.y = 0.0f;
             break;
         }
-        u16 tile = fn_80226850(&v, layer);
+        u16 tile = getRawTile_80226850(&v, layer);
         if (tile >= 8 && tile < 16 && (tile & 1)) {
             v.y += 8.0f;
             break;
@@ -118,7 +118,7 @@ void cls_804AA8D8::fn_8030B97C() {
 // Remaining difference: instruction scheduling of the d.set() operands only.
 // FIXME: 96.12 %, scheduling+regalloc; behaviour clean.
 void cls_804AA8D8::fn_8030B774() {
-    if (!fn_8023F264(field_0x288)) {
+    if (!isPlayerActive_8023F264(field_0x288)) {
         return;
     }
     if (field_0x28c != getPlayerLayer_8023DE58(field_0x288)) {
@@ -155,7 +155,7 @@ void cls_804AA8D8::fn_8030B774() {
 }
 
 s32 cls_804AA8D8::fn_8030B570(s32* outA, s32* outB) {
-    s32 player = fn_8022EA0C(field_0x288);
+    s32 player = getRepresentativePlayer_8022EA0C(field_0x288);
     if (fn_80234950(player)) {
         player = field_0x2b4;
     }
@@ -219,8 +219,6 @@ s32 cls_804AA8D8::fn_8030B570(s32* outA, s32* outB) {
     return player;
 }
 
-// FIXME(shotgun): 91.48 %, missing/extra; behaviour near.
-// regalloc/scheduling (227 vs 226 instrs)
 s32* cls_804AA8D8::fn_8030B1E8(u8 layer, u8 mode, u16 scroll) {
     if (layer != field_0x2bc) {
         if (mode == 0 || mode == 6) {
@@ -270,12 +268,9 @@ s32* cls_804AA8D8::fn_8030B1E8(u8 layer, u8 mode, u16 scroll) {
         break;
     }
     s16 angle = field_0x2ba;
-    s32* out = field_0x4;
-    for (int i = 0; i < 20; i++) {
-        for (int k = 0; k < 8; k++) {
-            *out++ = (s32)(field_0x2b8 * JMASSin((s16)(angle + k * 0x200)));
-        }
-        angle += 0x1000;
+    for (int i = 0; i < 160; i++) {
+        field_0x4[i] = (s32)(field_0x2b8 * JMASSin(angle));
+        angle += 0x200;
     }
     if (field_0x284 == 0 || field_0x284 == 4) {
         field_0x2b8--;
@@ -284,7 +279,7 @@ s32* cls_804AA8D8::fn_8030B1E8(u8 layer, u8 mode, u16 scroll) {
 }
 
 bool cls_804AA8D8::fn_8030B110(s32 index, JGeometry::TVec3f pos) {
-    if (!fn_8023F264(field_0x288) || index != field_0x28c) {
+    if (!isPlayerActive_8023F264(field_0x288) || index != field_0x28c) {
         return false;
     }
     if (index < 8) {

@@ -6,16 +6,16 @@
 
 class ShadowLink2_804A43E8;
 
-// A 0x18-byte attack hit box, defined in game/tu_8021693C.cpp. No vtable;
+// A 0x18-byte attack hit box, defined in game/sword_hit_box_8021693C.cpp. No vtable;
 // named after its constructor (fn_80217128). Embedded in the shadow Link
 // (act_shadow_link_2, +0x528), which points mOwner back at itself; its update
 // (fn_80216A8C) places the box in front of Link's sword swing from the
 // animation sequencer at the owner's +0x340, and fn_8021693C asks which
 // players the box overlaps.
-class cls_80217128 {
+class SwordHitBox_80217128 {
 public:
     // Empty box (1, 1)-(-1, -1), no owner, type 0.
-    cls_80217128();
+    SwordHitBox_80217128();
     // Which of the players in `mask` (bit n = player n) have a box on the
     // owner's layer that the hit box overlaps; the bits that do. 0 for an
     // empty mask or an empty box.

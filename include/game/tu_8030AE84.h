@@ -13,14 +13,14 @@ class cls_804AA8D8 {
 public:
     // Constructor (fn_8030BDF8, now __ct__12cls_804AA8D8Fv): stores the
     // vtable, then sets the fields below to their initial values. Built by
-    // a plain `new` in game/tu_8023FBF0.cpp.
+    // a plain `new` in game/player_8023FBF0.cpp.
     cls_804AA8D8();
     /* 0x08 */ virtual ~cls_804AA8D8();
 
     // Mangled fn_8030BD3C__12cls_804AA8D8Fl (game/tu_8030AE84.cpp): stores the
     // player, then the callees below.
     void fn_8030BD3C(s32 player);
-    // fn_8030B774 (this unit): run each frame by the owner's update fn_80253E6C.
+    // fn_8030B774 (this unit): run each frame by the owner's update update_80253E6C.
     void fn_8030B774();
     // Mangled fn_8030AE84__12cls_804AA8D8FPQ29JGeometry8TBox2<f> (this unit).
     // Writes the box of 240x160 around the two position words (0x290, 0x294).
@@ -28,7 +28,7 @@ public:
     // Code in this unit (mangled fn_8030B97C__12cls_804AA8D8Fv).
     void fn_8030B97C();
     // Mangled fn_8030B084__12cls_804AA8D8FlQ29JGeometry8TVec3<f> (this unit).
-    // The position is passed by value: every caller (tu_8023FBF0) copies a
+    // The position is passed by value: every caller (player_8023FBF0) copies a
     // whole TVec3f (psq x/y + z) to its stack and passes its address; only
     // x and y are read.
     bool fn_8030B084(s32 index, JGeometry::TVec3f pos);
@@ -47,7 +47,7 @@ public:
     s32 fn_8030B570(s32* outA, s32* outB);
     // fn_8030B1E8 (this unit): updates the line shifts for `layer` in
     // `mode` (0 / 6 clear them; 4, 5 and others time them by 0x60, 3, 8 frames)
-    // and returns field_0x4 (TileMap_804AA858::fn_802FB69C passes it to fn_802FAC10).
+    // and returns field_0x4 (TileMap_804AA858::drawPlayerPanel_802FB69C passes it to fn_802FAC10).
     s32* fn_8030B1E8(u8 layer, u8 mode, u16 scroll);
 
     // A horizontal shift per screen line (160); fn_8030B1E8 returns it.

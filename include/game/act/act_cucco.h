@@ -16,12 +16,14 @@ public:
     /* 0x10 */ virtual void vfunc_0x10();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
-    /* 0x4C */ virtual bool vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos);
-    // 0x8032F148: a one-player version of ActorBase::fn_801EEC98 (angle, direction, distance of an actor seen from `player`).
+    /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
+    // 0x8032F148: a one-player version of ActorBase::findTargetPlayer_801EEC98 (angle, direction, distance of an actor seen from `player`).
     void fn_8032F148(s32 serial, u16* outAngle, s32* outDir, f32* outDist, s32* outPlayer, s32 player);
     void fn_80331E6C();
     void fn_803324A8();
     void fn_80332A60();
+    // Not in the binary: fn_80332A60 inlines it.
+    bool checkActorHit();
     u8 fn_80332378();
     void fn_80331D38();
     void fn_80331C24();
@@ -59,7 +61,7 @@ public:
     /* 0x29C */ u16 field_0x29c; // a random angle
     /* 0x29E */ u16 field_0x29e;
     /* 0x2A0 */ u8 field_0x2a0;
-    // Tested == 1 by the player's cucco glide (Player_804A6F38::fn_80263078, tu_8025EB18).
+    // Tested == 1 by the player's cucco glide (Player_804A6F38::fn_80263078, player_8025EB18).
     /* 0x2A1 */ u8 field_0x2a1;
     /* 0x2A2 */ u8 field_0x2a2; // not yet known
     /* 0x2A3 */ u8 field_0x2a3;

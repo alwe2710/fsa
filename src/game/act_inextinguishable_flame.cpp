@@ -31,18 +31,15 @@ static inline void invalidateEmitter(JPABaseEmitter*& emitter) {
     }
 }
 
-// FIXME: 98.37 %, missing/extra; behaviour clean.
-// One instruction more than the original: it sets the zero it
-// reuses for the state-0 store (`li r28, 0`) before the first loop's
-// float literal load, ours has it later.
 void InextinguishableFlame_804A9D28::init() {
-    mCountX = ((field_0x90 >> 22) & 0x1F) + 1;
-    mCountY = ((field_0x90 >> 17) & 0x1F) + 1;
-    mKind = field_0x90 & 0xF;
-    mFlag300 = (field_0x90 >> 4) & 1;
-    mViewBit = (field_0x90 >> 12) & 0x1F;
+    mCountX = ((mSpawnParam_0x90 >> 22) & 0x1F) + 1;
+    mCountY = ((mSpawnParam_0x90 >> 17) & 0x1F) + 1;
+    mKind = mSpawnParam_0x90 & 0xF;
+    mFlag300 = (mSpawnParam_0x90 >> 4) & 1;
+    mViewBit = (mSpawnParam_0x90 >> 12) & 0x1F;
 
-    for (int i = 0; i < 16; i++) {
+    int i;
+    for (i = 0; i < 16; i++) {
         mEmitters[0][i] = NULL;
         mEmitters[1][i] = NULL;
         mEmitters[2][i] = NULL;
@@ -51,11 +48,11 @@ void InextinguishableFlame_804A9D28::init() {
     if (mFlag300 == 0) {
         JGeometry::TVec3f pos = mPos;
         s32 n = 0;
-        for (s32 i = 0; i < mCountX; i++) {
+        for (i = 0; i < mCountX; i++) {
             for (s32 j = 0; j < mCountY; j++) {
-                spawnEmitter_8013CC50(field_0x4, &pos, 0x34c, 0, 0, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &pos, 0x34d, 0, 0, NULL, NULL, true, 1.0f);
-                mEmitters[2][n] = spawnEmitter_8013CC50(field_0x4, &pos, 0x54d, 1, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x34c, 0, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x34d, 0, 0, NULL, NULL, true, 1.0f);
+                mEmitters[2][n] = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x54d, 1, 0, NULL, NULL, true, 1.0f);
                 pos.y += 16.0f;
                 n++;
             }
@@ -73,11 +70,11 @@ void InextinguishableFlame_804A9D28::init() {
     mBox.i.y = -8.0f;
     mBox.f.x = 8.0f;
     mBox.f.y = 8.0f;
-    field_0x80.i.x = -7.0f;
-    field_0x80.i.y = -7.0f;
-    field_0x80.f.x = 7.0f;
-    field_0x80.f.y = 7.0f;
-    field_0x114 = 1;
+    mMapBox_0x80.i.x = -7.0f;
+    mMapBox_0x80.i.y = -7.0f;
+    mMapBox_0x80.f.x = 7.0f;
+    mMapBox_0x80.f.y = 7.0f;
+    mParamAtcp_0x114 = 1;
 }
 
 InextinguishableFlame_804A9D28::~InextinguishableFlame_804A9D28() {
@@ -97,52 +94,51 @@ InextinguishableFlame_804A9D28::~InextinguishableFlame_804A9D28() {
 // The state machine. States: 0 wait for the view (field_0x300), 1 search for a
 // tile, 2 spawn the grid, 3 hit, 4 spawn a BLZE actor, 5 count down, 6 wait
 // for the player's hit. The grids are walked in the order of the spawn loops.
-// Still differs: an extra beq after the state 0 flag test.
-// FIXME: 99.05 %, different; behaviour drift.
 void InextinguishableFlame_804A9D28::update() {
+    s32 i;
+    s32 j;
     JGeometry::TVec3f pos = mPos;
     if (mState >= 1) {
         fn_8020D58C()->addBox(mSerial);
     }
     pos = mPos;
-    fn_801F2718('TUBO');
+    findOverlappingActor_801F2718('TUBO');
 
     switch (mState) {
     case 0: {
-        if (mFlag300 != 0 && vfunc_0x34() != true) {
-            break;
-        }
-        JGeometry::TVec3f grid = mPos;
-        s32 n = 0;
-        for (s32 i = 0; i < mCountX; i++) {
-            for (s32 j = 0; j < mCountY; j++) {
-                mEmitters[0][n] = spawnEmitter_8013CC50(field_0x4, &grid, 0x34c, 0, 0, NULL, NULL, true, 1.0f);
-                mEmitters[1][n] = spawnEmitter_8013CC50(field_0x4, &grid, 0x34d, 0, 0, NULL, NULL, true, 1.0f);
-                mEmitters[2][n] = spawnEmitter_8013CC50(field_0x4, &grid, 0x54d, 1, 0, NULL, NULL, true, 1.0f);
-                grid.y += 16.0f;
-                n++;
+        if (mFlag300 == 0 || (mFlag300 != 0 && isScreenFlagSet_0x34() == true)) {
+            JGeometry::TVec3f grid = mPos;
+            s32 n = 0;
+            for (i = 0; i < mCountX; i++) {
+                for (j = 0; j < mCountY; j++) {
+                    mEmitters[0][n] = spawnEmitter_8013CC50(mLayer_0x4, &grid, 0x34c, 0, 0, NULL, NULL, true, 1.0f);
+                    mEmitters[1][n] = spawnEmitter_8013CC50(mLayer_0x4, &grid, 0x34d, 0, 0, NULL, NULL, true, 1.0f);
+                    mEmitters[2][n] = spawnEmitter_8013CC50(mLayer_0x4, &grid, 0x54d, 1, 0, NULL, NULL, true, 1.0f);
+                    grid.y += 16.0f;
+                    n++;
+                }
+                grid.y = mPos.y;
+                grid.x += 16.0f;
             }
-            grid.y = mPos.y;
-            grid.x += 16.0f;
+            if (mKind == 0) {
+                mState = 2;
+            } else if (mKind == 3) {
+                mState = 6;
+            } else {
+                mState = 1;
+            }
+            field_0x94 = 1;
         }
-        if (mKind == 0) {
-            mState = 2;
-        } else if (mKind == 3) {
-            mState = 6;
-        } else {
-            mState = 1;
-        }
-        field_0x94 = 1;
         break;
     }
     case 1:
-        for (s32 i = 0; i < 8; i++) {
+        for (i = 0; i < 8; i++) {
             JGeometry::TVec3f tile;
             tile.x = mPos.x + lbl_8046F0C8[i];
             tile.y = mPos.y + lbl_8046F108[i];
             tile.z = mPos.z;
-            if (fn_801EE3C0(fn_80226850(&tile, field_0x4)) == true) {
-                getActorManager_801F856C()->spawnActor_801F9484('BLZE', field_0x4, &tile, (field_0x98 << 4) | 0xF, -1, -1);
+            if (fn_801EE3C0(getRawTile_80226850(&tile, mLayer_0x4)) == true) {
+                getActorManager_801F856C()->spawnActor_801F9484('BLZE', mLayer_0x4, &tile, (mDir_0x98 << 4) | 0xF, -1, -1);
                 mActorId = 'BLZE';
                 mState = 4;
                 mTimer = 40;
@@ -151,15 +147,15 @@ void InextinguishableFlame_804A9D28::update() {
         }
         break;
     case 2:
-        if (field_0x94 == 2 || (mKind == 2 && vfunc_0x34() == true)) {
-            getGameView_802D6A9C()->fn_802D8050(mViewBit, true, 0xFF);
+        if (field_0x94 == 2 || (mKind == 2 && isScreenFlagSet_0x34() == true)) {
+            getGameView_802D6A9C()->setSwitchBit_802D8050(mViewBit, true, 0xFF);
             vfunc_0x54();
             s32 n = 0;
-            for (s32 i = 0; i < mCountX; i++) {
-                for (s32 j = 0; j < mCountY; j++) {
-                    mEmitters[0][n] = spawnEmitter_8013CC50(field_0x4, &pos, 0x4f2, 1, 0, NULL, NULL, true, 1.0f);
-                    n++;
+            for (i = 0; i < mCountX; i++) {
+                for (j = 0; j < mCountY; j++) {
+                    mEmitters[0][n] = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x4f2, 1, 0, NULL, NULL, true, 1.0f);
                     pos.y += 16.0f;
+                    n++;
                 }
                 pos.y = mPos.y;
                 pos.x += 16.0f;
@@ -171,19 +167,20 @@ void InextinguishableFlame_804A9D28::update() {
         }
         {
             JGeometry::TVec3f origin = mPos;
-            for (s32 i = 0; i < mCountX; i++) {
-                for (s32 j = 0; j < mCountY; j++) {
+            JGeometry::TBox2f box;
+            for (i = 0; i < mCountX; i++) {
+                for (j = 0; j < mCountY; j++) {
                     JGeometry::TVec3f probe = mPos;
                     if (vfunc_0x58(&probe) == true) {
                         mState = 3;
                         return;
                     }
-                    JGeometry::TBox2f box(mBox);
+                    box.set(mBox);
                     box.addPos(mPos.x, mPos.y);
-                    fn_801F2B7C(field_0x114, -1, 7);
-                    box = field_0x80;
+                    damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 7);
+                    box = mMapBox_0x80;
                     box.addPos(mPos.x, mPos.y);
-                    fn_80239914(&box, field_0x4, mSerial);
+                    fn_80239914(&box, mLayer_0x4, mSerial);
                     mPos.y += 16.0f;
                 }
                 mPos.y = origin.y;
@@ -196,9 +193,9 @@ void InextinguishableFlame_804A9D28::update() {
         break;
     case 3:
         vfunc_0x54();
-        for (s32 i = 0; i < mCountX; i++) {
-            for (s32 j = 0; j < mCountY; j++) {
-                getActorManager_801F856C()->spawnActor_801F9484('BLZE', field_0x4, &pos, (field_0x98 << 4) | 0xF, -1, -1);
+        for (i = 0; i < mCountX; i++) {
+            for (j = 0; j < mCountY; j++) {
+                getActorManager_801F856C()->spawnActor_801F9484('BLZE', mLayer_0x4, &pos, (mDir_0x98 << 4) | 0xF, -1, -1);
                 mActorId = 'BLZE';
                 pos.y += 16.0f;
             }
@@ -206,31 +203,31 @@ void InextinguishableFlame_804A9D28::update() {
             pos.x += 16.0f;
         }
         field_0x94 = 0;
-        vfunc_0x24();
+        die_0x24();
         break;
     case 4:
         mTimer--;
         if (mTimer == 0) {
-            vfunc_0x24();
+            die_0x24();
         }
         break;
     case 5:
         mTimer--;
         if (mTimer == 0) {
-            vfunc_0x24();
+            die_0x24();
         } else if (mTimer == 0x34) {
             startSound_801F0E34(0x30061, 0);
         }
         break;
     case 6:
-        if (fn_801F2B7C(field_0x114, -1, 7)) {
-            if (fn_80234CF8(0)) {
-                mTimer = 0;
-            } else {
+        if (damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 7)) {
+            if (!fn_80234CF8(0)) {
                 mTimer = 1;
+            } else {
+                mTimer = 0;
             }
         }
-        if (mFlag300 != 0 && vfunc_0x34() != true) {
+        if (mFlag300 != 0 && !isScreenFlagSet_0x34()) {
             vfunc_0x54();
             field_0x94 = 0;
             mState = 0;
@@ -246,10 +243,10 @@ void InextinguishableFlame_804A9D28::draw() {
     if (mState >= 1) {
         for (s32 i = 0; i < mCountX; i++) {
             for (s32 j = 0; j < mCountY; j++) {
-                spawnEmitter_8013CC50(field_0x4, &pos, 0x34c, 0, 0, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &pos, 0x34d, 0, 0, NULL, NULL, true, 1.0f);
-                spawnEmitter_8013CC50(field_0x4, &pos, 0x54d, 1, 0, NULL, NULL, true, 1.0f);
-                drawShadow(field_0x4, &pos, JUtility::TColor(0, 0, 0, 0x80), 32.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x34c, 0, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x34d, 0, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x54d, 1, 0, NULL, NULL, true, 1.0f);
+                drawShadow(mLayer_0x4, &pos, JUtility::TColor(0, 0, 0, 0x80), 32.0f);
                 pos.y += 16.0f;
             }
             pos.y = mPos.y;
@@ -266,9 +263,9 @@ void InextinguishableFlame_804A9D28::vfunc_0x54() {
     }
 }
 
-void InextinguishableFlame_804A9D28::vfunc_0x24() {
+void InextinguishableFlame_804A9D28::die_0x24() {
     vfunc_0x54();
-    fn_801F35AC();
+    markDead_801F35AC();
 }
 
 // Returns 1 when one of the four neighbours of pos is a tile in the
@@ -283,7 +280,7 @@ bool InextinguishableFlame_804A9D28::vfunc_0x58(JGeometry::TVec3f* pos) {
         f32 y = pos->y + lbl_8046F188[i];
         f32 x = pos->x + lbl_8046F148[i];
         JGeometry::TVec3f p(x, y, pos->z);
-        s32 tile = fn_80226850(&p, field_0x4);
+        s32 tile = getRawTile_80226850(&p, mLayer_0x4);
         if (fn_801EE3C0(tile) == true) {
             result = true;
             break;

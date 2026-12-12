@@ -2,8 +2,8 @@
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
 #include "game/cls_804AF878.h"
-#include "game/tu_803E1668.h"
-#include "game/tu_803F0A54.h"
+#include "game/adv_entry_screen_803E1668.h"
+#include "game/connect_screen_803F0A54.h"
 #include "JSystem/JKernel/JKRArchive.h"
 
 cls_804AF878* lbl_8053AD98;
@@ -15,32 +15,32 @@ cls_804AF878::cls_804AF878() {
         lbl_80529DEC.field_0x242 = 1;
         gGameRoot2_8053AB10->field_0x20->fn_802FF798();
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gb_ch_obj_base_sch.szs");
-        gGameRoot2_8053AB10->field_0x20->fn_802F9714(res, 0, 0, 0, 0);
+        gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 0, 0, 0);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gb_ch_obj_tr_schE.szs");
-        gGameRoot2_8053AB10->field_0x20->fn_802F9714(res, 0, 0, 0x7000, 0);
+        gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 0, 0x7000, 0);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs");
-        gGameRoot2_8053AB10->field_0x20->fn_802F93F4(res, 0, 0, 0, 0, false);
+        gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 0, 0, 0, false);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "player_sch.szs");
-        gGameRoot2_8053AB10->field_0x20->fn_802F9714(res, 0, 2, 0x4000, 0);
+        gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 2, 0x4000, 0);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs");
-        gGameRoot2_8053AB10->field_0x20->fn_802F93F4(res, 0, 2, 0, 0, false);
+        gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 2, 0, 0, false);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCH ', "gals_sch.szs");
-        gGameRoot2_8053AB10->field_0x20->fn_802F9714(res, 0, 3, 0, 0);
+        gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 3, 0, 0);
         res = gGameRoot_8053AAF8->field_0xa4->getResource('SCL ', "cu_cl_obj_base_scl.szs");
-        gGameRoot2_8053AB10->field_0x20->fn_802F93F4(res, 0, 3, 0, 0, false);
-        gGameRoot2_8053AB10->field_0x20->field_0x2364 = 1;
+        gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 3, 0, 0, false);
+        gGameRoot2_8053AB10->field_0x20->mDrawSprites_0x2364 = 1;
     }
-    field_0x4 = new cls_804B0B00();
+    field_0x4 = new AdvEntryScreen_804B0B00();
     field_0x8 = new ConnectScreen_804B0F10();
     if (gAudioMgr_8053AF80->field_0x58 != 0x100001A) {
-        gAudioMgr_8053AF80->fn_80458FF0(0x100001A, false, false);
+        gAudioMgr_8053AF80->startBgm_80458FF0(0x100001A, false, false);
         gAudioMgr_8053AF80->fn_80458408(0x100001A, true);
         lbl_80529DEC.field_0x248 = 1;
     } else if (lbl_80529DEC.field_0x248 != 1) {
         gAudioMgr_8053AF80->fn_80458408(0x100001A, true);
         lbl_80529DEC.field_0x248 = 1;
     }
-    if (!lbl_80529DEC.field_0xc->fn_804580DC(3)) {
+    if (!lbl_80529DEC.mAudioMgr_0xc->fn_804580DC(3)) {
         gAudioMgr_8053AF80->fn_80458090();
     }
     lbl_8053AD98 = this;
@@ -52,7 +52,7 @@ cls_804AF878::~cls_804AF878() {
     field_0x4 = NULL;
     delete field_0x8;
     field_0x8 = NULL;
-    lbl_80529DEC.field_0x28->unmount();
+    lbl_80529DEC.mEntryArchive_0x28->unmount();
     lbl_8053AD98 = NULL;
 }
 

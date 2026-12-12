@@ -6,7 +6,7 @@
 // "kk_rupyNum_00.bti".."kk_rupyNum_09.bti" plus "rupy_num_exclamation.bti"
 // (main2D.arc, GameState_804B0FE0 field_0x20) and 128 queued sprites that
 // fn_804556A4 draws through the digit's picture.
-// Code: game/tu_8045560C.cpp; tu_8043A0E8's object keeps it at 0x2BC and
+// Code: game/rupee_digit_sprites_8045560C.cpp; hud_mgr_8043A0E8's object keeps it at 0x2BC and
 // calls fn_8045560C on it (act_score also uses lbl_8053AF50).
 
 #include "types.h"
@@ -15,14 +15,14 @@
 
 class J2DPicture;
 
-class cls_804B1E1C {
+class RupeeDigitSprites_804B1E1C {
 public:
-    cls_804B1E1C();
-    virtual ~cls_804B1E1C();
+    RupeeDigitSprites_804B1E1C();
+    virtual ~RupeeDigitSprites_804B1E1C();
 
     void fn_8045560C();
     void fn_804556A4();
-    void fn_80455770(f32 scale, u8 digit, const Vec* pos, JUtility::TColor color);
+    void fn_80455770(f32 scale, s32 digit, const Vec* pos, JUtility::TColor color);
 
     // One queued sprite (constructor fn_80455A74 sets the colour to -1).
     struct Sprite {
@@ -41,6 +41,6 @@ public:
     /* 0x30 */ Sprite mSprites[128];
 }; // Size: 0xA30
 
-extern cls_804B1E1C* lbl_8053AF50;
+extern RupeeDigitSprites_804B1E1C* lbl_8053AF50;
 
 #endif

@@ -242,76 +242,76 @@
 #include "game/act/act_zora_escort.h"
 #include "game/act/act_zora_escort_goal.h"
 #include "game/act/act_zora_lotus.h"
-#include "game/act/tu_800F46C0.h"
-#include "game/act/tu_800F7FCC.h"
-#include "game/act/tu_800FF060.h"
-#include "game/act/tu_8010089C.h"
-#include "game/act/tu_80104C3C.h"
-#include "game/act/tu_8011A0F8.h"
-#include "game/act/tu_8011E96C.h"
-#include "game/act/tu_801286C0.h"
-#include "game/act/tu_801291A0.h"
-#include "game/act/tu_8012DAC0.h"
-#include "game/act/tu_8012EA00.h"
-#include "game/act/tu_8012F8AC.h"
-#include "game/act/tu_8012FBCC.h"
-#include "game/act/tu_80130310.h"
-#include "game/act/tu_80166BD0.h"
-#include "game/act/tu_801688AC.h"
-#include "game/act/tu_8017A44C.h"
-#include "game/act/tu_80182914.h"
-#include "game/act/tu_80183544.h"
-#include "game/act/tu_80184D64.h"
-#include "game/act/tu_801A8194.h"
-#include "game/act/tu_801A908C.h"
-#include "game/act/tu_801AE9C4.h"
+#include "game/act/act_boulder_800F46C0.h"
+#include "game/act/act_stone_arrghus_800F7FCC.h"
+#include "game/act/act_hammer_shop_minigame_800FF060.h"
+#include "game/act/act_whack_a_mole_shop_8010089C.h"
+#include "game/act/act_logic_switch_control_80104C3C.h"
+#include "game/act/act_story_demo_control_npc_8011A0F8.h"
+#include "game/act/act_random_toggle_switch_8011E96C.h"
+#include "game/act/act_opening_narration_801286C0.h"
+#include "game/act/act_crystal_ball_generator_801291A0.h"
+#include "game/act/act_coloured_floor_toggle_8012DAC0.h"
+#include "game/act/act_room_warp_for_l72_8012EA00.h"
+#include "game/act/act_ice_floor_check_npc_monitor_8012F8AC.h"
+#include "game/act/act_keeps_escorted_girl_from_going_8012FBCC.h"
+#include "game/act/act_malon_and_talon_controller_80130310.h"
+#include "game/act/act_mojamoja_unidentified_enemy_80166BD0.h"
+#include "game/act/act_unknown_bome_801688AC.h"
+#include "game/act/act_unknown_swbm_8017A44C.h"
+#include "game/act/act_leever_80182914.h"
+#include "game/act/act_geldman_80183544.h"
+#include "game/act/act_chain_chomp_80184D64.h"
+#include "game/act/act_keese_swarm_801A8194.h"
+#include "game/act/act_manhandla_801A908C.h"
+#include "game/act/act_okame_san_801AE9C4.h"
 #include "game/act/tu_801BD8C0.h"
-#include "game/act/tu_801BEDBC.h"
-#include "game/act/tu_801D7AFC.h"
+#include "game/act/act_unknown_lnbm_801BEDBC.h"
+#include "game/act/act_unknown_bgbl_801D7AFC.h"
 #include "game/act/tu_801D8400.h"
-#include "game/act/tu_801DB18C.h"
+#include "game/act/act_frostare_child_frosteye_801DB18C.h"
 #include "game/act/tu_801DCC98.h"
 #include "game/act/tu_801DE714.h"
-#include "game/act/tu_801E6D48.h"
-#include "game/act/tu_801E801C.h"
+#include "game/act/act_iron_pot_801E6D48.h"
+#include "game/act/act_unknown_fsob_801E801C.h"
 #include "game/act/tu_801F9484.h"
-#include "game/act/tu_80209C14.h"
-#include "game/act/tu_8020B354.h"
-#include "game/act/tu_8020C0A8.h"
-#include "game/act/tu_8020FE50.h"
-#include "game/act/tu_80212E3C.h"
-#include "game/act/tu_80213E00.h"
-#include "game/act/tu_802201D8.h"
-#include "game/act/tu_80221B44.h"
-#include "game/act/tu_80222CC4.h"
-#include "game/act/tu_8028DD78.h"
-#include "game/act/tu_802957CC.h"
-#include "game/act/tu_802B7C78.h"
-#include "game/act/tu_802E2074.h"
-#include "game/act/tu_802E6EC4.h"
-#include "game/act/tu_802E9428.h"
-#include "game/act/tu_802ED538.h"
-#include "game/act/tu_802F3B74.h"
-#include "game/act/tu_802F4AEC.h"
-#include "game/act/tu_803276C4.h"
-#include "game/act/tu_80333958.h"
-#include "game/act/tu_8033F448.h"
-#include "game/act/tu_80343A70.h"
-#include "game/act/tu_803489A4.h"
-#include "game/act/tu_8034A6B0.h"
-#include "game/act/tu_8034AA40.h"
-#include "game/act/tu_8034C950.h"
-#include "game/act/tu_8034DFF0.h"
-#include "game/act/tu_803536C4.h"
-#include "game/act/tu_8036FB60.h"
-#include "game/act/tu_80376FA0.h"
+#include "game/act/act_slime_formation_80209C14.h"
+#include "game/act/act_bird_formation_8020B354.h"
+#include "game/act/act_zol_small_slime_8020C0A8.h"
+#include "game/act/act_unknown_ibbm_8020FE50.h"
+#include "game/act/act_antlion_80212E3C.h"
+#include "game/act/act_unknown_slef_80213E00.h"
+#include "game/act/act_unknown_fbal_802201D8.h"
+#include "game/act/act_shadow_link_hammer_minor_80221B44.h"
+#include "game/act/act_shadow_link_fire_minor_80222CC4.h"
+#include "game/act/act_spiral_staircase_8028DD78.h"
+#include "game/act/act_moving_house_802957CC.h"
+#include "game/act/act_reaper_shinigami_802B7C78.h"
+#include "game/act/act_enemy_generator_2_802E2074.h"
+#include "game/act/act_damage_npc_802E6EC4.h"
+#include "game/act/act_unknown_endm_802E9428.h"
+#include "game/act/act_giant_generator_effect_802ED538.h"
+#include "game/act/act_unknown_dmyk_802F3B74.h"
+#include "game/act/act_unknown_gsck_802F4AEC.h"
+#include "game/act/act_oshin_unidentified_803276C4.h"
+#include "game/act/act_iron_ball_80333958.h"
+#include "game/act/act_blizzard_8033F448.h"
+#include "game/act/act_bee_80343A70.h"
+#include "game/act/act_bee_formation_803489A4.h"
+#include "game/act/act_unknown_htmk_8034A6B0.h"
+#include "game/act/act_cucco_herding_npc_8034AA40.h"
+#include "game/act/act_two_person_liftable_rock_8034C950.h"
+#include "game/act/act_four_person_switch_8034DFF0.h"
+#include "game/act/act_tingle_time_up_803536C4.h"
+#include "game/act/act_four_girls_control_8036FB60.h"
+#include "game/act/act_rock_dropped_into_the_river_11_80376FA0.h"
 #include "game/cls_8049D740.h"
 #include "game/cls_8049E350.h"
 #include "game/cls_804A1630.h"
 #include "game/cls_804A7BE8.h"
 #include "game/cls_804A8588.h"
 #include "game/cls_804A8638.h"
-#include "game/tu_802EF76C.h"
+#include "game/act_light_environment_control_802EF76C.h"
 
 // The view's per-screen byte the spawner stores in field_0x170 (fn_801FF674; weak, so
 // it lives here, called out of line like the setters).
@@ -394,13 +394,13 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) OctorokRock_8049F5D8;
             break;
         case ACTOR_DGTL:
-            mActors[i] = new (mHeap, 0) cls_8049F6C8;
+            mActors[i] = new (mHeap, 0) BigMoldorm_8049F6C8;
             break;
         case ACTOR_BHRT:
             mActors[i] = new (mHeap, 0) HeartContainer_804A7E58;
             break;
         case ACTOR_GOAL:
-            mActors[i] = new (mHeap, 0) cls_804A7EB0;
+            mActors[i] = new (mHeap, 0) Goal_804A7EB0;
             break;
         case ACTOR_HINO:
             mActors[i] = new (mHeap, 0) Hinox_8049F9B4;
@@ -421,7 +421,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Tektite_8049FD50;
             break;
         case 'SLR2':
-            mActors[i] = new (mHeap, 0) cls_804A00C8;
+            mActors[i] = new (mHeap, 0) BowSoldier_804A00C8;
             break;
         case ACTOR_IMUP:
             mActors[i] = new (mHeap, 0) LiftableItem_804A01D0;
@@ -436,7 +436,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Flame_804A0330;
             break;
         case ACTOR_JIJI:
-            mActors[i] = new (mHeap, 0) cls_804AEED0;
+            mActors[i] = new (mHeap, 0) OldMan_804AEED0;
             break;
         case ACTOR_TKYU:
             mActors[i] = new (mHeap, 0) IronBallManager_804ABA38;
@@ -457,13 +457,13 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Shutter_804A8118;
             break;
         case ACTOR_BPOH:
-            mActors[i] = new (mHeap, 0) cls_804A0440;
+            mActors[i] = new (mHeap, 0) BigPoe_804A0440;
             break;
         case ACTOR_BALL:
             mActors[i] = new (mHeap, 0) IronBall_804AB968;
             break;
         case ACTOR_SWEV:
-            mActors[i] = new (mHeap, 0) cls_804A8638;
+            mActors[i] = new (mHeap, 0) EnvironmentSwitchControl_804A8638;
             break;
         case ACTOR_THRN:
             mActors[i] = new (mHeap, 0) SpikeFloorCheck_804A8170;
@@ -505,7 +505,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) PotBreakSmoke_804A8418;
             break;
         case ACTOR_BOME:
-            mActors[i] = new (mHeap, 0) cls_804A0738;
+            mActors[i] = new (mHeap, 0) UnknownBOME_804A0738;
             break;
         case ACTOR_YAJI:
             mActors[i] = new (mHeap, 0) ArrowMarker_804A8470;
@@ -535,7 +535,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) PlayerEffect_804A6E20;
             break;
         case 'SLR3':
-            mActors[i] = new (mHeap, 0) cls_804A0810;
+            mActors[i] = new (mHeap, 0) BallAndChainSoldier_804A0810;
             break;
         case ACTOR_WOOD:
             mActors[i] = new (mHeap, 0) LiftableWood_804A87A8;
@@ -610,7 +610,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) BattleRoyaleEndCheck_804B0380;
             break;
         case ACTOR_BWRT:
-            mActors[i] = new (mHeap, 0) cls_8049C718;
+            mActors[i] = new (mHeap, 0) StoneArrghus_8049C718;
             break;
         case ACTOR_LWSW:
             mActors[i] = new (mHeap, 0) CandlestickSwitch_804A8B78;
@@ -622,7 +622,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Stalfos_804A0CD8;
             break;
         case ACTOR_TNGL:
-            mActors[i] = new (mHeap, 0) cls_804B0478;
+            mActors[i] = new (mHeap, 0) Tingle_804B0478;
             break;
         case ACTOR_CKSW:
             mActors[i] = new (mHeap, 0) CheckSwitch_804A8BD0;
@@ -655,10 +655,10 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) VaatiBoss_804A4958;
             break;
         case ACTOR_RAIL:
-            mActors[i] = new (mHeap, 0) cls_8049C770;
+            mActors[i] = new (mHeap, 0) RailData_8049C770;
             break;
         case ACTOR_FALL:
-            mActors[i] = new (mHeap, 0) cls_804A3E44;
+            mActors[i] = new (mHeap, 0) Wallmaster_804A3E44;
             break;
         case ACTOR_PNPC:
             mActors[i] = new (mHeap, 0) PanelRewriteNPC_804A8E40;
@@ -721,19 +721,19 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) SlingshotSeed_804AB3A8;
             break;
         case 'BOIC':
-            mActors[i] = new (mHeap, 0) cls_804A4C58;
+            mActors[i] = new (mHeap, 0) Frostare_804A4C58;
             break;
         case ACTOR_BMTY:
             mActors[i] = new (mHeap, 0) Bombchu_804AB464;
             break;
         case ACTOR_RUSA:
-            mActors[i] = new (mHeap, 0) cls_804A6270;
+            mActors[i] = new (mHeap, 0) Quicksand_804A6270;
             break;
         case ACTOR_ARIJ:
-            mActors[i] = new (mHeap, 0) cls_804A6340;
+            mActors[i] = new (mHeap, 0) Antlion_804A6340;
             break;
         case ACTOR_ARSH:
-            mActors[i] = new (mHeap, 0) cls_804A58B4;
+            mActors[i] = new (mHeap, 0) UnknownARSH_804A58B4;
             break;
         case ACTOR_INFR:
             mActors[i] = new (mHeap, 0) InvincibilityFairy_804AB4C0;
@@ -748,22 +748,22 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) CheepCheep_804A11B8;
             break;
         case ACTOR_OSIN:
-            mActors[i] = new (mHeap, 0) cls_804AB528;
+            mActors[i] = new (mHeap, 0) OshinUnidentified_804AB528;
             break;
         case ACTOR_BMST:
             mActors[i] = new (mHeap, 0) Beamos_804A40E0;
             break;
         case ACTOR_LNBM:
-            mActors[i] = new (mHeap, 0) cls_804A4188;
+            mActors[i] = new (mHeap, 0) UnknownLNBM_804A4188;
             break;
         case ACTOR_WLFT:
-            mActors[i] = new (mHeap, 0) cls_8049CC40;
+            mActors[i] = new (mHeap, 0) RoomTransferLift_8049CC40;
             break;
         case ACTOR_PLSW:
             mActors[i] = new (mHeap, 0) PullSwitch_804A7908;
             break;
         case 'FGAN':
-            mActors[i] = new (mHeap, 0) cls_804A1318;
+            mActors[i] = new (mHeap, 0) PhantomGanon_804A1318;
             break;
         case ACTOR_SLK2:
             mActors[i] = new (mHeap, 0) ShadowLink2_804A43E8;
@@ -790,28 +790,28 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Cactus_804AB580;
             break;
         case ACTOR_GROK:
-            mActors[i] = new (mHeap, 0) cls_804A1630;
+            mActors[i] = new (mHeap, 0) HelmarocKing_804A1630;
             break;
         case ACTOR_DSIN:
             mActors[i] = new (mHeap, 0) Thwomp_804AB5D8;
             break;
         case ACTOR_RIVR:
-            mActors[i] = new (mHeap, 0) cls_804A1718;
+            mActors[i] = new (mHeap, 0) Leever_804A1718;
             break;
         case ACTOR_GDMN:
-            mActors[i] = new (mHeap, 0) cls_804A1790;
+            mActors[i] = new (mHeap, 0) Geldman_804A1790;
             break;
         case ACTOR_FAGN:
             mActors[i] = new (mHeap, 0) Pengator_804A1888;
             break;
         case ACTOR_ZLDA:
-            mActors[i] = new (mHeap, 0) cls_8049CEE0;
+            mActors[i] = new (mHeap, 0) PrincessZelda_8049CEE0;
             break;
         case ACTOR_ICCL:
             mActors[i] = new (mHeap, 0) Icicle_8049CFC8;
             break;
         case ACTOR_SNBL:
-            mActors[i] = new (mHeap, 0) cls_8049D020;
+            mActors[i] = new (mHeap, 0) Snowball_8049D020;
             break;
         case ACTOR_DBMS:
             mActors[i] = new (mHeap, 0) MessageCheckNPC_8049D0E8;
@@ -844,7 +844,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) UraColour_804A9A70;
             break;
         case ACTOR_WNWN:
-            mActors[i] = new (mHeap, 0) cls_804A18E0;
+            mActors[i] = new (mHeap, 0) ChainChomp_804A18E0;
             break;
         case ACTOR_SLGE:
             mActors[i] = new (mHeap, 0) ShadowLinkGenerator_804A4310;
@@ -859,7 +859,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) PhantomGanon2_804A1A98;
             break;
         case ACTOR_RASN:
-            mActors[i] = new (mHeap, 0) cls_804A7A68;
+            mActors[i] = new (mHeap, 0) SpiralStaircase_804A7A68;
             break;
         case ACTOR_PRTC:
             mActors[i] = new (mHeap, 0) ParticleNpc_804A9AC8;
@@ -868,22 +868,22 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) PrincessZeldaDemo_8049D208;
             break;
         case ACTOR_DMMD:
-            mActors[i] = new (mHeap, 0) cls_8049D740;
+            mActors[i] = new (mHeap, 0) MaidenCutscene_8049D740;
             break;
         case 'DMCR':
-            mActors[i] = new (mHeap, 0) cls_8049D83C;
+            mActors[i] = new (mHeap, 0) CrystalCutscene_8049D83C;
             break;
         case ACTOR_DMGF:
-            mActors[i] = new (mHeap, 0) cls_8049D940;
+            mActors[i] = new (mHeap, 0) VaatiCutscene_8049D940;
             break;
         case ACTOR_DMSW:
-            mActors[i] = new (mHeap, 0) cls_8049DA0C;
+            mActors[i] = new (mHeap, 0) FourSwordCutscene_8049DA0C;
             break;
         case ACTOR_BPH2:
-            mActors[i] = new (mHeap, 0) cls_804A1E50;
+            mActors[i] = new (mHeap, 0) BigPoe2_804A1E50;
             break;
         case 'DMCT':
-            mActors[i] = new (mHeap, 0) cls_8049DAD8;
+            mActors[i] = new (mHeap, 0) StoryDemoControlNPC_8049DAD8;
             break;
         case ACTOR_FLYO:
             mActors[i] = new (mHeap, 0) FlyingTile_804AC100;
@@ -895,19 +895,19 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) RevivalFairy_804AC250;
             break;
         case ACTOR_DGT2:
-            mActors[i] = new (mHeap, 0) cls_804A1FA0;
+            mActors[i] = new (mHeap, 0) BigMoldormTail_804A1FA0;
             break;
         case ACTOR_DMGL:
-            mActors[i] = new (mHeap, 0) cls_8049DB30;
+            mActors[i] = new (mHeap, 0) GoalOpening_8049DB30;
             break;
         case ACTOR_DMLK:
-            mActors[i] = new (mHeap, 0) cls_8049DB90;
+            mActors[i] = new (mHeap, 0) ShadowLinkCutscene_8049DB90;
             break;
         case ACTOR_BGBL:
-            mActors[i] = new (mHeap, 0) cls_804A4BB0;
+            mActors[i] = new (mHeap, 0) UnknownBGBL_804A4BB0;
             break;
         case ACTOR_DMGA:
-            mActors[i] = new (mHeap, 0) cls_8049DD68;
+            mActors[i] = new (mHeap, 0) AfterGoalOpening_8049DD68;
             break;
         case ACTOR_STBL:
             mActors[i] = new (mHeap, 0) StrangeBlock_804AC2D8;
@@ -916,19 +916,19 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Lotus_804AC330;
             break;
         case ACTOR_ICHL:
-            mActors[i] = new (mHeap, 0) cls_804A4EE8;
+            mActors[i] = new (mHeap, 0) FrostareChildFrosteye_804A4EE8;
             break;
         case ACTOR_ICWL:
             mActors[i] = new (mHeap, 0) IceWall_8049DE18;
             break;
         case 'BLZD':
-            mActors[i] = new (mHeap, 0) cls_804AC388;
+            mActors[i] = new (mHeap, 0) Blizzard_804AC388;
             break;
         case ACTOR_BOIT:
-            mActors[i] = new (mHeap, 0) cls_804A4F90;
+            mActors[i] = new (mHeap, 0) FrostareTail_804A4F90;
             break;
         case ACTOR_LTZR:
-            mActors[i] = new (mHeap, 0) cls_804AC3E0;
+            mActors[i] = new (mHeap, 0) ZoraLotus_804AC3E0;
             break;
         case ACTOR_OFFS:
             mActors[i] = new (mHeap, 0) OFFSwitch_804A9B70;
@@ -940,7 +940,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) cls_804A5038;
             break;
         case 'GEN2':
-            mActors[i] = new (mHeap, 0) cls_804A9BC8;
+            mActors[i] = new (mHeap, 0) EnemyGenerator2_804A9BC8;
             break;
         case ACTOR_BBSL:
             mActors[i] = new (mHeap, 0) ShadowLinkGiantBomb_804AC4D0;
@@ -952,25 +952,25 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Ganon_804A25F0;
             break;
         case 'ZLD2':
-            mActors[i] = new (mHeap, 0) cls_804A2944;
+            mActors[i] = new (mHeap, 0) PrincessZeldaGanonBattle_804A2944;
             break;
         case ACTOR_HOUS:
-            mActors[i] = new (mHeap, 0) cls_804A7AE0;
+            mActors[i] = new (mHeap, 0) MovingHouse_804A7AE0;
             break;
         case ACTOR_PSSW:
             mActors[i] = new (mHeap, 0) PushSwitch_804A7B38;
             break;
         case ACTOR_BEEE:
-            mActors[i] = new (mHeap, 0) cls_804AC600;
+            mActors[i] = new (mHeap, 0) Bee_804AC600;
             break;
         case ACTOR_GOL2:
-            mActors[i] = new (mHeap, 0) cls_804A9C20;
+            mActors[i] = new (mHeap, 0) Goal2_804A9C20;
             break;
         case ACTOR_NAVI:
-            mActors[i] = new (mHeap, 0) cls_804A6708;
+            mActors[i] = new (mHeap, 0) Navi_804A6708;
             break;
         case ACTOR_KEPO:
-            mActors[i] = new (mHeap, 0) cls_804A6550;
+            mActors[i] = new (mHeap, 0) KaeporaGaebora_804A6550;
             break;
         case ACTOR_LIMT:
             mActors[i] = new (mHeap, 0) LifeMeter_804B174C;
@@ -979,13 +979,13 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) BurningBlockWoodenCrate_804A7B90;
             break;
         case ACTOR_IPOT:
-            mActors[i] = new (mHeap, 0) cls_804A5418;
+            mActors[i] = new (mHeap, 0) IronPot_804A5418;
             break;
         case ACTOR_FSPO:
             mActors[i] = new (mHeap, 0) FusePoint_804A54C0;
             break;
         case ACTOR_FSOB:
-            mActors[i] = new (mHeap, 0) cls_804A5568;
+            mActors[i] = new (mHeap, 0) UnknownFSOB_804A5568;
             break;
         case ACTOR_HAYA:
             mActors[i] = new (mHeap, 0) HammerShopMinigame_8049C858;
@@ -994,7 +994,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) AdvanceNoticeSE_804A9C78;
             break;
         case ACTOR_RNSW:
-            mActors[i] = new (mHeap, 0) cls_8049DE90;
+            mActors[i] = new (mHeap, 0) RandomToggleSwitch_8049DE90;
             break;
         case ACTOR_SEV2:
             mActors[i] = new (mHeap, 0) EnvironmentControl2_804A9CD0;
@@ -1012,7 +1012,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) EscortWoman_8049E1D0;
             break;
         case ACTOR_OPGA:
-            mActors[i] = new (mHeap, 0) cls_8049E350;
+            mActors[i] = new (mHeap, 0) EscortedWomanArrivalPoint_8049E350;
             break;
         case ACTOR_GFBS:
             mActors[i] = new (mHeap, 0) VaatiBuster_8049E3A8;
@@ -1036,7 +1036,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Fish_804AC658;
             break;
         case 'DMGE':
-            mActors[i] = new (mHeap, 0) cls_804A9E50;
+            mActors[i] = new (mHeap, 0) DamageNPC_804A9E50;
             break;
         case ACTOR_ANHO:
             mActors[i] = new (mHeap, 0) DiggingGameKeeper_8049C970;
@@ -1051,7 +1051,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) ZeldaScrollLock_804AC708;
             break;
         case ACTOR_DMNR:
-            mActors[i] = new (mHeap, 0) cls_8049E500;
+            mActors[i] = new (mHeap, 0) OpeningNarration_8049E500;
             break;
         case ACTOR_SPBG:
             mActors[i] = new (mHeap, 0) SpecialBGDrawObject_804AC760;
@@ -1069,13 +1069,13 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) TennisShop_804A2BF4;
             break;
         case ACTOR_CRGN:
-            mActors[i] = new (mHeap, 0) cls_8049E5B8;
+            mActors[i] = new (mHeap, 0) CrystalBallGenerator_8049E5B8;
             break;
         case ACTOR_SEN2:
             mActors[i] = new (mHeap, 0) PlaySpecifiedSe_804A9F00;
             break;
         case ACTOR_RNBW:
-            mActors[i] = new (mHeap, 0) cls_8049E610;
+            mActors[i] = new (mHeap, 0) RainbowBridge_8049E610;
             break;
         case ACTOR_FOBE:
             mActors[i] = new (mHeap, 0) BeeFormation_804AC7B8;
@@ -1084,16 +1084,16 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) BeeManager_804AC810;
             break;
         case ACTOR_FOSL:
-            mActors[i] = new (mHeap, 0) cls_804A5D60;
+            mActors[i] = new (mHeap, 0) SlimeFormation_804A5D60;
             break;
         case ACTOR_SLMN:
-            mActors[i] = new (mHeap, 0) cls_804A5BD8;
+            mActors[i] = new (mHeap, 0) SlimeManager_804A5BD8;
             break;
         case ACTOR_FOBR:
-            mActors[i] = new (mHeap, 0) cls_804A5E98;
+            mActors[i] = new (mHeap, 0) BirdFormation_804A5E98;
             break;
         case ACTOR_BRMN:
-            mActors[i] = new (mHeap, 0) cls_804A5C88;
+            mActors[i] = new (mHeap, 0) BirdManager_804A5C88;
             break;
         case ACTOR_SSLF:
             mActors[i] = new (mHeap, 0) SeesawLift_804AD348;
@@ -1114,10 +1114,10 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) ZoraFishHerding_804A2E30;
             break;
         case ACTOR_NWOK:
-            mActors[i] = new (mHeap, 0) cls_804AC8C0;
+            mActors[i] = new (mHeap, 0) CuccoHerdingNPC_804AC8C0;
             break;
         case ACTOR_HBB2:
-            mActors[i] = new (mHeap, 0) cls_804A2EC0;
+            mActors[i] = new (mHeap, 0) KeeseSwarm_804A2EC0;
             break;
         case ACTOR_ENPC:
             mActors[i] = new (mHeap, 0) EnemyForEndingControl_804AD48C;
@@ -1144,7 +1144,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Gohma_804A307C;
             break;
         case ACTOR_TTAT:
-            mActors[i] = new (mHeap, 0) cls_804A2FB0;
+            mActors[i] = new (mHeap, 0) Manhandla_804A2FB0;
             break;
         case ACTOR_OKAM:
             mActors[i] = new (mHeap, 0) OkameSan_804A3448;
@@ -1162,22 +1162,22 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) CaneOfSomariaBlock_804AA9F0;
             break;
         case ACTOR_ZASL:
-            mActors[i] = new (mHeap, 0) cls_804A5F40;
+            mActors[i] = new (mHeap, 0) ZolSmallSlime_804A5F40;
             break;
         case ACTOR_DMTW:
-            mActors[i] = new (mHeap, 0) cls_8049E770;
+            mActors[i] = new (mHeap, 0) TowerAppearanceDemo_8049E770;
             break;
         case ACTOR_EOWL:
             mActors[i] = new (mHeap, 0) KaeporaGaeboraEnding_804ADAC8;
             break;
         case ACTOR_RCK2:
-            mActors[i] = new (mHeap, 0) cls_804AC950;
+            mActors[i] = new (mHeap, 0) TwoPersonLiftableRock_804AC950;
             break;
         case ACTOR_EETC:
-            mActors[i] = new (mHeap, 0) cls_804ADF28;
+            mActors[i] = new (mHeap, 0) OtherCharactersEnding_804ADF28;
             break;
         case ACTOR_TWTG:
-            mActors[i] = new (mHeap, 0) cls_804AAD60;
+            mActors[i] = new (mHeap, 0) TinglesTowerTingleAndSign_804AAD60;
             break;
         case ACTOR_GMBL:
             mActors[i] = new (mHeap, 0) GamblingShop_804AAA70;
@@ -1189,7 +1189,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Floormaster_804A6004;
             break;
         case ACTOR_YNSW:
-            mActors[i] = new (mHeap, 0) cls_804AC9A8;
+            mActors[i] = new (mHeap, 0) FourPersonSwitch_804AC9A8;
             break;
         case ACTOR_EGOL:
             mActors[i] = new (mHeap, 0) Eyegore_804A3548;
@@ -1201,16 +1201,16 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) OBJLift_804ACA00;
             break;
         case ACTOR_ZLD3:
-            mActors[i] = new (mHeap, 0) cls_804A35AC;
+            mActors[i] = new (mHeap, 0) PrincessZeldaSpawner_804A35AC;
             break;
         case 'ZLD4':
-            mActors[i] = new (mHeap, 0) cls_804A3698;
+            mActors[i] = new (mHeap, 0) PrincessZeldaSpawnerEscape_804A3698;
             break;
         case ACTOR_ZDCO:
             mActors[i] = new (mHeap, 0) PrincessZeldaMotionObjectSpawner_804A375C;
             break;
         case ACTOR_IBBM:
-            mActors[i] = new (mHeap, 0) cls_804A6100;
+            mActors[i] = new (mHeap, 0) UnknownIBBM_804A6100;
             break;
         case ACTOR_ZOMO:
             mActors[i] = new (mHeap, 0) ZoomOutNPC_804AA228;
@@ -1219,13 +1219,13 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Navi54MaidenCrystalCutscene_804ADFE8;
             break;
         case ACTOR_DCR2:
-            mActors[i] = new (mHeap, 0) cls_804AE088;
+            mActors[i] = new (mHeap, 0) CrystalCutscene5464_804AE088;
             break;
         case ACTOR_SVTG:
             mActors[i] = new (mHeap, 0) ShovelOldTimer_804AAB40;
             break;
         case ACTOR_BTBZ:
-            mActors[i] = new (mHeap, 0) cls_8049E7F0;
+            mActors[i] = new (mHeap, 0) BlizzardBattle_8049E7F0;
             break;
         case ACTOR_BCK2:
             mActors[i] = new (mHeap, 0) ColourBlock1Player_804AE620;
@@ -1234,7 +1234,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Sandstorm_804AA280;
             break;
         case ACTOR_SLEF:
-            mActors[i] = new (mHeap, 0) cls_804A6400;
+            mActors[i] = new (mHeap, 0) UnknownSLEF_804A6400;
             break;
         case ACTOR_MEDM:
             mActors[i] = new (mHeap, 0) EyeballSwitch_804AE678;
@@ -1246,19 +1246,19 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) StopNPC_804AA2D8;
             break;
         case ACTOR_GNEF:
-            mActors[i] = new (mHeap, 0) cls_804AA350;
+            mActors[i] = new (mHeap, 0) GiantGeneratorEffect_804AA350;
             break;
         case ACTOR_PSW2:
             mActors[i] = new (mHeap, 0) FourPersonPullSwitch_804AE230;
             break;
         case ACTOR_RBPN:
-            mActors[i] = new (mHeap, 0) cls_8049E848;
+            mActors[i] = new (mHeap, 0) ColouredFloorToggle_8049E848;
             break;
         case ACTOR_JWLK:
             mActors[i] = new (mHeap, 0) KnightOfHyrule_804AABA8;
             break;
         case ACTOR_TLWP:
-            mActors[i] = new (mHeap, 0) cls_804A38D4;
+            mActors[i] = new (mHeap, 0) TinglesTowerWarp_804A38D4;
             break;
         case ACTOR_CHSW:
             mActors[i] = new (mHeap, 0) ChainSwitch_804AA3E8;
@@ -1273,10 +1273,10 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) TowerCollapseEffect_8049CA40;
             break;
         case ACTOR_SNWL:
-            mActors[i] = new (mHeap, 0) cls_8049E8A0;
+            mActors[i] = new (mHeap, 0) SnowWall_8049E8A0;
             break;
         case ACTOR_FDWP:
-            mActors[i] = new (mHeap, 0) cls_8049E8F8;
+            mActors[i] = new (mHeap, 0) RoomWarpForL72_8049E8F8;
             break;
         case ACTOR_SAFU:
             mActors[i] = new (mHeap, 0) TinglesWallet_804A3948;
@@ -1303,7 +1303,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) VaatiTimeUp_804ACCC0;
             break;
         case 'TUTL':
-            mActors[i] = new (mHeap, 0) cls_804ACC68;
+            mActors[i] = new (mHeap, 0) TingleTimeUp_804ACC68;
             break;
         case ACTOR_TUTM:
             mActors[i] = new (mHeap, 0) TingleTimeUpManager_804ACBF0;
@@ -1312,28 +1312,28 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) EndingMapSkipper_804AA498;
             break;
         case ACTOR_IFCK:
-            mActors[i] = new (mHeap, 0) cls_8049E950;
+            mActors[i] = new (mHeap, 0) IceFloorCheckNPC_8049E950;
             break;
         case ACTOR_ICOB:
-            mActors[i] = new (mHeap, 0) cls_8049E9A8;
+            mActors[i] = new (mHeap, 0) IceFloorCheckNPCMonitor_8049E9A8;
             break;
         case ACTOR_OGST:
-            mActors[i] = new (mHeap, 0) cls_8049EA00;
+            mActors[i] = new (mHeap, 0) KeepsEscortedGirlFromGoing_8049EA00;
             break;
         case ACTOR_RSNP:
             mActors[i] = new (mHeap, 0) ForceGemShadowNPC_804ACD18;
             break;
         case ACTOR_LTEV:
-            mActors[i] = new (mHeap, 0) cls_804AA4F0;
+            mActors[i] = new (mHeap, 0) LightEnvironmentControl_804AA4F0;
             break;
         case ACTOR_MRMT:
-            mActors[i] = new (mHeap, 0) cls_8049EA88;
+            mActors[i] = new (mHeap, 0) MalonAndTalonController_8049EA88;
             break;
         case ACTOR_FBGE:
             mActors[i] = new (mHeap, 0) FireballGenerator_804A6660;
             break;
         case ACTOR_FBAL:
-            mActors[i] = new (mHeap, 0) cls_804A6828;
+            mActors[i] = new (mHeap, 0) UnknownFBAL_804A6828;
             break;
         case ACTOR_PTMI:
             mActors[i] = new (mHeap, 0) InvisibleNPCWallForLink_804AE780;
@@ -1342,13 +1342,13 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Link2Ending_804AE338;
             break;
         case 'FGAL':
-            mActors[i] = new (mHeap, 0) cls_804AE4B0;
+            mActors[i] = new (mHeap, 0) FourGirlsControl_804AE4B0;
             break;
         case 'RCK3':
-            mActors[i] = new (mHeap, 0) cls_804AE7D8;
+            mActors[i] = new (mHeap, 0) RockDroppedIntoTheRiver11_804AE7D8;
             break;
         case ACTOR_FTGL:
-            mActors[i] = new (mHeap, 0) cls_804AADD8;
+            mActors[i] = new (mHeap, 0) TingleFirstAppearance_804AADD8;
             break;
         case ACTOR_SWDL:
             mActors[i] = new (mHeap, 0) PlayerSwordLevelCheckNPC_804AA590;
@@ -1357,7 +1357,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) WarpCannon_8049EAE0;
             break;
         case ACTOR_MRTA:
-            mActors[i] = new (mHeap, 0) cls_804ACD70;
+            mActors[i] = new (mHeap, 0) Log_804ACD70;
             break;
         case ACTOR_TJIJ:
             mActors[i] = new (mHeap, 0) TutorialOldMan_804AE508;
@@ -1366,10 +1366,10 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) SpecialConversationNPC_804AAFB8;
             break;
         case ACTOR_GLWP:
-            mActors[i] = new (mHeap, 0) cls_804A39DC;
+            mActors[i] = new (mHeap, 0) GoalWarp_804A39DC;
             break;
         case ACTOR_SPFR:
-            mActors[i] = new (mHeap, 0) cls_8049EB8C;
+            mActors[i] = new (mHeap, 0) GreatFairy_8049EB8C;
             break;
         case ACTOR_PSWB:
             mActors[i] = new (mHeap, 0) FourPersonPullSwitchBTIVersion_804AE574;
@@ -1381,7 +1381,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) FourPersonPullSwitchChainVersion_804AE5C8;
             break;
         case ACTOR_LOSW:
-            mActors[i] = new (mHeap, 0) cls_8049CB58;
+            mActors[i] = new (mHeap, 0) LogicSwitchControl_8049CB58;
             break;
         case ACTOR_TFL2:
             mActors[i] = new (mHeap, 0) TrickFloor2_804AA628;
@@ -1405,22 +1405,22 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActors[i] = new (mHeap, 0) Pot2_804AA750;
             break;
         case ACTOR_CRNV:
-            mActors[i] = new (mHeap, 0) cls_8049ED30;
+            mActors[i] = new (mHeap, 0) NaviAfterCrystalCutscene_8049ED30;
             break;
         case ACTOR_ZSLJ:
-            mActors[i] = new (mHeap, 0) cls_804A68D0;
+            mActors[i] = new (mHeap, 0) ShadowLinkJumpMinor_804A68D0;
             break;
         case 'ZSLH':
-            mActors[i] = new (mHeap, 0) cls_804A6AA8;
+            mActors[i] = new (mHeap, 0) ShadowLinkHammerMinor_804A6AA8;
             break;
         case ACTOR_ZSLA:
-            mActors[i] = new (mHeap, 0) cls_804A6B70;
+            mActors[i] = new (mHeap, 0) ShadowLinkBowMinor_804A6B70;
             break;
         case 'ZSLF':
-            mActors[i] = new (mHeap, 0) cls_804A6C38;
+            mActors[i] = new (mHeap, 0) ShadowLinkFireMinor_804A6C38;
             break;
         case 'ZSLD':
-            mActors[i] = new (mHeap, 0) cls_804A6D00;
+            mActors[i] = new (mHeap, 0) ShadowLinkThwompMinor_804A6D00;
             break;
         case ACTOR_PSS2:
             mActors[i] = new (mHeap, 0) PushSwitchInPyramid_804AE8F4;
@@ -1454,13 +1454,13 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
         mActors[i]->setField_0x4(arg_0x4);
         mActors[i]->setField_0x8(arg_0x4);
         mActors[i]->setField_0x90(arg_0x90);
-        mActors[i]->setLife(fn_801F620C(id, ACTOR_PARAM_LIFE));
-        mActors[i]->setField_0x114(fn_801F620C(id, ACTOR_PARAM_ATCP));
-        mActors[i]->setField_0x118(fn_801F620C(id, ACTOR_PARAM_ATCN));
-        mActors[i]->setField_0x1A8(fn_801F620C(id, ACTOR_PARAM_DSTR) != 0);
-        mActors[i]->setField_0x18C(fn_801F620C(id, ACTOR_PARAM_DASU));
-        mActors[i]->setField_0xC0(fn_801F620C(id, ACTOR_PARAM_EFSZ));
-        mActors[i]->setField_0x190(fn_801F620C(id, ACTOR_PARAM_VOIC));
+        mActors[i]->setLife(getEnemyParam_801F620C(id, ACTOR_PARAM_LIFE));
+        mActors[i]->setField_0x114(getEnemyParam_801F620C(id, ACTOR_PARAM_ATCP));
+        mActors[i]->setField_0x118(getEnemyParam_801F620C(id, ACTOR_PARAM_ATCN));
+        mActors[i]->setField_0x1A8(getEnemyParam_801F620C(id, ACTOR_PARAM_DSTR) != 0);
+        mActors[i]->setField_0x18C(getEnemyParam_801F620C(id, ACTOR_PARAM_DASU));
+        mActors[i]->setField_0xC0(getEnemyParam_801F620C(id, ACTOR_PARAM_EFSZ));
+        mActors[i]->setField_0x190(getEnemyParam_801F620C(id, ACTOR_PARAM_VOIC));
         mActors[i]->setField_0x16C(arg_0x16c);
         mActors[i]->setField_0x170(fn_801FF674());
         mActors[i]->setField_0x110(arg_0x110);

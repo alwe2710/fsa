@@ -1,6 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/act/act_bee_manager.h"
-#include "game/act/tu_803489A4.h"
+#include "game/act/act_bee_formation_803489A4.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
@@ -11,7 +11,7 @@ BeeManager_804AC810::~BeeManager_804AC810() {
     for (int i = 0; i < 14; i++) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x240[i]);
         if (actor != NULL) {
-            actor->fn_801F3668();
+            actor->markDead_801F3668();
         }
     }
 }
@@ -21,7 +21,7 @@ void BeeManager_804AC810::init() {
     field_0x234 = 0;
     field_0x238 = -1;
     field_0x23c = -1;
-    field_0x278 = field_0x90 & 0xF;
+    field_0x278 = mSpawnParam_0x90 & 0xF;
     field_0x280 = 0;
     field_0x282 = 0;
     for (int i = 0; i < 14; i++) {
@@ -44,8 +44,8 @@ void BeeManager_804AC810::update() {
             for (int i = 0; i < 14; i++) {
                 BeeFormation_804AC7B8* bee = (BeeFormation_804AC7B8*)getActorManager_801F856C()->findActorBySerial_801F666C(field_0x240[i]);
                 if (bee != NULL) {
-                    if (field_0x238 >= 0 && fn_8022F514(field_0x238) == true) {
-                        field_0x238 = fn_8022F3DC(field_0x238);
+                    if (field_0x238 >= 0 && hasPlayerLeader_8022F514(field_0x238) == true) {
+                        field_0x238 = getPlayerLeader_8022F3DC(field_0x238);
                     }
                     bee->field_0x244 = field_0x238;
                     if (bee->field_0x230 != 4) {
@@ -80,9 +80,9 @@ void BeeManager_804AC810::update() {
             if (bee != NULL) {
                 bee->field_0x230 = 4;
                 // Explicit copy+scale matches the original single stack temporary at 0x2c(r1) (without operator*'s second return temporary).
-                JGeometry::TVec3f vel = bee->field_0x3c;
+                JGeometry::TVec3f vel = bee->mVel_0x3c;
                 vel.scale(0.85f);
-                bee->field_0x3c = vel;
+                bee->mVel_0x3c = vel;
                 if (bee->field_0x264 == 0) {
                     allReady = false;
                 }
@@ -107,7 +107,7 @@ void BeeManager_804AC810::update() {
     case 0: {
         bool triggered = false;
         if (field_0x278 == 2) {
-            if (vfunc_0x34() == true) {
+            if (isScreenFlagSet_0x34() == true) {
                 field_0x230 = 1;
                 triggered = true;
             }
@@ -125,14 +125,14 @@ void BeeManager_804AC810::update() {
             }
         }
         if (triggered == true) {
-            fn_801EEC98(mSerial, NULL, NULL, NULL, &field_0x238, 0, 0);
+            findTargetPlayer_801EEC98(mSerial, NULL, NULL, NULL, &field_0x238, 0, 0);
             if (field_0x238 >= 0) {
                 field_0x230 = 1;
             }
         }
         if (field_0x230 == 1) {
             for (int i = 0; i < 14; i++) {
-                field_0x240[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_FOBE, field_0x4, &mPos, 0, -1, -1);
+                field_0x240[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_FOBE, mLayer_0x4, &mPos, 0, -1, -1);
                 BeeFormation_804AC7B8* bee = (BeeFormation_804AC7B8*)getActorManager_801F856C()->findActorBySerial_801F666C(field_0x240[i]);
                 if (bee != NULL) {
                     bee->field_0x250 = mSerial;
@@ -162,7 +162,7 @@ void BeeManager_804AC810::update() {
             field_0x234 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 180;
             field_0x230 = 2;
         } else if (noneInState1 == true) {
-            fn_801EEC98(mSerial, NULL, NULL, NULL, &field_0x238, 0, 0);
+            findTargetPlayer_801EEC98(mSerial, NULL, NULL, NULL, &field_0x238, 0, 0);
             for (int i = 0; i < 14; i++) {
                 BeeFormation_804AC7B8* bee = (BeeFormation_804AC7B8*)getActorManager_801F856C()->findActorBySerial_801F666C(field_0x240[i]);
                 if (bee != NULL) {
@@ -232,11 +232,11 @@ void BeeManager_804AC810::update() {
             s16 baseAngle = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
             for (int i = 0; i < 14; i++) {
                 u32 arg = (i & 1) + 1;
-                s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, field_0x4, &pos, arg | 0x1000000, -1, -1);
+                s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, mLayer_0x4, &pos, arg | 0x1000000, -1, -1);
                 ActorBase_804A5770* rupy = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (rupy != NULL) {
                     s16 angle = baseAngle + (i << 16) / 14;
-                    rupy->field_0x3c = JGeometry::TVec3f(
+                    rupy->mVel_0x3c = JGeometry::TVec3f(
                         2.0f * JMath::sincosTable_.sinShort(angle),
                         2.0f * JMath::sincosTable_.cosShort(angle),
                         4.0f
@@ -248,10 +248,10 @@ void BeeManager_804AC810::update() {
             for (int i = 0; i < 14; i++) {
                 ActorBase_804A5770* bee = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x240[i]);
                 if (bee != NULL) {
-                    bee->fn_801F3668();
+                    bee->markDead_801F3668();
                 }
             }
-            fn_801F3668();
+            markDead_801F3668();
             return;
         }
         break;
@@ -270,7 +270,7 @@ void BeeManager_804AC810::draw() {
 // Out-of-line in the original asm: BeeManager_804AC810::update calls fn_80349914 via bl at 0x8034A1F4.
 void BeeManager_804AC810::fn_80349914(JGeometry::TVec3f* outPos) {
     outPos->set(*getPlayerPos_8023E724(field_0x27c));
-    s32 idx = fn_8022E970(field_0x27c);
+    s32 idx = getPlayerGroupSize_8022E970(field_0x27c);
     switch (fn_8022CAF8(field_0x27c)) {
     case 0:
         if (idx != 1 && idx >= 1 && idx < 5) {

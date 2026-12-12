@@ -21,12 +21,47 @@ static const f32 lbl_8046C924[7] = {32.0f, 32.0f, 40.0f, 40.0f, 64.0f, 64.0f, 32
 static const f32 lbl_8046C940[7] = {1.0f, 1.0f, 1.5f, 1.0f, 1.0f, 1.0f, 1.0f};
 static const f32 lbl_8046C95C[7] = {1.0f, 1.0f, 1.3f, 1.3f, 1.0f, 1.0f, 1.0f};
 
-// FIXME(shotgun): 97.89 %, operands + reloc-name; behaviour clean.
+static inline void markTiles(TrickFloor_804A83A0* self) {
+    f32 py;
+    s32 j;
+    s32 tx;
+    if (self->field_0x234 >= 2) {
+        f32 px = self->mPos.x;
+        s32 layer = self->mLayer_0x4;
+        GameView_804A9950* gameView = getGameView_802D6A9C();
+        const JGeometry::TBox2f* src = (layer < 8) ? &gameView->mVisibleBox : &gameView->field_0xdc;
+        JGeometry::TBox2f view;
+        view = *src;
+        for (s32 i = 0; i < lbl_8046C8B0[self->field_0x234]; i++) {
+            py = self->mPos.y;
+            tx = (s32)(px - view.i.x);
+            for (j = 0; j < lbl_8046C8CC[self->field_0x234]; j++) {
+                s32 y = (s32)(py - view.i.y);
+                s32 x = tx;
+                if (x < 0) {
+                    x = 0;
+                } else if (x >= 0x200) {
+                    x = 0x1FF;
+                }
+                if (y < 0) {
+                    y = 0;
+                } else if (y >= 0x200) {
+                    y = 0x1FF;
+                }
+                s32 idx = ((y << 1) & 0x200) | (x & 0x100) | (y & 0xF0) | ((x >> 4) & 0xF);
+                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(self->mLayer_0x4, idx, 6);
+                py += 16.0f;
+            }
+            px += 16.0f;
+        }
+    }
+}
+
 void TrickFloor_804A83A0::init() {
-    field_0x234 = field_0x90 & 0x7F;
-    field_0x238 = (field_0x90 >> 7) & 0x1F;
-    field_0x240 = (field_0x90 >> 12) & 0xFFF;
-    field_0x23c = (field_0x90 >> 24) & 3;
+    field_0x234 = mSpawnParam_0x90 & 0x7F;
+    field_0x238 = (mSpawnParam_0x90 >> 7) & 0x1F;
+    field_0x240 = (mSpawnParam_0x90 >> 12) & 0xFFF;
+    field_0x23c = (mSpawnParam_0x90 >> 24) & 3;
     field_0x248 = 0.0f;
     switch (field_0x234) {
     case 6:
@@ -64,48 +99,19 @@ void TrickFloor_804A83A0::init() {
     } else {
         field_0x252 = 13;
     }
-    if (field_0x234 >= 2) {
-        f32 px = mPos.x;
-        s32 layer = field_0x4;
-        GameView_804A9950* gameView = getGameView_802D6A9C();
-        const JGeometry::TBox2f* src = (layer < 8) ? &gameView->mVisibleBox : &gameView->field_0xdc;
-        JGeometry::TBox2f view;
-        view = *src;
-        for (s32 i = 0; i < lbl_8046C8B0[field_0x234]; i++) {
-            f32 py = mPos.y;
-            s32 tx = (s32)(px - view.i.x);
-            for (s32 j = 0; j < lbl_8046C8CC[field_0x234]; j++) {
-                s32 x = tx;
-                s32 y = (s32)(py - view.i.y);
-                if (x < 0) {
-                    x = 0;
-                } else if (x >= 0x200) {
-                    x = 0x1FF;
-                }
-                if (y < 0) {
-                    y = 0;
-                } else if (y >= 0x200) {
-                    y = 0x1FF;
-                }
-                s32 idx =(x & 0x100) | ((y << 1) & 0x200) | (y & 0xF0) | ((x >> 4) & 0xF);
-                gGameRoot2_8053AB10->field_0x20->fn_802F9974(field_0x4, idx, 6);
-                py += 16.0f;
-            }
-            px += 16.0f;
-        }
-    }
+    markTiles(this);
     field_0x230 = 0;
 }
 
 // The rotation part of m from Euler angles (R = Rz Ry Rx), as setRotScaleMtx (game/RotMatrix.h)
 // without the scale and with the cosines first (z, y, x, then the sines).
-static inline void setRotMtx(Mtx m, const JGeometry::TVec3f& rot) {
-    f32 cz = cos(rot.z);
-    f32 cy = cos(rot.y);
-    f32 cx = cos(rot.x);
-    f32 sz = sin(rot.z);
-    f32 sy = sin(rot.y);
-    f32 sx = sin(rot.x);
+static inline void setRotMtx(Mtx m, f32 x, f32 y, f32 z) {
+    f32 cz = cos(z);
+    f32 cy = cos(y);
+    f32 cx = cos(x);
+    f32 sz = sin(z);
+    f32 sy = sin(y);
+    f32 sx = sin(x);
     m[0][0] = cy * cz;
     m[1][0] = cy * sz;
     m[2][0] = -sy;
@@ -120,9 +126,9 @@ static inline void setRotMtx(Mtx m, const JGeometry::TVec3f& rot) {
 // Draws the 'SMP ' sprite `name` at pos with the floor's params, below layer 8.
 static inline void drawSmp(TrickFloor_804A83A0* self, const JGeometry::TVec3f* pos, const char* name,
                            SpriteParams_801F5AE0* params) {
-    if (self->field_0x4 < 8) {
+    if (self->mLayer_0x4 < 8) {
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SMP ', name);
-        gGameRoot2_8053AB10->field_0x20->fn_802F6CF4(pos, res, params);
+        gGameRoot2_8053AB10->field_0x20->drawBlockMap_802F6CF4(pos, res, params);
     }
 }
 
@@ -142,14 +148,14 @@ static inline s32 tileIndex(s32 tx, s32 ty) {
     } else if (ty >= 0x200) {
         ty = 0x1FF;
     }
-    return (tx & 0x100) | ((ty << 1) & 0x200) | (ty & 0xF0) | ((tx >> 4) & 0xF);
+    return ((ty << 1) & 0x200) | (tx & 0x100) | (ty & 0xF0) | ((tx >> 4) & 0xF);
 }
 
 // Sets every tile of the floor's block (counts by kind) from startX to `tile`.
 #define FILL_TILES(vbox, startX, tile)                                                              \
     do {                                                                                           \
         f32 x = (startX);                                                                          \
-        s32 layer = field_0x4;                                                                     \
+        s32 layer = mLayer_0x4;                                                                     \
         GameView_804A9950* view = getGameView_802D6A9C();                                          \
         const JGeometry::TBox2f* src = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;         \
         (vbox) = *src;                                                                             \
@@ -158,7 +164,7 @@ static inline s32 tileIndex(s32 tx, s32 ty) {
             f32 y = mPos.y;                                                                        \
             for (s32 j = 0; j < lbl_8046C8CC[field_0x234]; j++) {                                  \
                 s32 ty = (s32)(y - (vbox).i.y);                                                    \
-                gGameRoot2_8053AB10->field_0x20->fn_802F9974(field_0x4, tileIndex(tx, ty), (tile));\
+                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, tileIndex(tx, ty), (tile));\
                 y += 16.0f;                                                                        \
             }                                                                                      \
             x += 16.0f;                                                                            \
@@ -169,26 +175,26 @@ static inline s32 tileIndex(s32 tx, s32 ty) {
 static inline void spawnDust(TrickFloor_804A83A0* self, s32 a) {
     {
         JGeometry::TVec3f pos(32.0f + self->mPos.x, 32.0f + self->mPos.y, 0.0f);
-        spawnEmitter_8013CC50(self->field_0x4, &pos, 0x381, a, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(self->mLayer_0x4, &pos, 0x381, a, 0, NULL, NULL, true, 1.0f);
     }
     {
         JGeometry::TVec3f pos(32.0f + self->mPos.x, 32.0f + self->mPos.y, 0.0f);
-        spawnEmitter_8013CC50(self->field_0x4, &pos, 0x382, a, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(self->mLayer_0x4, &pos, 0x382, a, 0, NULL, NULL, true, 1.0f);
     }
     {
         JGeometry::TVec3f pos(32.0f + self->mPos.x, 32.0f + self->mPos.y, 0.0f);
-        spawnEmitter_8013CC50(self->field_0x4, &pos, 0x383, a, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(self->mLayer_0x4, &pos, 0x383, a, 0, NULL, NULL, true, 1.0f);
     }
     {
         JGeometry::TVec3f pos(32.0f + self->mPos.x, 32.0f + self->mPos.y, 0.0f);
-        spawnEmitter_8013CC50(self->field_0x4, &pos, 0x384, a, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(self->mLayer_0x4, &pos, 0x384, a, 0, NULL, NULL, true, 1.0f);
     }
 }
 
 // Who stands on the floor, then: 0 reads the tile under it, 1 waits for the switch,
 // 2 waits for a rider (kinds 4/5: all four players) and drops, 3 sinks, 4 holds while
 // ridden, 5 rises back and restores the tiles, 6 / 7 fall away, 8 stays down.
-// FIXME: 96.57 %, different + reloc-name; behaviour near.
+// FIXME: 96.76 %, missing/extra + reloc-name; behaviour near.
 void TrickFloor_804A83A0::update() {
     JGeometry::TVec3f savedPos = mPos;
     JGeometry::TVec2f p;
@@ -208,14 +214,14 @@ void TrickFloor_804A83A0::update() {
         break;
     case 4:
     case 5: {
-        field_0x80.set(-48.0f, -48.0f, 48.0f, 48.0f);
+        mMapBox_0x80.set(-48.0f, -48.0f, 48.0f, 48.0f);
         JGeometry::TBox2f box;
-        box = field_0x80;
+        box = mMapBox_0x80;
         mPos.x += 48.0f;
         mPos.y += 48.0f;
         p.set(mPos.x, mPos.y);
         box.addPos(p);
-        fn_80239914(&box, field_0x4, mSerial);
+        fn_80239914(&box, mLayer_0x4, mSerial);
         mPos = savedPos;
         mPos.y += 48.0f;
         mBox.set(-16.0f, -50.0f, 24.0f, 50.0f);
@@ -241,11 +247,11 @@ void TrickFloor_804A83A0::update() {
     if (field_0x23c == 1 && standing >= 0 && !fn_80234F68(standing)) {
         standing = -1;
     }
-    s32 ball = fn_801F2718('SBAL');
-    fn_8023A89C(&box, field_0x4, &p);
+    s32 ball = findOverlappingActor_801F2718('SBAL');
+    fn_8023A89C(&box, mLayer_0x4, &p);
     s32 pushers = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023A97C(i, &box, field_0x4, &p)) {
+        if (fn_8023A97C(i, &box, mLayer_0x4, &p)) {
             pushers++;
         }
     }
@@ -256,20 +262,20 @@ void TrickFloor_804A83A0::update() {
     case 0: {
         f32 x = mPos.x;
         f32 y = mPos.y;
-        s32 layer = field_0x4;
+        s32 layer = mLayer_0x4;
         GameView_804A9950* gameView = getGameView_802D6A9C();
         const JGeometry::TBox2f* src = layer < 8 ? &gameView->mVisibleBox : &gameView->field_0xdc;
         vbox = *src;
         s32 tx = (s32)(x - vbox.i.x);
         s32 ty = (s32)(y - vbox.i.y);
-        field_0x250 = gGameRoot2_8053AB10->field_0x20->fn_802F9908(field_0x4, tileIndex(tx, ty));
+        field_0x250 = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(mLayer_0x4, tileIndex(tx, ty));
         field_0x230 = 1;
         break;
     }
     case 1:
         s32 bit = field_0x238;
         if (bit != 0) {
-            if (getGameView_802D6A9C()->fn_802D800C(bit)) {
+            if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(bit)) {
                 field_0x230 = 2;
             }
         } else {
@@ -292,12 +298,12 @@ void TrickFloor_804A83A0::update() {
         case 3:
         case 6:
             if (!((field_0x23c == 0 || field_0x23c == 2) && (standing >= 0 || ball >= 0)) &&
-                (field_0x23c == 0 || !vfunc_0x34())) {
+                (field_0x23c == 0 || !isScreenFlagSet_0x34())) {
                 break;
             }
             spawnDust(this, 0);
             if (standing >= 0) {
-                vfunc_0x30(0xFF, true);
+                setScreenFlag_0x30(0xFF, true);
                 startSound_801F0E34(0x30009, 0);
             }
             FILL_TILES(vbox, mPos.x, 6);
@@ -309,7 +315,7 @@ void TrickFloor_804A83A0::update() {
             if (pushers != 4) {
                 break;
             }
-            vfunc_0x30(0xFF, true);
+            setScreenFlag_0x30(0xFF, true);
             startSound_801F0E34(0x30009, 0);
             FILL_TILES(vbox, mPos.x, 0x7C);
             field_0x24c = 0.07f;
@@ -339,7 +345,7 @@ void TrickFloor_804A83A0::update() {
         }
         if (field_0x244 != 0) {
             field_0x244--;
-            if (field_0x244 == 0 && field_0x23c != 0 && vfunc_0x34() == true) {
+            if (field_0x244 == 0 && field_0x23c != 0 && isScreenFlagSet_0x34() == true) {
                 field_0x244 = 1;
             }
         }
@@ -349,7 +355,7 @@ void TrickFloor_804A83A0::update() {
         if (field_0x248 < 0.0f) {
             field_0x248 = 0.0f;
             f32 x = mPos.x;
-            s32 layer = field_0x4;
+            s32 layer = mLayer_0x4;
             GameView_804A9950* gameView = getGameView_802D6A9C();
             const JGeometry::TBox2f* src = layer < 8 ? &gameView->mVisibleBox : &gameView->field_0xdc;
             vbox = *src;
@@ -359,10 +365,13 @@ void TrickFloor_804A83A0::update() {
                 for (s32 j = 0; j < lbl_8046C8CC[field_0x234]; j++) {
                     s32 ty = (s32)(y - vbox.i.y);
                     s32 index = tileIndex(tx, ty);
-                    if (field_0x234 == 1) {
-                        gGameRoot2_8053AB10->field_0x20->fn_802F9974(field_0x4, index, lbl_8046C8E8[i][j]);
-                    } else {
-                        gGameRoot2_8053AB10->field_0x20->fn_802F9974(field_0x4, index, field_0x250);
+                    switch (field_0x234) {
+                    default:
+                        gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, index, field_0x250);
+                        break;
+                    case 1:
+                        gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, index, lbl_8046C8E8[i][j]);
+                        break;
                     }
                     y += 16.0f;
                 }
@@ -381,8 +390,8 @@ void TrickFloor_804A83A0::update() {
             field_0x230 = 7;
         }
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x7f4 == 0) {
-            camera->field_0x7f5 = 1;
+        if (camera->mFocusOverride_0x7f4 == 0) {
+            camera->mShowWholeArea_0x7f5 = 1;
         }
         break;
     }
@@ -393,18 +402,18 @@ void TrickFloor_804A83A0::update() {
             if (field_0x248 <= -3.2f) {
                 field_0x248 = -3.2f;
                 field_0x230 = 8;
-                getGameView_802D6A9C()->fn_802D79E8(field_0x4, 8.0f, 0.0f, true);
+                getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 8.0f, 0.0f, true);
                 JGeometry::TVec3f pos(48.0f + (96.0f + mPos.x), 48.0f + mPos.y, 0.0f);
-                spawnEmitter_8013CC50(field_0x4, &pos, 0x263, 0, 0, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x263, 0, 0, NULL, NULL, true, 1.0f);
                 if (field_0x234 == 4) {
-                    const char* name = getGameView_802D6A9C()->fn_802D9C4C();
-                    spawnEmitter_8013CC50(field_0x4, &pos, 0x82, 1, 0, NULL, NULL, true, 1.0f);
-                    spawnEmitter_8013CC50(field_0x4, &pos, 0x83, 1, 0, NULL, NULL, true, 1.0f);
-                    spawnEmitter_8013CC50(field_0x4, &pos, 0x84, 1, 0, NULL, NULL, true, 1.0f);
+                    const char* name = getGameView_802D6A9C()->getStageBgName_802D9C4C();
+                    spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x82, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x83, 1, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x84, 1, 0, NULL, NULL, true, 1.0f);
                     if (name[0] == 'r' || name[0] == 's' || name[0] == 'y') {
-                        spawnEmitter_8013CC50(field_0x4, &pos, 0x80, 1, 0, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x80, 1, 0, NULL, NULL, true, 1.0f);
                     } else {
-                        spawnEmitter_8013CC50(field_0x4, &pos, 0x81, 1, 0, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x81, 1, 0, NULL, NULL, true, 1.0f);
                     }
                     startSound_801F0E34(0x30001, 0);
                 } else {
@@ -416,8 +425,8 @@ void TrickFloor_804A83A0::update() {
             field_0x244--;
         }
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        if (camera->field_0x7f4 == 0) {
-            camera->field_0x7f5 = 1;
+        if (camera->mFocusOverride_0x7f4 == 0) {
+            camera->mShowWholeArea_0x7f5 = 1;
         }
         break;
     }
@@ -432,7 +441,7 @@ void TrickFloor_804A83A0::update() {
 // The hole picture "otosiana_bg_s.bti" under the floor (scaled per type), then the floor's two
 // halves tilted by field_0x248 (the left one about its edge, the right one mirrored); types 4 / 5
 // draw the ground or the house instead while falling.
-// FIXME: 95.61 %, missing/extra + reloc-name; behaviour drift.
+// FIXME: 99.17 %, scheduling+regalloc; behaviour clean.
 void TrickFloor_804A83A0::draw() {
     SpriteParams_801F5AE0 sp;
     sp.field_0x1c = -1;
@@ -441,32 +450,32 @@ void TrickFloor_804A83A0::draw() {
     m[0][3] = 0.0f;
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;
-    m[0][1] = 0.0f;
     m[0][0] = lbl_8046C940[field_0x234];
+    m[1][1] = 1.0f;
+    m[2][2] = lbl_8046C95C[field_0x234];
+    m[0][1] = 0.0f;
     m[0][2] = 0.0f;
     m[1][0] = 0.0f;
-    m[1][1] = 1.0f;
     m[1][2] = 0.0f;
     m[2][0] = 0.0f;
     m[2][1] = 0.0f;
-    m[2][2] = lbl_8046C95C[field_0x234];
     sp.mMtx = m;
     void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', "otosiana_bg_s.bti");
     JGeometry::TVec3f hole(mPos.x + lbl_8046C908[field_0x234], mPos.y + lbl_8046C924[field_0x234], mPos.z);
-    if (field_0x4 < 8) {
-        gGameRoot2_8053AB10->field_0x20->fn_802F745C(&hole, res, &sp);
+    if (mLayer_0x4 < 8) {
+        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&hole, res, &sp);
     }
 
     m[0][3] = 0.0f;
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;
-    setRotMtx(m, JGeometry::TVec3f(0.0f, field_0x248, 0.0f));
+    setRotMtx(m, 0.0f, field_0x248, 0.0f);
     sp.field_0x1c = -1;
     sp.field_0x1d = -1;
     sp.field_0x21 = 1;
     sp.mMtx = m;
     switch (field_0x234) {
-    case 0:
+    default:
         drawSmp(this, &mPos, "floor_smp.bin", &sp);
         break;
     case 1:
@@ -491,13 +500,13 @@ void TrickFloor_804A83A0::draw() {
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;
     if (field_0x234 == 3 || field_0x234 == 4 || field_0x234 == 5) {
-        setRotMtx(m, JGeometry::TVec3f(0.0f, 3.1415927f - field_0x248, 0.0f));
+        setRotMtx(m, 0.0f, 3.1415927f - field_0x248, 0.0f);
     } else {
-        setRotMtx(m, JGeometry::TVec3f(0.0f, -field_0x248, 0.0f));
+        setRotMtx(m, 0.0f, -field_0x248, 0.0f);
     }
     sp.mMtx = m;
     switch (field_0x234) {
-    case 0: {
+    default: {
         JGeometry::TVec3f pos(64.0f + mPos.x - 32.0f * JMath::sincosTable_.cosRadian(-field_0x248),
                               32.0f * JMath::sincosTable_.sinRadian(field_0x248) + mPos.y, mPos.z);
         drawSmp(this, &pos, "floor_smp.bin", &sp);

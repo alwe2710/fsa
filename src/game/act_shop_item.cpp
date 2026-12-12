@@ -25,12 +25,34 @@ static const s16* lbl_8049CDA0[8] = {
     lbl_8053C348, lbl_8053C350, lbl_8053C358, lbl_8053C360,
 };
 
-// fn_8038AD24 takes the position by value. The original loads the message
+// openMessage_8038AD24 takes the position by value. The original loads the message
 // arguments before it copies mMsgPos and the flags after, so the copy is made
 // inside this helper.
 static inline bool showMessage(s32 player, u32 msg, s32 serial, s32 layer,
                                const JGeometry::TVec3f& pos) {
-    return fn_8038AD24(player, msg, serial, layer, pos, 0x28);
+    return openMessage_8038AD24(player, msg, serial, layer, pos, 0x28);
+}
+
+inline bool ShopItem_8049CDC0::canAfford(s32 player) {
+    switch (mKind) {
+    case 2:
+        if (getPlayerLife_80237774(player) > lbl_80464028[mKind]) {
+            return true;
+        }
+        return false;
+    case 0:
+    case 1:
+    case 3:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        if (fn_80236228(player) >= lbl_80464028[mKind]) {
+            return true;
+        }
+        return false;
+    }
+    return false;
 }
 
 ShopItem_8049CDC0::ShopItem_8049CDC0() {
@@ -43,22 +65,19 @@ ShopItem_8049CDC0::ShopItem_8049CDC0() {
 void ShopItem_8049CDC0::init() {
     ActorBase_804A5770::init();
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
-    field_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
+    mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mLife = 0;
-    mKind = field_0x90 & 0xFF;
+    mKind = mSpawnParam_0x90 & 0xFF;
     mMsgPos.x = mPos.x;
     mMsgPos.y = mPos.y;
     mMsgPos.z = mPos.z;
     mMsgPos.y -= 32.0f;
-    mAnim.fn_801D2608(lbl_8049CDA0, 8);
+    mAnim.setKeyTables_801D2608(lbl_8049CDA0, 8);
     mAnim.startAnim_801D22DC(mKind, 2, false);
-    mAnim.fn_801D1F14(0.0f);
+    mAnim.setFrame_801D1F14(0.0f);
 }
 
-// FIXME: 97.63 %. In state 1 the original reloads mPlayer (lwz 0x270) where ours
-// zeroes canAfford up front (li r29, 0), so the affordability test is shaped
-// differently there (4 instructions fewer here); the jump tables are @NNN, not
-// jumptable_8049CE14/34/54.
+// FIXME: 99.84 %, scheduling+regalloc; behaviour drift.
 void ShopItem_8049CDC0::update() {
     ActorBase_804A5770::update();
     JGeometry::TBox2f box = mBox;
@@ -68,8 +87,8 @@ void ShopItem_8049CDC0::update() {
     box.f.y += mPos.y;
     switch (mState) {
     case 0: {
-        fn_80239914(&box, field_0x4, mSerial);
-        fn_8022FEB8(&box, field_0x4, mSerial, false, false);
+        fn_80239914(&box, mLayer_0x4, mSerial);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, false, false);
         s32 player = fn_8022FD8C(mSerial);
         if (player < 0) {
             break;
@@ -78,45 +97,26 @@ void ShopItem_8049CDC0::update() {
             break;
         }
         s32 slot = player;
-        if (fn_8022F514(player)) {
-            slot = fn_8022F3DC(player);
+        if (hasPlayerLeader_8022F514(player)) {
+            slot = getPlayerLeader_8022F3DC(player);
         }
         if (lbl_8053AD30->fn_80309D6C(getPlayerInputSlot_8030AAF4(slot), 0x120) == 0) {
             break;
         }
-        if (showMessage(player, lbl_8046403C[0], mSerial, field_0x4, mMsgPos)) {
+        if (showMessage(player, lbl_8046403C[0], mSerial, mLayer_0x4, mMsgPos)) {
             mPlayer = player;
             mState = 1;
         }
         break;
     }
     case 1: {
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
-        if (!fn_803865B8(mPlayer)) {
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
+        if (!stepMessageWindow_803865B8(mPlayer)) {
             break;
         }
         switch (fn_8037EFB4(mPlayer)) {
         case 0: {
-            bool canAfford = false;
-            switch (mKind) {
-            case 2:
-                if (fn_80237774(mPlayer) > lbl_80464028[mKind]) {
-                    canAfford = true;
-                }
-                break;
-            case 0:
-            case 1:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-                if (fn_80236228(mPlayer) >= lbl_80464028[mKind]) {
-                    canAfford = true;
-                }
-                break;
-            }
-            if (canAfford) {
+            if (canAfford(mPlayer)) {
                 fn_80388CAC(mPlayer, mSerial);
                 fn_802308E0(mPlayer);
                 mState = 2;
@@ -146,7 +146,7 @@ void ShopItem_8049CDC0::update() {
                 fn_802362C4(player, -lbl_80464028[1]);
                 break;
             case 2:
-                fn_8023764C(player, fn_80237774(player) - lbl_80464028[2]);
+                fn_8023764C(player, getPlayerLife_80237774(player) - lbl_80464028[2]);
                 break;
             case 3:
                 fn_802362C4(player, -lbl_80464028[3]);
@@ -204,7 +204,7 @@ void ShopItem_8049CDC0::update() {
         flags |= mPlayer << 24;
         flags |= mPlayer << 26;
         JGeometry::TVec3f* pos = getPlayerPos_8023E724(mPlayer);
-        getActorManager_801F856C()->spawnActor_801F9484('IMUP', field_0x4, pos, flags, -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484('IMUP', mLayer_0x4, pos, flags, -1, -1);
         break;
     }
     case 3:
@@ -214,14 +214,14 @@ void ShopItem_8049CDC0::update() {
         }
         break;
     case 4:
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(mPlayer, mSerial)) {
             mState = 0;
             mPlayer = -1;
         }
         break;
     case 5:
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(mPlayer, mSerial)) {
             mState = 0;
             mPlayer = -1;
@@ -229,16 +229,16 @@ void ShopItem_8049CDC0::update() {
         break;
     case 6:
         mPlayer = -1;
-        fn_801F3668();
+        markDead_801F3668();
         break;
     }
-    mAnim.fn_801D1C18();
+    mAnim.update_801D1C18();
 }
 
 void ShopItem_8049CDC0::draw() {
     ActorBase_804A5770::draw();
     SpriteParams_801F5AE0 params;
-    fn_801F02BC("enemy_both2_sob.bin", mAnim.mCel + 0x17B, &params, 7, 0, false, 1.0f, 1.0f);
+    drawSpriteScaled_801F02BC("enemy_both2_sob.bin", mAnim.mCel + 0x17B, &params, 7, 0, false, 1.0f, 1.0f);
 }
 
 ShopItem_8049CDC0::~ShopItem_8049CDC0() {}

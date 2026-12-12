@@ -41,24 +41,23 @@ static inline s32 slotsCollide(const s32* flags, const s32* keys) {
 void FourSwitchMonitor_804A80A0::init() {
     static const s32 lbl_8046C850[4] = {22, 17, 12, 7};
 
-    field_0x234 = field_0x90 & 0x1F;
+    field_0x234 = mSpawnParam_0x90 & 0x1F;
     if (field_0x234 != 5) {
         field_0x230 = 0;
     } else {
         field_0x230 = 7;
     }
     for (s32 i = 0; i < 4; i++) {
-        field_0x244[i] = (field_0x90 >> lbl_8046C850[i]) & 0x1F;
+        field_0x244[i] = (mSpawnParam_0x90 >> lbl_8046C850[i]) & 0x1F;
     }
 }
 
-// FIXME: 91.98 %. The original runs the same slot check twice, once in each arm
+// FIXME: 92.12 %, missing/extra; behaviour drift.
+// The original runs the same slot check twice, once in each arm
 // of `gGameRoot_8053AAF8->field_0x7e == 1` (two identical loops; `li r0, 0` before the
 // test), and ours runs it once, so the registers and block layout after it differ.
 // The switch table is `jumptable_804A80F4` in the original but a compiler-made
-// `@NNN` here (reloc-name, a data-naming issue). `(field_0x83 & 3) == 1` is an
-// unsigned compare (cmplwi) in the original, signed here: field_0x83's type is
-// not known yet.
+// `@NNN` here (reloc-name, a data-naming issue).
 void FourSwitchMonitor_804A80A0::update() {
     s32 count = 0;
     s32 flags[4];
@@ -68,7 +67,7 @@ void FourSwitchMonitor_804A80A0::update() {
         s32 fixedSlot = 1;
         for (s32 i = 0; i < 4; i++) {
             flags[i] = 0xFF;
-            if (getGameView_802D6A9C()->fn_802D800C(field_0x244[i])) {
+            if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x244[i])) {
                 flags[i] = getGameView_802D6A9C()->fn_802D7E1C(field_0x244[i]);
                 count++;
                 if (flags[i] == 0xFF) {
@@ -81,17 +80,17 @@ void FourSwitchMonitor_804A80A0::update() {
             if (slotsCollide(flags, field_0x244) == 0) {
                 if (field_0x234 == 3) {
                     fn_8022E2D8(0xF);
-                    vfunc_0x30(0xFF, true);
+                    setScreenFlag_0x30(0xFF, true);
                     field_0x230 = 1;
                 } else if (gGameRoot_8053AAF8->field_0x7f == 0 || fixedSlot == -1) {
                     fn_8022E2D8(0xF);
-                    vfunc_0x30(0xFF, true);
+                    setScreenFlag_0x30(0xFF, true);
                     for (s32 i = 0; i < 4; i++) {
-                        getGameView_802D6A9C()->fn_802D8050(field_0x244[i], true, 0xFF);
+                        getGameView_802D6A9C()->setSwitchBit_802D8050(field_0x244[i], true, 0xFF);
                     }
                     if (field_0x234 != 0) {
                         if (field_0x234 == 2) {
-                            fn_801F0D20(3);
+                            playSe_801F0D20(3);
                         }
                         mAlive = false;
                     } else {
@@ -119,28 +118,28 @@ void FourSwitchMonitor_804A80A0::update() {
     case 1:
     case 6:
     default:
-        if (!getGameView_802D6A9C()->fn_802D800C((field_0x90 >> 22) & 0x1F)) {
-            vfunc_0x30(0xFF, false);
+        if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C((mSpawnParam_0x90 >> 22) & 0x1F)) {
+            setScreenFlag_0x30(0xFF, false);
             field_0x230 = 0;
-        } else if (!getGameView_802D6A9C()->fn_802D800C((field_0x90 >> 17) & 0x1F)) {
-            vfunc_0x30(0xFF, false);
+        } else if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C((mSpawnParam_0x90 >> 17) & 0x1F)) {
+            setScreenFlag_0x30(0xFF, false);
             field_0x230 = 0;
-        } else if (!getGameView_802D6A9C()->fn_802D800C((field_0x90 >> 12) & 0x1F)) {
-            vfunc_0x30(0xFF, false);
+        } else if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C((mSpawnParam_0x90 >> 12) & 0x1F)) {
+            setScreenFlag_0x30(0xFF, false);
             field_0x230 = 0;
-        } else if (!getGameView_802D6A9C()->fn_802D800C((field_0x90 >> 7) & 0x1F)) {
-            vfunc_0x30(0xFF, false);
+        } else if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C((mSpawnParam_0x90 >> 7) & 0x1F)) {
+            setScreenFlag_0x30(0xFF, false);
             field_0x230 = 0;
         }
         break;
     case 2:
         if (fn_8023077C()) {
-            s32 end = getActorManager_801F856C()->mActorEnd;
+            s32 end = getActorManager_801F856C()->getActorEnd();
             for (int i = 0; i < 4; i++) {
                 for (s32 j = 0; j < end; j++) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[j];
                     if (actor != NULL && actor->mActorId == ACTOR_SWTH &&
-                        (actor->field_0x90 >> 27) == field_0x244[i]) {
+                        (actor->mSpawnParam_0x90 >> 27) == field_0x244[i]) {
                         JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
                         pos.x = snapToCell(pos.x);
                         pos.y = snapToCell(pos.y);
@@ -175,7 +174,8 @@ void FourSwitchMonitor_804A80A0::update() {
                 field_0x230 = 4;
                 field_0x23c = 10;
                 if (field_0x234 == 4) {
-                    if ((gGameRoot_8053AAF8->field_0x83 & 3) == 1) {
+                    u32 mode = gGameRoot_8053AAF8->field_0x83 & 3;
+                    if (mode == 1) {
                         field_0x23c = 0x78;
                         field_0x240 = 0x3C;
                         for (s32 k = 0; k < 4; k++) {
@@ -197,7 +197,7 @@ void FourSwitchMonitor_804A80A0::update() {
         if (field_0x234 == 4) {
             gGameRoot2_8053AB10->field_0x20->field_0x216 = 1;
             if (field_0x23c == field_0x240) {
-                vfunc_0x30(0xFF, true);
+                setScreenFlag_0x30(0xFF, true);
             }
         } else {
             for (s32 i = 0; i < 4; i++) {
@@ -206,14 +206,14 @@ void FourSwitchMonitor_804A80A0::update() {
             }
         }
         if (field_0x23c == 0) {
-            vfunc_0x30(0xFF, true);
+            setScreenFlag_0x30(0xFF, true);
             for (s32 i = 0; i < 4; i++) {
-                getGameView_802D6A9C()->fn_802D8050(field_0x244[i], true, 0xFF);
+                getGameView_802D6A9C()->setSwitchBit_802D8050(field_0x244[i], true, 0xFF);
             }
             field_0x230 = 5;
             field_0x23c = 0xF;
             if (field_0x234 == 2) {
-                fn_801F0D20(3);
+                playSe_801F0D20(3);
             }
         } else {
             field_0x23c--;
@@ -239,7 +239,7 @@ void FourSwitchMonitor_804A80A0::update() {
     case 7: {
         for (s32 i = 0; i < 4; i++) {
             flags[i] = 0xFF;
-            if (getGameView_802D6A9C()->fn_802D800C(field_0x244[i])) {
+            if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(field_0x244[i])) {
                 flags[i] = getGameView_802D6A9C()->fn_802D7E1C(field_0x244[i]);
                 count++;
                 if (flags[i] == 0xFF) {
@@ -248,7 +248,7 @@ void FourSwitchMonitor_804A80A0::update() {
             }
         }
         if (count == 4) {
-            vfunc_0x30(0xFF, true);
+            setScreenFlag_0x30(0xFF, true);
             field_0x230 = 1;
         } else if (count != 0) {
             mAlive = false;

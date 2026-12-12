@@ -29,6 +29,26 @@ static inline bool contains(const JGeometry::TBox2f& box, const JGeometry::TVec3
     return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 
+// At full tilt: false when any of a player's eight points lies inside the box.
+inline bool SeesawLift_804AD348::isClearOfPlayers() {
+    if (field_0x230 != 0x3E00 && field_0x230 != -0x3E00) {
+        return true;
+    }
+    JGeometry::TBox2f box = mBox;
+    for (s32 p = 0; p < 4; p++) {
+        for (s32 i = 0; i < 8; i++) {
+            JGeometry::TVec3f rel;
+            fn_8022E088(p, i, &rel);
+            rel.sub(mPos);
+            rel.z = 0.0f;
+            if (contains(box, rel)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 // Shared per-player helpers inlined into all four state functions (fn_8035A210,
 // fn_803597EC, fn_80358F98, fn_803584C0).
 inline void SeesawLift_804AD348::checkContactBox(s32 p) {
@@ -40,7 +60,7 @@ inline void SeesawLift_804AD348::checkContactBox(s32 p) {
     box.f.y = (box.f.y - centerY) * JGeometry::TUtilf::abs(cosVal) + centerY;
     JGeometry::TVec2f out;
     s8 side;
-    if (fn_8023AAF8(p, &box, field_0x4, &out)) {
+    if (fn_8023AAF8(p, &box, mLayer_0x4, &out)) {
         f32 d = centerY - out.y;
         if (field_0x24e && d == 0.0f) {
             d = 0.1f;
@@ -61,7 +81,7 @@ inline void SeesawLift_804AD348::checkContactBox(s32 p) {
 }
 
 inline void SeesawLift_804AD348::pushPlayer(s32 p) {
-    if (fn_8023F264(p) && field_0x246[p] != 0 && !fn_8022D75C(p) && !fn_80230188(p) && !fn_8022F514(p)) {
+    if (isPlayerActive_8023F264(p) && field_0x246[p] != 0 && !fn_8022D75C(p) && !fn_80230188(p) && !hasPlayerLeader_8022F514(p)) {
         f32 sinVal = JMath::sincosTable_.sinShort(field_0x230);
         f32 push = 1.8f * (sinVal * JGeometry::TUtilf::abs(sinVal));
         if (gGameRoot_8053AAF8->field_0x7e != 0 && getKind() >= 2) {
@@ -81,7 +101,7 @@ inline void SeesawLift_804AD348::pushPlayer(s32 p) {
 
 void SeesawLift_804AD348::init() {
     field_0x234 = static_cast<const ResTIMG*>(
-        gGameRoot_8053AAF8->field_0xa4->getResource('????', lbl_8053A1B8[field_0x90 & 0x7F]));
+        gGameRoot_8053AAF8->field_0xa4->getResource('????', lbl_8053A1B8[mSpawnParam_0x90 & 0x7F]));
     mBox.set(-field_0x234->mSizeX / 2, -field_0x234->mSizeY / 2, field_0x234->mSizeX / 2, field_0x234->mSizeY / 2);
     mLife = 0;
     field_0x230 = 0;
@@ -103,11 +123,9 @@ void SeesawLift_804AD348::init() {
     for (int i = 0; i < 8; i++) {
         field_0x25c[i] = NULL;
     }
-    fillTiles(0);
+    pool_8054286C(0);
 }
 
-// FIXME: 90.99 %, scheduling+regalloc; behaviour clean.
-// FIXME(shotgun): scheduling differs: original hoists the field_0x4 load above the layer call
 s32 SeesawLift_804AD348::fn_8035AE9C(s32 player) {
     if (fn_8022D75C(player)) {
         return 0;
@@ -115,7 +133,9 @@ s32 SeesawLift_804AD348::fn_8035AE9C(s32 player) {
     if (fn_80230188(player)) {
         return 0;
     }
-    if (field_0x4 != getPlayerLayer_8023DE58(player)) {
+    s32 layer = mLayer_0x4;
+    s32 playerLayer = getPlayerLayer_8023DE58(player);
+    if (playerLayer != layer) {
         return 0;
     }
     if (getPlayerPos_8023E724(player)->z > 0.0f) {
@@ -130,12 +150,11 @@ s32 SeesawLift_804AD348::fn_8035AE9C(s32 player) {
         fn_8022E088(player, i, &rel);
         rel.sub(mPos);
         rel.z = 0.0f;
+        JGeometry::TBox2f box = mBox;
         f32 cosVal = __fabsf(JMath::sincosTable_.cosShort(field_0x230));
-        bool inside = false;
-        if (rel.x >= mBox.i.x && rel.y >= mBox.i.y * cosVal && rel.x < mBox.f.x && rel.y < mBox.f.y * cosVal) {
-            inside = true;
-        }
-        if (inside) {
+        box.i.y *= cosVal;
+        box.f.y *= cosVal;
+        if (contains(box, rel)) {
             fn_8022DF48(player);
             f32 d = mPos.y - getPlayerPos_8023E724(player)->y;
             if (field_0x24e && d == 0.0f) {
@@ -155,8 +174,6 @@ s32 SeesawLift_804AD348::fn_8035AE9C(s32 player) {
     return 0;
 }
 
-// FIXME: 90.25 %, scheduling+regalloc; behaviour clean.
-// FIXME(shotgun): scheduling of the player loop differs; literal names differ
 s32 SeesawLift_804AD348::fn_8035AC84(s32 player) {
     if (fn_8022D75C(player)) {
         return 0;
@@ -164,7 +181,9 @@ s32 SeesawLift_804AD348::fn_8035AC84(s32 player) {
     if (fn_80230188(player)) {
         return 0;
     }
-    if (getPlayerLayer_8023DE58(player) != field_0x4) {
+    s32 layer = mLayer_0x4;
+    s32 playerLayer = getPlayerLayer_8023DE58(player);
+    if (playerLayer != layer) {
         return 0;
     }
     if (getPlayerPos_8023E724(player)->z > 0.0f) {
@@ -179,12 +198,11 @@ s32 SeesawLift_804AD348::fn_8035AC84(s32 player) {
         fn_8022E088(player, i, &rel);
         rel.sub(mPos);
         rel.z = 0.0f;
+        JGeometry::TBox2f box = mBox;
         f32 cosVal = __fabsf(JMath::sincosTable_.cosShort(field_0x230));
-        bool inside = false;
-        if (rel.x >= mBox.i.x && rel.y >= mBox.i.y * cosVal && rel.x < mBox.f.x && rel.y < mBox.f.y * cosVal) {
-            inside = true;
-        }
-        if (inside) {
+        box.i.y *= cosVal;
+        box.f.y *= cosVal;
+        if (contains(box, rel)) {
             fn_8022DF48(player);
             f32 d = mPos.y - getPlayerPos_8023E724(player)->y;
             if (d == 0.0f) {
@@ -201,22 +219,16 @@ s32 SeesawLift_804AD348::fn_8035AC84(s32 player) {
     return 0;
 }
 
-// FIXME(shotgun): 94.29 %, missing/extra; behaviour near.
-// the branches on field_0x240
 void SeesawLift_804AD348::fn_8035AA54() {
     s32 moved = 0;
-    bool near = false;
-    bool all = false;
-    if (field_0x246[0] && field_0x246[1] && field_0x246[2] && field_0x246[3]) {
-        all = true;
-    }
+    u8 near = 0;
+    u8 all = field_0x246[0] && field_0x246[1] && field_0x246[2] && field_0x246[3];
     if (all && __fabsf(field_0x240) < 33.0f) {
-        near = true;
+        near = 1;
     }
-    bool flag = near;
+    u8 flag = near;
     if (!gGameRoot_8053AAF8->field_0x7e) {
-        bool owned = fn_8022CAF8(0) == 1;
-        flag = near & owned;
+        flag = near & (fn_8022CAF8(0) == 1);
     }
     if (field_0x240 != 0.0f) {
         if (flag || field_0x250 > 0) {
@@ -262,12 +274,11 @@ void SeesawLift_804AD348::fn_8035AA54() {
 // Not auto-inlined: fn_8035AC84 and fn_8035AE9C call fn_8035A860 out of line in the
 // original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-// FIXME: 85.48 %, missing/extra; behaviour drift.
+// FIXME: 99.24 %, regalloc-only; behaviour clean.
 void SeesawLift_804AD348::fn_8035A860(f32 weight, s32 player) {
     if (isPlayerInside(player)) {
-        f32 sinVal = JMath::sincosTable_.sinShort(field_0x230);
-        f32 cosVal = JMath::sincosTable_.cosShort(field_0x230);
-        f32 slide = 0.3f * __fabsf(sinVal) * (__fabsf(weight) / (mBox.f.y * __fabsf(cosVal)));
+        f32 slide = 0.3f * __fabsf(JMath::sincosTable_.sinShort(field_0x230)) *
+                    (JMAAbs(weight) / (mBox.f.y * __fabsf(JMath::sincosTable_.cosShort(field_0x230))));
         if (slide > 0.3f) {
             slide = 0.3f;
         }
@@ -296,13 +307,13 @@ void SeesawLift_804AD348::fn_8035A210() {
     for (s32 p = 0; p < 4; p++) {
         field_0x246[p] = 0;
         field_0x24a[p] = 0;
-        if (fn_8023F264(p)) {
+        if (isPlayerActive_8023F264(p)) {
             field_0x246[p] = fn_8035AE9C(p);
             checkContactBox(p);
         }
     }
     if ((field_0x24a[0] | field_0x24a[1] | field_0x24a[2] | field_0x24a[3]) != 0 && field_0x240 != 0.0f) {
-        fn_801F0D20(3);
+        playSe_801F0D20(3);
     }
     for (s32 p = 0; p < 4; p++) {
         pushPlayer(p);
@@ -310,7 +321,7 @@ void SeesawLift_804AD348::fn_8035A210() {
     for (s32 p = 0; p < 4; p++) {
         if (field_0x24a[p] != 0) {
             for (s32 q = 0; q < 4; q++) {
-                if (!fn_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
+                if (!hasPlayerLeader_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
                     fn_802314D8(q, JGeometry::TVec3f(0.0f, 0.0f, 10.0f));
                 }
             }
@@ -326,7 +337,7 @@ void SeesawLift_804AD348::fn_8035A210() {
         field_0x23a = (field_0x240 - 0.15f * (f32)field_0x238 - 0.008f * (f32)mirrored) / 15.0f;
     }
     if (field_0x238 == 0 && field_0x23a != 0) {
-        fillTiles(1);
+        pool_8054286C(1);
     }
     field_0x238 += field_0x23a;
     s16 oldAngle = field_0x230;
@@ -343,7 +354,7 @@ void SeesawLift_804AD348::fn_8035A210() {
 }
 
 void SeesawLift_804AD348::update() {
-    (this->*lbl_804AD30C[(field_0x90 >> 7) & 0x1F])();
+    (this->*lbl_804AD30C[(mSpawnParam_0x90 >> 7) & 0x1F])();
 }
 
 // The rotation of game/RotMatrix.h's setRotScaleMtx, with the angles as s16
@@ -400,9 +411,9 @@ void SeesawLift_804AD348::draw() {
         params.field_0x24 = 1;
     }
     const char* name = lbl_8053A1B8[getMode()];
-    if (field_0x4 < 8) {
+    if (mLayer_0x4 < 8) {
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', name);
-        gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
     }
     if (getKind() < 2) {
         params.field_0x1c = -1;
@@ -414,8 +425,8 @@ void SeesawLift_804AD348::draw() {
         params.mMtx = mtx;
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', "otosiana_bg_s.bti");
         JGeometry::TVec3f pos(mPos.x, mPos.y, 0.0f);
-        if (field_0x4 < 8) {
-            gGameRoot2_8053AB10->field_0x20->fn_802F745C(&pos, res, &params);
+        if (mLayer_0x4 < 8) {
+            gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&pos, res, &params);
         }
     }
 }
@@ -427,13 +438,13 @@ void SeesawLift_804AD348::fn_803597EC() {
     if (field_0x254 != 0) {
         field_0x254--;
         if (field_0x254 == 0) {
-            fn_801F0D20(3);
+            playSe_801F0D20(3);
         }
     }
     for (s32 p = 0; p < 4; p++) {
         field_0x246[p] = 0;
         field_0x24a[p] = 0;
-        if (fn_8023F264(p)) {
+        if (isPlayerActive_8023F264(p)) {
             field_0x246[p] = fn_8035AE9C(p);
             if (fn_80235448(p) && field_0x246[p] != 0) {
                 field_0x24e |= 1 << p;
@@ -446,7 +457,7 @@ void SeesawLift_804AD348::fn_803597EC() {
     if (mask != 0) {
         if (field_0x238 == 0 && field_0x240 != 0.0f) {
             field_0x254 = 30;
-            fillTiles(1);
+            pool_8054286C(1);
         }
         if (field_0x240 > 0.0f) {
             field_0x238 = 0x200;
@@ -460,7 +471,7 @@ void SeesawLift_804AD348::fn_803597EC() {
     for (s32 p = 0; p < 4; p++) {
         if (field_0x24a[p] != 0) {
             for (s32 q = 0; q < 4; q++) {
-                if (!fn_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
+                if (!hasPlayerLeader_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
                     fn_802314D8(q, JGeometry::TVec3f(0.0f, 0.0f, 10.0f));
                 }
             }
@@ -479,7 +490,7 @@ void SeesawLift_804AD348::fn_803597EC() {
     }
     if (field_0x230 == 0 || field_0x230 == -0x8000) {
         if (field_0x238 != 0) {
-            fillTiles(0);
+            pool_8054286C(0);
         }
         field_0x238 = 0;
     }
@@ -501,13 +512,13 @@ void SeesawLift_804AD348::fn_80358F98() {
     for (s32 p = 0; p < 4; p++) {
         field_0x246[p] = 0;
         field_0x24a[p] = 0;
-        if (fn_8023F264(p)) {
+        if (isPlayerActive_8023F264(p)) {
             field_0x246[p] = fn_8035AE9C(p);
             checkContactBox(p);
         }
     }
     if ((field_0x24a[0] | field_0x24a[1] | field_0x24a[2] | field_0x24a[3]) != 0 && field_0x240 != 0.0f) {
-        fn_801F0D20(3);
+        playSe_801F0D20(3);
     }
     for (s32 p = 0; p < 4; p++) {
         pushPlayer(p);
@@ -515,7 +526,7 @@ void SeesawLift_804AD348::fn_80358F98() {
     for (s32 p = 0; p < 4; p++) {
         if (field_0x24a[p] != 0) {
             for (s32 q = 0; q < 4; q++) {
-                if (!fn_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
+                if (!hasPlayerLeader_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
                     fn_802314D8(q, JGeometry::TVec3f(0.0f, 0.0f, 10.0f));
                 }
             }
@@ -550,7 +561,7 @@ void SeesawLift_804AD348::fn_80358F98() {
             field_0x238 = 0;
             field_0x23a = 0;
             field_0x245 = 0;
-            fillTiles(0);
+            pool_8054286C(0);
         }
     } else {
         if (field_0x230 >= 0x3E00) {
@@ -562,17 +573,17 @@ void SeesawLift_804AD348::fn_80358F98() {
             field_0x238 = 0;
             field_0x23a = 0;
             field_0x245 = 0;
-            fillTiles(0);
+            pool_8054286C(0);
         }
     }
     if (oldAngle == 0 && field_0x230 != 0) {
-        spawnSandEmitters();
+        pool_80542878();
         field_0x245 = 1;
-        fillTiles(1);
+        pool_8054286C(1);
     }
 }
 
-// FIXME(shotgun): 88.79 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 98.51 %, missing/extra; behaviour near.
 void SeesawLift_804AD348::fn_803584C0() {
     if (field_0x250 > 0) {
         field_0x250--;
@@ -595,21 +606,22 @@ void SeesawLift_804AD348::fn_803584C0() {
     for (s32 p = 0; p < 4; p++) {
         field_0x246[p] = 0;
         field_0x24a[p] = 0;
-        if (fn_8023F264(p)) {
+        if (isPlayerActive_8023F264(p)) {
             field_0x246[p] = fn_8035AC84(p);
             checkContactBox(p);
             if (field_0x25c[p] == NULL) {
-                if (fn_8023EFEC(p) && fn_8023EEB4(p) == 'YASI') {
+                if (fn_8023EFEC(p) && getPlayerHeldActorId_8023EEB4(p) == 'YASI') {
                     field_0x25c[p] = getActorManager_801F856C()->findActorBySerial_801F666C(fn_8023EF50(p));
                 }
             } else if (!field_0x25c[p]->mAlive) {
                 field_0x25c[p] = NULL;
             } else if (field_0x230 == 0) {
-                if (!field_0x25c[p]->field_0x3c.isZero() &&
-                    field_0x25c[p]->mPos.z + field_0x25c[p]->field_0x3c.z < 1.0f) {
+                if (!field_0x25c[p]->mVel_0x3c.isZero() &&
+                    field_0x25c[p]->mPos.z + field_0x25c[p]->mVel_0x3c.z < 1.0f) {
+                    JGeometry::TBox2f box = mBox;
                     JGeometry::TVec3f diff = field_0x25c[p]->mPos;
                     diff.sub(mPos);
-                    if (contains(mBox, diff)) {
+                    if (contains(box, diff)) {
                         field_0x25c[p]->vfunc_0x48();
                         field_0x25c[p] = NULL;
                         if (diff.y >= 0.0f) {
@@ -626,20 +638,17 @@ void SeesawLift_804AD348::fn_803584C0() {
     if (field_0x250 == -1) {
         for (s32 i = 0; i < 4; i++) {
             if (field_0x246[i] != 0) {
-                if (field_0x246[0] == 0) {
-                    field_0x250 = 6;
-                } else if (field_0x246[1] == 0) {
-                    field_0x250 = 6;
-                } else if (field_0x246[2] == 0) {
-                    field_0x250 = 6;
-                } else if (field_0x246[3] == 0) {
-                    field_0x250 = 6;
+                for (s32 j = 0; j < 4; j++) {
+                    if (field_0x246[j] == 0) {
+                        field_0x250 = 6;
+                        break;
+                    }
                 }
             }
         }
     }
     if ((field_0x24a[0] | field_0x24a[1] | field_0x24a[2] | field_0x24a[3]) != 0 && field_0x240 != 0.0f) {
-        fn_801F0D20(3);
+        playSe_801F0D20(3);
     }
     for (s32 p = 0; p < 4; p++) {
         pushPlayer(p);
@@ -647,7 +656,7 @@ void SeesawLift_804AD348::fn_803584C0() {
     for (s32 p = 0; p < 4; p++) {
         if (field_0x24a[p] != 0) {
             for (s32 q = 0; q < 4; q++) {
-                if (!fn_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
+                if (!hasPlayerLeader_8022F514(q) && field_0x24a[q] == 0 && field_0x246[q] != 0 && field_0x24a[p] * field_0x246[q] < 0) {
                     fn_802314D8(q, JGeometry::TVec3f(0.0f, 0.0f, 10.0f));
                 }
             }
@@ -655,28 +664,7 @@ void SeesawLift_804AD348::fn_803584C0() {
     }
     fn_8035AA54();
     s16 oldAngle = field_0x230;
-    bool free = true;
-    if (oldAngle == 0x3E00 || oldAngle == -0x3E00) {
-        f32 minX = mBox.i.x;
-        f32 minY = mBox.i.y;
-        f32 maxX = mBox.f.x;
-        f32 maxY = mBox.f.y;
-        for (s32 p = 0; p < 4 && free; p++) {
-            for (s32 i = 0; i < 8; i++) {
-                JGeometry::TVec3f rel;
-                fn_8022E088(p, i, &rel);
-                rel.x -= mPos.x;
-                rel.y -= mPos.y;
-                rel.z -= mPos.z;
-                rel.z = 0.0f;
-                if (rel.x >= minX && rel.y >= minY && rel.x < maxX && rel.y < maxY) {
-                    free = false;
-                    break;
-                }
-            }
-        }
-    }
-    if (!free) {
+    if (!isClearOfPlayers()) {
         field_0x238 = 0;
     }
     field_0x230 += field_0x238;
@@ -693,31 +681,29 @@ void SeesawLift_804AD348::fn_803584C0() {
         field_0x238 = 0;
         field_0x23a = 0;
         field_0x245 = 0;
-        fillTiles(0);
+        pool_8054286C(0);
         if (field_0x250 == 0) {
             field_0x250 = -1;
         }
     }
     if (oldAngle == 0 && field_0x230 != 0) {
-        spawnSandEmitters();
+        pool_80542878();
         field_0x245 = 1;
-        fillTiles(1);
+        pool_8054286C(1);
     }
     if (field_0x230 != 0) {
         field_0x250 = 0;
     }
-    if (field_0x230 == 0) {
-        if ((field_0x246[0] | field_0x246[1] | field_0x246[2] | field_0x246[3]) == 0 && field_0x26c == 0) {
-            field_0x23c = 0;
-        } else if (field_0x26c != 0) {
+    if (field_0x230 == 0 && ((field_0x246[0] | field_0x246[1] | field_0x246[2] | field_0x246[3]) != 0 || field_0x26c != 0)) {
+        if (field_0x26c != 0) {
             field_0x23c += field_0x270;
             if (field_0x23c >= 0xC80 || field_0x23c < -0xC80) {
-                field_0x23e = -field_0x23e;
+                field_0x23e *= -1;
             }
         } else {
             field_0x23c += field_0x23e;
             if (field_0x23c >= 0x640 || field_0x23c < -0x640) {
-                field_0x23e = -field_0x23e;
+                field_0x23e *= -1;
             }
         }
     } else {
@@ -730,28 +716,27 @@ SeesawLift_804AD348::~SeesawLift_804AD348() {}
 // Dead-stripped helpers inlined into their callers; compiled first (bottom of the
 // file), their out-of-line copies emitted the leading .sdata2 literals (0.0f,
 // 16.0f, 7.0f, 1.0f) ahead of fn_803584C0's block, as in the original.
-void SeesawLift_804AD348::spawnSandEmitters() {
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x3DE, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x3DF, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x3E0, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x3E1, 0, 0, NULL, NULL, true, 1.0f);
+// R2 pool helper (inlined at 2 call sites); was spawnSandEmitters.
+void SeesawLift_804AD348::pool_80542878() {
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3DE, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3DF, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3E0, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3E1, 0, 0, NULL, NULL, true, 1.0f);
 }
 
-bool SeesawLift_804AD348::isPlayerInside(s32 player) const {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 9-line definition): split out only where the .sdata2 order needs it.
+u8 SeesawLift_804AD348::isPlayerInside(s32 player) const {
     JGeometry::TVec3f rel = *getPlayerPos_8023E724(player);
-    rel.sub(mPos);
-    rel.z = 0.0f;
     JGeometry::TBox2f box(mBox);
     box.i.x += 7.0f;
     box.f.x -= 7.0f;
-    u8 inside = 0;
-    if (rel.x >= box.i.x && rel.y >= box.i.y && rel.x < box.f.x && rel.y < box.f.y) {
-        inside = 1;
-    }
-    return inside;
+    rel.sub(mPos);
+    rel.z = 0.0f;
+    return (rel.x >= box.i.x && rel.y >= box.i.y && rel.x < box.f.x && rel.y < box.f.y) ? true : false;
 }
 
-void SeesawLift_804AD348::fillTiles(s32 state) {
+// R2 pool helper (inlined at 9 call sites); was fillTiles.
+void SeesawLift_804AD348::pool_8054286C(s32 state) {
     JGeometry::TVec3f p;
     JGeometry::TVec3f base;
     p = mPos + JGeometry::TVec3f(mBox.i.x, mBox.i.y, 0.0f);
@@ -759,7 +744,7 @@ void SeesawLift_804AD348::fillTiles(s32 state) {
     field_0x258 = state;
     for (int row = 0; row < 6; row++) {
         for (int col = 0; col < 6; col++) {
-            gBgRewrite_8053AC98->fn_802A381C(&p, field_0x4, lbl_80542868[state]);
+            gBgRewrite_8053AC98->writeTile_802A381C(&p, mLayer_0x4, lbl_80542868[state]);
             p.y += 16.0f;
         }
         p.y = base.y;

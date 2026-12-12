@@ -1000,6 +1000,9 @@ PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/printf.c:
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/float.c:
 	.sdata      start:0x80539D38 end:0x80539D48
 
+PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/qsort.c:
+	.text       start:0x8006D4FC end:0x8006D668
+
 PowerPC_EABI_Support/MSL/MSL_C/MSL_Common/Src/scanf.c:
 	.text       start:0x8006D668 end:0x8006D6F8
 
@@ -1851,7 +1854,7 @@ game/act_rat.cpp:
 	.sdata      start:0x80539E68 end:0x80539E70
 	.sdata2     start:0x8053BE58 end:0x8053BE88
 
-game/tu_800F46C0.cpp:
+game/act_boulder_800F46C0.cpp:
 	extab       start:0x800056C8 end:0x80005720
 	extabindex  start:0x8001195C end:0x800119E0
 	.text       start:0x800F46C0 end:0x800F6820
@@ -1872,7 +1875,7 @@ game/act_force_like.cpp:
 	.sdata      start:0x80539E70 end:0x80539E80
 	.sdata2     start:0x8053BF30 end:0x8053BFA0
 
-game/tu_800F7FCC.cpp:
+game/act_stone_arrghus_800F7FCC.cpp:
 	extab       start:0x80005750 end:0x80005848
 	extabindex  start:0x80011A28 end:0x80011B9C
 	.text       start:0x800F7FCC end:0x800FD438
@@ -1893,7 +1896,7 @@ game/RailBase.cpp:
 	.bss        start:0x804BAAF8 end:0x804BABF8
 	.sdata2     start:0x8053C0B0 end:0x8053C0E0
 
-game/tu_800FE8C0.cpp:
+game/anim_frame_seq_800FE8C0.cpp:
 	extab       start:0x80005888 end:0x80005898
 	extabindex  start:0x80011BFC end:0x80011C14
 	.text       start:0x800FE8C0 end:0x800FEDD0
@@ -1911,7 +1914,7 @@ game/act_boss_display_test_npc.cpp:
 	.data       start:0x8049C7F0 end:0x8049C848
 	.bss        start:0x804BACF8 end:0x804BADF8
 
-game/tu_800FF060.cpp:
+game/act_hammer_shop_minigame_800FF060.cpp:
 	extab       start:0x800058A8 end:0x800058D8
 	extabindex  start:0x80011C2C end:0x80011C74
 	.text       start:0x800FF060 end:0x8010089C
@@ -1921,8 +1924,9 @@ game/tu_800FF060.cpp:
 	.bss        start:0x804BADF8 end:0x804BAEF8
 	.sdata      start:0x80539EA8 end:0x80539EB0
 	.sdata2     start:0x8053C110 end:0x8053C140
+	.sbss2      start:0x80543F18 end:0x80543F20
 
-game/tu_8010089C.cpp:
+game/act_whack_a_mole_shop_8010089C.cpp:
 	extab       start:0x800058D8 end:0x80005918
 	extabindex  start:0x80011C74 end:0x80011CD4
 	.text       start:0x8010089C end:0x80102278
@@ -1972,7 +1976,7 @@ game/act_temple_bti_display.cpp:
 	.bss        start:0x804BB2F8 end:0x804BB3F8
 	.sdata2     start:0x8053C1F0 end:0x8053C228
 
-game/tu_80104C3C.cpp:
+game/act_logic_switch_control_80104C3C.cpp:
 	extab       start:0x800059B0 end:0x800059D8
 	extabindex  start:0x80011DB8 end:0x80011DF4
 	.text       start:0x80104C3C end:0x80105368
@@ -2089,7 +2093,7 @@ game/act_message_check_npc.cpp:
 	.sdata      start:0x80539EF0 end:0x80539EF8
 	.sdata2     start:0x8053C4F8 end:0x8053C510
 
-game/tu_8010DF44.cpp:
+game/demo_actor_base_8010DF44.cpp:
 	extab       start:0x80005CD4 end:0x80005D04
 	extabindex  start:0x80012148 end:0x80012190
 	.text       start:0x8010DF44 end:0x8010E2D4
@@ -2119,7 +2123,7 @@ game/act_maiden_demo.cpp:
 	.bss        start:0x804BC0F8 end:0x804BC1F8
 	.sdata2     start:0x8053C600 end:0x8053C660
 
-game/tu_80113788.cpp:
+game/act_crystal_cutscene_80113788.cpp:
 	extab       start:0x80005E28 end:0x80005EA8
 	extabindex  start:0x800122EC end:0x80012370
 	.text       start:0x80113788 end:0x801158B8
@@ -2163,7 +2167,7 @@ game/tu_80118384.cpp:
 	.sbss       start:0x8053AA90 end:0x8053AA98
 	.sdata2     start:0x8053C798 end:0x8053C7B8
 
-game/tu_8011A0F8.cpp:
+game/act_story_demo_control_npc_8011A0F8.cpp:
 	extab       start:0x80006070 end:0x80006098
 	extabindex  start:0x8001258C end:0x800125C8
 	.text       start:0x8011A0F8 end:0x8011A4BC
@@ -2192,7 +2196,7 @@ game/act_shadow_link_demo.cpp:
 	.bss        start:0x804BC860 end:0x804BC960
 	.sdata2     start:0x8053C7D8 end:0x8053C860
 
-game/tu_8011CEC8.cpp:
+game/act_after_goal_opening_8011CEC8.cpp:
 	extab       start:0x80006134 end:0x80006174
 	extabindex  start:0x80012694 end:0x800126F4
 	.text       start:0x8011CEC8 end:0x8011DA20
@@ -2212,10 +2216,10 @@ game/act_ice_wall.cpp:
 	.rodata     start:0x80464BE8 end:0x80464C58
 	.data       start:0x8049DE18 end:0x8049DE90
 	.bss        start:0x804BCA60 end:0x804BCB60
-	.sdata      start:0x80539F28 end:0x80539F38
+	.sdata      start:0x80539F28 end:0x80539F30
 	.sdata2     start:0x8053C8B0 end:0x8053C8F8
 
-game/tu_8011E96C.cpp:
+game/act_random_toggle_switch_8011E96C.cpp:
 	extab       start:0x800061B8 end:0x800061D8
 	extabindex  start:0x8001273C end:0x8001276C
 	.text       start:0x8011E96C end:0x8011EEEC
@@ -2242,7 +2246,7 @@ game/act_zora_escort.cpp:
 	.bss        start:0x804BCD60 end:0x804BCE60
 	.sdata2     start:0x8053C930 end:0x8053C9B0
 
-game/tu_801213EC.cpp:
+game/escort_base_801213EC.cpp:
 	extab       start:0x80006298 end:0x800063F0
 	extabindex  start:0x8001288C end:0x80012A54
 	.text       start:0x801213EC end:0x80124AD8
@@ -2262,7 +2266,7 @@ game/act_escort_woman.cpp:
 	.bss        start:0x804BCF60 end:0x804BD060
 	.sdata2     start:0x8053CA40 end:0x8053CA70
 
-game/tu_80125B58.cpp:
+game/act_escorted_woman_arrival_point_80125B58.cpp:
 	extab       start:0x80006470 end:0x800064A8
 	extabindex  start:0x80012B14 end:0x80012B68
 	.text       start:0x80125B58 end:0x8012679C
@@ -2290,7 +2294,7 @@ game/act_zora_escort_goal.cpp:
 	.bss        start:0x804BD260 end:0x804BD360
 	.sdata2     start:0x8053CA98 end:0x8053CAD8
 
-game/tu_80127E20.cpp:
+game/zora_escort_goal_list_80127E20.cpp:
 	extab       start:0x8000650C end:0x8000656C
 	extabindex  start:0x80012BE0 end:0x80012C70
 	.text       start:0x80127E20 end:0x801286C0
@@ -2299,7 +2303,7 @@ game/tu_80127E20.cpp:
 	.sbss       start:0x8053AAA8 end:0x8053AAB0
 	.sdata2     start:0x8053CAD8 end:0x8053CAE0
 
-game/tu_801286C0.cpp:
+game/act_opening_narration_801286C0.cpp:
 	extab       start:0x8000656C end:0x800065A4
 	extabindex  start:0x80012C70 end:0x80012CC4
 	.text       start:0x801286C0 end:0x801291A0
@@ -2310,7 +2314,7 @@ game/tu_801286C0.cpp:
 	.sdata      start:0x80539F38 end:0x80539F40
 	.sdata2     start:0x8053CAE0 end:0x8053CB20
 
-game/tu_801291A0.cpp:
+game/act_crystal_ball_generator_801291A0.cpp:
 	extab       start:0x800065A4 end:0x800065CC
 	extabindex  start:0x80012CC4 end:0x80012D00
 	.text       start:0x801291A0 end:0x80129B0C
@@ -2330,7 +2334,7 @@ game/act_rainbow_bridge.cpp:
 	.bss        start:0x804BD690 end:0x804BD790
 	.sdata2     start:0x8053CB38 end:0x8053CB60
 
-game/tu_8012A5EC.cpp:
+game/act_tower_appearance_demo_8012A5EC.cpp:
 	extab       start:0x800065F4 end:0x8000667C
 	extabindex  start:0x80012D3C end:0x80012E08
 	.text       start:0x8012A5EC end:0x8012CF5C
@@ -2350,7 +2354,7 @@ game/act_blizzard_battle.cpp:
 	.bss        start:0x804BD8F0 end:0x804BD9F0
 	.sdata2     start:0x8053CC20 end:0x8053CC30
 
-game/tu_8012DAC0.cpp:
+game/act_coloured_floor_toggle_8012DAC0.cpp:
 	extab       start:0x800066A4 end:0x800066BC
 	extabindex  start:0x80012E44 end:0x80012E68
 	.text       start:0x8012DAC0 end:0x8012DF70
@@ -2371,7 +2375,7 @@ game/act_snow_wall.cpp:
 	.sdata      start:0x80539F40 end:0x80539F48
 	.sdata2     start:0x8053CC38 end:0x8053CC68
 
-game/tu_8012EA00.cpp:
+game/act_room_warp_for_l72_8012EA00.cpp:
 	extab       start:0x800066EC end:0x8000670C
 	extabindex  start:0x80012EB0 end:0x80012EE0
 	.text       start:0x8012EA00 end:0x8012F008
@@ -2388,7 +2392,7 @@ game/act_ice_floor_check_npc.cpp:
 	.data       start:0x8049E950 end:0x8049E9A8
 	.bss        start:0x804BDCF0 end:0x804BDDF0
 
-game/tu_8012F3E4.cpp:
+game/ice_floor_check_list_8012F3E4.cpp:
 	extab       start:0x80006734 end:0x80006754
 	extabindex  start:0x80012F1C end:0x80012F4C
 	.text       start:0x8012F3E4 end:0x8012F8AC
@@ -2396,7 +2400,7 @@ game/tu_8012F3E4.cpp:
 	.bss        start:0x804BDDF0 end:0x804BE000
 	.sbss       start:0x8053AAB8 end:0x8053AAC0
 
-game/tu_8012F8AC.cpp:
+game/act_ice_floor_check_npc_monitor_8012F8AC.cpp:
 	extab       start:0x80006754 end:0x80006774
 	extabindex  start:0x80012F4C end:0x80012F7C
 	.text       start:0x8012F8AC end:0x8012FBCC
@@ -2404,7 +2408,7 @@ game/tu_8012F8AC.cpp:
 	.data       start:0x8049E9A8 end:0x8049EA00
 	.bss        start:0x804BE000 end:0x804BE100
 
-game/tu_8012FBCC.cpp:
+game/act_keeps_escorted_girl_from_going_8012FBCC.cpp:
 	extab       start:0x80006774 end:0x80006794
 	extabindex  start:0x80012F7C end:0x80012FAC
 	.text       start:0x8012FBCC end:0x8012FF9C
@@ -2420,7 +2424,7 @@ game/tu_8012FF9C.cpp:
 	.bss        start:0x804BE200 end:0x804BE308
 	.sbss       start:0x8053AAC0 end:0x8053AAD0
 
-game/tu_80130310.cpp:
+game/act_malon_and_talon_controller_80130310.cpp:
 	extab       start:0x800067B4 end:0x800067EC
 	extabindex  start:0x80012FDC end:0x80013030
 	.text       start:0x80130310 end:0x80130FAC
@@ -2441,7 +2445,7 @@ game/act_warp_cannon.cpp:
 	.sbss       start:0x8053AAD0 end:0x8053AAE0
 	.sdata2     start:0x8053CCA0 end:0x8053CCF0
 
-game/tu_80131D98.cpp:
+game/escort_actor_list_80131D98.cpp:
 	extab       start:0x80006838 end:0x80006860
 	extabindex  start:0x80013084 end:0x800130C0
 	.text       start:0x80131D98 end:0x801321DC
@@ -2459,7 +2463,7 @@ game/act_great_fairy_spfr.cpp:
 	.bss        start:0x804BE620 end:0x804BE720
 	.sdata2     start:0x8053CCF0 end:0x8053CD30
 
-game/tu_8013394C.cpp:
+game/act_navi_after_crystal_cutscene_8013394C.cpp:
 	extab       start:0x800068BC end:0x800068F4
 	extabindex  start:0x8001312C end:0x80013180
 	.text       start:0x8013394C end:0x801344C0
@@ -2468,7 +2472,7 @@ game/tu_8013394C.cpp:
 	.data       start:0x8049ED30 end:0x8049ED88
 	.bss        start:0x804BE720 end:0x804BE838
 	.sdata      start:0x80539F50 end:0x80539F58
-	.sbss       start:0x8053AAE8 end:0x8053AAF8
+	.sbss       start:0x8053AAE8 end:0x8053AAF0
 	.sdata2     start:0x8053CD30 end:0x8053CD50
 
 game/tu_801344C0.cpp:
@@ -2477,8 +2481,9 @@ game/tu_801344C0.cpp:
 	.text       start:0x801344C0 end:0x80134C04
 	.ctors      start:0x8045BEF0 end:0x8045BEF4
 	.bss        start:0x804BE838 end:0x804BE938
+	.sbss       start:0x8053AAF0 end:0x8053AAF8
 
-game/tu_80134C04.cpp:
+game/game_root_80134C04.cpp:
 	extab       start:0x8000695C end:0x80006A2C
 	extabindex  start:0x80013198 end:0x800132D0
 	.text       start:0x80134C04 end:0x80139BE8
@@ -2488,7 +2493,7 @@ game/tu_80134C04.cpp:
 	.bss        start:0x804BE938 end:0x804BEA38
 	.sdata2     start:0x8053CD50 end:0x8053CDC0
 
-game/tu_80139BE8.cpp:
+game/game_root_sub_04_80139BE8.cpp:
 	extab       start:0x80006A2C end:0x80006A84
 	extabindex  start:0x800132D0 end:0x80013354
 	.text       start:0x80139BE8 end:0x8013AAD4
@@ -2509,7 +2514,7 @@ game/tu_8013AAD4.cpp:
 	.bss        start:0x804BEB38 end:0x804BEC38
 	.sdata2     start:0x8053CDD8 end:0x8053CE00
 
-game/tu_8013C5C8.cpp:
+game/effect_system_8013C5C8.cpp:
 	extab       start:0x80006B64 end:0x80006C24
 	extabindex  start:0x800134A4 end:0x800135C4
 	.text       start:0x8013C5C8 end:0x8013F9A8
@@ -2601,7 +2606,7 @@ game/act_octorok_rock.cpp:
 	.bss        start:0x804BF450 end:0x804BF550
 	.sdata2     start:0x8053D078 end:0x8053D0B0
 
-game/tu_80147B50.cpp:
+game/act_big_moldorm_80147B50.cpp:
 	extab       start:0x80006D64 end:0x80006DA4
 	extabindex  start:0x800137A4 end:0x80013804
 	.text       start:0x80147B50 end:0x8014AD2C
@@ -2655,7 +2660,7 @@ game/act_tektite.cpp:
 	.bss        start:0x804BF960 end:0x804BFA60
 	.sdata2     start:0x8053D330 end:0x8053D378
 
-game/tu_801555D8.cpp:
+game/act_bow_soldier_801555D8.cpp:
 	extab       start:0x80006EEC end:0x80006F24
 	extabindex  start:0x800139F0 end:0x80013A44
 	.text       start:0x801555D8 end:0x80158624
@@ -2666,7 +2671,7 @@ game/tu_801555D8.cpp:
 	.sbss       start:0x8053AB50 end:0x8053AB58
 	.sdata2     start:0x8053D378 end:0x8053D420
 
-game/tu_80158624.cpp:
+game/shadow_circle_80158624.cpp:
 	extab       start:0x80006F24 end:0x80006F64
 	extabindex  start:0x80013A44 end:0x80013AA4
 	.text       start:0x80158624 end:0x801597B8
@@ -2737,7 +2742,7 @@ game/act_fairy.cpp:
 	.bss        start:0x804C01A0 end:0x804C02A0
 	.sdata2     start:0x8053D670 end:0x8053D6B8
 
-game/tu_801618D0.cpp:
+game/act_big_poe_801618D0.cpp:
 	extab       start:0x8000708C end:0x8000710C
 	extabindex  start:0x80013C60 end:0x80013CC0
 	.text       start:0x801618D0 end:0x801643C4
@@ -2768,7 +2773,7 @@ game/act_arrow.cpp:
 	.bss        start:0x804C04A0 end:0x804C05A0
 	.sdata2     start:0x8053D7C0 end:0x8053D7F8
 
-game/tu_80166BD0.cpp:
+game/act_mojamoja_unidentified_enemy_80166BD0.cpp:
 	extab       start:0x8000716C end:0x8000718C
 	extabindex  start:0x80013D50 end:0x80013D80
 	.text       start:0x80166BD0 end:0x80167938
@@ -2788,7 +2793,7 @@ game/act_hardhat_beetle.cpp:
 	.bss        start:0x804C06A0 end:0x804C07A0
 	.sdata2     start:0x8053D840 end:0x8053D8A8
 
-game/tu_801688AC.cpp:
+game/act_unknown_bome_801688AC.cpp:
 	extab       start:0x800071AC end:0x800071E4
 	extabindex  start:0x80013DB0 end:0x80013E04
 	.text       start:0x801688AC end:0x8016A2B4
@@ -2798,7 +2803,7 @@ game/tu_801688AC.cpp:
 	.bss        start:0x804C07A0 end:0x804C08A0
 	.sdata2     start:0x8053D8A8 end:0x8053D910
 
-game/tu_8016A2B4.cpp:
+game/game_root_sub_24_8016A2B4.cpp:
 	extab       start:0x800071E4 end:0x800073A4
 	extabindex  start:0x80013E04 end:0x80013F9C
 	.text       start:0x8016A2B4 end:0x80170008
@@ -2809,7 +2814,7 @@ game/tu_8016A2B4.cpp:
 	.sdata2     start:0x8053D910 end:0x8053DA10
 	.sbss2      start:0x80543F38 end:0x80543F40
 
-game/tu_80170008.cpp:
+game/act_ball_and_chain_soldier_80170008.cpp:
 	extab       start:0x800073A4 end:0x800073D4
 	extabindex  start:0x80013F9C end:0x80013FE4
 	.text       start:0x80170008 end:0x80172170
@@ -2871,7 +2876,7 @@ game/act_searchlight.cpp:
 	.sdata      start:0x80539F80 end:0x80539F88
 	.sdata2     start:0x8053DC20 end:0x8053DC78
 
-game/tu_8017A44C.cpp:
+game/act_unknown_swbm_8017A44C.cpp:
 	extab       start:0x800074DC end:0x8000750C
 	extabindex  start:0x80014170 end:0x800141B8
 	.text       start:0x8017A44C end:0x8017B140
@@ -2891,7 +2896,7 @@ game/act_cheep_cheep.cpp:
 	.bss        start:0x804C10A8 end:0x804C11A8
 	.sdata2     start:0x8053DCA0 end:0x8053DD20
 
-game/tu_8017C01C.cpp:
+game/act_phantom_ganon_8017C01C.cpp:
 	extab       start:0x8000753C end:0x80007574
 	extabindex  start:0x80014200 end:0x80014254
 	.text       start:0x8017C01C end:0x8017EF40
@@ -2902,7 +2907,7 @@ game/tu_8017C01C.cpp:
 	.sdata      start:0x80539F88 end:0x80539F98
 	.sdata2     start:0x8053DD20 end:0x8053DDD8
 
-game/tu_8017EF40.cpp:
+game/act_helmaroc_king_8017EF40.cpp:
 	extab       start:0x80007574 end:0x800075B4
 	extabindex  start:0x80014254 end:0x800142B4
 	.text       start:0x8017EF40 end:0x80182914
@@ -2914,7 +2919,7 @@ game/tu_8017EF40.cpp:
 	.sbss       start:0x8053AB70 end:0x8053AB78
 	.sdata2     start:0x8053DDD8 end:0x8053DEC8
 
-game/tu_80182914.cpp:
+game/act_leever_80182914.cpp:
 	extab       start:0x800075B4 end:0x800075E4
 	extabindex  start:0x800142B4 end:0x800142FC
 	.text       start:0x80182914 end:0x80183544
@@ -2924,7 +2929,7 @@ game/tu_80182914.cpp:
 	.bss        start:0x804C13A8 end:0x804C14A8
 	.sdata2     start:0x8053DEC8 end:0x8053DEE0
 
-game/tu_80183544.cpp:
+game/act_geldman_80183544.cpp:
 	extab       start:0x800075E4 end:0x80007614
 	extabindex  start:0x800142FC end:0x80014344
 	.text       start:0x80183544 end:0x80184040
@@ -2944,7 +2949,7 @@ game/act_pengator.cpp:
 	.bss        start:0x804C15A8 end:0x804C16A8
 	.sdata2     start:0x8053DF00 end:0x8053DF40
 
-game/tu_80184D64.cpp:
+game/act_chain_chomp_80184D64.cpp:
 	extab       start:0x80007644 end:0x8000766C
 	extabindex  start:0x8001438C end:0x800143C8
 	.text       start:0x80184D64 end:0x80187144
@@ -2966,7 +2971,7 @@ game/act_phantom_ganon_2.cpp:
 	.sbss       start:0x8053AB78 end:0x8053AB88
 	.sdata2     start:0x8053DFE0 end:0x8053E0C8
 
-game/tu_8018A8D8.cpp:
+game/act_big_poe_2_8018A8D8.cpp:
 	extab       start:0x800076BC end:0x80007724
 	extabindex  start:0x80014440 end:0x800144DC
 	.text       start:0x8018A8D8 end:0x8018EB94
@@ -2977,7 +2982,7 @@ game/tu_8018A8D8.cpp:
 	.sdata      start:0x80539FC8 end:0x80539FD8
 	.sdata2     start:0x8053E0C8 end:0x8053E1C8
 
-game/tu_8018EB94.cpp:
+game/act_big_moldorm_tail_8018EB94.cpp:
 	extab       start:0x80007724 end:0x8000774C
 	extabindex  start:0x800144DC end:0x80014518
 	.text       start:0x8018EB94 end:0x801902C0
@@ -2989,7 +2994,7 @@ game/tu_8018EB94.cpp:
 	.sbss       start:0x8053AB88 end:0x8053AB90
 	.sdata2     start:0x8053E1C8 end:0x8053E208
 
-game/tu_801902C0.cpp:
+game/game_root_sub_20_801902C0.cpp:
 	extab       start:0x8000774C end:0x8000779C
 	extabindex  start:0x80014518 end:0x80014560
 	.text       start:0x801902C0 end:0x80192038
@@ -3010,7 +3015,7 @@ game/act_ganon.cpp:
 	.sbss       start:0x8053AB90 end:0x8053AB98
 	.sdata2     start:0x8053E278 end:0x8053E370
 
-game/tu_80197070.cpp:
+game/act_princess_zelda_ganon_battle_80197070.cpp:
 	extab       start:0x8000784C end:0x800078AC
 	extabindex  start:0x800145F0 end:0x80014680
 	.text       start:0x80197070 end:0x8019D12C
@@ -3042,7 +3047,7 @@ game/act_shooting_gallery.cpp:
 	.bss        start:0x804C6330 end:0x804C6440
 	.sdata2     start:0x8053E460 end:0x8053E4F0
 
-game/tu_801A0710.cpp:
+game/act_tennis_shop_801A0710.cpp:
 	extab       start:0x8000793C end:0x8000798C
 	extabindex  start:0x80014758 end:0x800147D0
 	.text       start:0x801A0710 end:0x801A35AC
@@ -3063,7 +3068,7 @@ game/act_enemy_spawn_area.cpp:
 	.bss        start:0x804C6540 end:0x804C6640
 	.sdata2     start:0x8053E5B0 end:0x8053E5C8
 
-game/tu_801A3C50.cpp:
+game/actor_base_801A3C50.cpp:
 	extab       start:0x800079A4 end:0x80007A0C
 	extabindex  start:0x800147F4 end:0x80014890
 	.text       start:0x801A3C50 end:0x801A6690
@@ -3083,7 +3088,7 @@ game/act_zora_fish_herder.cpp:
 	.bss        start:0x804C6770 end:0x804C6870
 	.sdata2     start:0x8053E628 end:0x8053E690
 
-game/tu_801A8194.cpp:
+game/act_keese_swarm_801A8194.cpp:
 	extab       start:0x80007A3C end:0x80007A5C
 	extabindex  start:0x800148D8 end:0x80014908
 	.text       start:0x801A8194 end:0x801A908C
@@ -3093,7 +3098,7 @@ game/tu_801A8194.cpp:
 	.bss        start:0x804C6870 end:0x804C6970
 	.sdata2     start:0x8053E690 end:0x8053E6E0
 
-game/tu_801A908C.cpp:
+game/act_manhandla_801A908C.cpp:
 	extab       start:0x80007A5C end:0x80007AAC
 	extabindex  start:0x80014908 end:0x80014980
 	.text       start:0x801A908C end:0x801AAC8C
@@ -3128,7 +3133,7 @@ game/act_dodongo.cpp:
 	.sbss       start:0x8053ABE0 end:0x8053AC08
 	.sdata2     start:0x8053E7D0 end:0x8053E838
 
-game/tu_801AE9C4.cpp:
+game/act_okame_san_801AE9C4.cpp:
 	extab       start:0x80007B34 end:0x80007B6C
 	extabindex  start:0x80014A4C end:0x80014AA0
 	.text       start:0x801AE9C4 end:0x801AFB38
@@ -3148,7 +3153,7 @@ game/act_eyegore.cpp:
 	.bss        start:0x804C6D70 end:0x804C6E70
 	.sdata2     start:0x8053E888 end:0x8053E8E0
 
-game/tu_801B0A00.cpp:
+game/act_princess_zelda_spawner_801B0A00.cpp:
 	extab       start:0x80007B94 end:0x80007BC4
 	extabindex  start:0x80014ADC end:0x80014B24
 	.text       start:0x801B0A00 end:0x801B27DC
@@ -3158,7 +3163,7 @@ game/tu_801B0A00.cpp:
 	.bss        start:0x804C6E70 end:0x804C6F70
 	.sdata2     start:0x8053E8E0 end:0x8053E930
 
-game/tu_801B27DC.cpp:
+game/act_princess_zelda_spawner_escape_801B27DC.cpp:
 	extab       start:0x80007BC4 end:0x80007BF4
 	extabindex  start:0x80014B24 end:0x80014B6C
 	.text       start:0x801B27DC end:0x801B3F60
@@ -3177,7 +3182,7 @@ game/act_princess_zelda_motion_spawner.cpp:
 	.bss        start:0x804C7070 end:0x804C7170
 	.sdata2     start:0x8053E9C0 end:0x8053EA10
 
-game/tu_801B4D0C.cpp:
+game/act_tingles_tower_warp_801B4D0C.cpp:
 	extab       start:0x80007C0C end:0x80007C4C
 	extabindex  start:0x80014B90 end:0x80014BF0
 	.text       start:0x801B4D0C end:0x801B6634
@@ -3198,7 +3203,7 @@ game/act_tingle_wallet.cpp:
 	.bss        start:0x804C7270 end:0x804C7370
 	.sdata2     start:0x8053EA98 end:0x8053EAC0
 
-game/tu_801B6C50.cpp:
+game/act_goal_warp_801B6C50.cpp:
 	extab       start:0x80007C6C end:0x80007C8C
 	extabindex  start:0x80014C20 end:0x80014C50
 	.text       start:0x801B6C50 end:0x801B7784
@@ -3287,7 +3292,7 @@ game/act_beamos.cpp:
 	.sbss       start:0x8053AC08 end:0x8053AC10
 	.sdata2     start:0x8053ECA0 end:0x8053ED00
 
-game/tu_801BEDBC.cpp:
+game/act_unknown_lnbm_801BEDBC.cpp:
 	extab       start:0x80007F04 end:0x80007F44
 	extabindex  start:0x80015004 end:0x80015064
 	.text       start:0x801BEDBC end:0x801BF810
@@ -3307,7 +3312,7 @@ game/act_vulture.cpp:
 	.sdata      start:0x8053A128 end:0x8053A130
 	.sdata2     start:0x8053ED28 end:0x8053ED90
 
-game/tu_801C0D70.cpp:
+game/shadow_link_fight_801C0D70.cpp:
 	extab       start:0x80007FB4 end:0x80007FFC
 	extabindex  start:0x8001510C end:0x80015178
 	.text       start:0x801C0D70 end:0x801C1768
@@ -3325,7 +3330,7 @@ game/act_shadow_link_generator.cpp:
 	.data       start:0x804A4310 end:0x804A43E8
 	.bss        start:0x804C7FD0 end:0x804C80D0
 	.sbss       start:0x8053AC18 end:0x8053AC28
-	.sdata2     start:0x8053EDA8 end:0x8053EE00
+	.sdata2     start:0x8053EDA8 end:0x8053EDF0
 
 game/act_shadow_link_2.cpp:
 	extab       start:0x80008050 end:0x80008120
@@ -3335,9 +3340,9 @@ game/act_shadow_link_2.cpp:
 	.rodata     start:0x80469450 end:0x80469460
 	.data       start:0x804A43E8 end:0x804A4798
 	.bss        start:0x804C80D0 end:0x804C81D0
-	.sdata2     start:0x8053EE00 end:0x8053EE68
+	.sdata2     start:0x8053EDF0 end:0x8053EE68
 
-game/tu_801C5B08.cpp:
+game/act_shadow_link_2_801C5B08.cpp:
 	extab       start:0x80008120 end:0x80008148
 	extabindex  start:0x800152D4 end:0x80015310
 	.text       start:0x801C5B08 end:0x801C6A4C
@@ -3345,7 +3350,7 @@ game/tu_801C5B08.cpp:
 	.bss        start:0x804C81D0 end:0x804C82D0
 	.sdata2     start:0x8053EE68 end:0x8053EEB0
 
-game/tu_801C6A4C.cpp:
+game/act_shadow_link_2_801C6A4C.cpp:
 	extab       start:0x80008148 end:0x80008168
 	extabindex  start:0x80015310 end:0x80015340
 	.text       start:0x801C6A4C end:0x801C71BC
@@ -3353,7 +3358,7 @@ game/tu_801C6A4C.cpp:
 	.bss        start:0x804C82D0 end:0x804C83D0
 	.sdata2     start:0x8053EEB0 end:0x8053EEC8
 
-game/tu_801C71BC.cpp:
+game/act_shadow_link_2_801C71BC.cpp:
 	extab       start:0x80008168 end:0x800081E0
 	extabindex  start:0x80015340 end:0x800153F4
 	.text       start:0x801C71BC end:0x801C9AF8
@@ -3361,7 +3366,7 @@ game/tu_801C71BC.cpp:
 	.bss        start:0x804C83D0 end:0x804C84D0
 	.sdata2     start:0x8053EEC8 end:0x8053EF18
 
-game/tu_801C9AF8.cpp:
+game/act_shadow_link_2_801C9AF8.cpp:
 	extab       start:0x800081E0 end:0x80008220
 	extabindex  start:0x800153F4 end:0x80015454
 	.text       start:0x801C9AF8 end:0x801CB270
@@ -3376,16 +3381,16 @@ game/tu_801CB270.cpp:
 	.text       start:0x801CB270 end:0x801CDC8C
 	.ctors      start:0x8045C050 end:0x8045C054
 	.bss        start:0x804C85D0 end:0x804C86D0
-	.sdata2     start:0x8053EF58 end:0x8053EFC0
+	.sdata2     start:0x8053EF58 end:0x8053EFB8
 
-game/tu_801CDC8C.cpp:
+game/enemy_base_801CDC8C.cpp:
 	extab       start:0x80008350 end:0x800084AC
 	extabindex  start:0x8001561C end:0x80015808
 	.text       start:0x801CDC8C end:0x801D11FC
 	.ctors      start:0x8045C054 end:0x8045C058
 	.data       start:0x804A4808 end:0x804A48B0
 	.bss        start:0x804C86D0 end:0x804C87D0
-	.sdata2     start:0x8053EFC0 end:0x8053F018
+	.sdata2     start:0x8053EFB8 end:0x8053F018
 
 game/tu_801D11FC.cpp:
 	extab       start:0x800084AC end:0x800084E8
@@ -3395,7 +3400,7 @@ game/tu_801D11FC.cpp:
 	.bss        start:0x804C87D0 end:0x804C88D0
 	.sdata2     start:0x8053F018 end:0x8053F038
 
-game/tu_801D1C18.cpp:
+game/sprite_anim_801D1C18.cpp:
 	extab       start:0x800084E8 end:0x80008540
 	extabindex  start:0x80015844 end:0x800158C8
 	.text       start:0x801D1C18 end:0x801D2918
@@ -3422,7 +3427,7 @@ game/tu_801D2C60.cpp:
 	.sdata      start:0x8053A130 end:0x8053A138
 	.sdata2     start:0x8053F068 end:0x8053F080
 
-game/tu_801D3320.cpp:
+game/act_shadow_link_2_801D3320.cpp:
 	extab       start:0x80008580 end:0x80008590
 	extabindex  start:0x80015928 end:0x80015940
 	.text       start:0x801D3320 end:0x801D3CBC
@@ -3430,7 +3435,7 @@ game/tu_801D3320.cpp:
 	.bss        start:0x804C8BD0 end:0x804C8CD0
 	.sdata2     start:0x8053F080 end:0x8053F0A0
 
-game/tu_801D3CBC.cpp:
+game/act_shadow_link_2_801D3CBC.cpp:
 	extab       start:0x80008590 end:0x800085B0
 	extabindex  start:0x80015940 end:0x80015970
 	.text       start:0x801D3CBC end:0x801D46FC
@@ -3458,7 +3463,7 @@ game/tu_801D6CEC.cpp:
 	.bss        start:0x804C8ED0 end:0x804C8FD0
 	.sdata2     start:0x8053F150 end:0x8053F1A0
 
-game/tu_801D7AFC.cpp:
+game/act_unknown_bgbl_801D7AFC.cpp:
 	extab       start:0x800086FC end:0x8000872C
 	extabindex  start:0x80015ACC end:0x80015B14
 	.text       start:0x801D7AFC end:0x801D8400
@@ -3467,7 +3472,7 @@ game/tu_801D7AFC.cpp:
 	.data       start:0x804A4BB0 end:0x804A4C58
 	.bss        start:0x804C8FD0 end:0x804C90D0
 	.sdata      start:0x8053A140 end:0x8053A148
-	.sdata2     start:0x8053F1A0 end:0x8053F1CC
+	.sdata2     start:0x8053F1A0 end:0x8053F1C8
 
 game/tu_801D8400.cpp:
 	extab       start:0x8000872C end:0x800087C8
@@ -3476,9 +3481,9 @@ game/tu_801D8400.cpp:
 	.ctors      start:0x8045C07C end:0x8045C080
 	.data       start:0x804A4C58 end:0x804A4DA8
 	.bss        start:0x804C90D0 end:0x804C91D0
-	.sdata2     start:0x8053F1CC end:0x8053F238
+	.sdata2     start:0x8053F1C8 end:0x8053F238
 
-game/tu_801DA7C0.cpp:
+game/sequencer_801DA7C0.cpp:
 	extab       start:0x800087C8 end:0x800087D0
 	extabindex  start:0x80015BE0 end:0x80015BEC
 	.text       start:0x801DA7C0 end:0x801DAC6C
@@ -3488,7 +3493,7 @@ game/tu_801DA7C0.cpp:
 	.bss        start:0x804C91D0 end:0x804C92D0
 	.sdata2     start:0x8053F238 end:0x8053F2D8
 
-game/tu_801DAC6C.cpp:
+game/singleton_801DAC6C.cpp:
 	extab       start:0x800087D0 end:0x80008800
 	extabindex  start:0x80015BEC end:0x80015C34
 	.text       start:0x801DAC6C end:0x801DB18C
@@ -3497,7 +3502,7 @@ game/tu_801DAC6C.cpp:
 	.sbss       start:0x8053AC28 end:0x8053AC38
 	.sdata2     start:0x8053F2D8 end:0x8053F2E0
 
-game/tu_801DB18C.cpp:
+game/act_frostare_child_frosteye_801DB18C.cpp:
 	extab       start:0x80008800 end:0x80008860
 	extabindex  start:0x80015C34 end:0x80015CC4
 	.text       start:0x801DB18C end:0x801DC264
@@ -3564,7 +3569,7 @@ game/act_tingle_buster.cpp:
 	.bss        start:0x804C9A58 end:0x804C9B58
 	.sdata2     start:0x8053F508 end:0x8053F510
 
-game/tu_801E3618.cpp:
+game/act_vaati_boss_801E3618.cpp:
 	extab       start:0x80008A08 end:0x80008A50
 	extabindex  start:0x80015F40 end:0x80015FAC
 	.text       start:0x801E3618 end:0x801E4A18
@@ -3580,7 +3585,7 @@ game/tu_801E4A18.cpp:
 	.bss        start:0x804C9C58 end:0x804C9D58
 	.sdata2     start:0x8053F568 end:0x8053F578
 
-game/tu_801E4D54.cpp:
+game/act_vaati_boss_801E4D54.cpp:
 	extab       start:0x80008A60 end:0x80008A80
 	extabindex  start:0x80015FC4 end:0x80015FF4
 	.text       start:0x801E4D54 end:0x801E5FC8
@@ -3606,7 +3611,7 @@ game/tu_801E667C.cpp:
 	.sdata      start:0x8053A158 end:0x8053A168
 	.sdata2     start:0x8053F5B0 end:0x8053F5C0
 
-game/tu_801E6D48.cpp:
+game/act_iron_pot_801E6D48.cpp:
 	extab       start:0x80008AFC end:0x80008B64
 	extabindex  start:0x80016090 end:0x8001612C
 	.text       start:0x801E6D48 end:0x801E7BF4
@@ -3626,7 +3631,7 @@ game/act_fuse_point.cpp:
 	.bss        start:0x804CA158 end:0x804CA258
 	.sdata2     start:0x8053F5F0 end:0x8053F5F8
 
-game/tu_801E801C.cpp:
+game/act_unknown_fsob_801E801C.cpp:
 	extab       start:0x80008B84 end:0x80008C00
 	extabindex  start:0x8001615C end:0x800161F8
 	.text       start:0x801E801C end:0x801E9AFC
@@ -3647,7 +3652,7 @@ game/tu_801E9AFC.cpp:
 	.sbss       start:0x8053AC50 end:0x8053AC58
 	.sdata2     start:0x8053F650 end:0x8053F678
 
-game/tu_801EAB0C.cpp:
+game/actor_sub_1_dc_801EAB0C.cpp:
 	extab       start:0x80008C50 end:0x80008C58
 	extabindex  start:0x80016270 end:0x8001627C
 	.text       start:0x801EAB0C end:0x801EB00C
@@ -3672,7 +3677,7 @@ game/act_horse_race_man.cpp:
 	.bss        start:0x804CA7D8 end:0x804CA8D8
 	.sdata2     start:0x8053F6B8 end:0x8053F6F0
 
-game/tu_801ED3DC.cpp:
+game/stopwatch_801ED3DC.cpp:
 	extab       start:0x80008CFC end:0x80008D24
 	extabindex  start:0x80016354 end:0x80016390
 	.text       start:0x801ED3DC end:0x801EDBA4
@@ -3680,7 +3685,7 @@ game/tu_801ED3DC.cpp:
 	.bss        start:0x804CA8D8 end:0x804CA9D8
 	.sdata2     start:0x8053F6F0 end:0x8053F718
 
-game/tu_801EDBA4.cpp:
+game/act_vaati_boss_801EDBA4.cpp:
 	extab       start:0x80008D24 end:0x80008D44
 	extabindex  start:0x80016390 end:0x800163C0
 	.text       start:0x801EDBA4 end:0x801EE24C
@@ -3690,7 +3695,7 @@ game/tu_801EDBA4.cpp:
 	.bss        start:0x804CA9D8 end:0x804CAAD8
 	.sdata2     start:0x8053F718 end:0x8053F728
 
-game/tu_801EE24C.cpp:
+game/actor_base_801EE24C.cpp:
 	extab       start:0x80008D44 end:0x80008F04
 	extabindex  start:0x800163C0 end:0x80016660
 	.text       start:0x801EE24C end:0x801F6058
@@ -3699,8 +3704,9 @@ game/tu_801EE24C.cpp:
 	.data       start:0x804A5770 end:0x804A5800
 	.bss        start:0x804CAAD8 end:0x804CABD8
 	.sdata2     start:0x8053F728 end:0x8053F800
+	.sbss2      start:0x80543F40 end:0x80543F50
 
-game/tu_801F6058.cpp:
+game/actor_manager_801F6058.cpp:
 	extab       start:0x80008F04 end:0x80008FCC
 	extabindex  start:0x80016660 end:0x8001678C
 	.text       start:0x801F6058 end:0x801F9484
@@ -3740,7 +3746,7 @@ game/act_thief.cpp:
 	.sbss       start:0x8053AC60 end:0x8053AC68
 	.sdata2     start:0x8053F840 end:0x8053F8A8
 
-game/tu_80206B30.cpp:
+game/act_thief_80206B30.cpp:
 	extab       start:0x80009CA4 end:0x80009CDC
 	extabindex  start:0x8001765C end:0x800176B0
 	.text       start:0x80206B30 end:0x80207548
@@ -3775,7 +3781,7 @@ game/act_bird_manager.cpp:
 	.bss        start:0x804CB3B0 end:0x804CB4B0
 	.sdata2     start:0x8053F918 end:0x8053F948
 
-game/tu_80209C14.cpp:
+game/act_slime_formation_80209C14.cpp:
 	extab       start:0x80009DC8 end:0x80009E30
 	extabindex  start:0x800177F4 end:0x80017890
 	.text       start:0x80209C14 end:0x8020B354
@@ -3785,7 +3791,7 @@ game/tu_80209C14.cpp:
 	.bss        start:0x804CB4B0 end:0x804CB5B0
 	.sdata2     start:0x8053F948 end:0x8053F9B8
 
-game/tu_8020B354.cpp:
+game/act_bird_formation_8020B354.cpp:
 	extab       start:0x80009E30 end:0x80009E98
 	extabindex  start:0x80017890 end:0x8001792C
 	.text       start:0x8020B354 end:0x8020C0A8
@@ -3796,7 +3802,7 @@ game/tu_8020B354.cpp:
 	.sdata      start:0x8053A170 end:0x8053A178
 	.sdata2     start:0x8053F9B8 end:0x8053F9E0
 
-game/tu_8020C0A8.cpp:
+game/act_zol_small_slime_8020C0A8.cpp:
 	extab       start:0x80009E98 end:0x80009EE8
 	extabindex  start:0x8001792C end:0x800179A4
 	.text       start:0x8020C0A8 end:0x8020CCA8
@@ -3816,7 +3822,7 @@ game/tu_8020CCA8.cpp:
 	.bss        start:0x804CB7B0 end:0x804CB8B0
 	.sdata2     start:0x8053FA00 end:0x8053FA18
 
-game/tu_8020D58C.cpp:
+game/collision_box_list_8020D58C.cpp:
 	extab       start:0x80009F18 end:0x80009F40
 	extabindex  start:0x800179EC end:0x80017A28
 	.text       start:0x8020D58C end:0x8020DB74
@@ -3835,7 +3841,7 @@ game/act_floormaster.cpp:
 	.bss        start:0x804CC8B8 end:0x804CC9B8
 	.sdata2     start:0x8053FA20 end:0x8053FA90
 
-game/tu_8020F798.cpp:
+game/act_thief_8020F798.cpp:
 	extab       start:0x80009FB0 end:0x80009FD0
 	extabindex  start:0x80017AD0 end:0x80017B00
 	.text       start:0x8020F798 end:0x8020FE50
@@ -3844,7 +3850,7 @@ game/tu_8020F798.cpp:
 	.bss        start:0x804CC9B8 end:0x804CCAB8
 	.sdata2     start:0x8053FA90 end:0x8053FAA0
 
-game/tu_8020FE50.cpp:
+game/act_unknown_ibbm_8020FE50.cpp:
 	extab       start:0x80009FD0 end:0x8000A010
 	extabindex  start:0x80017B00 end:0x80017B60
 	.text       start:0x8020FE50 end:0x80210630
@@ -3880,7 +3886,7 @@ game/tu_80212AC0.cpp:
 	.bss        start:0x804CCDB8 end:0x804CCF38
 	.sbss       start:0x8053AC70 end:0x8053AC78
 
-game/tu_80212E3C.cpp:
+game/act_antlion_80212E3C.cpp:
 	extab       start:0x8000A0C8 end:0x8000A128
 	extabindex  start:0x80017C74 end:0x80017D04
 	.text       start:0x80212E3C end:0x80213E00
@@ -3890,7 +3896,7 @@ game/tu_80212E3C.cpp:
 	.bss        start:0x804CCF38 end:0x804CD038
 	.sdata2     start:0x8053FB48 end:0x8053FB80
 
-game/tu_80213E00.cpp:
+game/act_unknown_slef_80213E00.cpp:
 	extab       start:0x8000A128 end:0x8000A150
 	extabindex  start:0x80017D04 end:0x80017D40
 	.text       start:0x80213E00 end:0x80214244
@@ -3932,7 +3938,7 @@ game/tu_802157B8.cpp:
 	.data       start:0x804A64C0 end:0x804A64E0
 	.bss        start:0x804CD438 end:0x804CD538
 
-game/tu_80215A94.cpp:
+game/horse_race_table_80215A94.cpp:
 	extab       start:0x8000A1D8 end:0x8000A258
 	extabindex  start:0x80017E0C end:0x80017ECC
 	.text       start:0x80215A94 end:0x8021693C
@@ -3941,7 +3947,7 @@ game/tu_80215A94.cpp:
 	.bss        start:0x804CD538 end:0x804CD638
 	.sdata2     start:0x8053FBD8 end:0x8053FC00
 
-game/tu_8021693C.cpp:
+game/sword_hit_box_8021693C.cpp:
 	extab       start:0x8000A258 end:0x8000A268
 	extabindex  start:0x80017ECC end:0x80017EE4
 	.text       start:0x8021693C end:0x80217374
@@ -3950,7 +3956,7 @@ game/tu_8021693C.cpp:
 	.bss        start:0x804CD638 end:0x804CD738
 	.sdata2     start:0x8053FC00 end:0x8053FC28
 
-game/tu_80217374.cpp:
+game/wander_turn_timer_80217374.cpp:
 	extab       start:0x8000A268 end:0x8000A280
 	extabindex  start:0x80017EE4 end:0x80017F08
 	.text       start:0x80217374 end:0x8021775C
@@ -3958,7 +3964,7 @@ game/tu_80217374.cpp:
 	.bss        start:0x804CD738 end:0x804CD838
 	.sdata2     start:0x8053FC28 end:0x8053FC38
 
-game/tu_8021775C.cpp:
+game/vaati_emitters_8021775C.cpp:
 	extab       start:0x8000A280 end:0x8000A2E8
 	extabindex  start:0x80017F08 end:0x80017FA4
 	.text       start:0x8021775C end:0x8021827C
@@ -3975,7 +3981,7 @@ game/tu_8021827C.cpp:
 	.bss        start:0x804CD940 end:0x804CDA40
 	.sdata2     start:0x8053FC40 end:0x8053FC48
 
-game/tu_802188B0.cpp:
+game/bomb_drop_timer_802188B0.cpp:
 	extab       start:0x8000A308 end:0x8000A328
 	extabindex  start:0x80017FD4 end:0x80018004
 	.text       start:0x802188B0 end:0x80218CF4
@@ -3993,7 +3999,7 @@ game/act_kaepora_gaebora.cpp:
 	.bss        start:0x804CDB40 end:0x804CDC40
 	.sdata2     start:0x8053FC58 end:0x8053FCB0
 
-game/tu_8021A570.cpp:
+game/head_sway_8021A570.cpp:
 	extab       start:0x8000A38C end:0x8000A3A4
 	extabindex  start:0x8001807C end:0x800180A0
 	.text       start:0x8021A570 end:0x8021AF28
@@ -4001,7 +4007,7 @@ game/tu_8021A570.cpp:
 	.bss        start:0x804CDC40 end:0x804CDD40
 	.sdata2     start:0x8053FCB0 end:0x8053FCC8
 
-game/tu_8021AF28.cpp:
+game/act_kaepora_gaebora_8021AF28.cpp:
 	extab       start:0x8000A3A4 end:0x8000A3E4
 	extabindex  start:0x800180A0 end:0x80018100
 	.text       start:0x8021AF28 end:0x8021B904
@@ -4010,7 +4016,7 @@ game/tu_8021AF28.cpp:
 	.bss        start:0x804CDD40 end:0x804CDE40
 	.sdata2     start:0x8053FCC8 end:0x8053FCE0
 
-game/tu_8021B904.cpp:
+game/wander_steer_timer_8021B904.cpp:
 	extab       start:0x8000A3E4 end:0x8000A3FC
 	extabindex  start:0x80018100 end:0x80018124
 	.text       start:0x8021B904 end:0x8021BCBC
@@ -4033,7 +4039,7 @@ game/tu_8021BFA8.cpp:
 	.bss        start:0x804CE040 end:0x804CE140
 	.sdata2     start:0x8053FCE0 end:0x8053FCF8
 
-game/tu_8021C2B4.cpp:
+game/flying_pieces_8021C2B4.cpp:
 	extab       start:0x8000A40C end:0x8000A42C
 	extabindex  start:0x8001813C end:0x8001816C
 	.text       start:0x8021C2B4 end:0x8021C848
@@ -4041,7 +4047,7 @@ game/tu_8021C2B4.cpp:
 	.bss        start:0x804CE140 end:0x804CE240
 	.sdata2     start:0x8053FCF8 end:0x8053FD20
 
-game/tu_8021C848.cpp:
+game/frame_count_seq_8021C848.cpp:
 	extab       start:0x8000A42C end:0x8000A434
 	extabindex  start:0x8001816C end:0x80018178
 	.text       start:0x8021C848 end:0x8021CDE4
@@ -4050,7 +4056,7 @@ game/tu_8021C848.cpp:
 	.bss        start:0x804CE240 end:0x804CE340
 	.sdata2     start:0x8053FD20 end:0x8053FD30
 
-game/tu_8021CDE4.cpp:
+game/act_shadow_link_2_8021CDE4.cpp:
 	extab       start:0x8000A434 end:0x8000A444
 	extabindex  start:0x80018178 end:0x80018190
 	.text       start:0x8021CDE4 end:0x8021D26C
@@ -4079,7 +4085,7 @@ game/act_navi.cpp:
 	.sdata      start:0x8053A188 end:0x8053A198
 	.sdata2     start:0x8053FD50 end:0x8053FDD0
 
-game/tu_8021F064.cpp:
+game/navi_list_8021F064.cpp:
 	extab       start:0x8000A4DC end:0x8000A4F4
 	extabindex  start:0x80018274 end:0x80018298
 	.text       start:0x8021F064 end:0x8021F4B0
@@ -4087,7 +4093,7 @@ game/tu_8021F064.cpp:
 	.bss        start:0x804CE640 end:0x804CE760
 	.sbss       start:0x8053AC78 end:0x8053AC80
 
-game/tu_8021F4B0.cpp:
+game/emitter_move_seq_8021F4B0.cpp:
 	extab       start:0x8000A4F4 end:0x8000A51C
 	extabindex  start:0x80018298 end:0x800182D4
 	.text       start:0x8021F4B0 end:0x8021FDB8
@@ -4104,7 +4110,7 @@ game/tu_8021FDB8.cpp:
 	.bss        start:0x804CE860 end:0x804CE960
 	.sdata2     start:0x8053FDF8 end:0x8053FE10
 
-game/tu_802201D8.cpp:
+game/act_unknown_fbal_802201D8.cpp:
 	extab       start:0x8000A52C end:0x8000A55C
 	extabindex  start:0x800182EC end:0x80018334
 	.text       start:0x802201D8 end:0x802205E0
@@ -4123,7 +4129,7 @@ game/act_shadow_link_jump.cpp:
 	.sbss       start:0x8053AC80 end:0x8053AC90
 	.sdata2     start:0x8053FE18 end:0x8053FE48
 
-game/tu_80220F54.cpp:
+game/shadow_link_base_80220F54.cpp:
 	extab       start:0x8000A5B0 end:0x8000A628
 	extabindex  start:0x80018394 end:0x80018448
 	.text       start:0x80220F54 end:0x80221B44
@@ -4133,7 +4139,7 @@ game/tu_80220F54.cpp:
 	.bss        start:0x804CEB60 end:0x804CEC60
 	.sdata2     start:0x8053FE48 end:0x8053FEA0
 
-game/tu_80221B44.cpp:
+game/act_shadow_link_hammer_minor_80221B44.cpp:
 	extab       start:0x8000A628 end:0x8000A660
 	extabindex  start:0x80018448 end:0x8001849C
 	.text       start:0x80221B44 end:0x802223FC
@@ -4151,7 +4157,7 @@ game/act_shadow_link_bow.cpp:
 	.bss        start:0x804CED60 end:0x804CEE60
 	.sdata2     start:0x8053FEC0 end:0x8053FEF0
 
-game/tu_80222CC4.cpp:
+game/act_shadow_link_fire_minor_80222CC4.cpp:
 	extab       start:0x8000A6A0 end:0x8000A6D8
 	extabindex  start:0x800184FC end:0x80018550
 	.text       start:0x80222CC4 end:0x802233A4
@@ -4160,7 +4166,7 @@ game/tu_80222CC4.cpp:
 	.bss        start:0x804CEE60 end:0x804CEF60
 	.sdata2     start:0x8053FEF0 end:0x8053FF08
 
-game/tu_802233A4.cpp:
+game/act_shadow_link_thwomp_minor_802233A4.cpp:
 	extab       start:0x8000A6D8 end:0x8000A730
 	extabindex  start:0x80018550 end:0x800185D4
 	.text       start:0x802233A4 end:0x802242F4
@@ -4216,7 +4222,7 @@ game/tu_8022AD64.cpp:
 	.sbss       start:0x8053AC90 end:0x8053ACB0
 	.sdata2     start:0x80540008 end:0x80540030
 
-game/tu_8023FBF0.cpp:
+game/player_8023FBF0.cpp:
 	extab       start:0x8000B280 end:0x8000B7CC
 	extabindex  start:0x800196B4 end:0x80019D74
 	.text       start:0x8023FBF0 end:0x80255F4C
@@ -4236,7 +4242,7 @@ game/act_lift.cpp:
 	.bss        start:0x804CF668 end:0x804CF768
 	.sdata2     start:0x805400A0 end:0x805400C0
 
-game/tu_80256C74.cpp:
+game/player_80256C74.cpp:
 	extab       start:0x8000B7FC end:0x8000B954
 	extabindex  start:0x80019DBC end:0x80019FC0
 	.text       start:0x80256C74 end:0x8025EB18
@@ -4245,7 +4251,7 @@ game/tu_80256C74.cpp:
 	.bss        start:0x804CF768 end:0x804CF868
 	.sdata2     start:0x805400C0 end:0x80540150
 
-game/tu_8025EB18.cpp:
+game/player_8025EB18.cpp:
 	extab       start:0x8000B954 end:0x8000BA64
 	extabindex  start:0x80019FC0 end:0x8001A158
 	.text       start:0x8025EB18 end:0x80264998
@@ -4255,7 +4261,7 @@ game/tu_8025EB18.cpp:
 	.bss        start:0x804CF868 end:0x804CF968
 	.sdata2     start:0x80540150 end:0x805401F0
 
-game/tu_80264998.cpp:
+game/player_80264998.cpp:
 	extab       start:0x8000BA64 end:0x8000BAC4
 	extabindex  start:0x8001A158 end:0x8001A1E8
 	.text       start:0x80264998 end:0x802684A4
@@ -4275,7 +4281,7 @@ game/tu_802684A4.cpp:
 	.bss        start:0x804CFA68 end:0x804CFB68
 	.sdata2     start:0x80540220 end:0x80540288
 
-game/tu_8026FC20.cpp:
+game/player_8026FC20.cpp:
 	extab       start:0x8000BB6C end:0x8000BDEC
 	extabindex  start:0x8001A2E4 end:0x8001A6A4
 	.text       start:0x8026FC20 end:0x8027E5BC
@@ -4284,7 +4290,7 @@ game/tu_8026FC20.cpp:
 	.bss        start:0x804CFB68 end:0x804CFC68
 	.sdata2     start:0x80540288 end:0x80540348
 
-game/tu_8027E5BC.cpp:
+game/player_8027E5BC.cpp:
 	extab       start:0x8000BDEC end:0x8000BF6C
 	extabindex  start:0x8001A6A4 end:0x8001A8E4
 	.text       start:0x8027E5BC end:0x80285E58
@@ -4293,7 +4299,7 @@ game/tu_8027E5BC.cpp:
 	.bss        start:0x804CFC68 end:0x804CFD68
 	.sdata2     start:0x80540348 end:0x80540410
 
-game/tu_80285E58.cpp:
+game/player_80285E58.cpp:
 	extab       start:0x8000BF6C end:0x8000BFAC
 	extabindex  start:0x8001A8E4 end:0x8001A944
 	.text       start:0x80285E58 end:0x80289648
@@ -4343,7 +4349,7 @@ game/act_block.cpp:
 	.bss        start:0x804D0168 end:0x804D0268
 	.sdata2     start:0x805404F8 end:0x80540570
 
-game/tu_8028DD78.cpp:
+game/act_spiral_staircase_8028DD78.cpp:
 	extab       start:0x8000C084 end:0x8000C0A4
 	extabindex  start:0x8001AA88 end:0x8001AAB8
 	.text       start:0x8028DD78 end:0x8028FBA0
@@ -4352,7 +4358,7 @@ game/tu_8028DD78.cpp:
 	.bss        start:0x804D0268 end:0x804D0368
 	.sdata2     start:0x80540570 end:0x805405A8
 
-game/tu_8028FBA0.cpp:
+game/player_8028FBA0.cpp:
 	extab       start:0x8000C0A4 end:0x8000C20C
 	extabindex  start:0x8001AAB8 end:0x8001ACD4
 	.text       start:0x8028FBA0 end:0x802957CC
@@ -4361,7 +4367,7 @@ game/tu_8028FBA0.cpp:
 	.bss        start:0x804D0368 end:0x804D0468
 	.sdata2     start:0x805405A8 end:0x80540658
 
-game/tu_802957CC.cpp:
+game/act_moving_house_802957CC.cpp:
 	extab       start:0x8000C20C end:0x8000C2A4
 	extabindex  start:0x8001ACD4 end:0x8001ADB8
 	.text       start:0x802957CC end:0x8029B75C
@@ -4390,7 +4396,7 @@ game/act_burning_block.cpp:
 	.bss        start:0x804D0668 end:0x804D0768
 	.sdata2     start:0x80540710 end:0x80540738
 
-game/tu_8029C584.cpp:
+game/act_unknown_form_8029C584.cpp:
 	extab       start:0x8000C2EC end:0x8000C314
 	extabindex  start:0x8001AE24 end:0x8001AE60
 	.text       start:0x8029C584 end:0x8029D430
@@ -4409,7 +4415,7 @@ game/act_attack_hitbox_when_player_is_thrown.cpp:
 	.bss        start:0x804D0868 end:0x804D0968
 	.sdata2     start:0x80540768 end:0x80540780
 
-game/tu_8029D898.cpp:
+game/bg_rewrite_8029D898.cpp:
 	extab       start:0x8000C32C end:0x8000C43C
 	extabindex  start:0x8001AE84 end:0x8001B004
 	.text       start:0x8029D898 end:0x802A40B8
@@ -4429,7 +4435,7 @@ game/act_heart_container.cpp:
 	.bss        start:0x804D0A68 end:0x804D0B68
 	.sdata2     start:0x805407A0 end:0x805407C0
 
-game/tu_802A4654.cpp:
+game/act_goal_802A4654.cpp:
 	extab       start:0x8000C45C end:0x8000C48C
 	extabindex  start:0x8001B034 end:0x8001B07C
 	.text       start:0x802A4654 end:0x802A6A4C
@@ -4530,7 +4536,7 @@ game/act_player_start_position.cpp:
 	.data       start:0x804A8338 end:0x804A8390
 	.bss        start:0x804D1568 end:0x804D1668
 
-game/tu_802AC8AC.cpp:
+game/black_fade_802AC8AC.cpp:
 	extab       start:0x8000C5BC end:0x8000C5F4
 	extabindex  start:0x8001B244 end:0x8001B280
 	.text       start:0x802AC8AC end:0x802ACEA4
@@ -4596,7 +4602,7 @@ game/tu_802B1558.cpp:
 	.data       start:0x804A8578 end:0x804A8588
 	.bss        start:0x804D1C68 end:0x804D1D68
 
-game/tu_802B214C.cpp:
+game/act_rotating_skull_802B214C.cpp:
 	extab       start:0x8000C6CC end:0x8000C704
 	extabindex  start:0x8001B3C4 end:0x8001B418
 	.text       start:0x802B214C end:0x802B334C
@@ -4615,7 +4621,7 @@ game/act_spotlight_se.cpp:
 	.data       start:0x804A85E0 end:0x804A8638
 	.bss        start:0x804D1E68 end:0x804D1F68
 
-game/tu_802B3674.cpp:
+game/act_environment_switch_control_802B3674.cpp:
 	extab       start:0x8000C71C end:0x8000C77C
 	extabindex  start:0x8001B43C end:0x8001B4B4
 	.text       start:0x802B3674 end:0x802B61C8
@@ -4654,7 +4660,7 @@ game/act_switch_or.cpp:
 	.data       start:0x804A8800 end:0x804A8858
 	.bss        start:0x804D2268 end:0x804D2368
 
-game/tu_802B7C78.cpp:
+game/act_reaper_shinigami_802B7C78.cpp:
 	extab       start:0x8000C7EC end:0x8000C834
 	extabindex  start:0x8001B55C end:0x8001B5C8
 	.text       start:0x802B7C78 end:0x802B8F7C
@@ -4931,7 +4937,7 @@ game/act_sign.cpp:
 	.bss        start:0x804D3F68 end:0x804D4068
 	.sdata2     start:0x80540F38 end:0x80540F58
 
-game/tu_802D39B8.cpp:
+game/game_view_802D39B8.cpp:
 	extab       start:0x8000CD44 end:0x8000CE54
 	extabindex  start:0x8001BD60 end:0x8001BEF8
 	.text       start:0x802D39B8 end:0x802DF458
@@ -4995,7 +5001,7 @@ game/act_off_switch.cpp:
 	.data       start:0x804A9B70 end:0x804A9BC8
 	.bss        start:0x804D4668 end:0x804D4768
 
-game/tu_802E2074.cpp:
+game/act_enemy_generator_2_802E2074.cpp:
 	extab       start:0x8000CF3C end:0x8000CF5C
 	extabindex  start:0x8001C03C end:0x8001C06C
 	.text       start:0x802E2074 end:0x802E2990
@@ -5006,7 +5012,7 @@ game/tu_802E2074.cpp:
 	.sbss       start:0x8053ACB0 end:0x8053ACB8
 	.sdata2     start:0x805411B8 end:0x805411C8
 
-game/tu_802E2990.cpp:
+game/act_goal_2_802E2990.cpp:
 	extab       start:0x8000CF5C end:0x8000CF84
 	extabindex  start:0x8001C06C end:0x8001C0A8
 	.text       start:0x802E2990 end:0x802E40A8
@@ -5065,7 +5071,7 @@ game/act_zoom.cpp:
 	.bss        start:0x804D4EA8 end:0x804D4FA8
 	.sdata2     start:0x80541238 end:0x80541250
 
-game/tu_802E6EC4.cpp:
+game/act_damage_npc_802E6EC4.cpp:
 	extab       start:0x8000D04C end:0x8000D064
 	extabindex  start:0x8001C1BC end:0x8001C1E0
 	.text       start:0x802E6EC4 end:0x802E72A4
@@ -5125,7 +5131,7 @@ game/act_global_switch.cpp:
 	.data       start:0x804AA060 end:0x804AA0B8
 	.bss        start:0x804D55A8 end:0x804D56A8
 
-game/tu_802E9428.cpp:
+game/act_unknown_endm_802E9428.cpp:
 	extab       start:0x8000D13C end:0x8000D174
 	extabindex  start:0x8001C30C end:0x8001C360
 	.text       start:0x802E9428 end:0x802EB21C
@@ -5179,7 +5185,7 @@ game/act_stop_npc.cpp:
 	.data       start:0x804AA2D8 end:0x804AA330
 	.bss        start:0x804D5CB8 end:0x804D5DB8
 
-game/tu_802ED538.cpp:
+game/act_giant_generator_effect_802ED538.cpp:
 	extab       start:0x8000D224 end:0x8000D25C
 	extabindex  start:0x8001C450 end:0x8001C4A4
 	.text       start:0x802ED538 end:0x802EEC50
@@ -5214,7 +5220,7 @@ game/act_ending_map_skipper.cpp:
 	.data       start:0x804AA498 end:0x804AA4F0
 	.bss        start:0x804D60B8 end:0x804D61B8
 
-game/tu_802EF76C.cpp:
+game/act_light_environment_control_802EF76C.cpp:
 	extab       start:0x8000D2B4 end:0x8000D2D4
 	extabindex  start:0x8001C528 end:0x8001C558
 	.text       start:0x802EF76C end:0x802F032C
@@ -5243,7 +5249,7 @@ game/act_trick_floor_2.cpp:
 	.bss        start:0x804D63B8 end:0x804D64B8
 	.sdata2     start:0x80541440 end:0x805414D0
 
-game/tu_802F3B74.cpp:
+game/act_unknown_dmyk_802F3B74.cpp:
 	extab       start:0x8000D32C end:0x8000D354
 	extabindex  start:0x8001C5C4 end:0x8001C600
 	.text       start:0x802F3B74 end:0x802F3F7C
@@ -5277,7 +5283,7 @@ game/act_stage_info_npc.cpp:
 	.data       start:0x804AA7A8 end:0x804AA800
 	.bss        start:0x804D67B8 end:0x804D68B8
 
-game/tu_802F4AEC.cpp:
+game/act_unknown_gsck_802F4AEC.cpp:
 	extab       start:0x8000D3A4 end:0x8000D3C4
 	extabindex  start:0x8001C678 end:0x8001C6A8
 	.text       start:0x802F4AEC end:0x802F5040
@@ -5285,7 +5291,7 @@ game/tu_802F4AEC.cpp:
 	.data       start:0x804AA800 end:0x804AA858
 	.bss        start:0x804D68B8 end:0x804D69B8
 
-game/tu_802F5040.cpp:
+game/tile_map_802F5040.cpp:
 	extab       start:0x8000D3C4 end:0x8000D4FC
 	extabindex  start:0x8001C6A8 end:0x8001C84C
 	.text       start:0x802F5040 end:0x803006E8
@@ -5337,7 +5343,7 @@ game/tu_8030AE84.cpp:
 	.bss        start:0x805077F8 end:0x805078F8
 	.sdata2     start:0x80541698 end:0x805416C8
 
-game/tu_8030C058.cpp:
+game/camera_8030C058.cpp:
 	extab       start:0x8000D69C end:0x8000D734
 	extabindex  start:0x8001CABC end:0x8001CBA0
 	.text       start:0x8030C058 end:0x8030E9A0
@@ -5406,7 +5412,7 @@ game/act_tingle_tower.cpp:
 	.bss        start:0x80507EF8 end:0x80507FF8
 	.sdata2     start:0x80541880 end:0x805418B8
 
-game/tu_80316E34.cpp:
+game/sound_effect_seq_80316E34.cpp:
 	extab       start:0x8000D8C0 end:0x8000D8D8
 	extabindex  start:0x8001CDBC end:0x8001CDE0
 	.text       start:0x80316E34 end:0x803172DC
@@ -5526,7 +5532,7 @@ game/act_fairy_invincible.cpp:
 	.bss        start:0x80508AF8 end:0x80508BF8
 	.sdata2     start:0x80541C28 end:0x80541C68
 
-game/tu_803276C4.cpp:
+game/act_oshin_unidentified_803276C4.cpp:
 	extab       start:0x8000DB74 end:0x8000DB9C
 	extabindex  start:0x8001D194 end:0x8001D1D0
 	.text       start:0x803276C4 end:0x803287F0
@@ -5596,7 +5602,7 @@ game/act_cucco.cpp:
 	.bss        start:0x805091F8 end:0x805092F8
 	.sdata2     start:0x80541E98 end:0x80541F38
 
-game/tu_80333958.cpp:
+game/act_iron_ball_80333958.cpp:
 	extab       start:0x8000DD1C end:0x8000DD4C
 	extabindex  start:0x8001D410 end:0x8001D458
 	.text       start:0x80333958 end:0x80334318
@@ -5606,7 +5612,7 @@ game/tu_80333958.cpp:
 	.bss        start:0x805092F8 end:0x805093F8
 	.sdata2     start:0x80541F38 end:0x80541F70
 
-game/tu_80334318.cpp:
+game/act_iron_ball_homing_80334318.cpp:
 	extab       start:0x8000DD4C end:0x8000DD7C
 	extabindex  start:0x8001D458 end:0x8001D4A0
 	.text       start:0x80334318 end:0x80335A7C
@@ -5713,7 +5719,7 @@ game/act_lotus.cpp:
 	.bss        start:0x80509DF8 end:0x80509EF8
 	.sdata2     start:0x80542210 end:0x80542258
 
-game/tu_8033F448.cpp:
+game/act_blizzard_8033F448.cpp:
 	extab       start:0x8000DF24 end:0x8000DF3C
 	extabindex  start:0x8001D71C end:0x8001D740
 	.text       start:0x8033F448 end:0x8033F9A0
@@ -5752,7 +5758,7 @@ game/act_giant_bomb.cpp:
 	.bss        start:0x8050A1F8 end:0x8050A2F8
 	.sdata2     start:0x805422E8 end:0x80542350
 
-game/tu_80343A70.cpp:
+game/act_bee_80343A70.cpp:
 	extab       start:0x8000DFF4 end:0x8000E024
 	extabindex  start:0x8001D854 end:0x8001D89C
 	.text       start:0x80343A70 end:0x8034543C
@@ -5799,7 +5805,7 @@ game/act_special_bg_draw_object.cpp:
 	.bss        start:0x8050A6F8 end:0x8050A7F8
 	.sdata2     start:0x80542470 end:0x80542480
 
-game/tu_803489A4.cpp:
+game/act_bee_formation_803489A4.cpp:
 	extab       start:0x8000E0C4 end:0x8000E0E4
 	extabindex  start:0x8001D98C end:0x8001D9BC
 	.text       start:0x803489A4 end:0x80349914
@@ -5818,7 +5824,7 @@ game/act_bee_manager.cpp:
 	.bss        start:0x8050A8F8 end:0x8050A9F8
 	.sdata2     start:0x805424D0 end:0x80542508
 
-game/tu_8034A6B0.cpp:
+game/act_unknown_htmk_8034A6B0.cpp:
 	extab       start:0x8000E104 end:0x8000E124
 	extabindex  start:0x8001D9EC end:0x8001DA1C
 	.text       start:0x8034A6B0 end:0x8034AA40
@@ -5828,7 +5834,7 @@ game/tu_8034A6B0.cpp:
 	.bss        start:0x8050A9F8 end:0x8050AAF8
 	.sdata2     start:0x80542508 end:0x80542510
 
-game/tu_8034AA40.cpp:
+game/act_cucco_herding_npc_8034AA40.cpp:
 	extab       start:0x8000E124 end:0x8000E164
 	extabindex  start:0x8001DA1C end:0x8001DA7C
 	.text       start:0x8034AA40 end:0x8034C950
@@ -5838,7 +5844,7 @@ game/tu_8034AA40.cpp:
 	.bss        start:0x8050AAF8 end:0x8050ABF8
 	.sdata2     start:0x80542510 end:0x80542570
 
-game/tu_8034C950.cpp:
+game/act_two_person_liftable_rock_8034C950.cpp:
 	extab       start:0x8000E164 end:0x8000E19C
 	extabindex  start:0x8001DA7C end:0x8001DAD0
 	.text       start:0x8034C950 end:0x8034DFF0
@@ -5848,7 +5854,7 @@ game/tu_8034C950.cpp:
 	.bss        start:0x8050ABF8 end:0x8050ACF8
 	.sdata2     start:0x80542570 end:0x805425A0
 
-game/tu_8034DFF0.cpp:
+game/act_four_person_switch_8034DFF0.cpp:
 	extab       start:0x8000E19C end:0x8000E1CC
 	extabindex  start:0x8001DAD0 end:0x8001DB18
 	.text       start:0x8034DFF0 end:0x8034EDDC
@@ -5896,7 +5902,7 @@ game/act_tingle_time_up_manager.cpp:
 	.bss        start:0x8050B1F8 end:0x8050B2F8
 	.sdata2     start:0x805426A8 end:0x80542710
 
-game/tu_803536C4.cpp:
+game/act_tingle_time_up_803536C4.cpp:
 	extab       start:0x8000E294 end:0x8000E2BC
 	extabindex  start:0x8001DC44 end:0x8001DC80
 	.text       start:0x803536C4 end:0x80353E70
@@ -5925,7 +5931,7 @@ game/act_force_gem_shadow.cpp:
 	.bss        start:0x8050B4F8 end:0x8050B5F8
 	.sdata2     start:0x80542788 end:0x80542790
 
-game/tu_80354D64.cpp:
+game/act_log_80354D64.cpp:
 	extab       start:0x8000E304 end:0x8000E344
 	extabindex  start:0x8001DCEC end:0x8001DD4C
 	.text       start:0x80354D64 end:0x803567AC
@@ -6025,7 +6031,7 @@ game/act_kaepora_gaebora_ending.cpp:
 	.sbss       start:0x8053AD48 end:0x8053AD50
 	.sdata2     start:0x805429D8 end:0x80542A78
 
-game/tu_80362634.cpp:
+game/act_other_characters_ending_80362634.cpp:
 	extab       start:0x8000E5E4 end:0x8000E69C
 	extabindex  start:0x8001E13C end:0x8001E250
 	.text       start:0x80362634 end:0x8036766C
@@ -6096,7 +6102,7 @@ game/act_link_ending_2.cpp:
 	.sbss       start:0x8053AD58 end:0x8053AD60
 	.sdata2     start:0x80542D58 end:0x80542DC0
 
-game/tu_8036FB60.cpp:
+game/act_four_girls_control_8036FB60.cpp:
 	extab       start:0x8000E81C end:0x8000E8DC
 	extabindex  start:0x8001E43C end:0x8001E55C
 	.text       start:0x8036FB60 end:0x80372EA8
@@ -6106,6 +6112,7 @@ game/tu_8036FB60.cpp:
 	.bss        start:0x8050C840 end:0x8050CA00
 	.sbss       start:0x8053AD60 end:0x8053AD70
 	.sdata2     start:0x80542DC0 end:0x80542E50
+	.sbss2      start:0x80543F68 end:0x80543F6C
 
 game/act_tutorial_old_man.cpp:
 	extab       start:0x8000E8DC end:0x8000E8EC
@@ -6181,7 +6188,7 @@ game/act_invisible_npc_wall.cpp:
 	.bss        start:0x8050D100 end:0x8050D200
 	.sdata2     start:0x80542F60 end:0x80542F78
 
-game/tu_80376FA0.cpp:
+game/act_rock_dropped_into_the_river_11_80376FA0.cpp:
 	extab       start:0x8000EA04 end:0x8000EA2C
 	extabindex  start:0x8001E718 end:0x8001E754
 	.text       start:0x80376FA0 end:0x80377E20
@@ -6268,7 +6275,7 @@ game/act_magic_jar.cpp:
 	.bss        start:0x8050DA00 end:0x8050DB00
 	.sdata2     start:0x80543090 end:0x805430B8
 
-game/tu_8037DF68.cpp:
+game/message_manager_8037DF68.cpp:
 	extab       start:0x8000EC68 end:0x8000EE28
 	extabindex  start:0x8001E9E8 end:0x8001EC40
 	.text       start:0x8037DF68 end:0x8038DE74
@@ -6308,7 +6315,7 @@ game/tu_8039003C.cpp:
 	.bss        start:0x8050E118 end:0x8050E218
 	.sbss       start:0x8053AD80 end:0x8053AD88
 
-game/tu_80390818.cpp:
+game/message_window_80390818.cpp:
 	extab       start:0x8000EED8 end:0x8000EF38
 	extabindex  start:0x8001ED18 end:0x8001ED78
 	.text       start:0x80390818 end:0x80391CE4
@@ -6346,7 +6353,7 @@ game/tu_803944C8.cpp:
 	.bss        start:0x8050E518 end:0x8050E658
 	.sdata2     start:0x805431D0 end:0x805432D8
 
-game/tu_803A3484.cpp:
+game/title_803A3484.cpp:
 	extab       start:0x8000F254 end:0x8000F324
 	extabindex  start:0x8001EFD0 end:0x8001F018
 	.text       start:0x803A3484 end:0x803A60E4
@@ -6377,7 +6384,7 @@ game/tu_803A85E4.cpp:
 	.bss        start:0x8050E858 end:0x8050E958
 	.sbss       start:0x8053AD98 end:0x8053ADA0
 
-game/tu_803A8DFC.cpp:
+game/result_screen_803A8DFC.cpp:
 	extab       start:0x8000F3C4 end:0x8000F5D4
 	extabindex  start:0x8001F0C0 end:0x8001F2D0
 	.text       start:0x803A8DFC end:0x803B7DCC
@@ -6405,7 +6412,7 @@ game/act_talking_npc_2.cpp:
 	.data       start:0x804AFAD8 end:0x804AFB30
 	.bss        start:0x8050EB58 end:0x8050EC60
 
-game/tu_803B8C74.cpp:
+game/save_data_803B8C74.cpp:
 	extab       start:0x8000F654 end:0x8000F684
 	extabindex  start:0x8001F348 end:0x8001F390
 	.text       start:0x803B8C74 end:0x803B9940
@@ -6414,14 +6421,14 @@ game/tu_803B8C74.cpp:
 	.data       start:0x804AFB30 end:0x804AFB48
 	.bss        start:0x8050EC60 end:0x80510E60 align:16
 
-game/tu_803B9940.cpp:
+game/card_mgr_803B9940.cpp:
 	extab       start:0x8000F684 end:0x8000F704
 	extabindex  start:0x8001F390 end:0x8001F450
 	.text       start:0x803B9940 end:0x803BACF8
 	.ctors      start:0x8045C558 end:0x8045C55C
 	.rodata     start:0x80476568 end:0x80476578
 	.data       start:0x804AFB48 end:0x804AFB90
-	.bss        start:0x80510E60 end:0x8051E2C0
+	.bss        start:0x80510E60 end:0x8051E2C0 align:32
 
 game/tu_803BACF8.cpp:
 	extab       start:0x8000F704 end:0x8000F724
@@ -6431,7 +6438,7 @@ game/tu_803BACF8.cpp:
 	.rodata     start:0x80476578 end:0x804765D0
 	.bss        start:0x8051E2C0 end:0x80527E68
 
-game/tu_803BC6F0.cpp:
+game/file_select_803BC6F0.cpp:
 	extab       start:0x8000F724 end:0x8000F954
 	extabindex  start:0x8001F480 end:0x8001F780
 	.text       start:0x803BC6F0 end:0x803D2C34
@@ -6441,7 +6448,7 @@ game/tu_803BC6F0.cpp:
 	.bss        start:0x80527E68 end:0x80527F68
 	.sdata2     start:0x80543458 end:0x805434C0
 
-game/tu_803D2C34.cpp:
+game/save_screen_803D2C34.cpp:
 	extab       start:0x8000F954 end:0x8000FA6C
 	extabindex  start:0x8001F780 end:0x8001F8F4
 	.text       start:0x803D2C34 end:0x803D6434
@@ -6460,7 +6467,7 @@ game/act_battle_royale_end_check.cpp:
 	.bss        start:0x80528068 end:0x80528168
 	.sdata2     start:0x80543520 end:0x80543530
 
-game/tu_803D7098.cpp:
+game/total_screen_803D7098.cpp:
 	extab       start:0x8000FAB4 end:0x8000FB44
 	extabindex  start:0x8001F960 end:0x8001F9D8
 	.text       start:0x803D7098 end:0x803D9944
@@ -6470,7 +6477,7 @@ game/tu_803D7098.cpp:
 	.bss        start:0x80528168 end:0x80528268
 	.sdata2     start:0x80543530 end:0x80543590
 
-game/tu_803D9944.cpp:
+game/act_tingle_803D9944.cpp:
 	extab       start:0x8000FB44 end:0x8000FB6C
 	extabindex  start:0x8001F9D8 end:0x8001FA14
 	.text       start:0x803D9944 end:0x803DA6B4
@@ -6480,7 +6487,7 @@ game/tu_803D9944.cpp:
 	.sdata      start:0x8053A210 end:0x8053A218
 	.sdata2     start:0x80543590 end:0x805435B0
 
-game/tu_803DA6B4.cpp:
+game/press_start_overlay_803DA6B4.cpp:
 	extab       start:0x8000FB6C end:0x8000FB9C
 	extabindex  start:0x8001FA14 end:0x8001FA44
 	.text       start:0x803DA6B4 end:0x803DAC3C
@@ -6490,7 +6497,7 @@ game/tu_803DA6B4.cpp:
 	.bss        start:0x80528368 end:0x80528468
 	.sdata2     start:0x805435B0 end:0x805435D8
 
-game/tu_803DAC3C.cpp:
+game/game_mode_803DAC3C.cpp:
 	extab       start:0x8000FB9C end:0x8000FC6C
 	extabindex  start:0x8001FA44 end:0x8001FB04
 	.text       start:0x803DAC3C end:0x803E1668
@@ -6498,9 +6505,10 @@ game/tu_803DAC3C.cpp:
 	.rodata     start:0x804774C8 end:0x80477970
 	.data       start:0x804B0508 end:0x804B06A0
 	.bss        start:0x80528468 end:0x80528568
+	.sbss       start:0x8053ADD0 end:0x8053ADD8
 	.sdata2     start:0x805435D8 end:0x80543648
 
-game/tu_803E1668.cpp:
+game/adv_entry_screen_803E1668.cpp:
 	extab       start:0x8000FC6C end:0x8000FE1C
 	extabindex  start:0x8001FB04 end:0x8001FC9C
 	.text       start:0x803E1668 end:0x803F0A54
@@ -6510,7 +6518,7 @@ game/tu_803E1668.cpp:
 	.bss        start:0x80528568 end:0x80528668
 	.sdata2     start:0x80543648 end:0x80543710
 
-game/tu_803F0A54.cpp:
+game/connect_screen_803F0A54.cpp:
 	extab       start:0x8000FE1C end:0x8000FFB4
 	extabindex  start:0x8001FC9C end:0x8001FE10
 	.text       start:0x803F0A54 end:0x803FF2C4
@@ -6520,7 +6528,7 @@ game/tu_803F0A54.cpp:
 	.bss        start:0x80528668 end:0x80528768
 	.sdata2     start:0x80543710 end:0x805437D8
 
-game/tu_803FF2C4.cpp:
+game/boot_loader_803FF2C4.cpp:
 	extab       start:0x8000FFB4 end:0x800100C4
 	extabindex  start:0x8001FE10 end:0x8001FE58
 	.text       start:0x803FF2C4 end:0x80400DC4
@@ -6541,7 +6549,7 @@ game/tu_80400DC4.cpp:
 	.sbss       start:0x8053ADE0 end:0x8053ADF0
 	.sdata2     start:0x80543830 end:0x80543860
 
-game/tu_80401848.cpp:
+game/dvd_mount_aram_archive_command_80401848.cpp:
 	extab       start:0x80010154 end:0x800101BC
 	extabindex  start:0x8001FE94 end:0x8001FF30
 	.text       start:0x80401890 end:0x804023D0
@@ -6551,7 +6559,7 @@ game/tu_80401848.cpp:
 	.sdata      start:0x8053A218 end:0x8053A220
 	.sbss       start:0x8053ADF0 end:0x8053ADF8
 
-game/tu_804023D0.cpp:
+game/pane_ctrl_804023D0.cpp:
 	extab       start:0x800101BC end:0x80010284
 	extabindex  start:0x8001FF30 end:0x8002005C
 	.text       start:0x804023D0 end:0x80403D84
@@ -6561,7 +6569,7 @@ game/tu_804023D0.cpp:
 	.bss        start:0x80529DE0 end:0x8052A140
 	.sdata2     start:0x80543860 end:0x80543880
 
-game/tu_80403D84.cpp:
+game/map_screen_80403D84.cpp:
 	extab       start:0x80010284 end:0x80010484
 	extabindex  start:0x8002005C end:0x8002029C
 	.text       start:0x80403D84 end:0x80414F6C
@@ -6571,7 +6579,7 @@ game/tu_80403D84.cpp:
 	.bss        start:0x8052A140 end:0x8052A240
 	.sdata2     start:0x80543880 end:0x805439B8
 
-game/tu_80414F6C.cpp:
+game/battle_stage_select_80414F6C.cpp:
 	extab       start:0x80010484 end:0x800104DC
 	extabindex  start:0x8002029C end:0x80020308
 	.text       start:0x80414F6C end:0x80418B64
@@ -6581,7 +6589,7 @@ game/tu_80414F6C.cpp:
 	.bss        start:0x8052A240 end:0x8052A340
 	.sdata2     start:0x805439B8 end:0x805439F0
 
-game/tu_80418B64.cpp:
+game/adventure_hud_80418B64.cpp:
 	extab       start:0x800104DC end:0x800105F4
 	extabindex  start:0x80020308 end:0x8002041C
 	.text       start:0x80418B64 end:0x8042165C
@@ -6591,7 +6599,7 @@ game/tu_80418B64.cpp:
 	.bss        start:0x8052A340 end:0x8052A440
 	.sdata2     start:0x805439F0 end:0x80543A40
 
-game/tu_8042165C.cpp:
+game/battle_hud_8042165C.cpp:
 	extab       start:0x800105F4 end:0x800106EC
 	extabindex  start:0x8002041C end:0x80020500
 	.text       start:0x8042165C end:0x80427D2C
@@ -6601,7 +6609,7 @@ game/tu_8042165C.cpp:
 	.bss        start:0x8052A440 end:0x8052A540
 	.sdata2     start:0x80543A40 end:0x80543A90
 
-game/tu_80427D2C.cpp:
+game/thp_read_thread_80427D2C.cpp:
 	extab       start:0x800106EC end:0x80010B9C
 	extabindex  start:0x80020500 end:0x80020BC0
 	.text       start:0x80427D2C end:0x8042EB14
@@ -6612,7 +6620,7 @@ game/tu_80427D2C.cpp:
 	.sbss       start:0x8053AE20 end:0x8053AEC0
 	.sdata2     start:0x80543A90 end:0x80543AE8
 
-game/tu_8042E964.cpp:
+game/warning_window_8042E964.cpp:
 	extab       start:0x80010B9C end:0x80010C74
 	extabindex  start:0x80020BC0 end:0x80020CB0
 	.text       start:0x8042EB14 end:0x80432638
@@ -6623,7 +6631,7 @@ game/tu_8042E964.cpp:
 	.sbss       start:0x8053AEC0 end:0x8053AED0
 	.sdata2     start:0x80543AE8 end:0x80543BA8
 
-game/tu_80432638.cpp:
+game/gba_window_80432638.cpp:
 	extab       start:0x80010C74 end:0x80010CDC
 	extabindex  start:0x80020CB0 end:0x80020D04
 	.text       start:0x80432638 end:0x80434370
@@ -6633,7 +6641,7 @@ game/tu_80432638.cpp:
 	.bss        start:0x8052C0D8 end:0x8052C1D8
 	.sdata2     start:0x80543BA8 end:0x80543BC8
 
-game/tu_80434370.cpp:
+game/rule_screen_80434370.cpp:
 	extab       start:0x80010CDC end:0x80010D44
 	extabindex  start:0x80020D04 end:0x80020D88
 	.text       start:0x80434370 end:0x80437C10
@@ -6663,7 +6671,7 @@ game/act_life_meter.cpp:
 	.bss        start:0x8052C3D8 end:0x8052C4D8
 	.sdata2     start:0x80543C20 end:0x80543C40
 
-game/tu_80438C68.cpp:
+game/game_over_screen_80438C68.cpp:
 	extab       start:0x80010D84 end:0x80010DD4
 	extabindex  start:0x80020DE8 end:0x80020E30
 	.text       start:0x80438C68 end:0x8043A0E8
@@ -6673,7 +6681,7 @@ game/tu_80438C68.cpp:
 	.bss        start:0x8052C4D8 end:0x8052C5D8
 	.sdata2     start:0x80543C40 end:0x80543C88
 
-game/tu_8043A0E8.cpp:
+game/hud_mgr_8043A0E8.cpp:
 	extab       start:0x80010DD4 end:0x8001110C
 	extabindex  start:0x80020E30 end:0x80020FBC
 	.text       start:0x8043A0E8 end:0x80440BF4
@@ -6684,7 +6692,7 @@ game/tu_8043A0E8.cpp:
 	.sbss       start:0x8053AED0 end:0x8053AEE8
 	.sdata2     start:0x80543C88 end:0x80543D30
 
-game/tu_80440BF4.cpp:
+game/button_icons_80440BF4.cpp:
 	extab       start:0x8001110C end:0x80011164
 	extabindex  start:0x80020FBC end:0x80021028
 	.text       start:0x80440BF4 end:0x80441318
@@ -6694,7 +6702,7 @@ game/tu_80440BF4.cpp:
 	.bss        start:0x8052C700 end:0x8052C800
 	.sdata2     start:0x80543D30 end:0x80543D40
 
-game/tu_80441318.cpp:
+game/player_window_select_80441318.cpp:
 	extab       start:0x80011164 end:0x80011194
 	extabindex  start:0x80021028 end:0x80021070
 	.text       start:0x80441318 end:0x80441A1C
@@ -6702,7 +6710,7 @@ game/tu_80441318.cpp:
 	.data       start:0x804B1998 end:0x804B19F0
 	.bss        start:0x8052C800 end:0x8052C900
 
-game/tu_80441A1C.cpp:
+game/gba_connect_error_window_80441A1C.cpp:
 	extab       start:0x80011194 end:0x800111D4
 	extabindex  start:0x80021070 end:0x800210B8
 	.text       start:0x80441A1C end:0x80442810
@@ -6712,7 +6720,7 @@ game/tu_80441A1C.cpp:
 	.bss        start:0x8052C900 end:0x8052CA00
 	.sdata2     start:0x80543D40 end:0x80543D60
 
-game/tu_80442810.cpp:
+game/audio_res_loader_80442810.cpp:
 	extab       start:0x800111D4 end:0x800111F4
 	extabindex  start:0x800210B8 end:0x800210E8
 	.text       start:0x80442810 end:0x80442C64
@@ -6730,7 +6738,7 @@ game/act_dummy_conversation.cpp:
 	.data       start:0x804B1A48 end:0x804B1AA0
 	.bss        start:0x8052CB00 end:0x8052CC00
 
-game/tu_804432DC.cpp:
+game/map_ed_overlay_804432DC.cpp:
 	extab       start:0x80011214 end:0x8001125C
 	extabindex  start:0x80021118 end:0x8002116C
 	.text       start:0x804432DC end:0x80443B0C
@@ -6740,7 +6748,7 @@ game/tu_804432DC.cpp:
 	.bss        start:0x8052CC00 end:0x8052CD00
 	.sdata2     start:0x80543D60 end:0x80543D70
 
-game/tu_80443B0C.cpp:
+game/map_yagura_window_80443B0C.cpp:
 	extab       start:0x8001125C end:0x800112C4
 	extabindex  start:0x8002116C end:0x800211F0
 	.text       start:0x80443B0C end:0x804455E0
@@ -6750,7 +6758,7 @@ game/tu_80443B0C.cpp:
 	.bss        start:0x8052CD00 end:0x8052CE00
 	.sdata2     start:0x80543D70 end:0x80543D88
 
-game/tu_804455E0.cpp:
+game/mg_horse_race_screen_804455E0.cpp:
 	extab       start:0x800112C4 end:0x80011304
 	extabindex  start:0x800211F0 end:0x80021238
 	.text       start:0x804455E0 end:0x804465B8
@@ -6760,7 +6768,7 @@ game/tu_804455E0.cpp:
 	.bss        start:0x8052CE00 end:0x8052CF00
 	.sdata2     start:0x80543D88 end:0x80543D90
 
-game/tu_804465B8.cpp:
+game/mg_oni_screen_804465B8.cpp:
 	extab       start:0x80011304 end:0x80011344
 	extabindex  start:0x80021238 end:0x80021280
 	.text       start:0x804465B8 end:0x80447618
@@ -6770,7 +6778,7 @@ game/tu_804465B8.cpp:
 	.bss        start:0x8052CF00 end:0x8052D000
 	.sdata2     start:0x80543D90 end:0x80543D98
 
-game/tu_80447618.cpp:
+game/mg_kokko_screen_80447618.cpp:
 	extab       start:0x80011344 end:0x80011384
 	extabindex  start:0x80021280 end:0x800212C8
 	.text       start:0x80447618 end:0x80447FAC
@@ -6780,7 +6788,7 @@ game/tu_80447618.cpp:
 	.bss        start:0x8052D000 end:0x8052D100
 	.sdata2     start:0x80543D98 end:0x80543DA0
 
-game/tu_80447FAC.cpp:
+game/mg_shooting_screen_80447FAC.cpp:
 	extab       start:0x80011384 end:0x800113C4
 	extabindex  start:0x800212C8 end:0x80021310
 	.text       start:0x80447FAC end:0x80448940
@@ -6800,7 +6808,7 @@ game/tu_80448940.cpp:
 	.bss        start:0x8052D200 end:0x8052D300
 	.sdata2     start:0x80543DA8 end:0x80543DB0
 
-game/tu_8044998C.cpp:
+game/mg_fishing_screen_8044998C.cpp:
 	extab       start:0x80011404 end:0x80011444
 	extabindex  start:0x80021358 end:0x800213A0
 	.text       start:0x8044998C end:0x8044A828
@@ -6810,7 +6818,7 @@ game/tu_8044998C.cpp:
 	.bss        start:0x8052D300 end:0x8052D400
 	.sdata2     start:0x80543DB0 end:0x80543DB8
 
-game/tu_8044A828.cpp:
+game/mg_volleyball_screen_8044A828.cpp:
 	extab       start:0x80011444 end:0x80011484
 	extabindex  start:0x800213A0 end:0x800213E8
 	.text       start:0x8044A828 end:0x8044B80C
@@ -6820,7 +6828,7 @@ game/tu_8044A828.cpp:
 	.bss        start:0x8052D400 end:0x8052D500
 	.sdata2     start:0x80543DB8 end:0x80543DC0
 
-game/tu_8044B80C.cpp:
+game/staff_roll_loader_8044B80C.cpp:
 	extab       start:0x80011484 end:0x800114BC
 	extabindex  start:0x800213E8 end:0x80021424
 	.text       start:0x8044B80C end:0x8044C028
@@ -6830,7 +6838,7 @@ game/tu_8044B80C.cpp:
 	.bss        start:0x8052D500 end:0x8052D600
 	.sdata2     start:0x80543DC0 end:0x80543DC8
 
-game/tu_8044C028.cpp:
+game/prologue_overlay_8044C028.cpp:
 	extab       start:0x800114BC end:0x80011504
 	extabindex  start:0x80021424 end:0x80021460
 	.text       start:0x8044C028 end:0x8044C7F0
@@ -6840,7 +6848,7 @@ game/tu_8044C028.cpp:
 	.bss        start:0x8052D600 end:0x8052D700
 	.sdata2     start:0x80543DC8 end:0x80543DD8
 
-game/tu_8044C7F0.cpp:
+game/collect_screen_8044C7F0.cpp:
 	extab       start:0x80011504 end:0x8001157C
 	extabindex  start:0x80021460 end:0x800214FC
 	.text       start:0x8044C7F0 end:0x80453AF8
@@ -6850,7 +6858,7 @@ game/tu_8044C7F0.cpp:
 	.bss        start:0x8052D700 end:0x8052D800
 	.sdata2     start:0x80543DD8 end:0x80543E40
 
-game/tu_80453AF8.cpp:
+game/pause_screen_80453AF8.cpp:
 	extab       start:0x8001157C end:0x800115BC
 	extabindex  start:0x800214FC end:0x80021544
 	.text       start:0x80453AF8 end:0x8045560C
@@ -6860,7 +6868,7 @@ game/tu_80453AF8.cpp:
 	.bss        start:0x8052D800 end:0x8052D900
 	.sdata2     start:0x80543E40 end:0x80543E60
 
-game/tu_8045560C.cpp:
+game/rupee_digit_sprites_8045560C.cpp:
 	extab       start:0x800115BC end:0x800115F4
 	extabindex  start:0x80021544 end:0x80021580
 	.text       start:0x8045560C end:0x80455CA4
@@ -6870,7 +6878,7 @@ game/tu_8045560C.cpp:
 	.bss        start:0x8052D900 end:0x8052DA00
 	.sdata2     start:0x80543E60 end:0x80543E68
 
-game/tu_80455CA4.cpp:
+game/actor_sound_obj_80455CA4.cpp:
 	extab       start:0x800115F4 end:0x80011650
 	extabindex  start:0x80021580 end:0x800215EC
 	.text       start:0x80455CA4 end:0x80457C10
@@ -6888,7 +6896,7 @@ game/tu_80457C08.cpp:
 	.data       start:0x804B1E60 end:0x804B1EF0
 	.bss        start:0x8052DB00 end:0x8052DBE0
 
-game/tu_80457DFC.cpp:
+game/audio_mgr_80457DFC.cpp:
 	extab       start:0x80011658 end:0x800117C4
 	extabindex  start:0x800215F8 end:0x8002173C
 	.text       start:0x80457DFC end:0x8045A640
@@ -6909,7 +6917,7 @@ game/tu_8045A640.cpp:
 	.bss        start:0x8052DCE0 end:0x8052DDE0
 	.sdata2     start:0x80543ED8 end:0x80543EE8
 
-game/tu_8045B010.cpp:
+game/player_sound_obj_8045B010.cpp:
 	extab       start:0x8001181C end:0x8001183C
 	extabindex  start:0x800217C0 end:0x800217F0
 	.text       start:0x8045B030 end:0x8045B6F8

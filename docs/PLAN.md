@@ -81,14 +81,14 @@ stays OK):
   act_searchlight 0x804C0EA0, act_shooting_gallery 0x804C6330).
   Units are tiled from the owned data; gaps nobody owns go to the
   earlier unit. Check: only one unit's data still points into another unit's
-  `.rodata`/`.sdata2` (act_ganon's table into tu_801902C0, 77 pointers; the
+  `.rodata`/`.sdata2` (act_ganon's table into game_root_sub_20_801902C0, 77 pointers; the
   table itself is never referenced by name), and the tool prints it.
 - Thunks: CodeWarrior emits a vtable's this-adjusting thunks (`subi r3,
   r3, N; b fn`) at the end of the file that emits the vtable, after its
   `__sinit`, so tu_map's cut put them at the start of the next unit. Each
   goes to the unit whose `.data` holds its vtable: 0x80457C08 to
-  tu_80455CA4, 0x8045B010-0x8045B030 (four) to tu_8045A640, 0x8045B6F0 to
-  tu_8045B010. These are the only thunks in the game code. The units keep
+  actor_sound_obj_80455CA4, 0x8045B010-0x8045B030 (four) to tu_8045A640, 0x8045B6F0 to
+  player_sound_obj_8045B010. These are the only thunks in the game code. The units keep
   their names (tu_80457C08 now starts at 0x80457C10).
 - The tool's "references ... inside another unit" notes cover only
   references it anchors to a single unit (10 of them). Code also reads
@@ -288,7 +288,7 @@ these flags, and each of the alternatives breaks one:
 |---|---|---|
 | getActorManager_801F856C | `return gGame->mStage->mActorMgr;` | baseline |
 | fn_80154248 | `getActorMgr()->spawn(a, b, c, d);` | `-O4,p`: 4 saved registers as separate `stw` (`-O4,s` emits `stmw r28`) |
-| fn_80154310 | `getActorMgr()->create(id, a, b, c, d, e);` | `-use_lmw_stmw on`: `stmw r26` (off: six `stw`) |
+| spawnActor_80154310 | `getActorMgr()->create(id, a, b, c, d, e);` | `-use_lmw_stmw on`: `stmw r26` (off: six `stw`) |
 | fn_80154528 | midpoint, `0.5f * (a - b) + b` | `-fp_contract on`: `fmadds` (off: `fmuls` + `fadds`) |
 | fn_80105DD4 | an empty virtual destructor | `-Cpp_exceptions on`: extab entries, as the DOL has for all three non-leaf functions |
 
@@ -344,7 +344,7 @@ Not settled: whether game files use `-common on` (the common `.bss` at
   as real C++ (a member of its class, or `fn_<addr>` with C++ linkage), and
   its symbols.txt rename and the header's declaration change land in the
   same commit. Methods of a placeholder class that callers already need
-  (`Camera_804AA9E4::fn_8030C5F0`) are declared as members only when the
+  (`Camera_804AA9E4::worldToScreen_8030C5F0`) are declared as members only when the
   symbols.txt rename ships with the header. Reviewers check every
   `extern "C"` prototype's argument and return types against the asm, since
   C linkage hides signature errors from the linker and objdiff.

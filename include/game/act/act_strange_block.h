@@ -21,6 +21,9 @@ public:
     bool fn_8033D264(u8 dir);
     // Code: game/act_strange_block.cpp.
     void fn_8033D4CC();
+    // Inlined by update; no copy of its own in the binary.
+    bool blockedAtFullReach(f32 reach);
+    inline void checkTalk();
     /* 0x230 */ JPABaseEmitter* field_0x230; // 0 from init; the emitter of a kind-4 push (fn_8033D4CC)
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ JGeometry::TVec3f field_0x238; // copy of mPos made by init
@@ -30,17 +33,20 @@ public:
     /* 0x250 */ s32 field_0x250;
     /* 0x254 */ s32 field_0x254;
     /* 0x258 */ s32 field_0x258;
-    /* 0x25C */ s32 field_0x25c; // kind: bits 12-15 of field_0x90; act_small_key bounces off it in 0 and 2
+    /* 0x25C */ s32 field_0x25c; // kind: bits 12-15 of mSpawnParam_0x90; act_small_key bounces off it in 0 and 2
     /* 0x260 */ s32 field_0x260; // size (2 or 4)
-    /* 0x264 */ u8 field_0x264; // bit 17 of field_0x90
+    /* 0x264 */ u8 field_0x264; // bit 17 of mSpawnParam_0x90
     /* 0x265 */ u8 field_0x265;
     /* 0x266 */ u8 field_0x266[2]; // not yet known
-    /* 0x268 */ s32 field_0x268; // (field_0x90 & 0xFFF) + 0x12B
+    /* 0x268 */ s32 field_0x268; // (mSpawnParam_0x90 & 0xFFF) + 0x12B
     /* 0x26C */ s32 field_0x26c;
     /* 0x270 */ u8 field_0x270;
     /* 0x271 */ u8 field_0x271;
     /* 0x272 */ u8 field_0x272;
     /* 0x273 */ u8 field_0x273; // not yet known
 }; // Size: 0x274
+
+// Code: game/act_strange_block.cpp (0x8033D4AC).
+f32 fn_8033D4AC(f32 value, f32 center, f32 margin);
 
 #endif

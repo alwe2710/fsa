@@ -18,7 +18,7 @@ public:
     /* 0x20 */ virtual void draw();
     // Drops the contents (a Force Gem, fairy or heart, by field_0x260) at the tile's position.
     void fn_80339820();
-    /* 0x4C */ virtual bool vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos);
+    /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
     // The tile's place in the flying order while it waits (states 0 and 4), else 0xFFF.
     s32 getOrder() const {
         if (field_0x230 == 0 || field_0x230 == 4) {
@@ -50,10 +50,8 @@ public:
     /* 0x274 */ s32 field_0x274;
     /* 0x278 */ u8 field_0x278;
     /* 0x279 */ u8 field_0x279[3];
-    /* 0x27C */ f32 field_0x27c;
-    /* 0x280 */ f32 field_0x280;
-    /* 0x284 */ f32 field_0x284;
-    /* 0x288 */ const char* field_0x288; // the stage background name (GameView fn_802D9C4C)
+    /* 0x27C */ JGeometry::TVec3f field_0x27c;
+    /* 0x288 */ const char* field_0x288; // the stage background name (GameView getStageBgName_802D9C4C)
 }; // Size: 0x28C
 
 #endif

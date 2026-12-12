@@ -6,6 +6,12 @@
 #include "game/ActorBase.h"
 
 class JPABaseEmitter;
+class JPAEmitterManager;
+
+// Small out-of-line helpers of game/act_phantom_ganon_2.cpp, called from other units.
+void fn_8018A5C8(JPABaseEmitter* emitter, u8 alpha); // stb alpha, 0xbb(emitter)
+JPAEmitterManager* getEmitterManager_8018A5F0();
+s32 fn_8018A660();                                   // getActorManager_801F856C()->fn_801F68E0()
 
 // The FGN2 actor (Phantom Ganon 2, docs/names/actors.tsv, high confidence;
 // the spawner's case for ACTOR_FGN2). Named after its vtable, 0x804A1A98.
@@ -16,11 +22,11 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
-    /* 0x24 */ virtual void vfunc_0x24();
+    /* 0x24 */ virtual void die_0x24();
 
     // Picks the player this actor goes for (a random starting player, the next
     // free one after it), stores it in field_0x94 and returns it (0x80189DEC).
-    u16 fn_80189DEC();
+    s32 fn_80189DEC();
 
     // SHARED-EDIT: carved from the unknown ranges (game/act_phantom_ganon_2.cpp).
     /* 0x230 */ s32 field_0x230;
@@ -58,7 +64,7 @@ public:
     /* 0x2C8 */ JGeometry::TVec3f field_0x2c8;
     /* 0x2D4 */ JGeometry::TVec3f field_0x2d4;
     /* 0x2E0 */ JGeometry::TVec3f field_0x2e0;
-    /* 0x2EC */ s16 field_0x2ec;
+    /* 0x2EC */ u16 field_0x2ec;
     /* 0x2EE */ s8 field_0x2ee;
     /* 0x2EF */ u8 field_0x2ef;
     /* 0x2F0 */ u8 field_0x2f0;

@@ -11,9 +11,9 @@ extern u8 lbl_8053AC30;
 // chase state from the grab, else the first hit lets go of the actor it carries.
 static inline void releaseTarget(cls_804A51E4* self) {
     if (self->mState == 0xC && self->mStateTimer >= 6 && !self->fn_801E1DE8()) {
-        self->fn_801E1594(0xD);
+        self->setState_801E1594(0xD);
     } else if (self->fn_801E1CF8()) {
-        if (!(self->mFlags & 0x10000)) {
+        if (!self->checkFlag(0x10000)) {
             self->mFlags |= 0x10000;
             self->startSound_801F0E34(0x4003D, 0);
             lbl_8053AC30++;
@@ -38,16 +38,15 @@ static inline void releaseTarget(cls_804A51E4* self) {
     }
 }
 
-// FIXME(shotgun): 77.83 %, missing/extra; behaviour clean.
+// FIXME: 82.61 %, scheduling; behaviour clean.
 bool cls_804A51E4::fn_801E2F40() {
     bool result = false;
-    s32 code = fn_8022461C(&mPos, field_0x4);
-    if (code < 13) {
-        if (code == 3) {
-            result = true;
-        }
-    } else if (code < 15) {
+    switch (getTileCollisionCode_8022461C(&mPos, mLayer_0x4)) {
+    case 3:
+    case 13:
+    case 14:
         result = true;
+        break;
     }
     return result;
 }
@@ -55,7 +54,7 @@ bool cls_804A51E4::fn_801E2F40() {
 // FIXME(shotgun): 44.70 %, scheduling; behaviour clean.
 void cls_804A51E4::fn_801E2EE4() {
     JGeometry::TBox2f box(mPos.x - 8.0f, mPos.y - 8.0f, mPos.x + 8.0f, mPos.y + 8.0f);
-    fn_802397B4(&box, field_0x4, mSerial);
+    fn_802397B4(&box, mLayer_0x4, mSerial);
 }
 
 void cls_804A51E4::fn_801E2D88() {
@@ -93,7 +92,7 @@ void cls_804A51E4::fn_801E2D88() {
             mBox.f.x = 8.0f;
             mBox.f.y = 4.0f;
         }
-        if (fn_801D0DD4()) {
+        if (isOnGround_801D0DD4()) {
             mBox.i.y += 4.0f;
             mBox.f.y += 4.0f;
         }
@@ -106,8 +105,9 @@ void cls_804A51E4::fn_801E2D88() {
 }
 
 // Whether a player-side object (arrow, bomb, sword, ...) hits the actor's box.
-// FIXME: 90.86 %, missing/extra; behaviour near.
 bool cls_804A51E4::vfunc_0x58() {
+    s32 player;
+    JGeometry::TVec3f bombVel;
     bool arrow = false;
     bool direct = false;
     bool bomb = false;
@@ -116,20 +116,19 @@ bool cls_804A51E4::vfunc_0x58() {
     JGeometry::TBox2f box;
     fn_801F317C(&box);
     JGeometry::TVec2f pos2;
-    JGeometry::TVec3f bombVel;
-    s32 player = fn_8023AE34(&box, field_0x4, &pos2);
+    player = fn_8023AE34(&box, mLayer_0x4, &pos2);
     if (player >= 0) {
         arrow = fn_801CC820(player, &arrowVel);
     } else {
-        player = fn_8023AA18(&box, field_0x4, &pos2);
+        player = fn_8023AA18(&box, mLayer_0x4, &pos2);
         if (player >= 0) {
             direct = true;
         } else {
-            player = fn_8023AC74(&box, field_0x4, &pos2);
+            player = fn_8023AC74(&box, mLayer_0x4, &pos2);
             if (player >= 0) {
                 bomb = fn_801CC538(player, &pos2, &bombVel, NULL);
             } else {
-                player = fn_8023AD54(&box, field_0x4, &pos2);
+                player = fn_8023AD54(&box, mLayer_0x4, &pos2);
                 if (player >= 0) {
                     other = fn_801CC640(player, NULL, &arrowVel);
                 }
@@ -146,35 +145,35 @@ bool cls_804A51E4::vfunc_0x58() {
         if (direct) {
             type = 4;
         } else if (bomb) {
-            from = bombVel;
+            from.set(bombVel);
         } else {
-            from = mPos - arrowVel;
+            from.set(mPos - arrowVel);
             if (arrow) {
                 type = 3;
             }
         }
         if (mFlags & 0x10000) {
-            hit = fn_801F37AC(0, &from, 0, type, player);
+            hit = takeHit_801F37AC(0, &from, 0, type, player);
         }
     }
     return hit;
 }
 
-// FIXME(shotgun): 84.04 %, missing/extra; behaviour near.
-u8 cls_804A51E4::vfunc_0x60() {
+u8 cls_804A51E4::checkHitByActor_0x60() {
     u8 hit = 0;
-    s32 other = getActorManager_801F856C()->fn_801F82CC(this, field_0x195, 32.0f);
+    s32 other = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
     if (other >= 0 && other != mSerial) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(other);
         if (actor != NULL) {
-            u8 landed;
-            if (!viewLayerFlag(field_0x4) && mPos.z > 16.0f && fn_801CC8E4(actor)) {
-                landed = 0;
+            bool landed;
+            if (!viewLayerFlag(mLayer_0x4) && mPos.z > 16.0f && fn_801CC8E4(actor)) {
+                landed = false;
             } else if (!fn_801E1CF8()) {
-                landed = 1;
+                landed = true;
             } else {
-                JGeometry::TVec3f dir = mPos - actor->field_0x3c;
-                landed = fn_801F37AC(actor->field_0x118, &dir, 0, actor->field_0x168, -1);
+                JGeometry::TVec3f dir = mPos;
+                dir.sub(actor->mVel_0x3c);
+                landed = takeHit_801F37AC(actor->mParamAtcn_0x118, &dir, 0, actor->field_0x168, -1);
                 if (landed) {
                     hit = 1;
                 }
@@ -188,24 +187,23 @@ u8 cls_804A51E4::vfunc_0x60() {
     return hit;
 }
 
-// FIXME(shotgun): 94.58 %, missing/extra; behaviour near.
-u8 cls_804A51E4::vfunc_0x5C() {
+u8 cls_804A51E4::checkHitByPlayer_0x5C() {
     u8 hit = 0;
-    s32 player = fn_801F285C(NULL, NULL, true, -1);
+    s32 player = findOverlappingPlayer_801F285C(NULL, NULL, true, -1);
     if (player >= 0) {
         if (fn_801E1CF8() && (fn_80235448(player) || fn_80235310(player))) {
-            fn_801CB688(field_0x4, &mPos, 0, 0);
+            fn_801CB688(mLayer_0x4, &mPos, 0, 0);
             releaseTarget(this);
             hit = 1;
         } else if (fn_801E1D7C()) {
             for (s32 i = 0; i < 4; i++) {
-                if (fn_801F285C(NULL, NULL, true, i) == i) {
+                if (findOverlappingPlayer_801F285C(NULL, NULL, true, i) == i) {
                     fn_8023B6CC(i);
                     fn_802379E4(i, &mPos);
                 }
             }
             if (mState == 0xC && mStateTimer >= 6 && !fn_801E1DE8()) {
-                fn_801E1594(0xD);
+                setState_801E1594(0xD);
             }
             hit = 1;
         }
@@ -213,10 +211,10 @@ u8 cls_804A51E4::vfunc_0x5C() {
     return hit;
 }
 
-u8 cls_804A51E4::vfunc_0x64() {
+u8 cls_804A51E4::sweepMap_0x64() {
     u8 hit = 0;
     if (!(mFlags & 0x1000)) {
-        JGeometry::TBox2f* box = layerBox(field_0x4);
+        JGeometry::TBox2f* box = layerBox(mLayer_0x4);
         f32 upper = box->f.y - 8.0f;
         if (mPos.y > upper) {
             mPos.y = upper;

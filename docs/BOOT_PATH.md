@@ -75,67 +75,67 @@ Each game unit once, in the wave of the first phase that executes it; inside a w
 
 | # | wave | unit | functions executed | executed bytes | executed, not matched | unit match % |
 |---:|---:|---|---:|---:|---:|---:|
-| 1 | 1 | `game/tu_803F0A54.cpp` **(no source)** | 15 | 29,324 | 29,324 | 0.0 % |
-| 2 | 1 | `game/tu_803BC6F0.cpp` **(no source)** | 17 | 27,588 | 27,588 | 0.0 % |
-| 3 | 1 | `game/tu_802F5040.cpp` | 36 | 19,668 | 18,936 | 3.0 % |
-| 4 | 1 | `game/tu_803DAC3C.cpp` **(no source)** | 17 | 16,696 | 16,696 | 0.0 % |
+| 1 | 1 | `game/connect_screen_803F0A54.cpp` **(no source)** | 15 | 29,324 | 29,324 | 0.0 % |
+| 2 | 1 | `game/file_select_803BC6F0.cpp` **(no source)** | 17 | 27,588 | 27,588 | 0.0 % |
+| 3 | 1 | `game/tile_map_802F5040.cpp` | 36 | 19,668 | 18,936 | 3.0 % |
+| 4 | 1 | `game/game_mode_803DAC3C.cpp` **(no source)** | 17 | 16,696 | 16,696 | 0.0 % |
 | 5 | 1 | `game/tu_80301CD0.cpp` **(no source)** | 15 | 13,148 | 13,148 | 0.0 % |
-| 6 | 1 | `game/tu_8016A2B4.cpp` | 34 | 11,184 | 11,168 | 2.4 % |
-| 7 | 1 | `game/tu_803E1668.cpp` **(no source)** | 3 | 10,292 | 10,292 | 0.0 % |
-| 8 | 1 | `game/tu_80414F6C.cpp` **(no source)** | 9 | 9,784 | 9,784 | 0.0 % |
-| 9 | 1 | `game/tu_8013C5C8.cpp` **(no source)** | 15 | 7,520 | 7,520 | 0.0 % |
-| 10 | 1 | `game/tu_80134C04.cpp` | 19 | 7,532 | 7,436 | 4.0 % |
+| 6 | 1 | `game/game_root_sub_24_8016A2B4.cpp` | 34 | 11,184 | 11,168 | 2.4 % |
+| 7 | 1 | `game/adv_entry_screen_803E1668.cpp` **(no source)** | 3 | 10,292 | 10,292 | 0.0 % |
+| 8 | 1 | `game/battle_stage_select_80414F6C.cpp` **(no source)** | 9 | 9,784 | 9,784 | 0.0 % |
+| 9 | 1 | `game/effect_system_8013C5C8.cpp` **(no source)** | 15 | 7,520 | 7,520 | 0.0 % |
+| 10 | 1 | `game/game_root_80134C04.cpp` | 19 | 7,532 | 7,436 | 4.0 % |
 | 11 | 1 | `game/tu_8022AD64.cpp` | 101 | 13,144 | 7,364 | 35.2 % |
-| 12 | 1 | `game/tu_8043A0E8.cpp` **(no source)** | 21 | 7,224 | 7,224 | 0.0 % |
-| 13 | 1 | `game/tu_803A3484.cpp` | 6 | 6,160 | 6,160 | 4.8 % |
-| 14 | 1 | `game/tu_80427D2C.cpp` | 160 | 21,984 | 4,944 | 79.9 % |
+| 12 | 1 | `game/hud_mgr_8043A0E8.cpp` **(no source)** | 21 | 7,224 | 7,224 | 0.0 % |
+| 13 | 1 | `game/title_803A3484.cpp` | 6 | 6,160 | 6,160 | 4.8 % |
+| 14 | 1 | `game/thp_read_thread_80427D2C.cpp` | 160 | 21,984 | 4,944 | 79.9 % |
 | 15 | 1 | `game/tu_803944C8.cpp` **(no source)** | 4 | 4,924 | 4,924 | 0.0 % |
 | 16 | 1 | `game/tu_801F9484.cpp` **(no source)** | 49 | 4,788 | 4,788 | 0.0 % |
-| 17 | 1 | `game/tu_8030C058.cpp` | 11 | 4,544 | 4,432 | 10.3 % |
-| 18 | 1 | `game/tu_80457DFC.cpp` | 17 | 4,220 | 4,220 | 5.3 % |
-| 19 | 1 | `game/tu_804023D0.cpp` **(no source)** | 22 | 3,672 | 3,672 | 0.0 % |
-| 20 | 1 | `game/tu_8037DF68.cpp` **(no source)** | 11 | 3,480 | 3,480 | 0.0 % |
+| 17 | 1 | `game/camera_8030C058.cpp` | 11 | 4,544 | 4,432 | 10.3 % |
+| 18 | 1 | `game/audio_mgr_80457DFC.cpp` | 17 | 4,220 | 4,220 | 5.3 % |
+| 19 | 1 | `game/pane_ctrl_804023D0.cpp` **(no source)** | 22 | 3,672 | 3,672 | 0.0 % |
+| 20 | 1 | `game/message_manager_8037DF68.cpp` **(no source)** | 11 | 3,480 | 3,480 | 0.0 % |
 | 21 | 1 | `game/tu_8013AAD4.cpp` | 20 | 3,412 | 3,268 | 15.0 % |
-| 22 | 1 | `game/tu_803FF2C4.cpp` | 4 | 2,964 | 2,964 | 7.9 % |
+| 22 | 1 | `game/boot_loader_803FF2C4.cpp` | 4 | 2,964 | 2,964 | 7.9 % |
 | 23 | 1 | `game/tu_803006E8.cpp` **(no source)** | 6 | 2,856 | 2,856 | 0.0 % |
 | 24 | 1 | `game/tu_803BACF8.cpp` **(no source)** | 4 | 2,660 | 2,660 | 0.0 % |
 | 25 | 1 | `game/tu_803099FC.cpp` **(no source)** | 20 | 2,616 | 2,616 | 0.0 % |
-| 26 | 1 | `game/tu_80434370.cpp` **(no source)** | 3 | 2,224 | 2,224 | 0.0 % |
-| 27 | 1 | `game/tu_801A3C50.cpp` **(no source)** | 12 | 2,080 | 2,080 | 0.0 % |
-| 28 | 1 | `game/tu_80401848.cpp` **(no source)** | 12 | 1,996 | 1,996 | 0.0 % |
-| 29 | 1 | `game/tu_80432638.cpp` | 1 | 1,984 | 1,984 | 7.3 % |
+| 26 | 1 | `game/rule_screen_80434370.cpp` **(no source)** | 3 | 2,224 | 2,224 | 0.0 % |
+| 27 | 1 | `game/actor_base_801A3C50.cpp` **(no source)** | 12 | 2,080 | 2,080 | 0.0 % |
+| 28 | 1 | `game/dvd_mount_aram_archive_command_80401848.cpp` **(no source)** | 12 | 1,996 | 1,996 | 0.0 % |
+| 29 | 1 | `game/gba_window_80432638.cpp` | 1 | 1,984 | 1,984 | 7.3 % |
 | 30 | 1 | `game/act_old_man.cpp` **(no source)** | 1 | 1,916 | 1,916 | 0.0 % |
-| 31 | 1 | `game/tu_8042E964.cpp` | 4 | 1,912 | 1,912 | 3.5 % |
+| 31 | 1 | `game/warning_window_8042E964.cpp` | 4 | 1,912 | 1,912 | 3.5 % |
 | 32 | 1 | `game/tu_8015F454.cpp` | 6 | 1,876 | 1,876 | 11.9 % |
-| 33 | 1 | `game/tu_80362634.cpp` **(no source)** | 1 | 1,632 | 1,632 | 0.0 % |
-| 34 | 1 | `game/tu_80455CA4.cpp` | 8 | 2,028 | 1,568 | 16.3 % |
-| 35 | 1 | `game/tu_803B9940.cpp` **(no source)** | 10 | 1,456 | 1,456 | 0.0 % |
-| 36 | 1 | `game/tu_803B8C74.cpp` **(no source)** | 8 | 1,440 | 1,440 | 0.0 % |
+| 33 | 1 | `game/act_other_characters_ending_80362634.cpp` **(no source)** | 1 | 1,632 | 1,632 | 0.0 % |
+| 34 | 1 | `game/actor_sound_obj_80455CA4.cpp` | 8 | 2,028 | 1,568 | 16.3 % |
+| 35 | 1 | `game/card_mgr_803B9940.cpp` **(no source)** | 10 | 1,456 | 1,456 | 0.0 % |
+| 36 | 1 | `game/save_data_803B8C74.cpp` **(no source)** | 8 | 1,440 | 1,440 | 0.0 % |
 | 37 | 1 | `game/tu_8045A640.cpp` | 12 | 1,360 | 1,360 | 21.5 % |
 | 38 | 1 | `game/tu_801344C0.cpp` | 1 | 1,084 | 1,084 | 29.5 % |
-| 39 | 1 | `game/tu_80403D84.cpp` **(no source)** | 1 | 992 | 992 | 0.0 % |
+| 39 | 1 | `game/map_screen_80403D84.cpp` **(no source)** | 1 | 992 | 992 | 0.0 % |
 | 40 | 1 | `game/tu_80118384.cpp` **(no source)** | 8 | 888 | 888 | 0.0 % |
-| 41 | 1 | `game/tu_803D2C34.cpp` **(no source)** | 1 | 876 | 876 | 0.0 % |
-| 42 | 1 | `game/tu_80158624.cpp` | 8 | 1,008 | 768 | 7.6 % |
+| 41 | 1 | `game/save_screen_803D2C34.cpp` **(no source)** | 1 | 876 | 876 | 0.0 % |
+| 42 | 1 | `game/shadow_circle_80158624.cpp` | 8 | 1,008 | 768 | 7.6 % |
 | 43 | 1 | `game/tu_801E9AFC.cpp` **(no source)** | 6 | 768 | 768 | 0.0 % |
-| 44 | 1 | `game/tu_802E9428.cpp` | 1 | 760 | 760 | 1.3 % |
-| 45 | 1 | `game/tu_8045B010.cpp` | 2 | 552 | 552 | 32.0 % |
-| 46 | 1 | `game/tu_8036FB60.cpp` | 1 | 508 | 508 | 0.7 % |
-| 47 | 1 | `game/tu_8020D58C.cpp` | 8 | 776 | 492 | 19.0 % |
-| 48 | 1 | `game/tu_8012A5EC.cpp` **(no source)** | 1 | 460 | 460 | 0.0 % |
+| 44 | 1 | `game/act_unknown_endm_802E9428.cpp` | 1 | 760 | 760 | 1.3 % |
+| 45 | 1 | `game/player_sound_obj_8045B010.cpp` | 2 | 552 | 552 | 32.0 % |
+| 46 | 1 | `game/act_four_girls_control_8036FB60.cpp` | 1 | 508 | 508 | 0.7 % |
+| 47 | 1 | `game/collision_box_list_8020D58C.cpp` | 8 | 776 | 492 | 19.0 % |
+| 48 | 1 | `game/act_tower_appearance_demo_8012A5EC.cpp` **(no source)** | 1 | 460 | 460 | 0.0 % |
 | 49 | 1 | `game/act_tingle_tower.cpp` **(no source)** | 1 | 460 | 460 | 0.0 % |
 | 50 | 1 | `game/tu_80204638.cpp` **(no source)** | 3 | 404 | 404 | 0.0 % |
 | 51 | 1 | `game/act_obj_lift.cpp` | 1 | 404 | 404 | 1.5 % |
-| 52 | 1 | `game/tu_80390818.cpp` | 4 | 572 | 396 | 27.3 % |
+| 52 | 1 | `game/message_window_80390818.cpp` | 4 | 572 | 396 | 27.3 % |
 | 53 | 1 | `game/act_maiden_ending.cpp` **(no source)** | 1 | 376 | 376 | 0.0 % |
 | 54 | 1 | `game/act_battle_royale_end_check.cpp` | 5 | 520 | 372 | 47.8 % |
 | 55 | 1 | `game/act_special_conversation_npc.cpp` | 1 | 364 | 364 | 9.5 % |
 | 56 | 1 | `game/act_enemy_for_ending_control.cpp` | 1 | 324 | 324 | 19.2 % |
-| 57 | 1 | `game/tu_801C0D70.cpp` **(no source)** | 4 | 308 | 308 | 0.0 % |
-| 58 | 1 | `game/tu_80127E20.cpp` **(no source)** | 3 | 276 | 276 | 0.0 % |
+| 57 | 1 | `game/shadow_link_fight_801C0D70.cpp` **(no source)** | 4 | 308 | 308 | 0.0 % |
+| 58 | 1 | `game/zora_escort_goal_list_80127E20.cpp` **(no source)** | 3 | 276 | 276 | 0.0 % |
 | 59 | 1 | `game/act_kaepora_gaebora_ending.cpp` | 1 | 276 | 276 | 4.5 % |
 | 60 | 1 | `game/act_seesaw_lift.cpp` | 1 | 252 | 252 | 0.8 % |
-| 61 | 1 | `game/tu_80443B0C.cpp` **(no source)** | 1 | 252 | 252 | 0.0 % |
+| 61 | 1 | `game/map_yagura_window_80443B0C.cpp` **(no source)** | 1 | 252 | 252 | 0.0 % |
 | 62 | 1 | `game/tu_80400DC4.cpp` **(no source)** | 2 | 248 | 248 | 0.0 % |
 | 63 | 1 | `game/act_sword_soldier.cpp` | 4 | 236 | 236 | 0.6 % |
 | 64 | 1 | `game/tu_802B1558.cpp` | 5 | 304 | 200 | 26.3 % |
@@ -143,102 +143,102 @@ Each game unit once, in the wave of the first phase that executes it; inside a w
 | 66 | 1 | `game/act_ganon.cpp` **(no source)** | 1 | 172 | 172 | 0.0 % |
 | 67 | 1 | `game/act_all_enemies_defeated.cpp` **(no source)** | 1 | 144 | 144 | 0.0 % |
 | 68 | 1 | `game/act_phantom_ganon_2.cpp` **(no source)** | 2 | 124 | 124 | 0.0 % |
-| 69 | 1 | `game/tu_8018A8D8.cpp` **(no source)** | 2 | 120 | 120 | 0.0 % |
-| 70 | 1 | `game/tu_8013394C.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
+| 69 | 1 | `game/act_big_poe_2_8018A8D8.cpp` **(no source)** | 2 | 120 | 120 | 0.0 % |
+| 70 | 1 | `game/act_navi_after_crystal_cutscene_8013394C.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
 | 71 | 1 | `game/act_searchlight.cpp` | 1 | 116 | 116 | 2.0 % |
 | 72 | 1 | `game/act_shooting_gallery.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
-| 73 | 1 | `game/tu_802E2074.cpp` | 1 | 116 | 116 | 4.3 % |
+| 73 | 1 | `game/act_enemy_generator_2_802E2074.cpp` | 1 | 116 | 116 | 4.3 % |
 | 74 | 1 | `game/act_link_ending_2.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
 | 75 | 2 | `game/tu_803A60E4.cpp` | 3 | 3,048 | 3,048 | 5.8 % |
-| 76 | 3 | `game/tu_8023FBF0.cpp` | 102 | 14,004 | 13,844 | 0.9 % |
-| 77 | 3 | `game/tu_8042165C.cpp` | 15 | 13,320 | 13,320 | 2.1 % |
-| 78 | 3 | `game/tu_802D39B8.cpp` | 34 | 13,360 | 13,304 | 2.2 % |
-| 79 | 3 | `game/tu_801EE24C.cpp` | 27 | 7,620 | 7,236 | 6.4 % |
+| 76 | 3 | `game/player_8023FBF0.cpp` | 102 | 14,004 | 13,844 | 0.9 % |
+| 77 | 3 | `game/battle_hud_8042165C.cpp` | 15 | 13,320 | 13,320 | 2.1 % |
+| 78 | 3 | `game/game_view_802D39B8.cpp` | 34 | 13,360 | 13,304 | 2.2 % |
+| 79 | 3 | `game/actor_base_801EE24C.cpp` | 27 | 7,620 | 7,236 | 6.4 % |
 | 80 | 3 | `game/tu_802684A4.cpp` | 8 | 4,644 | 4,528 | 3.8 % |
 | 81 | 3 | `game/act_cucco.cpp` | 13 | 4,252 | 4,252 | 3.7 % |
-| 82 | 3 | `game/tu_801F6058.cpp` | 19 | 4,492 | 4,152 | 9.2 % |
-| 83 | 3 | `game/tu_8026FC20.cpp` | 27 | 3,796 | 3,780 | 1.0 % |
-| 84 | 3 | `game/tu_80264998.cpp` | 6 | 2,724 | 2,724 | 3.6 % |
-| 85 | 3 | `game/tu_801902C0.cpp` | 10 | 2,612 | 2,612 | 7.3 % |
+| 82 | 3 | `game/actor_manager_801F6058.cpp` | 19 | 4,492 | 4,152 | 9.2 % |
+| 83 | 3 | `game/player_8026FC20.cpp` | 27 | 3,796 | 3,780 | 1.0 % |
+| 84 | 3 | `game/player_80264998.cpp` | 6 | 2,724 | 2,724 | 3.6 % |
+| 85 | 3 | `game/game_root_sub_20_801902C0.cpp` | 10 | 2,612 | 2,612 | 7.3 % |
 | 86 | 3 | `game/act_warp.cpp` | 5 | 2,584 | 2,584 | 6.5 % |
 | 87 | 3 | `game/act_trick_floor.cpp` | 3 | 2,556 | 2,556 | 6.9 % |
-| 88 | 3 | `game/tu_80285E58.cpp` | 6 | 2,552 | 2,552 | 3.8 % |
+| 88 | 3 | `game/player_80285E58.cpp` | 6 | 2,552 | 2,552 | 3.8 % |
 | 89 | 3 | `game/act_bomb.cpp` | 4 | 2,520 | 2,520 | 4.5 % |
 | 90 | 3 | `game/act_crystal_ball.cpp` | 6 | 2,264 | 2,264 | 4.8 % |
 | 91 | 3 | `game/tu_8022461C.cpp` | 9 | 2,416 | 2,188 | 7.9 % |
-| 92 | 3 | `game/tu_80453AF8.cpp` | 2 | 2,116 | 2,116 | 7.9 % |
+| 92 | 3 | `game/pause_screen_80453AF8.cpp` | 2 | 2,116 | 2,116 | 7.9 % |
 | 93 | 3 | `game/act_dropped_item.cpp` | 5 | 2,048 | 2,048 | 9.5 % |
-| 94 | 3 | `game/tu_80256C74.cpp` | 18 | 1,860 | 1,860 | 1.7 % |
-| 95 | 3 | `game/tu_802B3674.cpp` | 4 | 1,616 | 1,564 | 14.1 % |
-| 96 | 3 | `game/tu_80139BE8.cpp` | 9 | 1,636 | 1,120 | 49.7 % |
-| 97 | 3 | `game/tu_801291A0.cpp` | 4 | 1,108 | 1,024 | 31.2 % |
-| 98 | 3 | `game/tu_8027E5BC.cpp` | 6 | 1,024 | 1,024 | 1.8 % |
+| 94 | 3 | `game/player_80256C74.cpp` | 18 | 1,860 | 1,860 | 1.7 % |
+| 95 | 3 | `game/act_environment_switch_control_802B3674.cpp` | 4 | 1,616 | 1,564 | 14.1 % |
+| 96 | 3 | `game/game_root_sub_04_80139BE8.cpp` | 9 | 1,636 | 1,120 | 49.7 % |
+| 97 | 3 | `game/act_crystal_ball_generator_801291A0.cpp` | 4 | 1,108 | 1,024 | 31.2 % |
+| 98 | 3 | `game/player_8027E5BC.cpp` | 6 | 1,024 | 1,024 | 1.8 % |
 | 99 | 3 | `game/act_all_enemies_defeated_check_switch.cpp` | 4 | 1,016 | 1,016 | 23.2 % |
 | 100 | 3 | `game/act_switch.cpp` | 4 | 1,012 | 1,012 | 11.3 % |
-| 101 | 3 | `game/tu_80343A70.cpp` | 3 | 924 | 924 | 9.8 % |
+| 101 | 3 | `game/act_bee_80343A70.cpp` | 3 | 924 | 924 | 9.8 % |
 | 102 | 3 | `game/tu_8030AE84.cpp` | 6 | 1,504 | 896 | 47.8 % |
-| 103 | 3 | `game/tu_8025EB18.cpp` | 10 | 852 | 852 | 2.7 % |
-| 104 | 3 | `game/tu_8029D898.cpp` | 5 | 760 | 760 | 2.1 % |
-| 105 | 3 | `game/tu_80438C68.cpp` | 2 | 700 | 700 | 10.4 % |
+| 103 | 3 | `game/player_8025EB18.cpp` | 10 | 852 | 852 | 2.7 % |
+| 104 | 3 | `game/bg_rewrite_8029D898.cpp` | 5 | 760 | 760 | 2.1 % |
+| 105 | 3 | `game/game_over_screen_80438C68.cpp` | 2 | 700 | 700 | 10.4 % |
 | 106 | 3 | `game/act_rank_display.cpp` | 3 | 1,504 | 640 | 62.4 % |
 | 107 | 3 | `game/act_leaf_effect_npc_generator.cpp` | 3 | 532 | 524 | 46.7 % |
 | 108 | 3 | `game/tu_801CB270.cpp` | 3 | 576 | 460 | 19.4 % |
 | 109 | 3 | `game/act_gba_appear.cpp` | 3 | 448 | 392 | 32.1 % |
-| 110 | 3 | `game/tu_8045560C.cpp` | 4 | 572 | 316 | 80.8 % |
+| 110 | 3 | `game/rupee_digit_sprites_8045560C.cpp` | 4 | 572 | 316 | 80.8 % |
 | 111 | 3 | `game/act_pot_2_generator.cpp` | 3 | 220 | 212 | 59.7 % |
-| 112 | 3 | `game/tu_80441318.cpp` | 4 | 196 | 144 | 50.8 % |
+| 112 | 3 | `game/player_window_select_80441318.cpp` | 4 | 196 | 144 | 50.8 % |
 | 113 | 3 | `game/act_leaf_effect_npc.cpp` | 4 | 792 | 140 | 72.5 % |
 | 114 | 3 | `game/act_on_off_switch.cpp` | 4 | 900 | 108 | 90.9 % |
 | 115 | 3 | `game/act_check_switch.cpp` | 3 | 164 | 96 | 72.7 % |
 | 116 | 3 | `game/act_enemy_generator_3.cpp` | 3 | 208 | 92 | 54.9 % |
 | 117 | 3 | `game/act_thwomp_switch.cpp` | 3 | 92 | 84 | 70.6 % |
-| 118 | 3 | `game/tu_8021F064.cpp` | 3 | 132 | 72 | 72.7 % |
+| 118 | 3 | `game/navi_list_8021F064.cpp` | 3 | 132 | 72 | 72.7 % |
 | 119 | 3 | `game/tu_80379F84.cpp` | 1 | 20 | 20 | 25.0 % |
-| 120 | 3 | `game/tu_801B6C50.cpp` | 1 | 16 | 16 | 19.1 % |
+| 120 | 3 | `game/act_goal_warp_801B6C50.cpp` | 1 | 16 | 16 | 19.1 % |
 
 ### By executed-but-unmatched bytes alone (top 40, whole path)
 
 | # | unit | executed, not matched | wave |
 |---:|---|---:|---:|
-| 1 | `game/tu_803F0A54.cpp` **(no source)** | 29,324 | 1 |
-| 2 | `game/tu_803BC6F0.cpp` **(no source)** | 27,588 | 1 |
-| 3 | `game/tu_802F5040.cpp` | 18,936 | 1 |
-| 4 | `game/tu_803DAC3C.cpp` **(no source)** | 16,696 | 1 |
-| 5 | `game/tu_8023FBF0.cpp` | 13,844 | 3 |
-| 6 | `game/tu_8042165C.cpp` | 13,320 | 3 |
-| 7 | `game/tu_802D39B8.cpp` | 13,304 | 3 |
+| 1 | `game/connect_screen_803F0A54.cpp` **(no source)** | 29,324 | 1 |
+| 2 | `game/file_select_803BC6F0.cpp` **(no source)** | 27,588 | 1 |
+| 3 | `game/tile_map_802F5040.cpp` | 18,936 | 1 |
+| 4 | `game/game_mode_803DAC3C.cpp` **(no source)** | 16,696 | 1 |
+| 5 | `game/player_8023FBF0.cpp` | 13,844 | 3 |
+| 6 | `game/battle_hud_8042165C.cpp` | 13,320 | 3 |
+| 7 | `game/game_view_802D39B8.cpp` | 13,304 | 3 |
 | 8 | `game/tu_80301CD0.cpp` **(no source)** | 13,148 | 1 |
-| 9 | `game/tu_8016A2B4.cpp` | 11,168 | 1 |
-| 10 | `game/tu_803E1668.cpp` **(no source)** | 10,292 | 1 |
-| 11 | `game/tu_80414F6C.cpp` **(no source)** | 9,784 | 1 |
-| 12 | `game/tu_8013C5C8.cpp` **(no source)** | 7,520 | 1 |
-| 13 | `game/tu_80134C04.cpp` | 7,436 | 1 |
+| 9 | `game/game_root_sub_24_8016A2B4.cpp` | 11,168 | 1 |
+| 10 | `game/adv_entry_screen_803E1668.cpp` **(no source)** | 10,292 | 1 |
+| 11 | `game/battle_stage_select_80414F6C.cpp` **(no source)** | 9,784 | 1 |
+| 12 | `game/effect_system_8013C5C8.cpp` **(no source)** | 7,520 | 1 |
+| 13 | `game/game_root_80134C04.cpp` | 7,436 | 1 |
 | 14 | `game/tu_8022AD64.cpp` | 7,364 | 1 |
-| 15 | `game/tu_801EE24C.cpp` | 7,236 | 3 |
-| 16 | `game/tu_8043A0E8.cpp` **(no source)** | 7,224 | 1 |
-| 17 | `game/tu_803A3484.cpp` | 6,160 | 1 |
-| 18 | `game/tu_80427D2C.cpp` | 4,944 | 1 |
+| 15 | `game/actor_base_801EE24C.cpp` | 7,236 | 3 |
+| 16 | `game/hud_mgr_8043A0E8.cpp` **(no source)** | 7,224 | 1 |
+| 17 | `game/title_803A3484.cpp` | 6,160 | 1 |
+| 18 | `game/thp_read_thread_80427D2C.cpp` | 4,944 | 1 |
 | 19 | `game/tu_803944C8.cpp` **(no source)** | 4,924 | 1 |
 | 20 | `game/tu_801F9484.cpp` **(no source)** | 4,788 | 1 |
 | 21 | `game/tu_802684A4.cpp` | 4,528 | 3 |
-| 22 | `game/tu_8030C058.cpp` | 4,432 | 1 |
+| 22 | `game/camera_8030C058.cpp` | 4,432 | 1 |
 | 23 | `game/act_cucco.cpp` | 4,252 | 3 |
-| 24 | `game/tu_80457DFC.cpp` | 4,220 | 1 |
-| 25 | `game/tu_801F6058.cpp` | 4,152 | 3 |
-| 26 | `game/tu_8026FC20.cpp` | 3,780 | 3 |
-| 27 | `game/tu_804023D0.cpp` **(no source)** | 3,672 | 1 |
-| 28 | `game/tu_8037DF68.cpp` **(no source)** | 3,480 | 1 |
+| 24 | `game/audio_mgr_80457DFC.cpp` | 4,220 | 1 |
+| 25 | `game/actor_manager_801F6058.cpp` | 4,152 | 3 |
+| 26 | `game/player_8026FC20.cpp` | 3,780 | 3 |
+| 27 | `game/pane_ctrl_804023D0.cpp` **(no source)** | 3,672 | 1 |
+| 28 | `game/message_manager_8037DF68.cpp` **(no source)** | 3,480 | 1 |
 | 29 | `game/tu_8013AAD4.cpp` | 3,268 | 1 |
 | 30 | `game/tu_803A60E4.cpp` | 3,048 | 2 |
-| 31 | `game/tu_803FF2C4.cpp` | 2,964 | 1 |
+| 31 | `game/boot_loader_803FF2C4.cpp` | 2,964 | 1 |
 | 32 | `game/tu_803006E8.cpp` **(no source)** | 2,856 | 1 |
-| 33 | `game/tu_80264998.cpp` | 2,724 | 3 |
+| 33 | `game/player_80264998.cpp` | 2,724 | 3 |
 | 34 | `game/tu_803BACF8.cpp` **(no source)** | 2,660 | 1 |
 | 35 | `game/tu_803099FC.cpp` **(no source)** | 2,616 | 1 |
-| 36 | `game/tu_801902C0.cpp` | 2,612 | 3 |
+| 36 | `game/game_root_sub_20_801902C0.cpp` | 2,612 | 3 |
 | 37 | `game/act_warp.cpp` | 2,584 | 3 |
 | 38 | `game/act_trick_floor.cpp` | 2,556 | 3 |
-| 39 | `game/tu_80285E58.cpp` | 2,552 | 3 |
+| 39 | `game/player_80285E58.cpp` | 2,552 | 3 |
 | 40 | `game/act_bomb.cpp` | 2,520 | 3 |
 
 ## Phase 1: boot -> title
@@ -249,43 +249,43 @@ Dump(s): `p1_boot_title.bin`. 82 game units executed, 42 of them without source.
 
 | unit | functions executed | executed bytes | executed, not matched | unit match % |
 |---|---:|---:|---:|---:|
-| `game/tu_8013C5C8.cpp` **(no source)** | 11 | 6,008 | 6,008 | 0.0 % |
-| `game/tu_803A3484.cpp` | 5 | 5,444 | 5,444 | 4.8 % |
-| `game/tu_80427D2C.cpp` | 154 | 21,284 | 4,944 | 79.9 % |
+| `game/effect_system_8013C5C8.cpp` **(no source)** | 11 | 6,008 | 6,008 | 0.0 % |
+| `game/title_803A3484.cpp` | 5 | 5,444 | 5,444 | 4.8 % |
+| `game/thp_read_thread_80427D2C.cpp` | 154 | 21,284 | 4,944 | 79.9 % |
 | `game/tu_803944C8.cpp` **(no source)** | 4 | 4,924 | 4,924 | 0.0 % |
 | `game/tu_80301CD0.cpp` **(no source)** | 7 | 4,748 | 4,748 | 0.0 % |
-| `game/tu_802F5040.cpp` | 11 | 4,908 | 4,364 | 3.0 % |
-| `game/tu_8030C058.cpp` | 7 | 2,992 | 2,992 | 10.3 % |
-| `game/tu_803FF2C4.cpp` | 4 | 2,964 | 2,964 | 7.9 % |
-| `game/tu_80457DFC.cpp` | 10 | 2,700 | 2,700 | 5.3 % |
-| `game/tu_8037DF68.cpp` **(no source)** | 5 | 2,452 | 2,452 | 0.0 % |
-| `game/tu_8016A2B4.cpp` | 4 | 2,324 | 2,324 | 2.4 % |
-| `game/tu_80134C04.cpp` | 5 | 2,220 | 2,220 | 4.0 % |
-| `game/tu_80401848.cpp` **(no source)** | 12 | 1,996 | 1,996 | 0.0 % |
-| `game/tu_80432638.cpp` | 1 | 1,984 | 1,984 | 7.3 % |
+| `game/tile_map_802F5040.cpp` | 11 | 4,908 | 4,364 | 3.0 % |
+| `game/camera_8030C058.cpp` | 7 | 2,992 | 2,992 | 10.3 % |
+| `game/boot_loader_803FF2C4.cpp` | 4 | 2,964 | 2,964 | 7.9 % |
+| `game/audio_mgr_80457DFC.cpp` | 10 | 2,700 | 2,700 | 5.3 % |
+| `game/message_manager_8037DF68.cpp` **(no source)** | 5 | 2,452 | 2,452 | 0.0 % |
+| `game/game_root_sub_24_8016A2B4.cpp` | 4 | 2,324 | 2,324 | 2.4 % |
+| `game/game_root_80134C04.cpp` | 5 | 2,220 | 2,220 | 4.0 % |
+| `game/dvd_mount_aram_archive_command_80401848.cpp` **(no source)** | 12 | 1,996 | 1,996 | 0.0 % |
+| `game/gba_window_80432638.cpp` | 1 | 1,984 | 1,984 | 7.3 % |
 | `game/act_old_man.cpp` **(no source)** | 1 | 1,916 | 1,916 | 0.0 % |
 | `game/tu_8013AAD4.cpp` | 11 | 1,888 | 1,888 | 15.0 % |
-| `game/tu_803E1668.cpp` **(no source)** | 1 | 1,716 | 1,716 | 0.0 % |
-| `game/tu_80362634.cpp` **(no source)** | 1 | 1,632 | 1,632 | 0.0 % |
-| `game/tu_8042E964.cpp` | 1 | 1,612 | 1,612 | 3.5 % |
+| `game/adv_entry_screen_803E1668.cpp` **(no source)** | 1 | 1,716 | 1,716 | 0.0 % |
+| `game/act_other_characters_ending_80362634.cpp` **(no source)** | 1 | 1,632 | 1,632 | 0.0 % |
+| `game/warning_window_8042E964.cpp` | 1 | 1,612 | 1,612 | 3.5 % |
 | `game/tu_803099FC.cpp` **(no source)** | 11 | 1,448 | 1,448 | 0.0 % |
-| `game/tu_803BC6F0.cpp` **(no source)** | 1 | 1,444 | 1,444 | 0.0 % |
-| `game/tu_803F0A54.cpp` **(no source)** | 1 | 1,412 | 1,412 | 0.0 % |
-| `game/tu_804023D0.cpp` **(no source)** | 7 | 1,384 | 1,384 | 0.0 % |
+| `game/file_select_803BC6F0.cpp` **(no source)** | 1 | 1,444 | 1,444 | 0.0 % |
+| `game/connect_screen_803F0A54.cpp` **(no source)** | 1 | 1,412 | 1,412 | 0.0 % |
+| `game/pane_ctrl_804023D0.cpp` **(no source)** | 7 | 1,384 | 1,384 | 0.0 % |
 | `game/tu_803006E8.cpp` **(no source)** | 3 | 1,152 | 1,152 | 0.0 % |
-| `game/tu_803B9940.cpp` **(no source)** | 8 | 1,148 | 1,148 | 0.0 % |
+| `game/card_mgr_803B9940.cpp` **(no source)** | 8 | 1,148 | 1,148 | 0.0 % |
 | `game/tu_801344C0.cpp` | 1 | 1,084 | 1,084 | 29.5 % |
-| `game/tu_80403D84.cpp` **(no source)** | 1 | 992 | 992 | 0.0 % |
+| `game/map_screen_80403D84.cpp` **(no source)** | 1 | 992 | 992 | 0.0 % |
 | `game/tu_8045A640.cpp` | 9 | 944 | 944 | 21.5 % |
-| `game/tu_803D2C34.cpp` **(no source)** | 1 | 876 | 876 | 0.0 % |
-| `game/tu_803B8C74.cpp` **(no source)** | 2 | 848 | 848 | 0.0 % |
+| `game/save_screen_803D2C34.cpp` **(no source)** | 1 | 876 | 876 | 0.0 % |
+| `game/save_data_803B8C74.cpp` **(no source)** | 2 | 848 | 848 | 0.0 % |
 | `game/tu_80118384.cpp` **(no source)** | 7 | 816 | 816 | 0.0 % |
-| `game/tu_80455CA4.cpp` | 3 | 948 | 796 | 16.3 % |
-| `game/tu_802E9428.cpp` | 1 | 760 | 760 | 1.3 % |
+| `game/actor_sound_obj_80455CA4.cpp` | 3 | 948 | 796 | 16.3 % |
+| `game/act_unknown_endm_802E9428.cpp` | 1 | 760 | 760 | 1.3 % |
 | `game/tu_8015F454.cpp` | 3 | 672 | 672 | 11.9 % |
-| `game/tu_803DAC3C.cpp` **(no source)** | 1 | 664 | 664 | 0.0 % |
-| `game/tu_8036FB60.cpp` | 1 | 508 | 508 | 0.7 % |
-| `game/tu_8012A5EC.cpp` **(no source)** | 1 | 460 | 460 | 0.0 % |
+| `game/game_mode_803DAC3C.cpp` **(no source)** | 1 | 664 | 664 | 0.0 % |
+| `game/act_four_girls_control_8036FB60.cpp` | 1 | 508 | 508 | 0.7 % |
+| `game/act_tower_appearance_demo_8012A5EC.cpp` **(no source)** | 1 | 460 | 460 | 0.0 % |
 | `game/act_tingle_tower.cpp` **(no source)** | 1 | 460 | 460 | 0.0 % |
 | `game/act_obj_lift.cpp` | 1 | 404 | 404 | 1.5 % |
 | `game/act_maiden_ending.cpp` **(no source)** | 1 | 376 | 376 | 0.0 % |
@@ -293,41 +293,41 @@ Dump(s): `p1_boot_title.bin`. 82 game units executed, 42 of them without source.
 | `game/act_enemy_for_ending_control.cpp` | 1 | 324 | 324 | 19.2 % |
 | `game/act_battle_royale_end_check.cpp` | 1 | 300 | 300 | 47.8 % |
 | `game/act_kaepora_gaebora_ending.cpp` | 1 | 276 | 276 | 4.5 % |
-| `game/tu_80158624.cpp` | 4 | 480 | 272 | 7.6 % |
+| `game/shadow_circle_80158624.cpp` | 4 | 480 | 272 | 7.6 % |
 | `game/act_seesaw_lift.cpp` | 1 | 252 | 252 | 0.8 % |
-| `game/tu_8043A0E8.cpp` **(no source)** | 1 | 252 | 252 | 0.0 % |
-| `game/tu_80443B0C.cpp` **(no source)** | 1 | 252 | 252 | 0.0 % |
+| `game/hud_mgr_8043A0E8.cpp` **(no source)** | 1 | 252 | 252 | 0.0 % |
+| `game/map_yagura_window_80443B0C.cpp` **(no source)** | 1 | 252 | 252 | 0.0 % |
 | `game/tu_80400DC4.cpp` **(no source)** | 2 | 248 | 248 | 0.0 % |
 | `game/tu_803BACF8.cpp` **(no source)** | 2 | 224 | 224 | 0.0 % |
-| `game/tu_80414F6C.cpp` **(no source)** | 1 | 204 | 204 | 0.0 % |
+| `game/battle_stage_select_80414F6C.cpp` **(no source)** | 1 | 204 | 204 | 0.0 % |
 | `game/tu_802B1558.cpp` | 5 | 304 | 200 | 26.3 % |
 | `game/tu_8022AD64.cpp` | 4 | 228 | 196 | 35.2 % |
 | `game/act_crystal_demo_2.cpp` **(no source)** | 1 | 180 | 180 | 0.0 % |
-| `game/tu_80434370.cpp` **(no source)** | 1 | 180 | 180 | 0.0 % |
+| `game/rule_screen_80434370.cpp` **(no source)** | 1 | 180 | 180 | 0.0 % |
 | `game/act_ganon.cpp` **(no source)** | 1 | 172 | 172 | 0.0 % |
 | `game/act_all_enemies_defeated.cpp` **(no source)** | 1 | 144 | 144 | 0.0 % |
 | `game/act_sword_soldier.cpp` | 2 | 120 | 120 | 0.6 % |
-| `game/tu_80127E20.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
-| `game/tu_8013394C.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
+| `game/zora_escort_goal_list_80127E20.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
+| `game/act_navi_after_crystal_cutscene_8013394C.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
 | `game/act_searchlight.cpp` | 1 | 116 | 116 | 2.0 % |
 | `game/act_phantom_ganon_2.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
-| `game/tu_8018A8D8.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
+| `game/act_big_poe_2_8018A8D8.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
 | `game/act_shooting_gallery.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
-| `game/tu_801A3C50.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
-| `game/tu_801C0D70.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
+| `game/actor_base_801A3C50.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
+| `game/shadow_link_fight_801C0D70.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
 | `game/tu_801E9AFC.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
 | `game/tu_801F9484.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
 | `game/tu_80204638.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
-| `game/tu_8020D58C.cpp` | 1 | 116 | 116 | 19.0 % |
-| `game/tu_802E2074.cpp` | 1 | 116 | 116 | 4.3 % |
+| `game/collision_box_list_8020D58C.cpp` | 1 | 116 | 116 | 19.0 % |
+| `game/act_enemy_generator_2_802E2074.cpp` | 1 | 116 | 116 | 4.3 % |
 | `game/act_link_ending_2.cpp` **(no source)** | 1 | 116 | 116 | 0.0 % |
-| `game/tu_8045B010.cpp` | 1 | 96 | 96 | 32.0 % |
-| `game/tu_80442810.cpp` | 2 | 424 | 0 | 100.0 % |
-| `game/tu_80441A1C.cpp` | 1 | 420 | 0 | 43.4 % |
-| `game/tu_803DA6B4.cpp` | 1 | 280 | 0 | 100.0 % |
-| `game/tu_80440BF4.cpp` | 1 | 272 | 0 | 100.0 % |
-| `game/tu_802AC8AC.cpp` | 2 | 164 | 0 | 100.0 % |
-| `game/tu_80390818.cpp` | 1 | 156 | 0 | 27.3 % |
+| `game/player_sound_obj_8045B010.cpp` | 1 | 96 | 96 | 32.0 % |
+| `game/audio_res_loader_80442810.cpp` | 2 | 424 | 0 | 100.0 % |
+| `game/gba_connect_error_window_80441A1C.cpp` | 1 | 420 | 0 | 43.4 % |
+| `game/press_start_overlay_803DA6B4.cpp` | 1 | 280 | 0 | 100.0 % |
+| `game/button_icons_80440BF4.cpp` | 1 | 272 | 0 | 100.0 % |
+| `game/black_fade_802AC8AC.cpp` | 2 | 164 | 0 | 100.0 % |
+| `game/message_window_80390818.cpp` | 1 | 156 | 0 | 27.3 % |
 | `game/tu_8045BA84.cpp` | 1 | 60 | 0 | 100.0 % |
 | `game/act_wind_environment.cpp` | 1 | 48 | 0 | 66.4 % |
 | `game/tu_80021840.cpp` | 1 | 8 | 0 | 100.0 % |
@@ -362,34 +362,34 @@ Dump(s): `p2_title_menu.bin`. 32 game units executed, 11 of them without source.
 
 | unit | functions executed | executed bytes | executed, not matched | unit match % |
 |---|---:|---:|---:|---:|
-| `game/tu_803DAC3C.cpp` **(no source)** | 11 | 9,264 | 9,264 | 0.0 % |
+| `game/game_mode_803DAC3C.cpp` **(no source)** | 11 | 9,264 | 9,264 | 0.0 % |
 | `game/tu_803A60E4.cpp` | 1 | 2,616 | 2,616 | 5.8 % |
-| `game/tu_803A3484.cpp` | 4 | 2,604 | 2,604 | 4.8 % |
-| `game/tu_8030C058.cpp` | 4 | 2,344 | 2,344 | 10.3 % |
+| `game/title_803A3484.cpp` | 4 | 2,604 | 2,604 | 4.8 % |
+| `game/camera_8030C058.cpp` | 4 | 2,344 | 2,344 | 10.3 % |
 | `game/tu_80301CD0.cpp` **(no source)** | 4 | 2,276 | 2,276 | 0.0 % |
-| `game/tu_80134C04.cpp` | 7 | 1,768 | 1,768 | 4.0 % |
-| `game/tu_80457DFC.cpp` | 7 | 1,668 | 1,668 | 5.3 % |
-| `game/tu_8016A2B4.cpp` | 1 | 1,552 | 1,552 | 2.4 % |
-| `game/tu_8013C5C8.cpp` **(no source)** | 7 | 1,400 | 1,400 | 0.0 % |
+| `game/game_root_80134C04.cpp` | 7 | 1,768 | 1,768 | 4.0 % |
+| `game/audio_mgr_80457DFC.cpp` | 7 | 1,668 | 1,668 | 5.3 % |
+| `game/game_root_sub_24_8016A2B4.cpp` | 1 | 1,552 | 1,552 | 2.4 % |
+| `game/effect_system_8013C5C8.cpp` **(no source)** | 7 | 1,400 | 1,400 | 0.0 % |
 | `game/tu_803099FC.cpp` **(no source)** | 8 | 1,208 | 1,208 | 0.0 % |
-| `game/tu_802F5040.cpp` | 3 | 1,056 | 1,056 | 3.0 % |
-| `game/tu_804023D0.cpp` **(no source)** | 5 | 976 | 976 | 0.0 % |
+| `game/tile_map_802F5040.cpp` | 3 | 1,056 | 1,056 | 3.0 % |
+| `game/pane_ctrl_804023D0.cpp` **(no source)** | 5 | 976 | 976 | 0.0 % |
 | `game/tu_8045A640.cpp` | 9 | 944 | 944 | 21.5 % |
 | `game/tu_8013AAD4.cpp` | 8 | 868 | 868 | 15.0 % |
-| `game/tu_80401848.cpp` **(no source)** | 4 | 652 | 652 | 0.0 % |
-| `game/tu_80455CA4.cpp` | 3 | 868 | 604 | 16.3 % |
-| `game/tu_8037DF68.cpp` **(no source)** | 2 | 512 | 512 | 0.0 % |
+| `game/dvd_mount_aram_archive_command_80401848.cpp` **(no source)** | 4 | 652 | 652 | 0.0 % |
+| `game/actor_sound_obj_80455CA4.cpp` | 3 | 868 | 604 | 16.3 % |
+| `game/message_manager_8037DF68.cpp` **(no source)** | 2 | 512 | 512 | 0.0 % |
 | `game/tu_803006E8.cpp` **(no source)** | 1 | 308 | 308 | 0.0 % |
-| `game/tu_803B9940.cpp` **(no source)** | 2 | 224 | 224 | 0.0 % |
+| `game/card_mgr_803B9940.cpp` **(no source)** | 2 | 224 | 224 | 0.0 % |
 | `game/tu_8015F454.cpp` | 1 | 204 | 204 | 11.9 % |
 | `game/tu_80118384.cpp` **(no source)** | 3 | 164 | 164 | 0.0 % |
 | `game/tu_801344C0.cpp` | 1 | 164 | 164 | 29.5 % |
-| `game/tu_80158624.cpp` | 2 | 188 | 156 | 7.6 % |
+| `game/shadow_circle_80158624.cpp` | 2 | 188 | 156 | 7.6 % |
 | `game/tu_80400DC4.cpp` **(no source)** | 1 | 84 | 84 | 0.0 % |
 | `game/tu_8022AD64.cpp` | 3 | 88 | 56 | 35.2 % |
-| `game/tu_80427D2C.cpp` | 8 | 636 | 0 | 79.9 % |
-| `game/tu_80440BF4.cpp` | 4 | 584 | 0 | 100.0 % |
-| `game/tu_802AC8AC.cpp` | 3 | 328 | 0 | 100.0 % |
+| `game/thp_read_thread_80427D2C.cpp` | 8 | 636 | 0 | 79.9 % |
+| `game/button_icons_80440BF4.cpp` | 4 | 584 | 0 | 100.0 % |
+| `game/black_fade_802AC8AC.cpp` | 3 | 328 | 0 | 100.0 % |
 | `game/tu_8045BA84.cpp` | 1 | 60 | 0 | 100.0 % |
 | `game/tu_802B1558.cpp` | 2 | 56 | 0 | 26.3 % |
 | `game/act_wind_environment.cpp` | 1 | 48 | 0 | 66.4 % |
@@ -425,85 +425,85 @@ Dump(s): `p3a_menu_gbaconnect.bin+p3b_connect_battle.bin`. 114 game units execut
 
 | unit | functions executed | executed bytes | executed, not matched | unit match % |
 |---|---:|---:|---:|---:|
-| `game/tu_803F0A54.cpp` **(no source)** | 14 | 27,912 | 27,912 | 0.0 % |
-| `game/tu_803BC6F0.cpp` **(no source)** | 16 | 26,144 | 26,144 | 0.0 % |
-| `game/tu_802F5040.cpp` | 31 | 17,972 | 17,784 | 3.0 % |
-| `game/tu_8023FBF0.cpp` | 102 | 14,004 | 13,844 | 0.9 % |
-| `game/tu_8042165C.cpp` | 15 | 13,320 | 13,320 | 2.1 % |
-| `game/tu_802D39B8.cpp` | 34 | 13,360 | 13,304 | 2.2 % |
+| `game/connect_screen_803F0A54.cpp` **(no source)** | 14 | 27,912 | 27,912 | 0.0 % |
+| `game/file_select_803BC6F0.cpp` **(no source)** | 16 | 26,144 | 26,144 | 0.0 % |
+| `game/tile_map_802F5040.cpp` | 31 | 17,972 | 17,784 | 3.0 % |
+| `game/player_8023FBF0.cpp` | 102 | 14,004 | 13,844 | 0.9 % |
+| `game/battle_hud_8042165C.cpp` | 15 | 13,320 | 13,320 | 2.1 % |
+| `game/game_view_802D39B8.cpp` | 34 | 13,360 | 13,304 | 2.2 % |
 | `game/tu_80301CD0.cpp` **(no source)** | 12 | 10,676 | 10,676 | 0.0 % |
-| `game/tu_803DAC3C.cpp` **(no source)** | 12 | 10,008 | 10,008 | 0.0 % |
-| `game/tu_80414F6C.cpp` **(no source)** | 8 | 9,580 | 9,580 | 0.0 % |
-| `game/tu_8016A2B4.cpp` | 32 | 9,572 | 9,556 | 2.4 % |
-| `game/tu_803E1668.cpp` **(no source)** | 2 | 8,576 | 8,576 | 0.0 % |
-| `game/tu_801EE24C.cpp` | 27 | 7,620 | 7,236 | 6.4 % |
+| `game/game_mode_803DAC3C.cpp` **(no source)** | 12 | 10,008 | 10,008 | 0.0 % |
+| `game/battle_stage_select_80414F6C.cpp` **(no source)** | 8 | 9,580 | 9,580 | 0.0 % |
+| `game/game_root_sub_24_8016A2B4.cpp` | 32 | 9,572 | 9,556 | 2.4 % |
+| `game/adv_entry_screen_803E1668.cpp` **(no source)** | 2 | 8,576 | 8,576 | 0.0 % |
+| `game/actor_base_801EE24C.cpp` | 27 | 7,620 | 7,236 | 6.4 % |
 | `game/tu_8022AD64.cpp` | 100 | 13,004 | 7,224 | 35.2 % |
-| `game/tu_8043A0E8.cpp` **(no source)** | 20 | 6,972 | 6,972 | 0.0 % |
-| `game/tu_8013C5C8.cpp` **(no source)** | 11 | 6,780 | 6,780 | 0.0 % |
-| `game/tu_80134C04.cpp` | 17 | 5,340 | 5,244 | 4.0 % |
-| `game/tu_80427D2C.cpp` | 156 | 21,756 | 4,944 | 79.9 % |
+| `game/hud_mgr_8043A0E8.cpp` **(no source)** | 20 | 6,972 | 6,972 | 0.0 % |
+| `game/effect_system_8013C5C8.cpp` **(no source)** | 11 | 6,780 | 6,780 | 0.0 % |
+| `game/game_root_80134C04.cpp` | 17 | 5,340 | 5,244 | 4.0 % |
+| `game/thp_read_thread_80427D2C.cpp` | 156 | 21,756 | 4,944 | 79.9 % |
 | `game/tu_801F9484.cpp` **(no source)** | 48 | 4,672 | 4,672 | 0.0 % |
 | `game/tu_802684A4.cpp` | 8 | 4,644 | 4,528 | 3.8 % |
-| `game/tu_8030C058.cpp` | 10 | 4,444 | 4,332 | 10.3 % |
+| `game/camera_8030C058.cpp` | 10 | 4,444 | 4,332 | 10.3 % |
 | `game/act_cucco.cpp` | 13 | 4,252 | 4,252 | 3.7 % |
-| `game/tu_801F6058.cpp` | 19 | 4,492 | 4,152 | 9.2 % |
-| `game/tu_8026FC20.cpp` | 27 | 3,796 | 3,780 | 1.0 % |
-| `game/tu_80264998.cpp` | 6 | 2,724 | 2,724 | 3.6 % |
-| `game/tu_804023D0.cpp` **(no source)** | 18 | 2,640 | 2,640 | 0.0 % |
-| `game/tu_801902C0.cpp` | 10 | 2,612 | 2,612 | 7.3 % |
+| `game/actor_manager_801F6058.cpp` | 19 | 4,492 | 4,152 | 9.2 % |
+| `game/player_8026FC20.cpp` | 27 | 3,796 | 3,780 | 1.0 % |
+| `game/player_80264998.cpp` | 6 | 2,724 | 2,724 | 3.6 % |
+| `game/pane_ctrl_804023D0.cpp` **(no source)** | 18 | 2,640 | 2,640 | 0.0 % |
+| `game/game_root_sub_20_801902C0.cpp` | 10 | 2,612 | 2,612 | 7.3 % |
 | `game/act_warp.cpp` | 5 | 2,584 | 2,584 | 6.5 % |
 | `game/act_trick_floor.cpp` | 3 | 2,556 | 2,556 | 6.9 % |
-| `game/tu_80285E58.cpp` | 6 | 2,552 | 2,552 | 3.8 % |
+| `game/player_80285E58.cpp` | 6 | 2,552 | 2,552 | 3.8 % |
 | `game/act_bomb.cpp` | 4 | 2,520 | 2,520 | 4.5 % |
 | `game/tu_803BACF8.cpp` **(no source)** | 2 | 2,436 | 2,436 | 0.0 % |
-| `game/tu_80457DFC.cpp` | 12 | 2,372 | 2,372 | 5.3 % |
+| `game/audio_mgr_80457DFC.cpp` | 12 | 2,372 | 2,372 | 5.3 % |
 | `game/tu_803099FC.cpp` **(no source)** | 16 | 2,268 | 2,268 | 0.0 % |
 | `game/act_crystal_ball.cpp` | 6 | 2,264 | 2,264 | 4.8 % |
 | `game/tu_8022461C.cpp` | 9 | 2,416 | 2,188 | 7.9 % |
-| `game/tu_80453AF8.cpp` | 2 | 2,116 | 2,116 | 7.9 % |
+| `game/pause_screen_80453AF8.cpp` | 2 | 2,116 | 2,116 | 7.9 % |
 | `game/act_dropped_item.cpp` | 5 | 2,048 | 2,048 | 9.5 % |
-| `game/tu_80434370.cpp` **(no source)** | 2 | 2,044 | 2,044 | 0.0 % |
+| `game/rule_screen_80434370.cpp` **(no source)** | 2 | 2,044 | 2,044 | 0.0 % |
 | `game/tu_803006E8.cpp` **(no source)** | 4 | 2,020 | 2,020 | 0.0 % |
-| `game/tu_801A3C50.cpp` **(no source)** | 11 | 1,964 | 1,964 | 0.0 % |
+| `game/actor_base_801A3C50.cpp` **(no source)** | 11 | 1,964 | 1,964 | 0.0 % |
 | `game/tu_8013AAD4.cpp` | 15 | 2,104 | 1,960 | 15.0 % |
-| `game/tu_80256C74.cpp` | 18 | 1,860 | 1,860 | 1.7 % |
-| `game/tu_80455CA4.cpp` | 8 | 2,020 | 1,568 | 16.3 % |
-| `game/tu_802B3674.cpp` | 4 | 1,616 | 1,564 | 14.1 % |
+| `game/player_80256C74.cpp` | 18 | 1,860 | 1,860 | 1.7 % |
+| `game/actor_sound_obj_80455CA4.cpp` | 8 | 2,020 | 1,568 | 16.3 % |
+| `game/act_environment_switch_control_802B3674.cpp` | 4 | 1,616 | 1,564 | 14.1 % |
 | `game/tu_8015F454.cpp` | 5 | 1,560 | 1,560 | 11.9 % |
-| `game/tu_8037DF68.cpp` **(no source)** | 8 | 1,492 | 1,492 | 0.0 % |
+| `game/message_manager_8037DF68.cpp` **(no source)** | 8 | 1,492 | 1,492 | 0.0 % |
 | `game/tu_8045A640.cpp` | 12 | 1,360 | 1,360 | 21.5 % |
-| `game/tu_80139BE8.cpp` | 9 | 1,636 | 1,120 | 49.7 % |
-| `game/tu_801291A0.cpp` | 4 | 1,108 | 1,024 | 31.2 % |
-| `game/tu_8027E5BC.cpp` | 6 | 1,024 | 1,024 | 1.8 % |
+| `game/game_root_sub_04_80139BE8.cpp` | 9 | 1,636 | 1,120 | 49.7 % |
+| `game/act_crystal_ball_generator_801291A0.cpp` | 4 | 1,108 | 1,024 | 31.2 % |
+| `game/player_8027E5BC.cpp` | 6 | 1,024 | 1,024 | 1.8 % |
 | `game/act_all_enemies_defeated_check_switch.cpp` | 4 | 1,016 | 1,016 | 23.2 % |
 | `game/act_switch.cpp` | 4 | 1,012 | 1,012 | 11.3 % |
-| `game/tu_80343A70.cpp` | 3 | 924 | 924 | 9.8 % |
+| `game/act_bee_80343A70.cpp` | 3 | 924 | 924 | 9.8 % |
 | `game/tu_8030AE84.cpp` | 6 | 1,504 | 896 | 47.8 % |
-| `game/tu_8025EB18.cpp` | 10 | 852 | 852 | 2.7 % |
-| `game/tu_8029D898.cpp` | 5 | 760 | 760 | 2.1 % |
-| `game/tu_80438C68.cpp` | 2 | 700 | 700 | 10.4 % |
-| `game/tu_80158624.cpp` | 6 | 724 | 652 | 7.6 % |
+| `game/player_8025EB18.cpp` | 10 | 852 | 852 | 2.7 % |
+| `game/bg_rewrite_8029D898.cpp` | 5 | 760 | 760 | 2.1 % |
+| `game/game_over_screen_80438C68.cpp` | 2 | 700 | 700 | 10.4 % |
+| `game/shadow_circle_80158624.cpp` | 6 | 724 | 652 | 7.6 % |
 | `game/tu_801E9AFC.cpp` **(no source)** | 5 | 652 | 652 | 0.0 % |
-| `game/tu_80401848.cpp` **(no source)** | 4 | 652 | 652 | 0.0 % |
+| `game/dvd_mount_aram_archive_command_80401848.cpp` **(no source)** | 4 | 652 | 652 | 0.0 % |
 | `game/act_rank_display.cpp` | 3 | 1,504 | 640 | 62.4 % |
-| `game/tu_803B9940.cpp` **(no source)** | 5 | 600 | 600 | 0.0 % |
-| `game/tu_803B8C74.cpp` **(no source)** | 6 | 592 | 592 | 0.0 % |
-| `game/tu_8045B010.cpp` | 2 | 552 | 552 | 32.0 % |
+| `game/card_mgr_803B9940.cpp` **(no source)** | 5 | 600 | 600 | 0.0 % |
+| `game/save_data_803B8C74.cpp` **(no source)** | 6 | 592 | 592 | 0.0 % |
+| `game/player_sound_obj_8045B010.cpp` | 2 | 552 | 552 | 32.0 % |
 | `game/act_leaf_effect_npc_generator.cpp` | 3 | 532 | 524 | 46.7 % |
 | `game/tu_801CB270.cpp` | 3 | 576 | 460 | 19.4 % |
 | `game/tu_803A60E4.cpp` | 2 | 432 | 432 | 5.8 % |
-| `game/tu_80390818.cpp` | 3 | 416 | 396 | 27.3 % |
+| `game/message_window_80390818.cpp` | 3 | 416 | 396 | 27.3 % |
 | `game/act_gba_appear.cpp` | 3 | 448 | 392 | 32.1 % |
-| `game/tu_8020D58C.cpp` | 7 | 660 | 376 | 19.0 % |
-| `game/tu_8045560C.cpp` | 4 | 572 | 316 | 80.8 % |
-| `game/tu_8042E964.cpp` | 3 | 300 | 300 | 3.5 % |
+| `game/collision_box_list_8020D58C.cpp` | 7 | 660 | 376 | 19.0 % |
+| `game/rupee_digit_sprites_8045560C.cpp` | 4 | 572 | 316 | 80.8 % |
+| `game/warning_window_8042E964.cpp` | 3 | 300 | 300 | 3.5 % |
 | `game/tu_80204638.cpp` **(no source)** | 2 | 288 | 288 | 0.0 % |
 | `game/tu_80118384.cpp` **(no source)** | 5 | 280 | 280 | 0.0 % |
 | `game/act_pot_2_generator.cpp` | 3 | 220 | 212 | 59.7 % |
-| `game/tu_801C0D70.cpp` **(no source)** | 3 | 192 | 192 | 0.0 % |
+| `game/shadow_link_fight_801C0D70.cpp` **(no source)** | 3 | 192 | 192 | 0.0 % |
 | `game/tu_801344C0.cpp` | 1 | 164 | 164 | 29.5 % |
-| `game/tu_80127E20.cpp` **(no source)** | 2 | 160 | 160 | 0.0 % |
-| `game/tu_80441318.cpp` | 4 | 196 | 144 | 50.8 % |
+| `game/zora_escort_goal_list_80127E20.cpp` **(no source)** | 2 | 160 | 160 | 0.0 % |
+| `game/player_window_select_80441318.cpp` | 4 | 196 | 144 | 50.8 % |
 | `game/act_leaf_effect_npc.cpp` | 4 | 792 | 140 | 72.5 % |
 | `game/act_sword_soldier.cpp` | 3 | 120 | 120 | 0.6 % |
 | `game/act_on_off_switch.cpp` | 4 | 900 | 108 | 90.9 % |
@@ -512,32 +512,32 @@ Dump(s): `p3a_menu_gbaconnect.bin+p3b_connect_battle.bin`. 114 game units execut
 | `game/act_thwomp_switch.cpp` | 3 | 92 | 84 | 70.6 % |
 | `game/tu_80400DC4.cpp` **(no source)** | 1 | 84 | 84 | 0.0 % |
 | `game/act_battle_royale_end_check.cpp` | 4 | 220 | 72 | 47.8 % |
-| `game/tu_8021F064.cpp` | 3 | 132 | 72 | 72.7 % |
+| `game/navi_list_8021F064.cpp` | 3 | 132 | 72 | 72.7 % |
 | `game/tu_80379F84.cpp` | 1 | 20 | 20 | 25.0 % |
-| `game/tu_801B6C50.cpp` | 1 | 16 | 16 | 19.1 % |
+| `game/act_goal_warp_801B6C50.cpp` | 1 | 16 | 16 | 19.1 % |
 | `game/act_phantom_ganon_2.cpp` **(no source)** | 1 | 8 | 8 | 0.0 % |
-| `game/tu_8018A8D8.cpp` **(no source)** | 1 | 4 | 4 | 0.0 % |
+| `game/act_big_poe_2_8018A8D8.cpp` **(no source)** | 1 | 4 | 4 | 0.0 % |
 | `game/tu_803A85E4.cpp` | 6 | 684 | 0 | 100.0 % |
 | `game/tu_8039003C.cpp` | 7 | 672 | 0 | 100.0 % |
-| `game/tu_8012F3E4.cpp` | 2 | 400 | 0 | 100.0 % |
+| `game/ice_floor_check_list_8012F3E4.cpp` | 2 | 400 | 0 | 100.0 % |
 | `game/act_invisible_npc_wall_tomi.cpp` | 2 | 392 | 0 | 100.0 % |
-| `game/tu_80440BF4.cpp` | 3 | 368 | 0 | 100.0 % |
-| `game/tu_802AC8AC.cpp` | 3 | 328 | 0 | 100.0 % |
-| `game/tu_801EAB0C.cpp` | 2 | 244 | 0 | 100.0 % |
+| `game/button_icons_80440BF4.cpp` | 3 | 368 | 0 | 100.0 % |
+| `game/black_fade_802AC8AC.cpp` | 3 | 328 | 0 | 100.0 % |
+| `game/actor_sub_1_dc_801EAB0C.cpp` | 2 | 244 | 0 | 100.0 % |
 | `game/act_player_start_position.cpp` | 2 | 220 | 0 | 100.0 % |
 | `game/act_off_switch.cpp` | 3 | 212 | 0 | 100.0 % |
-| `game/tu_80131D98.cpp` | 3 | 176 | 0 | 100.0 % |
+| `game/escort_actor_list_80131D98.cpp` | 3 | 176 | 0 | 100.0 % |
 | `game/tu_8037ACC4.cpp` | 2 | 164 | 0 | 90.7 % |
 | `game/tu_8012FF9C.cpp` | 2 | 104 | 0 | 100.0 % |
-| `game/tu_801DAC6C.cpp` | 2 | 88 | 0 | 64.9 % |
+| `game/singleton_801DAC6C.cpp` | 2 | 88 | 0 | 64.9 % |
 | `game/tu_802242F4.cpp` | 1 | 80 | 0 | 100.0 % |
-| `game/tu_803DA6B4.cpp` | 1 | 64 | 0 | 100.0 % |
+| `game/press_start_overlay_803DA6B4.cpp` | 1 | 64 | 0 | 100.0 % |
 | `game/tu_8045BA84.cpp` | 1 | 60 | 0 | 100.0 % |
 | `game/tu_802B1558.cpp` | 2 | 56 | 0 | 26.3 % |
 | `game/act_wind_environment.cpp` | 1 | 48 | 0 | 66.4 % |
 | `game/tu_80212AC0.cpp` | 1 | 44 | 0 | 80.3 % |
-| `game/tu_80182914.cpp` | 1 | 20 | 0 | 39.4 % |
-| `game/tu_801286C0.cpp` | 1 | 16 | 0 | 43.0 % |
+| `game/act_leever_80182914.cpp` | 1 | 20 | 0 | 39.4 % |
+| `game/act_opening_narration_801286C0.cpp` | 1 | 16 | 0 | 43.0 % |
 | `game/tu_80021840.cpp` | 1 | 8 | 0 | 100.0 % |
 
 ### Libraries (summary)

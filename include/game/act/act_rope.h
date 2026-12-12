@@ -14,11 +14,11 @@ public:
     /* 0x08 */ virtual ~Rope_804A3A68();
     /* 0x0C */ virtual void init();
     /* 0x20 */ virtual void draw();
-    /* 0x90 */ virtual void vfunc_0x90(u8 mapHit);
-    /* 0x94 */ virtual void vfunc_0x94();
+    /* 0x90 */ virtual void updateState_0x90(u8 mapHit);
+    /* 0x94 */ virtual void updateAnim_0x94();
 
-    // Not in the binary: a plain function that vfunc_0x90 inlines.
-    void walk(); // start walking: new length, speed 0.4, a random direction
+    // Not in the binary: a plain function that updateState_0x90 inlines.
+    void pool_8053EAF4(); // start walking: new length, speed 0.4, a random direction
     void idle(); // start standing: new length, speed 0 (inline)
 }; // Size: 0x2A8
 

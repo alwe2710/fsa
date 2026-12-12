@@ -25,9 +25,6 @@ cls_804A03A8::~cls_804A03A8() {
     delete field_0x290;
 }
 
-// FIXME(shotgun): 99.87 %, reloc-name; behaviour clean.
-// (the 32 zeros are stored straight-line, as in the original)
-// 0x801601E0
 void cls_804A03A8::fn_801601E0() {
     field_0x204[0] = 0;
     field_0x204[1] = 0;
@@ -66,7 +63,6 @@ void cls_804A03A8::fn_801601E0() {
     field_0x28c = 0.0f;
 }
 
-// FIXME(shotgun): 98.61 %, missing/extra + reloc-name; behaviour clean.
 // 0x8016005C
 void cls_804A03A8::fn_8016005C() {
     for (s32 i = 0; i < 0x20; i++) {
@@ -79,8 +75,7 @@ void cls_804A03A8::fn_8016005C() {
         f32 value = old + field_0x28c;
         field_0x288 = value >= 1.0f ? 1.0f : value;
     } else {
-        f32 value = old - field_0x28c;
-        field_0x288 = value >= 0.0f ? value : 0.0f;
+        field_0x288 = (old - field_0x28c >= 0.0f) ? (old - field_0x28c) : 0.0f;
     }
     field_0x284 = 0;
     if (field_0x288 > 0.0f && old == 0.0f) {
@@ -92,7 +87,7 @@ void cls_804A03A8::fn_8016005C() {
 
 static void drawLetterbox(f32 bar, JUtility::TColor color);
 
-// FIXME(shotgun): 94.00 %, missing/extra + reloc-name; behaviour near.
+// FIXME(shotgun): 97.97 %, different; behaviour clean.
 // (stack slots of the arrays and colour copies are ordered differently; the white colour is not hoisted)
 // 0x8015F9C0
 void cls_804A03A8::fn_8015F9C0() {
@@ -117,23 +112,18 @@ void cls_804A03A8::fn_8015F9C0() {
                     }
                     alpha *= 159.0f;
                     Vec proj;
-                    gGameRoot2_8053AB10->field_0x24->fn_8030C5F0(&field_0x84[i], false, false, &proj);
+                    gGameRoot2_8053AB10->field_0x24->worldToScreen_8030C5F0(&field_0x84[i], false, false, &proj);
+                    f32 pos[4];
                     f32 uv[4];
                     uv[0] = t * (proj.x - 20.0f);
                     uv[1] = t * (proj.y - 15.0f);
                     uv[2] = t * (20.0f + proj.x) + (1.0f - t) * width;
                     uv[3] = t * (15.0f + proj.y) + (1.0f - t) * height;
-                    f32 pos[4];
                     pos[0] = 0.0f;
                     pos[1] = 0.0f;
                     pos[2] = width;
                     pos[3] = height;
-                    GXColor color;
-                    color.r = 0xFF;
-                    color.g = 0xFF;
-                    color.b = 0xFF;
-                    color.a = (u8)alpha;
-                    fn_8015F454(gGameRoot2_8053AB10->field_0x34, pos, uv, color, NULL, NULL, 0, 0);
+                    fn_8015F454(gGameRoot2_8053AB10->field_0x34, pos, uv, JUtility::TColor(0xFF, 0xFF, 0xFF, (u8)alpha), NULL, NULL, 0, 0);
                     break;
                 }
                 case 1: {
@@ -145,57 +135,50 @@ void cls_804A03A8::fn_8015F9C0() {
                     }
                     alpha *= 159.0f;
                     Vec proj;
-                    gGameRoot2_8053AB10->field_0x24->fn_8030C5F0(&field_0x84[i], false, false, &proj);
+                    gGameRoot2_8053AB10->field_0x24->worldToScreen_8030C5F0(&field_0x84[i], false, false, &proj);
+                    f32 pos[4];
                     f32 uv[4];
                     uv[0] = t * (proj.x - 20.0f);
                     uv[1] = t * (proj.y - 15.0f);
                     uv[2] = t * (20.0f + proj.x) + (1.0f - t) * width;
                     uv[3] = t * (15.0f + proj.y) + (1.0f - t) * height;
-                    f32 pos[4];
                     pos[0] = 0.0f;
                     pos[1] = 0.0f;
                     pos[2] = width;
                     pos[3] = height;
-                    GXColor color;
-                    color.r = 0xFF;
-                    color.g = 0xFF;
-                    color.b = 0xFF;
-                    color.a = (u8)alpha;
-                    fn_8015F454(gGameRoot2_8053AB10->field_0x34, pos, uv, color, NULL, NULL, 0, 0);
+                    fn_8015F454(gGameRoot2_8053AB10->field_0x34, pos, uv, JUtility::TColor(0xFF, 0xFF, 0xFF, (u8)alpha), NULL, NULL, 0, 0);
                     break;
                 }
                 case 5: {
                     JGeometry::TVec3f base(field_0x84[i].x, field_0x84[i].y, field_0x84[i].z + 6.0f);
                     JGeometry::TVec3f p;
-                    gGameRoot2_8053AB10->field_0x24->fn_8030C5F0(&base, true, false, &p);
+                    gGameRoot2_8053AB10->field_0x24->worldToScreen_8030C5F0(&base, true, false, &p);
                     JGeometry::TVec3f off(20.0f + field_0x84[i].x, 20.0f + field_0x84[i].y, 6.0f + field_0x84[i].z);
                     JGeometry::TVec3f q;
-                    gGameRoot2_8053AB10->field_0x24->fn_8030C5F0(&off, true, false, &q);
+                    gGameRoot2_8053AB10->field_0x24->worldToScreen_8030C5F0(&off, true, false, &q);
+                    q -= p;
+                    f32 pos[4];
                     f32 uv[4];
                     uv[0] = -256.0f;
                     uv[1] = -256.0f;
                     uv[2] = 256.0f;
                     uv[3] = 256.0f;
-                    f32 pos[4];
                     pos[0] = p.x - 80.0f - 4.0f;
                     pos[1] = p.y - 80.0f - 4.0f;
                     pos[2] = 4.0f + (80.0f + p.x);
                     pos[3] = 4.0f + (80.0f + p.y);
-                    q -= p;
-                    GXColor white = {0xFF, 0xFF, 0xFF, 0xFF};
-                    fn_8015F454(field_0x294, pos, uv, white, NULL, NULL, 0, 0);
+                    fn_8015F454(field_0x294, pos, uv, JUtility::TColor(0xFFFFFFFF), NULL, NULL, 0, 0);
+                    f32 pos2[4];
                     f32 uv2[4];
                     uv2[0] = p.x - q.x;
                     uv2[1] = p.y - q.y;
                     uv2[2] = p.x + q.x;
                     uv2[3] = p.y + q.y;
-                    f32 pos2[4];
                     pos2[0] = p.x - 80.0f;
                     pos2[1] = p.y - 80.0f;
                     pos2[2] = 80.0f + p.x;
                     pos2[3] = 80.0f + p.y;
-                    GXColor white2 = {0xFF, 0xFF, 0xFF, 0xFF};
-                    fn_8015F454(gGameRoot2_8053AB10->field_0x34, pos2, uv2, white2, NULL, field_0x294, 1, 0);
+                    fn_8015F454(gGameRoot2_8053AB10->field_0x34, pos2, uv2, JUtility::TColor(0xFFFFFFFF), NULL, field_0x294, 1, 0);
                     break;
                 }
                 }
@@ -206,8 +189,7 @@ void cls_804A03A8::fn_8015F9C0() {
         f32 sq = field_0x288 * field_0x288;
         JUtility::TColor color(0, 0, 0, (u8)(255.0f * sq));
         gGameRoot2_8053AB10->fn_8013B460();
-        f32 bar = 48.0f * sq;
-        drawLetterbox(bar, color);
+        drawLetterbox(48.0f * sq, color);
     }
 }
 
@@ -243,15 +225,13 @@ u8 cls_804A03A8::fn_8015F8FC(s32 layer, const JGeometry::TVec3f* pos, s32 mode) 
     return placed;
 }
 
-// FIXME(shotgun): 99.88 %, reloc-name; behaviour clean.
-// 0x8015F454
 void fn_8015F454(JUTTexture* tex, const f32* pos, const f32* uv, GXColor color, const GXColorS10* color2,
                  JUTTexture* mask, u8 mirror, u8 blend) {
     f32 u0 = uv[0];
     f32 v0 = uv[1];
     f32 u1 = uv[2];
     f32 v1 = uv[3];
-    gGameRoot2_8053AB10->fn_8013B490();
+    gGameRoot2_8053AB10->setPort_8013B490();
     gGameRoot2_8053AB10->fn_8013B1E8();
     tex->load(GX_TEXMAP0);
     if (mask != NULL) {
@@ -332,6 +312,7 @@ void fn_8015F454(JUTTexture* tex, const f32* pos, const f32* uv, GXColor color, 
 
 // Not in the binary (fn_8015F9C0 inlines it); the pool has its int->float bias ahead of fn_8015F454's
 // -1.0f. Black bars of height `bar` along the top and the bottom of the screen.
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 5-line definition): split out only where the .sdata2 order needs it.
 static void drawLetterbox(f32 bar, JUtility::TColor color) {
     J2DFillBox(0.0f, 0.0f, (f32)(s32)JUTVideo::sManager->getFbWidth(), bar, color);
     J2DFillBox(0.0f, (f32)(s32)JUTVideo::sManager->getEfbHeight() - bar, (f32)(s32)JUTVideo::sManager->getFbWidth(),

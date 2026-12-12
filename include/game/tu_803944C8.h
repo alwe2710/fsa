@@ -14,23 +14,23 @@
 class cls_804AF5A0;
 
 // Vtable 0x804AF6D4: a JMessage::TReference with do_word left to the base.
-class cls_804AF6D4 : public JMessage::TReference {
+class MessageReference_804AF6D4 : public JMessage::TReference {
 public:
     // Inlined by cls_804AF5A0's constructor (no out-of-line copy).
-    cls_804AF6D4() {}
-    virtual ~cls_804AF6D4();
+    MessageReference_804AF6D4() {}
+    virtual ~MessageReference_804AF6D4();
 };
 
 // Vtable 0x804AF774: the sequence processor of a window, slot 0x3C of the
 // object (its 0x60 points back at the window).
-class cls_804AF774 : public JMessage::TSequenceProcessor {
+class MessageSequenceProcessor_804AF774 : public JMessage::TSequenceProcessor {
 public:
     // Inlined by cls_804AF5A0's constructor (no out-of-line copy).
-    cls_804AF774(const JMessage::TReference* reference, JMessage::TControl* control)
+    MessageSequenceProcessor_804AF774(const JMessage::TReference* reference, JMessage::TControl* control)
         : JMessage::TSequenceProcessor(reference, control) {
         field_0x5c = 1;
     }
-    virtual ~cls_804AF774();
+    virtual ~MessageSequenceProcessor_804AF774();
     virtual void do_reset();
     virtual void do_begin(const void*, const char*);
     virtual void do_end();
@@ -40,12 +40,12 @@ public:
     virtual bool do_jump_isReady();
     virtual void do_jump(const void*, const char*);
 
-    // 0x803A2F74: resets the status fields (called by tu_80390818's update).
+    // 0x803A2F74: resets the status fields (called by message_window_80390818's update).
     void fn_803A2F74();
     // 0x803A2E48 / 0x803A2CB0: called by fn_8039FE78 to count a number's
     // characters and the noun after it into field_0x50.
-    void fn_803A2E48(s32 value);
-    void fn_803A2CB0(u8 noun, s32 count);
+    void addNumberLength_803A2E48(s32 value);
+    void addCountedNounLength_803A2CB0(u8 noun, s32 count);
 
     /* 0x4C */ s32 field_0x4c;
     /* 0x50 */ s32 field_0x50;
@@ -75,7 +75,7 @@ public:
     virtual bool do_tag(u32, const void*, u32);
 
     // 0x80398700: adds the width of the counted noun after a number (the
-    // same nouns as cls_804AF774::fn_803A2CB0; singular when count is 1) to
+    // same nouns as MessageSequenceProcessor_804AF774::addCountedNounLength_803A2CB0; singular when count is 1) to
     // the current line, like do_character. Called by the do_tag (0x803997B8).
     void fn_80398700(u8 noun, s32 count);
     // 0x80398A34: adds the width of a number's characters to the current line (like do_character).
@@ -201,16 +201,16 @@ public:
     void fn_8039D30C(u8 value);
     // 0x8039F540: lays one character of the message out in the line buffers (handles the newline,
     // the leading offset, two-byte characters).
-    void fn_8039F540(int c);
+    virtual void do_character(int c);
     // 0x8039CDF8: places a picture (field_0x68 entry) in the first free slot.
     void fn_8039CDF8(u8 value);
     // 0x8039C9A0: writes a number's digits (with a leading '-', and a colour-code offset first).
     void fn_8039C9A0(s32 number);
-    // 0x8039C630: appends a counted noun (the nouns of fn_803A2CB0), singular when count is 1.
-    void fn_8039C630(u8 noun, s32 count);
+    // 0x8039C630: appends a counted noun (the nouns of addCountedNounLength_803A2CB0), singular when count is 1.
+    void appendCountedNoun_8039C630(u8 noun, s32 count);
     // 0x8039C258: the same number as fn_8039C9A0, as glyph codes in the first line buffer.
     void fn_8039C258(s32 number);
-    // 0x8039B3EC: the nouns of fn_8039C630 as glyph codes.
+    // 0x8039B3EC: the nouns of appendCountedNoun_8039C630 as glyph codes.
     void fn_8039B3EC(u8 noun, s32 count);
     // Inlined: appends a glyph code (two bytes) to the first line buffer.
     void appendGlyph(u16 glyph) {

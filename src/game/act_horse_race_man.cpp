@@ -19,7 +19,7 @@ static const s16* lbl_804A5620[4] = {
 };
 
 HorseRaceMan_804A5630::HorseRaceMan_804A5630()
-    : field_0x2a8(gGameRoot_8053AAF8->fn_80138A30()),
+    : field_0x2a8(gGameRoot_8053AAF8->getPlayerCount_80138A30()),
       field_0x2ac(0),
       field_0x2b0(-1),
       field_0x2b4(0) {
@@ -32,15 +32,15 @@ HorseRaceMan_804A5630::~HorseRaceMan_804A5630() {
 
 void HorseRaceMan_804A5630::init() {
     EnemyBase_804A4808::init();
-    field_0x2ac = (field_0x90 >> 22) & 0x1F;
+    field_0x2ac = (mSpawnParam_0x90 >> 22) & 0x1F;
     mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
     mBox2.i.x = mBox.i.x;
     mBox2.i.y = mBox.i.y;
     mBox2.f.x = mBox.f.x;
     mBox2.f.y = mBox.f.y;
-    field_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
+    mMapBox_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
     field_0xb0 = 0;
-    field_0x98 = 2;
+    mDir_0x98 = 2;
     mFlags |= ENEMY_FLAG_NO_HURT | ENEMY_FLAG_NO_ATTACK | ENEMY_FLAG_KEEP_LIFE;
     mLife = 1000;
     mLifeBackup = mLife;
@@ -49,14 +49,14 @@ void HorseRaceMan_804A5630::init() {
     field_0x250 = -1;
     mSpeed = 0.0f;
     mTargetSpeed = 0.0f;
-    mAnim.fn_801D2608(lbl_804A5620, 4);
-    mAnim.startAnim_801D22DC(field_0x98, 2, false);
+    mAnim.setKeyTables_801D2608(lbl_804A5620, 4);
+    mAnim.startAnim_801D22DC(mDir_0x98, 2, false);
 }
 
 static inline void shuffle(s32 count, s32* order, s32* pool) {
     if (count > 1) {
         for (s32 i = 0, rem = count; i < count; i++, rem--) {
-            s32 idx = fn_801CD664(rem);
+            s32 idx = randInt_801CD664(rem);
             order[i] = pool[idx];
             for (s32 j = idx; j < rem - 1; j++) {
                 pool[j] = pool[j + 1];
@@ -66,7 +66,7 @@ static inline void shuffle(s32 count, s32* order, s32* pool) {
 }
 
 // FIXME: 99.55% (regalloc-only: target r29/r28/r31 vs ours r28/r29/r25 in case 7 and case 13 loops)
-void HorseRaceMan_804A5630::fn_801ECB08(s32 state) {
+void HorseRaceMan_804A5630::setState_801ECB08(s32 state) {
     s32 i;
     switch (state) {
     case 0:
@@ -76,24 +76,24 @@ void HorseRaceMan_804A5630::fn_801ECB08(s32 state) {
         break;
     case 1:
     case 2:
-        field_0x98 = fn_801D0020(&mPos, field_0x2b0, false);
+        mDir_0x98 = fn_801D0020(&mPos, field_0x2b0, false);
         break;
     case 6:
-        fn_80119DD0()->fn_80119998(0x78, 0, 2, 0, 0, 0, 0);
-        gAudioMgr_8053AF80->fn_80458F9C(0x3c);
+        fn_80119DD0()->startFade_80119998(0x78, 0, 2, 0, 0, 0, 0);
+        gAudioMgr_8053AF80->stopBgm_80458F9C(0x3c);
         break;
     case 7: {
         s32 viewId = field_0x2ac;
         if (viewId != 0) {
-            getGameView_802D6A9C()->fn_802D8050(viewId, true, 0xff);
+            getGameView_802D6A9C()->setSwitchBit_802D8050(viewId, true, 0xff);
         }
         for (i = 0; i < field_0x2a8; i++) {
-            if (fn_80236B50(i)) {
+            if (isPlayerDead_80236B50(i)) {
                 fn_8023764C(i, 4);
             }
         }
         fn_8022B064();
-        s32 layer = field_0x4;
+        s32 layer = mLayer_0x4;
         GameView_804A9950* view = getGameView_802D6A9C();
         const JGeometry::TBox2f* box = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
         s32 count = field_0x2a8;
@@ -109,12 +109,12 @@ void HorseRaceMan_804A5630::fn_801ECB08(s32 state) {
             shuffle(count, order, pool);
         }
         for (i = 0; i < 4; i++) {
-            s32 p = fn_8022F514(i) ? fn_8022F3DC(i) : i;
+            s32 p = hasPlayerLeader_8022F514(i) ? getPlayerLeader_8022F3DC(i) : i;
             pos.set(72.0f + box->i.x, box->i.y + 16.0f * (order[p] + 3.5f), 0.0f);
             fn_80230498(i, &pos, 0x356, 0xff, -0x80, -0x80, true);
-            fn_80230BF4(i, 0);
+            setPlayerFacing_80230BF4(i, 0);
         }
-        field_0x98 = 2;
+        mDir_0x98 = 2;
         mTable.fn_802160F4();
         break;
     }
@@ -123,8 +123,8 @@ void HorseRaceMan_804A5630::fn_801ECB08(s32 state) {
         break;
     case 10:
         fn_80230534(false);
-        fn_801F0D20(0x3a);
-        gAudioMgr_8053AF80->fn_80458FF0(0x1000007, true, 0);
+        playSe_801F0D20(0x3a);
+        gAudioMgr_8053AF80->startBgm_80458FF0(0x1000007, true, 0);
         mTable.fn_8021600C();
         break;
     case 11: {
@@ -135,23 +135,23 @@ void HorseRaceMan_804A5630::fn_801ECB08(s32 state) {
         break;
     }
     case 12:
-        fn_80119DD0()->fn_80119998(0x78, 0, 2, 0, 0, 0, 0);
-        gAudioMgr_8053AF80->fn_80458F9C(0x3c);
+        fn_80119DD0()->startFade_80119998(0x78, 0, 2, 0, 0, 0, 0);
+        gAudioMgr_8053AF80->stopBgm_80458F9C(0x3c);
         break;
     case 13: {
         JGeometry::TVec3f pos;
         s32 viewId = field_0x2ac;
         if (viewId != 0) {
-            getGameView_802D6A9C()->fn_802D8050(viewId, false, 0xff);
+            getGameView_802D6A9C()->setSwitchBit_802D8050(viewId, false, 0xff);
         }
         fn_8022AF78();
         for (i = 0; i < 4; i++) {
-            s32 p = fn_8022F514(i) ? fn_8022F3DC(i) : i;
+            s32 p = hasPlayerLeader_8022F514(i) ? getPlayerLeader_8022F3DC(i) : i;
             pos.set(mPos.x + 16.0f * (f32)p, mPos.y + 32.0f, 0.0f);
             fn_80230498(i, &pos, 0x3f, 0xff, -0x80, -0x80, true);
-            fn_80230BF4(i, 3);
+            setPlayerFacing_80230BF4(i, 3);
         }
-        gGameRoot_8053AAF8->fn_80138B7C();
+        gGameRoot_8053AAF8->startStageMusic_80138B7C();
         break;
     }
     case 14:
@@ -163,15 +163,17 @@ void HorseRaceMan_804A5630::fn_801ECB08(s32 state) {
     mState = state;
 }
 
-// FIXME: 98.28% (regalloc-only: target r26/r27/r23 vs ours r27/r28/r24 for this, loop counter, and field_0x4)
 void HorseRaceMan_804A5630::fn_801EC7B8() {
+    f32 f1;
+    s32 j;
     u8 crossed[4];
     f32 times[4];
+    f32 cur_x;
     for (s32 i = 0; i < 4; i++) {
         crossed[i] = 0;
         times[i] = 1.0f;
     }
-    s32 layer = field_0x4;
+    s32 layer = mLayer_0x4;
     s32 count = 0;
 
     GameView_804A9950* view = getGameView_802D6A9C();
@@ -182,16 +184,17 @@ void HorseRaceMan_804A5630::fn_801EC7B8() {
     for (s32 i = 0; i < field_0x2a8; i++) {
         bool finished = mTable.fn_80215E48(i) >= 0;
         if (!finished) {
-            layer = field_0x4;
-            if (getPlayerLayer_8023DE58(i) == layer) {
+            layer = getField_0x4();
+            s32 playerLayer = getPlayerLayer_8023DE58(i);
+            if (playerLayer == layer) {
                 if (getPlayerPos_8023E724(i)->y > finish_y && getPlayerPos_8023E724(i)->x < finish_x) {
                     crossed[i] = 1;
-                    f32 cur_x = getPlayerPos_8023E724(i)->x;
+                    cur_x = getPlayerPos_8023E724(i)->x;
                     f32 prev_x = fn_8023E578(i)->x;
                     f32 step = 0.6f;
                     f32 dx = step * (cur_x - prev_x);
                     f32 f4 = 1.0f;
-                    f32 f1 = cur_x - dx;
+                    f1 = cur_x - dx;
                     while (f1 < finish_x) {
                         f4 -= step;
                         f1 -= dx;
@@ -212,12 +215,12 @@ void HorseRaceMan_804A5630::fn_801EC7B8() {
     }
 
     if (count > 0) {
-        fn_801F0D20(0x3a);
+        playSe_801F0D20(0x3a);
         s32 rank = mTable.fn_80215E98();
         while (count > 0) {
             f32 minTime = FLT_MAX;
             s32 bestPlayer = -1;
-            for (s32 j = 0; j < field_0x2a8; j++) {
+            for (j = 0; j < field_0x2a8; j++) {
                 if (crossed[j] && times[j] <= minTime) {
                     bestPlayer = j;
                     minTime = times[j];
@@ -236,7 +239,7 @@ void HorseRaceMan_804A5630::fn_801EC7B8() {
 
     bool allFinished = mTable.fn_80215E98() == mTable.mCount;
     if (allFinished) {
-        fn_801ECB08(11);
+        setState_801ECB08(11);
         return;
     }
 
@@ -247,125 +250,125 @@ void HorseRaceMan_804A5630::fn_801EC7B8() {
                 mTable.fn_80215D8C(k);
             }
         }
-        fn_801F0D20(0x3b);
-        fn_801ECB08(11);
+        playSe_801F0D20(0x3b);
+        setState_801ECB08(11);
     }
 }
 
 static inline void setCameraScript(const JGeometry::TVec3f& pos) {
     Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-    if (camera->field_0x7f5 == 0) {
-        camera->field_0x7f4 = 1;
-        camera->field_0x7f8 = 4;
-        camera->field_0x7fc.x = pos.x;
-        camera->field_0x7fc.y = pos.y;
-        camera->field_0x7fc.z = pos.z;
-        camera->field_0x7f6 = 0;
+    if (camera->mShowWholeArea_0x7f5 == 0) {
+        camera->mFocusOverride_0x7f4 = 1;
+        camera->mFocusMode_0x7f8 = 4;
+        camera->mFocusPos_0x7fc.x = pos.x;
+        camera->mFocusPos_0x7fc.y = pos.y;
+        camera->mFocusPos_0x7fc.z = pos.z;
+        camera->mOverrideBlend_0x7f6 = 0;
     }
 }
 
 static inline void setCameraFocus(const JGeometry::TVec3f& pos) {
     Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-    if (camera->field_0x840 == 0) {
-        camera->field_0x840 = 1;
-        camera->field_0x844.i.x = camera->field_0x844.f.x = pos.x;
-        camera->field_0x844.i.y = camera->field_0x844.f.y = pos.y;
-        camera->field_0x854 = 1.0f;
-        camera->field_0x1d4 = -1.0f;
-        camera->field_0x1d8 = -1.0f;
+    if (camera->mBlendBoxOn_0x840 == 0) {
+        camera->mBlendBoxOn_0x840 = 1;
+        camera->mBlendBox_0x844.i.x = camera->mBlendBox_0x844.f.x = pos.x;
+        camera->mBlendBox_0x844.i.y = camera->mBlendBox_0x844.f.y = pos.y;
+        camera->mBlendWeight_0x854 = 1.0f;
+        camera->mMargin_0x1d4 = -1.0f;
+        camera->mMinHalfWidth_0x1d8 = -1.0f;
     }
 }
 
-void HorseRaceMan_804A5630::vfunc_0x90(u8 mapHit) {
+void HorseRaceMan_804A5630::updateState_0x90(u8 mapHit) {
     s32 i;
     JGeometry::TBox2f box(mPos.x - 10.0f, mPos.y - 10.0f, mPos.x + 10.0f, mPos.y + 10.0f);
 
     switch (mState) {
     case 0: {
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         field_0x2b0 = fn_8022FD8C(mSerial);
         if (field_0x2b0 >= 0) {
             s32 msg = 0x364;
-            bool flag = vfunc_0x34();
+            bool flag = isScreenFlagSet_0x34();
             if (!flag) {
                 msg = 0x35D;
             }
-            if (fn_8038AD24(field_0x2b0, msg, mSerial, field_0x4, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 0)) {
+            if (openMessage_8038AD24(field_0x2b0, msg, mSerial, mLayer_0x4, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 0)) {
                 if (flag) {
-                    fn_801ECB08(1);
+                    setState_801ECB08(1);
                 } else {
-                    fn_801ECB08(2);
+                    setState_801ECB08(2);
                 }
             }
         }
         break;
     }
     case 1:
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
-        if (fn_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
-            field_0x98 = 2;
-            fn_801ECB08(0);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
+        if (stepMessageWindow_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
+            mDir_0x98 = 2;
+            setState_801ECB08(0);
         }
         break;
     case 2:
         setCameraScript(mPos);
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
-        if (fn_803865B8(field_0x2b0)) {
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
+        if (stepMessageWindow_803865B8(field_0x2b0)) {
             if (fn_8037EFB4(field_0x2b0) == 0) {
                 if (fn_8038470C(field_0x2b0, 0x35E)) {
-                    fn_801ECB08(3);
+                    setState_801ECB08(3);
                 }
             } else {
                 if (fn_8038470C(field_0x2b0, 0x35F)) {
-                    fn_801ECB08(4);
+                    setState_801ECB08(4);
                 }
             }
         }
         break;
     case 3:
         setCameraScript(mPos);
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
-        if (fn_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
+        if (stepMessageWindow_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
             if (fn_8023077C()) {
-                fn_801ECB08(6);
+                setState_801ECB08(6);
             } else {
-                fn_801ECB08(5);
+                setState_801ECB08(5);
             }
         }
         break;
     case 4:
         setCameraScript(mPos);
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
-        if (fn_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
-            field_0x98 = 2;
-            fn_801ECB08(0);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
+        if (stepMessageWindow_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
+            mDir_0x98 = 2;
+            setState_801ECB08(0);
         }
         break;
     case 5:
         setCameraScript(mPos);
         if (fn_8023077C()) {
-            fn_801ECB08(6);
+            setState_801ECB08(6);
         }
         break;
     case 6:
         setCameraScript(mPos);
         if (mStateTimer >= 60) {
-            fn_801ECB08(7);
+            setState_801ECB08(7);
         }
         break;
     case 7:
         if (mStateTimer >= 60) {
-            fn_801ECB08(8);
+            setState_801ECB08(8);
         }
         break;
     case 8:
         if (mStateTimer >= 45) {
-            fn_801ECB08(9);
+            setState_801ECB08(9);
         }
         break;
     case 9:
         if (mStateTimer >= 180) {
-            fn_801ECB08(10);
+            setState_801ECB08(10);
         } else if (mStateTimer >= 120) {
             s32 val = mTable.field_0x94.fn_8021C024();
             for (i = 0; i < 4; i++) {
@@ -381,40 +384,40 @@ void HorseRaceMan_804A5630::vfunc_0x90(u8 mapHit) {
         mTable.fn_80215DB8();
         if (mStateTimer >= 30) {
             if (mTable.fn_80215D38()) {
-                fn_801ECB08(12);
+                setState_801ECB08(12);
             }
         } else {
             bool allFinished = mTable.fn_80215E98() == mTable.mCount;
             if (allFinished && mStateTimer == 15) {
-                fn_801F0D20(0x3A);
+                playSe_801F0D20(0x3A);
             }
         }
         break;
     case 12:
         if (mStateTimer >= 60) {
-            fn_801ECB08(13);
+            setState_801ECB08(13);
         }
         break;
     case 13:
         setCameraFocus(mPos);
         if (mStateTimer >= 60) {
-            fn_801ECB08(14);
+            setState_801ECB08(14);
         }
         break;
     case 14: {
         setCameraFocus(mPos);
-        fn_8022FE80(field_0x2b0, field_0x4, mSerial, false, false);
+        fn_8022FE80(field_0x2b0, mLayer_0x4, mSerial, false, false);
         if (field_0x2b0 == fn_8022FD8C(mSerial)) {
             if (mTable.fn_80215E98() == 0) {
-                if (fn_8038AD24(field_0x2b0, 0x365, mSerial, field_0x4, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 2)) {
-                    fn_801ECB08(16);
+                if (openMessage_8038AD24(field_0x2b0, 0x365, mSerial, mLayer_0x4, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 2)) {
+                    setState_801ECB08(16);
                 }
             } else {
                 s32 rank = mTable.fn_80215E58(0);
                 fn_803894BC(field_0x2b0, rank + 1);
-                if (fn_8038AD24(field_0x2b0, 0x366, mSerial, field_0x4, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 2)) {
+                if (openMessage_8038AD24(field_0x2b0, 0x366, mSerial, mLayer_0x4, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 2)) {
                     field_0x2b4++;
-                    fn_801ECB08(15);
+                    setState_801ECB08(15);
                 }
             }
         }
@@ -422,12 +425,12 @@ void HorseRaceMan_804A5630::vfunc_0x90(u8 mapHit) {
     }
     case 15:
         setCameraFocus(mPos);
-        fn_8022FE80(field_0x2b0, field_0x4, mSerial, false, false);
-        if (fn_803865B8(field_0x2b0)) {
+        fn_8022FE80(field_0x2b0, mLayer_0x4, mSerial, false, false);
+        if (stepMessageWindow_803865B8(field_0x2b0)) {
             mTable.fn_80215B6C(mTable.fn_80215E58(field_0x2b4 - 1));
             if (field_0x2b4 >= mTable.fn_80215E98()) {
                 if (fn_8038470C(field_0x2b0, 0x36A)) {
-                    fn_801ECB08(16);
+                    setState_801ECB08(16);
                 }
             } else {
                 s32 key2 = mTable.fn_80215E58(field_0x2b4);
@@ -440,39 +443,39 @@ void HorseRaceMan_804A5630::vfunc_0x90(u8 mapHit) {
         break;
     case 16:
         setCameraFocus(mPos);
-        fn_8022FE80(field_0x2b0, field_0x4, mSerial, false, false);
-        if (fn_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
+        fn_8022FE80(field_0x2b0, mLayer_0x4, mSerial, false, false);
+        if (stepMessageWindow_803865B8(field_0x2b0) && fn_80384C58(field_0x2b0, mSerial)) {
             fn_80230534(false);
             for (i = 0; i < 4; i++) {
                 getGameView_802D6A9C()->fn_802D7844(0, i);
             }
             if (mFlags & 0x2000) {
                 i = field_0x2b0;
-                if (fn_8022F514(i)) {
-                    i = fn_8022F3DC(field_0x2b0);
+                if (hasPlayerLeader_8022F514(i)) {
+                    i = getPlayerLeader_8022F3DC(field_0x2b0);
                 }
                 mTable.fn_80215BCC(i);
             }
-            vfunc_0x30(0xFF, true);
-            fn_801ECB08(0);
+            setScreenFlag_0x30(0xFF, true);
+            setState_801ECB08(0);
         }
         break;
     }
 }
 
-void HorseRaceMan_804A5630::vfunc_0x94() {
-    mAnim.fn_801D2264(field_0x98, 2);
-    EnemyBase_804A4808::vfunc_0x94();
+void HorseRaceMan_804A5630::updateAnim_0x94() {
+    mAnim.fn_801D2264(mDir_0x98, 2);
+    EnemyBase_804A4808::updateAnim_0x94();
 }
 
-void HorseRaceMan_804A5630::vfunc_0x9C(u8 mapHit) {
+void HorseRaceMan_804A5630::updateBehavior_0x9C(u8 mapHit) {
     mCountdown.fn_801ED8F0();
     mTable.fn_80215F30();
-    EnemyBase_804A4808::vfunc_0x9C(mapHit);
+    EnemyBase_804A4808::updateBehavior_0x9C(mapHit);
     JGeometry::TBox2f box(mPos.x - 10.0f, mPos.y - 10.0f, mPos.x + 10.0f, mPos.y + 10.0f);
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     s32 serial = mSerial;
-    s32 layer = field_0x4;
+    s32 layer = mLayer_0x4;
     CollisionBoxes_8020D58C* boxes = fn_8020D58C();
     boxes->mLists[boxes->field_0x0].fn_8020D8C0(&box, layer, serial);
     lbl_8053A160 = mTable.fn_80215A94();
@@ -480,12 +483,12 @@ void HorseRaceMan_804A5630::vfunc_0x9C(u8 mapHit) {
 
 void HorseRaceMan_804A5630::draw() {
     if (mSpriteParams.mMtx == NULL) {
-        fn_801EF830(field_0x4, &mPos, NULL, 0, "kage_sob.bin", 0, NULL);
+        drawShadow_801EF830(mLayer_0x4, &mPos, NULL, 0, "kage_sob.bin", 0, NULL);
     }
     s32 frame = mAnim.mCel + 0x319;
-    if (field_0x4 < 8) {
+    if (mLayer_0x4 < 8) {
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&mPos, res, frame, NULL, 1.0f, 1.0f);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, NULL, 1.0f, 1.0f);
     }
     mCountdown.fn_801ED828();
     if (mState >= 17 || mState < 7) {

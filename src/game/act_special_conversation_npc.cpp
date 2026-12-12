@@ -43,7 +43,7 @@ inline void SpecialConversationNPC_804AAFB8::setPartnerFacing(s32 facing) {
 inline bool SpecialConversationNPC_804AAFB8::openMessage(s32 player) {
     u32 msg = field_0x244;
     s32 serial = mSerial;
-    if (talk(player, msg, serial, field_0x4, mPos, 0x10)) {
+    if (talk(player, msg, serial, mLayer_0x4, mPos, 0x10)) {
         mPlayer = player;
         mState = 1;
         return true;
@@ -54,7 +54,7 @@ inline bool SpecialConversationNPC_804AAFB8::openMessage(s32 player) {
 inline bool SpecialConversationNPC_804AAFB8::openMessageC678(s32 player) {
     u32 msg = field_0x244;
     s32 serial = mSerial;
-    if (talkC678(player, msg, serial, field_0x4, mPos, 0x10)) {
+    if (talkC678(player, msg, serial, mLayer_0x4, mPos, 0x10)) {
         mPlayer = player;
         mState = 1;
         return true;
@@ -65,13 +65,13 @@ inline bool SpecialConversationNPC_804AAFB8::openMessageC678(s32 player) {
 void SpecialConversationNPC_804AAFB8::init() {
     mState = 0;
     mPlayer = -1;
-    field_0x244 = (field_0x90 & 0xFFF) + 0x12b;
+    field_0x244 = (mSpawnParam_0x90 & 0xFFF) + 0x12b;
     field_0x258 = -1;
     field_0x25c = 0;
     field_0x260 = 0;
     field_0x264 = 2;
     field_0x268 = 0;
-    switch ((field_0x90 >> 16) & 0xF) {
+    switch ((mSpawnParam_0x90 >> 16) & 0xF) {
     case 0:
         field_0x238 = 0;
         field_0x23c = 0;
@@ -116,7 +116,7 @@ void SpecialConversationNPC_804AAFB8::init() {
     case 7: {
         JGeometry::TVec3f spawnPos = mPos;
         spawnPos.x += 48.0f;
-        field_0x258 = getActorManager_801F856C()->spawnActor_801F9484('SNPC', field_0x4, &spawnPos, 0x80000, -1, -1);
+        field_0x258 = getActorManager_801F856C()->spawnActor_801F9484('SNPC', mLayer_0x4, &spawnPos, 0x80000, -1, -1);
         s32 serial = field_0x258;
         if (serial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
@@ -127,7 +127,7 @@ void SpecialConversationNPC_804AAFB8::init() {
         field_0x26c = 0x126;
         field_0x244 = 0x591;
         field_0x260 = 10;
-        if (getGameView_802D6A9C()->fn_802D800C(0x1F) == true) {
+        if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1F) == true) {
             field_0x264 = 3;
         }
         break;
@@ -138,7 +138,7 @@ void SpecialConversationNPC_804AAFB8::init() {
         field_0x26c = 0x120;
         field_0x244 = 0x58E;
         field_0x260 = 20;
-        if (getGameView_802D6A9C()->fn_802D800C(0x1E) == true) {
+        if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1E) == true) {
             field_0x264 = 3;
         }
         break;
@@ -163,9 +163,9 @@ void SpecialConversationNPC_804AAFB8::init() {
         field_0x248.set(-8.0f, -8.0f, 8.0f, 8.0f);
         mBox = field_0x248;
     }
-    if ((field_0x90 >> 27) != 0) {
-        field_0x240 = (field_0x90 >> 24) & 3;
-        bool done = vfunc_0x34();
+    if ((mSpawnParam_0x90 >> 27) != 0) {
+        field_0x240 = (mSpawnParam_0x90 >> 24) & 3;
+        bool done = isScreenFlagSet_0x34();
         if ((field_0x240 == 1 && done == true) || (field_0x240 == 2 && done == false)) {
             field_0x270 = 0;
         } else {
@@ -180,15 +180,15 @@ void SpecialConversationNPC_804AAFB8::init() {
 // FIXME: 97.79%. scheduling+regalloc: same instructions modulo registers, different order.
 void SpecialConversationNPC_804AAFB8::vfunc_0x10() {
     if (field_0x238 == 0) {
-        s32 end = getActorManager_801F856C()->mActorEnd;
+        s32 end = getActorManager_801F856C()->getActorEnd();
         for (int i = 0; i < end; i++) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
             if (actor != NULL) {
                 if (actor->mActorId == 'JIJI') {
-                    if (actor->field_0x4 == field_0x4) {
-                        if (((actor->field_0x90 >> 16) & 0xFF) == 0x2A) {
+                    if (actor->mLayer_0x4 == mLayer_0x4) {
+                        if (((actor->mSpawnParam_0x90 >> 16) & 0xFF) == 0x2A) {
                             field_0x258 = getActorManager_801F856C()->spawnActor_801F9484(
-                                'SNPC', field_0x4, &actor->mPos, 0x90000 | (actor->field_0x90 & 0xFFF), -1, -1);
+                                'SNPC', mLayer_0x4, &actor->mPos, 0x90000 | (actor->mSpawnParam_0x90 & 0xFFF), -1, -1);
                             s32 serial = field_0x258;
                             if (serial >= 0) {
                                 ActorBase_804A5770* spawned = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
@@ -206,7 +206,7 @@ void SpecialConversationNPC_804AAFB8::vfunc_0x10() {
 
 void SpecialConversationNPC_804AAFB8::update() {
     if (field_0x240 != 0) {
-        bool done = vfunc_0x34();
+        bool done = isScreenFlagSet_0x34();
         if ((field_0x240 == 1 && done == true) || (field_0x240 == 2 && done == false)) {
             field_0x270 = 0;
         } else {
@@ -224,11 +224,11 @@ void SpecialConversationNPC_804AAFB8::draw() {
         switch (field_0x23c & 3) {
         case 1:
             drawSprite_801F06F0("enemy_both_sob.bin", field_0x26c + field_0x25c, NULL, 7, 1.0f, 1.0f);
-            fn_80307AC8(mSerial, field_0x4, &mPos, field_0x26c + field_0x25c, 0, 0, -1);
+            fn_80307AC8(mSerial, mLayer_0x4, &mPos, field_0x26c + field_0x25c, 0, 0, -1);
             break;
         case 2:
             drawSprite_801F06F0("enemy_both2_sob.bin", field_0x26c + field_0x25c, NULL, 7, 1.0f, 1.0f);
-            fn_803075AC(mSerial, field_0x4, &mPos, field_0x26c + field_0x25c, 0, 2, -1, false, 0, 0);
+            showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x26c + field_0x25c, 0, 2, -1, false, 0, 0);
             break;
         case 3:
             drawSprite_801F06F0("enemy_gc_sob.bin", field_0x26c + field_0x25c, NULL, 7, 1.0f, 1.0f);
@@ -245,7 +245,7 @@ void SpecialConversationNPC_804AAFB8::fn_80319658() {
         box.f.x += mPos.x;
         box.f.y += mPos.y;
         if (mState != 1) {
-            fn_8022FEB8(&box, field_0x4, mSerial, false, false);
+            fn_8022FEB8(&box, mLayer_0x4, mSerial, false, false);
             s32 player = fn_8022FD8C(mSerial);
             if (player >= 0) {
                 if (fn_802300EC(player)) {
@@ -257,10 +257,10 @@ void SpecialConversationNPC_804AAFB8::fn_80319658() {
                 }
             }
         } else {
-            fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+            fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
             if (fn_80388CAC(mPlayer, mSerial)) {
                 setPartnerFacing(2);
-                fn_801F35AC();
+                markDead_801F35AC();
             }
         }
     }
@@ -272,7 +272,7 @@ void SpecialConversationNPC_804AAFB8::fn_803193B4() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     if (field_0x264 == 2) {
         box = field_0x248;
         box.i.x += mPos.x;
@@ -280,7 +280,7 @@ void SpecialConversationNPC_804AAFB8::fn_803193B4() {
         box.f.x += mPos.x;
         box.f.y += mPos.y;
         if (mState != 1) {
-            fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+            fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
             s32 player = fn_8022FD8C(mSerial);
             if (player >= 0) {
                 if (fn_802300EC(player)) {
@@ -290,7 +290,7 @@ void SpecialConversationNPC_804AAFB8::fn_803193B4() {
                 }
             }
         } else {
-            fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+            fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
             if (fn_80388CAC(mPlayer, mSerial)) {
                 mPlayer = -1;
                 mState = 0;
@@ -312,12 +312,12 @@ inline void SpecialConversationNPC_804AAFB8::updateFacing() {
         JGeometry::TVec3f dir;
         f32 dist;
         if (mPlayer < 0 || getPlayerLayer_8023DE58(mPlayer) != getField_0x4()) {
-            fn_801EE558(&dir, &dist, 0);
+            getNearestPlayerDir_801EE558(&dir, &dist, 0);
         } else {
-            fn_801EE558(&dir, &dist, mPlayer + 1);
+            getNearestPlayerDir_801EE558(&dir, &dist, mPlayer + 1);
         }
         if (dist < 80.0f) {
-            u32 angle = (u16)(JMath::atanTable_.atan2_(-dir.x, -dir.y) *
+            u32 angle = (u16)(s32)(JMath::atanTable_.atan2_(-dir.x, -dir.y) *
                               (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             if (angle < 0x2000 || angle >= 0xE000) {
                 field_0x264 = 3;
@@ -342,27 +342,27 @@ void SpecialConversationNPC_804AAFB8::fn_803190E0() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     box = field_0x248;
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
     if (mState != 1) {
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         s32 player = fn_8022FD8C(mSerial);
         if (player >= 0) {
             if (fn_802300EC(player)) {
                 u32 msg = field_0x244;
                 s32 serial = mSerial;
-                if (talkC678(player, msg, serial, field_0x4, mPos, 0x10)) {
+                if (talkC678(player, msg, serial, mLayer_0x4, mPos, 0x10)) {
                     mPlayer = player;
                     mState = 1;
                 }
             }
         }
     } else {
-        fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(mPlayer, mSerial)) {
             mPlayer = -1;
             mState = 0;
@@ -380,7 +380,7 @@ void SpecialConversationNPC_804AAFB8::fn_80318D74() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     box = field_0x248;
     box.i.x += mPos.x;
     box.i.y += mPos.y;
@@ -391,20 +391,20 @@ void SpecialConversationNPC_804AAFB8::fn_80318D74() {
             mAlive = false;
             return;
         }
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         s32 player = fn_8022FD8C(mSerial);
         if (player >= 0) {
             if (fn_802300EC(player)) {
                 u32 msg = field_0x244;
                 s32 serial = mSerial;
-                if (talkC678(player, msg, serial, field_0x4, mPos, 0x10)) {
+                if (talkC678(player, msg, serial, mLayer_0x4, mPos, 0x10)) {
                     mPlayer = player;
                     mState = 1;
                 }
             }
         }
     } else {
-        fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(mPlayer, mSerial)) {
             mPlayer = -1;
             mState = 0;
@@ -433,27 +433,27 @@ void SpecialConversationNPC_804AAFB8::fn_80318B84() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     box = field_0x248;
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
     if (mState != 1) {
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         s32 player = fn_8022FD8C(mSerial);
         if (player >= 0) {
             if (fn_802300EC(player)) {
                 u32 msg = field_0x244;
                 s32 serial = mSerial;
-                if (talkC678(player, msg, serial, field_0x4, mPos, 0x10)) {
+                if (talkC678(player, msg, serial, mLayer_0x4, mPos, 0x10)) {
                     mPlayer = player;
                     mState = 1;
                 }
             }
         }
     } else {
-        fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(mPlayer, mSerial)) {
             mPlayer = -1;
             mState = 0;
@@ -472,7 +472,7 @@ void SpecialConversationNPC_804AAFB8::fn_803187F4() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     box = field_0x248;
     box.i.x += mPos.x;
     box.i.y += mPos.y;
@@ -481,7 +481,7 @@ void SpecialConversationNPC_804AAFB8::fn_803187F4() {
     if (mState != 1) {
         updateFacing();
         if (field_0x264 != 3) {
-            fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+            fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
             s32 player = fn_8022FD8C(mSerial);
             if (player >= 0) {
                 if (fn_802300EC(player)) {
@@ -502,7 +502,7 @@ void SpecialConversationNPC_804AAFB8::fn_803187F4() {
             field_0x268 = 0;
         }
     } else {
-        fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(mPlayer, mSerial)) {
             mPlayer = -1;
             mState = 0;
@@ -525,27 +525,27 @@ void SpecialConversationNPC_804AAFB8::fn_803185A8() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     box = field_0x248;
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
     if (mState != 1) {
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         s32 player = fn_8022FD8C(mSerial);
         if (player >= 0) {
             if (fn_802300EC(player)) {
                 u32 msg = field_0x244;
                 s32 serial = mSerial;
-                if (talk(player, msg, serial, field_0x4, mPos, 0x10)) {
+                if (talk(player, msg, serial, mLayer_0x4, mPos, 0x10)) {
                     mPlayer = player;
                     mState = 1;
                 }
             }
         }
     } else {
-        fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(mPlayer, mSerial)) {
             mPlayer = -1;
             mState = 0;
@@ -573,32 +573,32 @@ void SpecialConversationNPC_804AAFB8::fn_8031825C() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
-    if ((!getGameView_802D6A9C()->fn_802D800C(0x1F) && field_0x264 == 2) ||
-        getGameView_802D6A9C()->fn_802D800C(0x1F) == true) {
+    fn_80239914(&box, mLayer_0x4, mSerial);
+    if ((!getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1F) && field_0x264 == 2) ||
+        getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1F) == true) {
         box = field_0x248;
         box.i.x += mPos.x;
         box.i.y += mPos.y;
         box.f.x += mPos.x;
         box.f.y += mPos.y;
         if (mState != 1) {
-            fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+            fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
             s32 player = fn_8022FD8C(mSerial);
             if (player >= 0) {
                 if (fn_802300EC(player)) {
                     if (openMessage(player)) {
-                        if (!getGameView_802D6A9C()->fn_802D800C(0x1F)) {
+                        if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1F)) {
                             setPartnerFacing(3);
                         }
                     }
                 }
             }
         } else {
-            fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+            fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
             if (fn_80388CAC(mPlayer, mSerial)) {
                 mPlayer = -1;
                 mState = 0;
-                if (!getGameView_802D6A9C()->fn_802D800C(0x1E)) {
+                if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1E)) {
                     setPartnerFacing(2);
                 }
             }
@@ -625,32 +625,32 @@ void SpecialConversationNPC_804AAFB8::fn_80317F18() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
-    if ((!getGameView_802D6A9C()->fn_802D800C(0x1E) && field_0x264 == 2) ||
-        getGameView_802D6A9C()->fn_802D800C(0x1E) == true) {
+    fn_80239914(&box, mLayer_0x4, mSerial);
+    if ((!getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1E) && field_0x264 == 2) ||
+        getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1E) == true) {
         box = field_0x248;
         box.i.x += mPos.x;
         box.i.y += mPos.y;
         box.f.x += mPos.x;
         box.f.y += mPos.y;
         if (mState != 1) {
-            fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+            fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
             s32 player = fn_8022FD8C(mSerial);
             if (player >= 0) {
                 if (fn_802300EC(player)) {
                     if (openMessage(player)) {
-                        if (!getGameView_802D6A9C()->fn_802D800C(0x1E)) {
+                        if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1E)) {
                             setPartnerFacing(3);
                         }
                     }
                 }
             }
         } else {
-            fn_8022FF8C(mPlayer, &box, field_0x4, mSerial, true, false);
+            fn_8022FF8C(mPlayer, &box, mLayer_0x4, mSerial, true, false);
             if (fn_80388CAC(mPlayer, mSerial)) {
                 mPlayer = -1;
                 mState = 0;
-                if (!getGameView_802D6A9C()->fn_802D800C(0x1F)) {
+                if (!getGameView_802D6A9C()->isScreenFlagSet_802D800C(0x1F)) {
                     setPartnerFacing(2);
                 }
             }

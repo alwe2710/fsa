@@ -1,5 +1,5 @@
 // The old man (actor JIJI, "Old Man" in docs/names/actors.tsv). The class is
-// cls_804AEED0 (its vtable, set by the constructor at 0x8037CE00); its
+// OldMan_804AEED0 (its vtable, set by the constructor at 0x8037CE00); its
 // declaration is in game/act/tu_801F9484.h with the spawner.
 
 #include "JSystem/JMath/JMath.h"
@@ -20,7 +20,7 @@
 enum OldManSpriteKind {
     OLD_MAN_SOB_GC = 0,    // "enemy_gc_sob.bin"
     OLD_MAN_SOB_BOTH = 1,  // "enemy_both_sob.bin" (fn_80307AC8)
-    OLD_MAN_SOB_BOTH2 = 2, // "enemy_both2_sob.bin" (fn_803075AC)
+    OLD_MAN_SOB_BOTH2 = 2, // "enemy_both2_sob.bin" (showGbaSprite_803075AC)
     OLD_MAN_SOB_NONE = 3,  // kind 21 (drawn nowhere)
 };
 
@@ -83,32 +83,32 @@ static u8 lbl_8053A204[2][4] = {{0, 1, 0, 1}, {0, 1, 0, 2}};
 static u8 lbl_8053A20C[3] = {60, 10, 0};
 
 // Not const, so its initialiser (lbl_804AE9C0) is copied into it by __sinit_act_old_man_cpp.
-static void (cls_804AEED0::*lbl_804AEC48[54])() = {
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B6C4, &cls_804AEED0::fn_8037B78C,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B67C, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B634, &cls_804AEED0::fn_8037B78C, &cls_804AEED0::fn_8037B5FC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B5B4, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B744, &cls_804AEED0::fn_8037B554, &cls_804AEED0::fn_8037B7EC,
-    &cls_804AEED0::fn_8037B744, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B67C,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B634, &cls_804AEED0::fn_8037B4D0,
-    &cls_804AEED0::fn_8037B488, &cls_804AEED0::fn_8037B3E0, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B70C,
-    &cls_804AEED0::fn_8037B70C, &cls_804AEED0::fn_8037B3A8, &cls_804AEED0::fn_8037B7EC,
-    &cls_804AEED0::fn_8037B7EC, &cls_804AEED0::fn_8037B7EC, &cls_804AEED0::fn_8037B7EC,
-    &cls_804AEED0::fn_8037B7EC, &cls_804AEED0::fn_8037B7EC, &cls_804AEED0::fn_8037B7EC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC,
-    &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC, &cls_804AEED0::fn_8037B7BC,
+static void (OldMan_804AEED0::*lbl_804AEC48[54])() = {
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B6C4, &OldMan_804AEED0::fn_8037B78C,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B67C, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B634, &OldMan_804AEED0::fn_8037B78C, &OldMan_804AEED0::fn_8037B5FC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B5B4, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B744, &OldMan_804AEED0::fn_8037B554, &OldMan_804AEED0::fn_8037B7EC,
+    &OldMan_804AEED0::fn_8037B744, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B67C,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B634, &OldMan_804AEED0::fn_8037B4D0,
+    &OldMan_804AEED0::fn_8037B488, &OldMan_804AEED0::fn_8037B3E0, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B70C,
+    &OldMan_804AEED0::fn_8037B70C, &OldMan_804AEED0::fn_8037B3A8, &OldMan_804AEED0::fn_8037B7EC,
+    &OldMan_804AEED0::fn_8037B7EC, &OldMan_804AEED0::fn_8037B7EC, &OldMan_804AEED0::fn_8037B7EC,
+    &OldMan_804AEED0::fn_8037B7EC, &OldMan_804AEED0::fn_8037B7EC, &OldMan_804AEED0::fn_8037B7EC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC,
+    &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC, &OldMan_804AEED0::fn_8037B7BC,
 };
 
-cls_804AEED0::cls_804AEED0() {
-    field_0x274 = new cls_8031709C;
+OldMan_804AEED0::OldMan_804AEED0() {
+    field_0x274 = new SoundEffectSeq_8031709C;
 }
 
-cls_804AEED0::~cls_804AEED0() {
+OldMan_804AEED0::~OldMan_804AEED0() {
     if (field_0x274 != NULL) {
         delete field_0x274;
     }
@@ -117,13 +117,13 @@ cls_804AEED0::~cls_804AEED0() {
     }
 }
 
-void cls_804AEED0::init() {
+void OldMan_804AEED0::init() {
     field_0x230 = 0;
-    field_0x250 = (field_0x90 & 0xFFF) + 0x12B;
-    field_0x254 = (field_0x90 >> 24) & 1;
-    field_0x258 = (field_0x90 >> 16) & 0xFF;
-    field_0x271 = (field_0x90 >> 25) & 1;
-    field_0x268 = (field_0x90 >> 12) & 3;
+    field_0x250 = (mSpawnParam_0x90 & 0xFFF) + 0x12B;
+    field_0x254 = (mSpawnParam_0x90 >> 24) & 1;
+    field_0x258 = (mSpawnParam_0x90 >> 16) & 0xFF;
+    field_0x271 = (mSpawnParam_0x90 >> 25) & 1;
+    field_0x268 = (mSpawnParam_0x90 >> 12) & 3;
     field_0x272 = 1;
     field_0x26c = 0;
     field_0x270 = 0;
@@ -138,16 +138,16 @@ void cls_804AEED0::init() {
     } else {
         mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     }
-    field_0x3c.set(0.0f, 0.0f, 0.0f);
+    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
     if (field_0x271 == 1) {
-        field_0x3c.z = 4.0f;
+        mVel_0x3c.z = 4.0f;
     }
     mLife = 1;
     field_0x238 = 0;
     field_0x240 = 0;
     field_0x248 = 2;
     field_0x24c = 0;
-    updateFacing(0);
+    pool_80543048(0);
     field_0x244 = -1;
     field_0x25c = lbl_804753C0[field_0x258].mFrame;
     field_0x260 = lbl_804753C0[field_0x258].mKind;
@@ -363,7 +363,7 @@ void cls_804AEED0::init() {
     field_0x278 = NULL;
 }
 
-void cls_804AEED0::update() {
+void OldMan_804AEED0::update() {
     s32 readyCount = 0;
     s32 activeCount = 0;
     JGeometry::TBox2f box1;
@@ -373,7 +373,7 @@ void cls_804AEED0::update() {
     box1.f.x += mPos.x;
     box1.f.y += mPos.y;
     if (field_0x230 != 3 && field_0x230 != 4) {
-        fn_80239914(&box1, field_0x4, mSerial);
+        fn_80239914(&box1, mLayer_0x4, mSerial);
     }
     if (field_0x258 == 4 && field_0x273 == 1) {
         field_0x273 = 0;
@@ -404,18 +404,18 @@ void cls_804AEED0::update() {
     box2.f.x += mPos.x;
     box2.f.y += mPos.y;
     if (field_0x230 == 2) {
-        mPos.add(field_0x3c);
-        field_0x3c.z -= 0.2f;
+        mPos.add(mVel_0x3c);
+        mVel_0x3c.z -= 0.2f;
     }
     switch (field_0x230) {
     case 0:
-        if (field_0x4 < 8) {
+        if (mLayer_0x4 < 8) {
             field_0x230 = 1;
         } else {
             field_0x230 = 3;
         }
         if (field_0x258 == 18 || field_0x258 == 19 || field_0x258 == 20) {
-            field_0x278 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x1FE, 0, 0, NULL, NULL, true, 1.0f);
+            field_0x278 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1FE, 0, 0, NULL, NULL, true, 1.0f);
         }
         break;
     case 3:
@@ -432,42 +432,42 @@ void cls_804AEED0::update() {
         }
         break;
     case 4:
-        if (field_0x4 < 8) {
+        if (mLayer_0x4 < 8) {
             JGeometry::TVec3f effPos;
             effPos.x = mPos.x;
             effPos.y = mPos.y;
             effPos.z = mPos.z;
             effPos.y += 32.0f;
             effPos.z += 16.0f;
-            spawnEmitter_8013CC50(field_0x4, &effPos, 0x17D, 1, 0, NULL, NULL, true, 1.0f);
-            gGameRoot2_8053AB10->field_0x30->fn_8015F8FC(field_0x4, &effPos, 3);
+            spawnEmitter_8013CC50(mLayer_0x4, &effPos, 0x17D, 1, 0, NULL, NULL, true, 1.0f);
+            gGameRoot2_8053AB10->field_0x30->fn_8015F8FC(mLayer_0x4, &effPos, 3);
         }
         field_0x230 = 1;
         break;
     case 1:
-        updateFacing(0);
+        pool_80543048(0);
         if (!fn_8022B160()) {
             if (field_0x268 == 0) {
-                fn_8022FEB8(&box1, field_0x4, mSerial, true, false);
+                fn_8022FEB8(&box1, mLayer_0x4, mSerial, true, false);
             } else if (field_0x272 == 1) {
-                fn_8022FEB8(&box2, field_0x4, mSerial, false, false);
+                fn_8022FEB8(&box2, mLayer_0x4, mSerial, false, false);
             } else {
-                if (fn_8023AF14(&box2, field_0x4, false, 500.0f) == -1) {
+                if (fn_8023AF14(&box2, mLayer_0x4, false, 500.0f) == -1) {
                     field_0x272 = 1;
                 }
                 break;
             }
             field_0x244 = fn_8022FD8C(mSerial);
-            if (lbl_80529DEC.field_0x118 >= 8 && lbl_80529DEC.field_0x11c == 0) {
+            if (lbl_80529DEC.mStage_0x118 >= 8 && lbl_80529DEC.mLevel_0x11c == 0) {
                 field_0x250 = fn_8037E54C(field_0x244);
             } else if (lbl_8050DB0C.field_0x4 != 0) {
                 field_0x250 = lbl_8050DB0C.field_0x6;
             }
             if (field_0x244 >= 0 && getPlayerPos_8023E724(field_0x244)->z == 0.0f &&
                 fn_802300EC(field_0x244) &&
-                fn_8038C678(field_0x244, field_0x250, getSerial(), getField_0x4(), mPos, 0x10)) {
+                openMessageById_8038C678(field_0x244, field_0x250, getSerial(), getField_0x4(), mPos, 0x10)) {
                 field_0x24c = 0;
-                updateFacing(field_0x244 + 1);
+                pool_80543048(field_0x244 + 1);
                 field_0x230 = 5;
                 field_0x240 = 0;
                 if (field_0x258 == 18 || field_0x258 == 19 || field_0x258 == 20) {
@@ -479,24 +479,24 @@ void cls_804AEED0::update() {
     case 2:
         if (mPos.z <= 0.0f) {
             mPos.z = 0.0f;
-            field_0x3c.z = 0.0f;
-            field_0x3c.y = 0.0f;
-            field_0x3c.x = 0.0f;
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.x = 0.0f;
             field_0x230 = 1;
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
-            getGameView_802D6A9C()->fn_802D79E8(field_0x4, 4.0f, 0.0f, false);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
+            getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
         }
         break;
     case 5:
         if (field_0x268 == 0) {
-            fn_8022FF8C(field_0x244, &box1, field_0x4, mSerial, true, false);
+            fn_8022FF8C(field_0x244, &box1, mLayer_0x4, mSerial, true, false);
         } else {
-            fn_8022FF8C(field_0x244, &box2, field_0x4, mSerial, false, false);
+            fn_8022FF8C(field_0x244, &box2, mLayer_0x4, mSerial, false, false);
         }
         if (fn_80388CAC(field_0x244, mSerial)) {
             field_0x240 = 0;
             field_0x244 = -1;
-            vfunc_0x30(0xFF, true);
+            setScreenFlag_0x30(0xFF, true);
             if (field_0x268 != 0) {
                 field_0x272 = 0;
                 field_0x268 = 0;
@@ -514,15 +514,15 @@ void cls_804AEED0::update() {
     case 6:
         field_0x240++;
         if (field_0x240 >= 150) {
-            if (field_0x4 < 8) {
+            if (mLayer_0x4 < 8) {
                 JGeometry::TVec3f effPos;
                 effPos.x = mPos.x;
                 effPos.y = mPos.y;
                 effPos.z = mPos.z;
                 effPos.y += 32.0f;
                 effPos.z += 16.0f;
-                spawnEmitter_8013CC50(field_0x4, &effPos, 0x17D, 1, 0, NULL, NULL, true, 1.0f);
-                gGameRoot2_8053AB10->field_0x30->fn_8015F8FC(field_0x4, &mPos, 3);
+                spawnEmitter_8013CC50(mLayer_0x4, &effPos, 0x17D, 1, 0, NULL, NULL, true, 1.0f);
+                gGameRoot2_8053AB10->field_0x30->fn_8015F8FC(mLayer_0x4, &mPos, 3);
             }
             deleteEmitter(&field_0x278);
             startSound_801F0E34(0x40017, 0);
@@ -532,7 +532,7 @@ void cls_804AEED0::update() {
     }
     if (field_0x258 == 18 || field_0x258 == 19 || field_0x258 == 20) {
         f32 dist;
-        fn_801EE558(NULL, &dist, 0);
+        getNearestPlayerDir_801EE558(NULL, &dist, 0);
         if (field_0x230 == 5) {
             field_0x270 += 2;
             if (field_0x270 >= 200) {
@@ -574,7 +574,7 @@ void cls_804AEED0::update() {
 }
 
 // FIXME: 99.56%. regalloc-only: target->ours r8->r7, r7->r8, r7->r0, r0->r8.
-void cls_804AEED0::draw() {
+void OldMan_804AEED0::draw() {
     if (field_0x230 == 5 && field_0x274 != NULL) {
         u32 sfx = field_0x274->fn_80316E74(field_0x244);
         if (sfx != -1U) {
@@ -603,7 +603,7 @@ void cls_804AEED0::draw() {
         drawSprite_801F06F0("enemy_both2_sob.bin",
                             field_0x25c + field_0x274->fn_80316E34(),
                             NULL, 7, 1.0f, 1.0f);
-        fn_803075AC(mSerial, field_0x4, &mPos,
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos,
                     field_0x25c + field_0x274->fn_80316E34(),
                     0, 2, -1, false, 0, 0);
         return;
@@ -616,24 +616,24 @@ void cls_804AEED0::draw() {
         drawSprite_801F06F0("enemy_both_sob.bin",
                             field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
                             NULL, 7, 1.0f, 1.0f);
-        fn_80307AC8(mSerial, field_0x4, &mPos,
+        fn_80307AC8(mSerial, mLayer_0x4, &mPos,
                     field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
                     0, 0, -1);
     } else {
         drawSprite_801F06F0("enemy_both2_sob.bin",
                             field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
                             NULL, 7, 1.0f, 1.0f);
-        fn_803075AC(mSerial, field_0x4, &mPos,
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos,
                     field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
                     0, 2, -1, false, 0, 0);
     }
 }
 
-void cls_804AEED0::fn_8037B7EC() {
+void OldMan_804AEED0::fn_8037B7EC() {
     field_0x238 = 0;
 }
 
-void cls_804AEED0::fn_8037B7BC() {
+void OldMan_804AEED0::fn_8037B7BC() {
     if (field_0x234 > 0) {
         return;
     }
@@ -642,7 +642,7 @@ void cls_804AEED0::fn_8037B7BC() {
     field_0x238 &= 1;
 }
 
-void cls_804AEED0::fn_8037B78C() {
+void OldMan_804AEED0::fn_8037B78C() {
     if (field_0x234 > 0) {
         return;
     }
@@ -651,7 +651,7 @@ void cls_804AEED0::fn_8037B78C() {
     field_0x238 &= 7;
 }
 
-void cls_804AEED0::fn_8037B744() {
+void OldMan_804AEED0::fn_8037B744() {
     if (field_0x234 > 0) {
         return;
     }
@@ -661,7 +661,7 @@ void cls_804AEED0::fn_8037B744() {
     field_0x238 = lbl_8053A1D4[field_0x23c];
 }
 
-void cls_804AEED0::fn_8037B70C() {
+void OldMan_804AEED0::fn_8037B70C() {
     if (field_0x234 > 0) {
         return;
     }
@@ -670,7 +670,7 @@ void cls_804AEED0::fn_8037B70C() {
     field_0x234 = lbl_8053A1D8[field_0x238];
 }
 
-void cls_804AEED0::fn_8037B6C4() {
+void OldMan_804AEED0::fn_8037B6C4() {
     if (field_0x234 > 0) {
         return;
     }
@@ -680,7 +680,7 @@ void cls_804AEED0::fn_8037B6C4() {
     field_0x238 = lbl_8053A1E0[field_0x23c];
 }
 
-void cls_804AEED0::fn_8037B67C() {
+void OldMan_804AEED0::fn_8037B67C() {
     if (field_0x234 > 0) {
         return;
     }
@@ -690,7 +690,7 @@ void cls_804AEED0::fn_8037B67C() {
     field_0x238 = lbl_8053A1E8[field_0x23c];
 }
 
-void cls_804AEED0::fn_8037B634() {
+void OldMan_804AEED0::fn_8037B634() {
     if (field_0x234 > 0) {
         return;
     }
@@ -700,7 +700,7 @@ void cls_804AEED0::fn_8037B634() {
     field_0x238 = lbl_8053A1F0[field_0x23c];
 }
 
-void cls_804AEED0::fn_8037B5FC() {
+void OldMan_804AEED0::fn_8037B5FC() {
     if (field_0x234 > 0) {
         return;
     }
@@ -709,7 +709,7 @@ void cls_804AEED0::fn_8037B5FC() {
     field_0x234 = lbl_8053A1F4[field_0x238];
 }
 
-void cls_804AEED0::fn_8037B5B4() {
+void OldMan_804AEED0::fn_8037B5B4() {
     if (field_0x234 > 0) {
         return;
     }
@@ -719,7 +719,7 @@ void cls_804AEED0::fn_8037B5B4() {
     field_0x238 = lbl_8053A1FC[field_0x23c];
 }
 
-void cls_804AEED0::fn_8037B554() {
+void OldMan_804AEED0::fn_8037B554() {
     if (field_0x234 > 0) {
         return;
     }
@@ -729,7 +729,7 @@ void cls_804AEED0::fn_8037B554() {
     field_0x238 = lbl_8053A204[field_0x248 / 2][field_0x23c];
 }
 
-void cls_804AEED0::fn_8037B4D0() {
+void OldMan_804AEED0::fn_8037B4D0() {
     if (field_0x234 == 35) {
         field_0x238 = 1;
     } else if (field_0x234 == 20) {
@@ -746,7 +746,7 @@ void cls_804AEED0::fn_8037B4D0() {
     }
 }
 
-void cls_804AEED0::fn_8037B488() {
+void OldMan_804AEED0::fn_8037B488() {
     if (field_0x234 == 25) {
         field_0x238 = 1;
     } else if (field_0x234 == 10) {
@@ -757,7 +757,7 @@ void cls_804AEED0::fn_8037B488() {
     }
 }
 
-void cls_804AEED0::fn_8037B3E0() {
+void OldMan_804AEED0::fn_8037B3E0() {
     if (field_0x248 < 3) {
         if (field_0x234 == 10) {
             field_0x238 = 1;
@@ -771,7 +771,7 @@ void cls_804AEED0::fn_8037B3E0() {
     }
 }
 
-void cls_804AEED0::fn_8037B3A8() {
+void OldMan_804AEED0::fn_8037B3A8() {
     if (field_0x234 > 0) {
         return;
     }
@@ -780,7 +780,7 @@ void cls_804AEED0::fn_8037B3A8() {
     field_0x234 = lbl_8053A20C[field_0x238];
 }
 
-void cls_804AEED0::fn_8037B374(JGeometry::TVec3f pos, s32 arg) {
+void OldMan_804AEED0::fn_8037B374(JGeometry::TVec3f pos, s32 arg) {
     mPos = pos;
     field_0x248 = arg / 3;
     field_0x273 = 1;
@@ -793,7 +793,8 @@ void cls_804AEED0::fn_8037B374(JGeometry::TVec3f pos, s32 arg) {
 // The helper boundary is inferred from that pool order and from inlining into
 // both init (0x8037C8F0) and update (0x8037C090, 0x8037C2B8); nothing else is
 // proven.
-void cls_804AEED0::updateFacing(s32 target) {
+// R2 pool helper (inlined at 3 call sites); was updateFacing.
+void OldMan_804AEED0::pool_80543048(s32 target) {
     if (field_0x24c != 0) {
         field_0x24c--;
         return;
@@ -801,9 +802,9 @@ void cls_804AEED0::updateFacing(s32 target) {
     field_0x24c = 20;
     JGeometry::TVec3f dir;
     f32 dist;
-    fn_801EE558(&dir, &dist, target);
+    getNearestPlayerDir_801EE558(&dir, &dist, target);
     if (dist < 100.0f) {
-        u32 angle = (u16)(JMath::atanTable_.atan2_(-dir.x, -dir.y) *
+        u32 angle = (u16)(s32)(JMath::atanTable_.atan2_(-dir.x, -dir.y) *
                           (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         if (angle < 0x2000 || angle >= 0xE000) {
             field_0x248 = 3;
