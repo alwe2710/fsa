@@ -33,9 +33,8 @@ void EnemyGenerator3_804AA1D0::init() {
     mState = 0;
 }
 
-// The mLayer_0x4 register differs (r29 here, r30 in the original).
-// FIXME: 99.81 %, regalloc-only; behaviour clean.
 void EnemyGenerator3_804AA1D0::update() {
+    u32 param;
     switch (mState) {
     case 0:
         if (isScreenFlagSet_0x34()) {
@@ -65,9 +64,9 @@ void EnemyGenerator3_804AA1D0::update() {
             }
             s32 layer = mLayer_0x4;
             if (layer >= 8) {
-                getActorManager_801F856C()->spawnActor_801F9484(ACTOR_KMRI, layer, &mPos, 3, -1, -1);
+                getActorManager_801F856C()->spawnActor_801F9484(ACTOR_KMRI, mLayer_0x4, &mPos, 3, -1, -1);
             } else {
-                spawnEmitter_8013CC50(layer, &mPos, 0x35c, 1, 1, NULL, NULL, true, 1.0f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x35c, 1, 1, NULL, NULL, true, 1.0f);
             }
         }
         mState = 2;
@@ -76,7 +75,7 @@ void EnemyGenerator3_804AA1D0::update() {
     case 2:
         mTimer--;
         if (mTimer == 0) {
-            u32 param = lbl_8046F450[mTypeIndex];
+            param = lbl_8046F450[mTypeIndex];
             getActorManager_801F856C()->spawnActor_801F9484(mActorId, mLayer_0x4, &mPos, param, -1, -1);
             if (gAudioMgr_8053AF80->field_0x58 != 0x1000021 && gGameRoot_8053AAF8->field_0x7f == 1 &&
                 mFlag == 0) {

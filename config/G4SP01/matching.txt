@@ -341,6 +341,7 @@ game/act_deadrock.cpp
 game/act_debug_warp_settings.cpp
 game/act_dummy_conversation.cpp
 game/act_enemy_count_wipe_out_check.cpp
+game/act_enemy_generator_3.cpp
 game/act_environment_control_2.cpp
 game/act_escort_woman.cpp
 game/act_fairy_revival.cpp
