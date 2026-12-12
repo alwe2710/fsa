@@ -21,9 +21,9 @@ void Bumper_804A0260::init() {
     field_0x264 = 0.0f;
     field_0x260 = 0.0f;
     field_0x94 = 0;
-    field_0x98 = (field_0x90 >> 8) & 3;
-    field_0x238 = (field_0x90 >> 16) & 1;
-    field_0x90 &= 7;
+    mDir_0x98 = (mSpawnParam_0x90 >> 8) & 3;
+    field_0x238 = (mSpawnParam_0x90 >> 16) & 1;
+    mSpawnParam_0x90 &= 7;
     field_0x25c = 0;
     mSpawnPos.x = mPos.x;
     mSpawnPos.y = mPos.y;
@@ -31,20 +31,20 @@ void Bumper_804A0260::init() {
     field_0xb8 = 2;
     field_0x258 = 0;
     field_0x26c = mPos;
-    field_0x24c = fn_801F6874(field_0x98);
+    field_0x24c = dirToAngle_801F6874(mDir_0x98);
     field_0x250 = 100;
     field_0x234 = 0.0f;
-    if (field_0x90 == 2 || field_0x90 == 3) {
+    if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 3) {
         field_0x234 = 30.0f;
         mPos.x = field_0x26c.x + field_0x234 * JMath::sincosTable_.sinShort(field_0x24c);
         mPos.y = field_0x26c.y + field_0x234 * JMath::sincosTable_.cosShort(field_0x24c);
     }
-    if (field_0x90 == 4 || field_0x90 == 5) {
+    if (mSpawnParam_0x90 == 4 || mSpawnParam_0x90 == 5) {
         field_0x234 = 80.0f;
         mPos.x = field_0x26c.x + field_0x234 * JMath::sincosTable_.sinShort(field_0x24c);
         mPos.y = field_0x26c.y + field_0x234 * JMath::sincosTable_.cosShort(field_0x24c);
     }
-    if (field_0x90 == 2 || field_0x90 == 4) {
+    if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 4) {
         field_0x250 = -100;
     }
     if (field_0x238 != 0) {
@@ -54,24 +54,22 @@ void Bumper_804A0260::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 97.13 %. The loop bases sit in other registers (and the boxA / pos
-// stores are scheduled in another order). The layer is read through
-// getField_0x4() (before getPlayerLayer_8023DE58, as the original). The candidate test materialises `ok` (li,
-// mr, clrlwi.) where the original branches on the fn_8022F478 flag directly
-// (rewriting it as `continue` made the match worse). 4 instructions more.
+// The loop bases sit in other registers and the boxA / pos stores are
+// scheduled in another order.
+// FIXME: 99.70 %, scheduling+regalloc; behaviour clean.
 void Bumper_804A0260::update() {
     mBox.i.x = -17.0f;
     mBox.i.y = -17.0f;
     mBox.f.x = 17.0f;
     mBox.f.y = 17.0f;
-    field_0x80.i.x = -10.0f;
-    field_0x80.i.y = -10.0f;
-    field_0x80.f.x = 10.0f;
-    field_0x80.f.y = 10.0f;
+    mMapBox_0x80.i.x = -10.0f;
+    mMapBox_0x80.i.y = -10.0f;
+    mMapBox_0x80.f.x = 10.0f;
+    mMapBox_0x80.f.y = 10.0f;
     mLife = 1000;
     field_0x25c -= 0x100;
 
-    JGeometry::TBox2f boxA(field_0x80);
+    JGeometry::TBox2f boxA(mMapBox_0x80);
     JGeometry::TBox2f boxB(mBox);
     f32 dist[4];
     s32 idx[4];
@@ -81,7 +79,7 @@ void Bumper_804A0260::update() {
     boxA.addPos(mPos.x, mPos.y);
     pos.x = mPos.x;
     pos.y = mPos.y;
-    fn_80239914(&boxA, field_0x4, mSerial);
+    fn_80239914(&boxA, mLayer_0x4, mSerial);
     boxB.addPos(pos);
 
     for (s32 i = 0; i < 4; i++) {
@@ -114,37 +112,32 @@ void Bumper_804A0260::update() {
             continue;
         }
         bool ok = false;
-        if (fn_8022CAF8(idx[k]) == 4 || fn_8022CAF8(idx[k]) == 5) {
-            if (!fn_8022F478(idx[k])) {
-                ok = true;
-            }
-        } else {
+        if (fn_8022CAF8(idx[k]) != 4 && fn_8022CAF8(idx[k]) != 5) {
+            ok = true;
+        } else if (!fn_8022F478(idx[k])) {
             ok = true;
         }
-        if (ok == true && fn_8023B0F4(idx[k], &boxB, field_0x4, false, 0.0f)) {
+        if (ok == true && fn_8023B0F4(idx[k], &boxB, mLayer_0x4, false, 0.0f)) {
             found = idx[k];
             break;
         }
     }
 
-    s32 touchPlayer = fn_801F285C(NULL, NULL, false, -1);
-    s32 actorHit = getActorManager_801F856C()->fn_801F82CC(this, field_0x195, 32.0f);
+    s32 touchPlayer = findOverlappingPlayer_801F285C(NULL, NULL, false, -1);
+    s32 actorHit = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
     field_0xb0 = 0x42304;
 
-    bool clear = false;
-    if (found < 0 && touchPlayer < 0 && actorHit < 0 && field_0x9c < 0 && field_0x94 != 1) {
-        clear = fn_801A4D1C(mSerial, &boxA, &pos) == 0 && fn_801A6108(mSerial, &boxA, &pos) == 0 &&
-                fn_801A46FC(mSerial, &boxA, &pos) == 0 && fn_801A4F5C(mSerial, &boxA, &pos) == 0;
-    }
-    if (!clear) {
+    if (found >= 0 || touchPlayer >= 0 || actorHit >= 0 || field_0x9c >= 0 || field_0x94 == 1 ||
+        fn_801A4D1C(mSerial, &boxA, &pos) != 0 || fn_801A6108(mSerial, &boxA, &pos) != 0 ||
+        fn_801A46FC(mSerial, &boxA, &pos) != 0 || fn_801A4F5C(mSerial, &boxA, &pos) != 0) {
         c.x = 0.5f * (boxB.i.x - boxB.f.x) + boxB.f.x;
         c.y = 0.5f * (boxB.i.y - boxB.f.y) + boxB.f.y;
         field_0x94 = 0;
         if (found >= 0) {
-            gGameRoot_8053AAF8->fn_80134DE4(1, 0);
+            gGameRoot_8053AAF8->startRumble_80134DE4(1, 0);
             fn_802378AC(found, &c);
         } else if (touchPlayer >= 0) {
-            gGameRoot_8053AAF8->fn_80134DE4(1, 0);
+            gGameRoot_8053AAF8->startRumble_80134DE4(1, 0);
             fn_802378AC(touchPlayer, &c);
         }
         if (field_0x230 != 1) {
@@ -154,12 +147,12 @@ void Bumper_804A0260::update() {
     }
     field_0xb0 = 0x2000;
 
-    s32 state = field_0x90;
+    s32 state = mSpawnParam_0x90;
     switch (state) {
     case 1:
         if (field_0x240 == 0) {
             f32 speed = 0.3f * (2.0f * (f32)field_0x238) + 0.3f;
-            switch (field_0x98) {
+            switch (mDir_0x98) {
             case 0:
                 field_0x260 = speed;
                 field_0x264 = 0.0f;
@@ -185,11 +178,11 @@ void Bumper_804A0260::update() {
             if (field_0x238 != 0) {
                 field_0x240 = 0xa5;
             }
-            field_0x98 ^= 1;
+            mDir_0x98 ^= 1;
         }
-        addCalc2_801F71A4(&field_0x3c.x, field_0x260, 0.3f, 1.0f);
-        addCalc2_801F71A4(&field_0x3c.y, field_0x264, 0.3f, 1.0f);
-        mPos += field_0x3c;
+        addCalc2_801F71A4(&mVel_0x3c.x, field_0x260, 0.3f, 1.0f);
+        addCalc2_801F71A4(&mVel_0x3c.y, field_0x264, 0.3f, 1.0f);
+        mPos += mVel_0x3c;
         break;
     case 2:
     case 3:
@@ -201,16 +194,22 @@ void Bumper_804A0260::update() {
         break;
     }
 
-    if (field_0x230 == 1 && field_0x23c == 0) {
-        field_0x248 += 1;
-        if (field_0x248 > 6) {
-            field_0x258 = 0;
-            field_0x248 = 0;
-            field_0x230 = 0;
-        } else {
-            field_0x258 = lbl_804A0228[field_0x248];
-            field_0x23c = lbl_804A0244[field_0x248];
+    switch (field_0x230) {
+    case 0:
+        break;
+    case 1:
+        if (field_0x23c == 0) {
+            field_0x248 += 1;
+            if (field_0x248 > 6) {
+                field_0x258 = 0;
+                field_0x248 = 0;
+                field_0x230 = 0;
+            } else {
+                field_0x258 = lbl_804A0228[field_0x248];
+                field_0x23c = lbl_804A0244[field_0x248];
+            }
         }
+        break;
     }
     if (field_0x23c > 0) {
         field_0x23c -= 1;
@@ -223,7 +222,8 @@ void Bumper_804A0260::update() {
     }
 }
 
-// FIXME: 96.68 %. scheduling+regalloc only: the original keeps sin x in f29,
+// FIXME: 96.68 %, scheduling+regalloc; behaviour clean.
+// scheduling+regalloc only: the original keeps sin x in f29,
 // sin z in f27 and the angle in f30, ours sin x in f27, sin z in f29 and the
 // angle in f31 (the same setRotScaleMtx arithmetic, same call order).
 void Bumper_804A0260::draw() {

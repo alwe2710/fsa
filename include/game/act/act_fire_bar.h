@@ -23,7 +23,7 @@ public:
     s16 getSpeed() {
         s32 bit = mFlagBit;
         s16 speed = mSpeed;
-        if (bit != 0 && getGameView_802D6A9C()->fn_802D800C(bit)) {
+        if (bit != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(bit)) {
             return -speed;
         }
         return speed;
@@ -31,10 +31,10 @@ public:
 
     /* 0x2A8 */ s32 mCount;       // number of FBOB actors, 1-16
     /* 0x2AC */ s32 mBars[16];    // their serials
-    /* 0x2EC */ u8 mFlag;         // !(field_0x90 >> 31)
+    /* 0x2EC */ u8 mFlag;         // !(mSpawnParam_0x90 >> 31)
     /* 0x2F0 */ s32 mFlagBit;     // GameView bit that reverses the turn
     /* 0x2F4 */ s32 mStep;        // distance of the first actor, in 16 unit steps
-    /* 0x2F8 */ s16 mSpeed;       // 0x80, 0x100 or 0x40 per frame, sign from field_0x90
+    /* 0x2F8 */ s16 mSpeed;       // 0x80, 0x100 or 0x40 per frame, sign from mSpawnParam_0x90
     /* 0x2FA */ s16 mAngle;       // 16-bit angle of the bar
     /* 0x2FC */ s16 mTangent;     // mAngle +- 0x4000, handed to the actors
 }; // Size: 0x300

@@ -7,7 +7,7 @@
 #include "game/Message.h"
 #include "game/Player.h"
 #include "game/act/act_battle_royale_end_check.h"
-#include "game/act/tu_803DA6B4.h"
+#include "game/act/press_start_overlay_803DA6B4.h"
 #include "game/cls_804A8638.h"
 
 
@@ -26,10 +26,10 @@ static void (BattleRoyaleEndCheck_804B0380::*lbl_804B032C[7])() = {
 
 // The scripted camera move (Camera.h): the target goes in 0x7F8 while 0x7F5 is clear.
 static inline void startCameraMove(Camera_804AA9E4* camera, s32 target) {
-    if (camera->field_0x7f5 == 0) {
-        camera->field_0x7f4 = 1;
-        camera->field_0x7f8 = target;
-        camera->field_0x7f6 = 0;
+    if (camera->mShowWholeArea_0x7f5 == 0) {
+        camera->mFocusOverride_0x7f4 = 1;
+        camera->mFocusMode_0x7f8 = target;
+        camera->mOverrideBlend_0x7f6 = 0;
     }
 }
 
@@ -42,7 +42,7 @@ void BattleRoyaleEndCheck_804B0380::init() {
     for (s32 i = 3; i >= 0; i--) {
         mPlayerFlag[i] = 0;
     }
-    field_0x11f = 1;
+    mUpdateWhilePaused_0x11f = 1;
     lbl_80529DEC.field_0x1a8 = -1;
 }
 
@@ -66,7 +66,7 @@ static inline void findStandingPlayer(BattleRoyaleEndCheck_804B0380* self) {
     for (s32 i = 0; i < 4; i++) {
         u8 bit = 1 << i;
         if (gGameRoot_8053AAF8->mPlayerMask & bit) {
-            if (!fn_80236B50(i)) {
+            if (!isPlayerDead_80236B50(i)) {
                 self->mWinner = i;
             }
         }
@@ -87,7 +87,7 @@ void BattleRoyaleEndCheck_804B0380::fn_803D6BDC() {
         for (s32 i = 0; i < actorEnd; i++) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
             if (actor != NULL && actor->mActorId == 'SWEV') {
-                static_cast<cls_804A8638*>(actor)->fn_802B3A48();
+                static_cast<EnvironmentSwitchControl_804A8638*>(actor)->fn_802B3A48();
             }
         }
         getGameView_802D6A9C()->fn_802D7440(false);
@@ -101,7 +101,7 @@ void BattleRoyaleEndCheck_804B0380::fn_803D6AE8() {
     s32 matched = 0;
     for (s32 i = 0; i < 4; i++) {
         mPlayerFlag[i] = 0;
-        if (!fn_80236B50(i)) {
+        if (!isPlayerDead_80236B50(i)) {
             count++;
             if (fn_802300EC(i) == true) {
                 mPlayerFlag[i] = 1;
@@ -127,20 +127,20 @@ void BattleRoyaleEndCheck_804B0380::fn_803D69AC() {
     if (mTimer <= 0) {
         if (mWinner == -1) {
             mState = 4;
-            gAudioMgr_8053AF80->fn_80458F9C(0x3C);
+            gAudioMgr_8053AF80->stopBgm_80458F9C(0x3C);
             gGameRoot_8053AAF8->fn_801365C8(0);
             mTimer = 1;
             return;
         }
         for (s32 i = 0; i < 4; i++) {
             if (mPlayerFlag[i] != 0) {
-                if (i == mWinner || fn_8022F3DC(i) == mWinner) {
+                if (i == mWinner || getPlayerLeader_8022F3DC(i) == mWinner) {
                     fn_80230498(i, getPlayerPos_8023E724(i), 0x3E, 0xFF, -0x80, -0x80, true);
                 }
             }
         }
         mState = 3;
-        gAudioMgr_8053AF80->fn_80458F9C(0x3C);
+        gAudioMgr_8053AF80->stopBgm_80458F9C(0x3C);
         gGameRoot_8053AAF8->fn_801365C8(0);
         mTimer = 1;
     }
@@ -157,16 +157,16 @@ void BattleRoyaleEndCheck_804B0380::fn_803D6730() {
         mTimer = 2;
         for (s32 i = 0; i < 4; i++) {
             if (mPlayerFlag[i] != 0) {
-                if (i == mWinner || fn_8022F3DC(i) == mWinner) {
+                if (i == mWinner || getPlayerLeader_8022F3DC(i) == mWinner) {
                     fn_80230498(i, getPlayerPos_8023E724(i), field_0x238 + 0xDB, 0xFF, -0x80, -0x80, true);
                     if (field_0x238 == 1) {
                         fn_80230FD0(mWinner, 0x10001);
                     } else if (field_0x238 == 0xD) {
                         JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
                         JGeometry::TVec3f p(pos.x + 7.0f, pos.y - 27.0f, pos.z);
-                        spawnEmitter_8013CC50(field_0x4, &p, 0xCB, 1, 0, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &p, 0xCB, 1, 0, NULL, NULL, true, 1.0f);
                         JGeometry::TVec3f q(pos.x + 7.0f, pos.y - 27.0f, pos.z);
-                        spawnEmitter_8013CC50(field_0x4, &q, 0xCC, 1, 0, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &q, 0xCC, 1, 0, NULL, NULL, true, 1.0f);
                         fn_80230FD0(mWinner, 0x2000E);
                     }
                 }
@@ -189,8 +189,8 @@ void BattleRoyaleEndCheck_804B0380::fn_803D6730() {
                 mFocus = 3;
                 break;
             }
-            gAudioMgr_8053AF80->fn_80458880(0x2A, -1);
-            gAudioMgr_8053AF80->fn_80458FF0(0x1000027, true, false);
+            gAudioMgr_8053AF80->playSystemSound_80458880(0x2A, -1);
+            gAudioMgr_8053AF80->startBgm_80458FF0(0x1000027, true, false);
         }
     }
 }
@@ -202,7 +202,7 @@ void BattleRoyaleEndCheck_804B0380::fn_803D66A8() {
         mFocus = 4;
         mTimer = 0x82;
         mState = 5;
-        gAudioMgr_8053AF80->fn_80458880(0x2D, -1);
+        gAudioMgr_8053AF80->playSystemSound_80458880(0x2D, -1);
     }
 }
 
@@ -245,7 +245,7 @@ void BattleRoyaleEndCheck_804B0380::fn_803D6494() {
             lbl_80529DEC.field_0x64 = pick;
         }
         lbl_8053AD78->field_0xe4 = 0;
-        gAudioMgr_8053AF80->fn_80458880(0xB, -1);
+        gAudioMgr_8053AF80->playSystemSound_80458880(0xB, -1);
         mAlive = false;
     }
 }

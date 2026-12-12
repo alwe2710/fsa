@@ -15,9 +15,9 @@ cls_804AE9B0::cls_804AE9B0() {
     field_0x8 = NULL;
     field_0xc = 0;
     if (gGameRoot_8053AAF8->field_0x7f) {
-        field_0x4 = new cls_804B1D58;
+        field_0x4 = new CollectScreen_804B1D58;
     } else {
-        field_0x8 = new cls_804B1DA8;
+        field_0x8 = new PauseScreen_804B1DA8;
     }
 }
 
@@ -55,16 +55,12 @@ void cls_804AE9B0::fn_8037AF4C() {
     }
 }
 
-// FIXME: 92.5%. The original copies the result into r31 in each branch
-// (mr r31, r3 right after the two calls); ours does one mr after the join
-// and schedules it after the lbl_8053AD70 load. if/else, ternary and an
-// inline getter all give ours.
 s32 cls_804AE9B0::fn_8037AEAC() {
     s32 result;
     if (gGameRoot_8053AAF8->field_0x7f) {
-        result = lbl_8053AF40->fn_8044F680();
+        result = fn_8044F680_lbl_8053AF40();
     } else {
-        result = lbl_8053AF48->fn_80453B14();
+        result = fn_80453B14_lbl_8053AF48();
     }
     if (fn_8037AE60() != 9) {
         field_0xc = 0;

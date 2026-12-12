@@ -5,8 +5,8 @@
 #include "game/act/act_pot_smoke.h"
 
 void PotBreakSmoke_804A8418::init() {
-    mKind = field_0x90 & 0x3F;
-    mFlag = (field_0x90 >> 7) & 0x1F;
+    mKind = mSpawnParam_0x90 & 0x3F;
+    mFlag = (mSpawnParam_0x90 >> 7) & 0x1F;
     mFrame = 0;
     if (mKind == 2) {
         mTimer = 10;
@@ -61,22 +61,22 @@ void PotBreakSmoke_804A8418::draw() {
     SpriteParams_801F5AE0 params;
     s32 flag = mFlag != 0; // the original converts it to bool again at every call
     if (mKind == 2) {
-        fn_803075AC(mSerial, field_0x4, &mPos, 0x1C2, flag != 0, 2, -1, 1, 0, 0);
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, 0x1C2, flag != 0, 2, -1, 1, 0, 0);
     } else if (mKind == 3) {
-        fn_803075AC(mSerial, field_0x4, &mPos, mFrame + 0x2D5, flag != 0, 2, -1, 1, 0, 0);
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mFrame + 0x2D5, flag != 0, 2, -1, 1, 0, 0);
     } else if (mKind == 4) {
-        fn_803075AC(mSerial, field_0x4, &mPos, mFrame + 0x2EE, flag != 0, 2, -1, 1, 0, 0);
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mFrame + 0x2EE, flag != 0, 2, -1, 1, 0, 0);
     } else if (mKind == 5) {
-        fn_803075AC(mSerial, field_0x4, &mPos, mFrame + 0x2F7, flag != 0, 2, -1, 1, 0, 0);
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mFrame + 0x2F7, flag != 0, 2, -1, 1, 0, 0);
     } else if (mKind == 6) {
-        fn_803075AC(mSerial, field_0x4, &mPos, mFrame + 0x129, flag != 0, 2, -1, 1, 0, 0);
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mFrame + 0x129, flag != 0, 2, -1, 1, 0, 0);
     } else {
         s32 frame = mFrame + 0x70;
-        if (field_0x4 < 8) {
+        if (mLayer_0x4 < 8) {
             void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
+            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
         }
-        fn_803075AC(mSerial, field_0x4, &mPos, mFrame + 0x70, flag != 0, 2, -1, 1, 0, 0);
+        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mFrame + 0x70, flag != 0, 2, -1, 1, 0, 0);
     }
 }
 

@@ -5,8 +5,8 @@
 
 #include "game/ActorBase.h"
 
-void fn_80154590(JGeometry::TBox2f* box, f32 x0, f32 y0, f32 x1, f32 y1);
-f32 fn_80154378(f32 x);
+void setBox_80154590(JGeometry::TBox2f* box, f32 x0, f32 y0, f32 x1, f32 y1);
+f32 sqrtf_80154378(f32 x);
 
 class JPABaseEmitter;
 
@@ -44,7 +44,7 @@ public:
     /* 0x2C0 */ s32 field_0x2c0;
     /* 0x2C4 */ s32 field_0x2c4;
     /* 0x2C8 */ s32 field_0x2c8;
-    /* 0x2CC */ s16 field_0x2cc;
+    /* 0x2CC */ u16 field_0x2cc;
     /* 0x2CE */ u8 field_0x2ce[2];
     /* 0x2D0 */ f32 field_0x2d0;
     /* 0x2D4 */ f32 field_0x2d4;
@@ -60,7 +60,7 @@ public:
 }; // Size: 0x30C
 
 // 0x80178EB8 (game/act_wizzrobe.cpp): out-of-line copy of
-// JPABaseEmitter::setGlobalTranslation(const TVec3&); also called by tu_8044C7F0.
+// JPABaseEmitter::setGlobalTranslation(const TVec3&); also called by collect_screen_8044C7F0.
 void fn_80178EB8(JPABaseEmitter* emitter, const JGeometry::TVec3f* trans);
 
 #endif

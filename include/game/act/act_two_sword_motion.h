@@ -15,7 +15,7 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
-    /* 0x4C */ virtual bool vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos);
+    /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
 
     // Placeholder name. Advances field_0x26c (phase, 36-frame cycle) and
     // calls fn_80230498 for field_0x24c and field_0x250; returns 1 once
@@ -29,8 +29,8 @@ public:
     /* 0x240 */ s32 field_0x240;
     /* 0x244 */ s32 field_0x244;
     /* 0x248 */ s32 field_0x248;
-    /* 0x24C */ s32 field_0x24c; // player index, low 2 bits of field_0x90
-    /* 0x250 */ s32 field_0x250; // second player index, bits 28-29 of field_0x90
+    /* 0x24C */ s32 field_0x24c; // player index, low 2 bits of mSpawnParam_0x90
+    /* 0x250 */ s32 field_0x250; // second player index, bits 28-29 of mSpawnParam_0x90
     /* 0x254 */ s32 field_0x254; // set to 1 in init
     /* 0x258 */ s32 field_0x258;
     /* 0x25C */ s32 field_0x25c;

@@ -22,10 +22,10 @@ cls_801EBA14::cls_801EBA14() {
 
 // Constructor (fn_801EB950, now __ct__12cls_801EB8CCFv): zeroes the vector,
 // builds field_0xc (its constructor inlined), clears the rest, takes the timer
-// from fn_801CD664(0x10000) and then clears the seven emitter pointers.
+// from randInt_801CD664(0x10000) and then clears the seven emitter pointers.
 cls_801EB8CC::cls_801EB8CC()
     : field_0x0(0.0f, 0.0f, 0.0f), field_0x50(NULL), field_0x54(0.0f), field_0x58(0.0f), field_0x5c(0),
-      field_0x5e(fn_801CD664(0x10000)) {
+      field_0x5e(randInt_801CD664(0x10000)) {
     for (s32 i = 0; i < 7; i++) {
         field_0x34[i] = NULL;
     }
@@ -43,20 +43,20 @@ cls_801EB8CC::~cls_801EB8CC() {
 // fn_801EB710: restarts the ring: stores *pos in field_0x0, clears field_0x5c and
 // spawns, on effect layer `layer`, the seven emitters (ids 0x233 + i, 14 away from
 // *pos, 0x1F70 apart) with field_0x54 as their alpha, plus id 0x23A once at the first.
-// FIXME(shotgun): 92.83 %, missing/extra; behaviour near.
+// FIXME(shotgun): 94.41 %, scheduling+regalloc; behaviour clean.
 void cls_801EB8CC::fn_801EB710(s32 layer, const JGeometry::TVec3f* pos) {
     field_0x0.set(*pos);
     field_0x5c = 0;
-    u8 alpha = field_0x54;
+    const u8 alpha = field_0x54;
     JGeometry::TVec2f offset(0.0f, 14.0f);
     for (s32 i = 0; i < 7; i++) {
         s16 angle = -(s16)(field_0x5e + i * 0x1F70);
         f32 s = JMASSin(angle);
         f32 c = JMASCos(angle);
-        JGeometry::TVec3f spot;
-        spot.z = pos->z;
-        spot.x = pos->x + (offset.x * c - offset.y * s);
-        spot.y = pos->y + (offset.x * s + offset.y * c);
+        JGeometry::TVec3f spot(
+            pos->x + (offset.x * c - offset.y * s),
+            pos->y + (offset.x * s + offset.y * c),
+            pos->z);
         if (field_0x34[i] == NULL) {
             field_0x34[i] = spawnEmitter_8013CC50(layer, &spot, 0x233 + i, field_0xc.field_0x0, field_0xc.field_0x4, 0, NULL, true, 1.0f);
             if (field_0x34[i] != NULL) {
@@ -107,7 +107,7 @@ bool cls_801EB8CC::fn_801EB648() const {
 // 0x16A a frame, 0x1F70 apart) and the one at 0x50 on the first spot; field_0x54
 // eases towards field_0x58 and is the emitters' alpha. Once it reaches 0 with
 // field_0x5c set, the emitters are deleted.
-// FIXME: 97.08 %, missing/extra; behaviour near.
+// FIXME: 98.99 %, scheduling+regalloc; behaviour clean.
 // missing/extra (4 fewer): the original turns the u8 fade-out flag into
 // the bool with neg / or / srwi (ours: clrlwi) and keeps the alpha's clrlwi; its
 // loop-invariant loads are ordered differently (registers follow).
@@ -119,23 +119,23 @@ void cls_801EB8CC::fn_801EB418(const JGeometry::TVec3f* pos) {
         if (field_0x54 > field_0x58) {
             step = 5.0f;
         }
-        fn_801CD950(&field_0x54, field_0x58, step);
+        moveToward_801CD950(&field_0x54, field_0x58, step);
     }
     u8 done = false;
     if (field_0x5c != 0 && 0.0f == field_0x54) {
         done = true;
     }
-    bool remove = done != 0;
-    u8 alpha = field_0x54;
+    const bool remove = done != 0;
+    const u8 alpha = field_0x54;
     JGeometry::TVec2f offset(0.0f, 14.0f);
     for (s32 i = 0; i < 7; i++) {
         s16 angle = -(s16)(field_0x5e + i * 0x1F70);
         f32 s = JMASSin(angle);
         f32 c = JMASCos(angle);
-        JGeometry::TVec3f spot;
-        spot.z = pos->z;
-        spot.x = pos->x + (offset.x * c - offset.y * s);
-        spot.y = pos->y + (offset.x * s + offset.y * c);
+        JGeometry::TVec3f spot(
+            pos->x + (offset.x * c - offset.y * s),
+            pos->y + (offset.x * s + offset.y * c),
+            pos->z);
         updateEmitter(&field_0x34[i], &spot, field_0xc, remove, alpha);
         if (i == 0) {
             updateEmitter(&field_0x50, &spot, field_0xc, remove, alpha);
@@ -146,7 +146,7 @@ void cls_801EB8CC::fn_801EB418(const JGeometry::TVec3f* pos) {
 // fn_801EB1F4: inside field_0xc.field_0x10 of field_0x0 (in x / y, and not
 // above field_0xc.field_0x8), the step in *out that turns *pos by
 // -field_0xc.field_0x24 about field_0x0 and eases its distance towards
-// field_0xc.field_0x10 (fn_801CD950, step field_0xc.field_0x1c); z is set to
+// field_0xc.field_0x10 (moveToward_801CD950, step field_0xc.field_0x1c); z is set to
 // field_0xc.field_0x20. Else *out is zero.
 // FIXME: 98.21 %, regalloc-only; behaviour clean.
 // regalloc-only (f3/f4, f1/f3, f5/f6, f4/f7 swapped).
@@ -164,7 +164,7 @@ void cls_801EB8CC::fn_801EB1F4(const JGeometry::TVec3f* pos, JGeometry::TVec3f* 
                 v.set(0.0f, 0.1f);
             } else {
                 f32 dist = v.length();
-                fn_801CD950(&dist, field_0xc.field_0x10, field_0xc.field_0x1c);
+                moveToward_801CD950(&dist, field_0xc.field_0x10, field_0xc.field_0x1c);
                 v.normalize();
                 v.scale(dist);
             }

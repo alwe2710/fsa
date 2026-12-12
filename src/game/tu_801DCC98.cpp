@@ -22,27 +22,27 @@ void cls_804A5038::init() {
     EnemyBase_804A4808::init();
     mBox.set(-4.0f, -4.0f, 4.0f, 4.0f);
     mBox2.set(1.0f, 1.0f, -1.0f, -1.0f);
-    field_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
+    mMapBox_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
     field_0xb0 = 0;
-    field_0x98 = 2;
+    mDir_0x98 = 2;
     mFlags |= 0x300;
-    field_0x114 = 2;
+    mParamAtcp_0x114 = 2;
     field_0x194 = 1;
-    mEmitter2a8 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x256, 0, 0, NULL, NULL, true, 1.0f);
-    mEmitter2ac = spawnEmitter_8013CC50(field_0x4, &mPos, 0x257, 0, 0, NULL, NULL, true, 1.0f);
+    mEmitter2a8 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x256, 0, 0, NULL, NULL, true, 1.0f);
+    mEmitter2ac = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x257, 0, 0, NULL, NULL, true, 1.0f);
 }
 
 void cls_804A5038::update() {
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
     setEmitterPos_8013CB44(mEmitter2a8, &mPos, 0, 0, true);
     setEmitterPos_8013CB44(mEmitter2ac, &mPos, 0, 0, true);
-    s32 layer = field_0x4;
+    s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
     JGeometry::TBox2f* box = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
     bool inside = inBox(box, mPos);
     if (!inside) {
         mAlive = false;
-    } else if (fn_801F2B7C(field_0x114, -1, 24)) {
+    } else if (damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 24)) {
         mAlive = false;
     }
 }

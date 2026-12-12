@@ -3,11 +3,11 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameMath.h"
-#include "game/act/tu_80354D64.h"
+#include "game/act/act_log_80354D64.h"
 #include "game/act/act_npc_ride_switch.h"
 
 void NPCRideSwitch_804AD220::init() {
-    field_0x80.set(-12.0f, -12.0f, 12.0f, 12.0f);
+    mMapBox_0x80.set(-12.0f, -12.0f, 12.0f, 12.0f);
     mBox.set(-12.0f, -12.0f, 12.0f, 12.0f);
     mPos.x = 16.0f * ((s32)mPos.x / 16);
     mPos.y = 16.0f * ((s32)mPos.y / 16);
@@ -18,7 +18,7 @@ void NPCRideSwitch_804AD220::init() {
 // target loads 0x60, 0xC, 0x68, 0x64 and adds them in that order; ours loads
 // 0x68 first, with registers shuffled the same way.
 void NPCRideSwitch_804AD220::update() {
-    s32 serial = fn_801F2718(ACTOR_MRTA);
+    s32 serial = findOverlappingActor_801F2718(ACTOR_MRTA);
     if (serial >= 0) {
         Log_804ACD70* log = static_cast<Log_804ACD70*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
         if (log != NULL && log->isAtRest() == true) {
@@ -30,15 +30,15 @@ void NPCRideSwitch_804AD220::update() {
             f32 dx = mPos.x - (x1 + 0.5f * (x0 - x1));
             f32 dy = mPos.y - (y1 + 0.5f * (y0 - y1));
             if (JGeometry::TUtil<f32>::sqrt(square(dx) + square(dy)) < 4.0f) {
-                if (!vfunc_0x34()) {
-                    vfunc_0x30(0xFF, true);
+                if (!isScreenFlagSet_0x34()) {
+                    setScreenFlag_0x30(0xFF, true);
                 }
                 return;
             }
         }
     }
-    if (vfunc_0x34() == true) {
-        vfunc_0x30(0xFF, false);
+    if (isScreenFlagSet_0x34() == true) {
+        setScreenFlag_0x30(0xFF, false);
     }
 }
 

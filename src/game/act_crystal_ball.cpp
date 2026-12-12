@@ -10,6 +10,8 @@
 #include "game/ActorManager.h"
 #include "game/Map.h"
 #include "game/Message.h"
+#include "game/GameMath.h"
+#include "std/math.h"
 
 static const s32 lbl_80471760[9] = {5, 10, 15, 20, 25, 30, 35, 40, 45};
 
@@ -26,8 +28,8 @@ static const s32 lbl_80471784[6][7] = {
 
 
 // The item shown / dropped for ball state `item`; inlined by draw (0x80320D18) and
-// vfunc_0x24 (0x80320374).
-inline s32 adjustItem_80320374(CrystalBall_804AB308* ball, s32 item) {
+// die_0x24 (0x80320374).
+inline s32 adjustItem_80320374(CrystalBall_804AB308* ball, s32& item) {
     if (gGameRoot_8053AAF8->field_0x7f == 1) {
         if (gGameRoot_8053AAF8->field_0x7e == 1) {
             if (item == 8) {
@@ -35,18 +37,18 @@ inline s32 adjustItem_80320374(CrystalBall_804AB308* ball, s32 item) {
                     item = 3;
                 }
             } else if (item == 4) {
-                if (!fn_802DE814() && gGameRoot_8053AAF8->fn_80138A30() == 2) {
+                if (!fn_802DE814() && gGameRoot_8053AAF8->getPlayerCount_80138A30() == 2) {
                     item = 3;
                 }
             }
         }
         if (item == 7) {
-            if (fn_802DE814() == 1 || fn_80237810(fn_8022F340(ball->field_0x23c)) != 0x10) {
+            if (fn_802DE814() == 1 || getPlayerMaxLife_80237810(fn_8022F340(ball->field_0x23c)) != 0x10) {
                 item = 6;
             }
         }
         if (item == 2) {
-            if (getGameView_802D6A9C()->fn_802D7948() != 0 || ball->field_0x4 >= 8) {
+            if (getGameView_802D6A9C()->fn_802D7948() != 0 || ball->mLayer_0x4 >= 8) {
                 item = 6;
             }
         }
@@ -59,12 +61,10 @@ CrystalBall_804AB308::~CrystalBall_804AB308() {
     releaseEmitter_801EE434(field_0x2c8);
 }
 
-// FIXME(shotgun): 98.77 %, missing/extra; behaviour drift.
-// one instruction
 void CrystalBall_804AB308::init() {
-    field_0x94 = field_0x90 & 0xF;
-    field_0x284 = (field_0x90 >> 8) & 0xF;
-    field_0x23c = (field_0x90 >> 16) & 3;
+    field_0x94 = mSpawnParam_0x90 & 0xF;
+    field_0x284 = (mSpawnParam_0x90 >> 8) & 0xF;
+    field_0x23c = (mSpawnParam_0x90 >> 16) & 3;
     field_0x290 = 0;
     field_0x2c4 = NULL;
     field_0x2c8 = NULL;
@@ -97,10 +97,10 @@ void CrystalBall_804AB308::init() {
     field_0x238 = 0.0f;
     field_0x28c = 0xFF;
     field_0x29c = -1;
-    field_0x80.i.x = -4.0f;
-    field_0x80.i.y = -6.0f;
-    field_0x80.f.x = 4.0f;
-    field_0x80.f.y = 6.0f;
+    mMapBox_0x80.i.x = -4.0f;
+    mMapBox_0x80.i.y = -6.0f;
+    mMapBox_0x80.f.x = 4.0f;
+    mMapBox_0x80.f.y = 6.0f;
     mBox.i.x = -8.0f;
     mBox.i.y = -8.0f;
     mBox.f.x = 8.0f;
@@ -111,7 +111,7 @@ void CrystalBall_804AB308::init() {
     mBox2.f.y = 8.0f;
     field_0x2a8 = 0;
     field_0x2ac = 0;
-    field_0x2b8.set(0.0f, 0.0f, 0.0f);
+    field_0x2b8.zero();
     field_0x2a0 = -1;
     switch (field_0x94) {
     case 0:
@@ -122,7 +122,7 @@ void CrystalBall_804AB308::init() {
         break;
     case 1:
         field_0xb0 = 0;
-        if (fn_8022F9E4(field_0x23c, mSerial, false, false)) {
+        if (fn_8022F9E4(field_0x23c, mSerial, false, false) == 1) {
             fn_80322F44();
         } else {
             field_0x230 = 1;
@@ -132,25 +132,25 @@ void CrystalBall_804AB308::init() {
         field_0xb0 = 0;
         field_0x294 = 2;
         field_0x264 = 2;
-        if (fn_8022F9E4(field_0x23c, mSerial, false, false)) {
+        if (fn_8022F9E4(field_0x23c, mSerial, false, false) == 1) {
             field_0x230 = 4;
         } else {
             field_0x230 = 3;
         }
         break;
     }
-    if (viewLayerFlag(field_0x4) == 1) {
+    if (viewLayerFlag(mLayer_0x4) == 1) {
         mPos.y -= mPos.z;
         mPos.z = 0.0f;
-        field_0x3c.y -= field_0x3c.z;
-        field_0x3c.z = 0.0f;
+        mVel_0x3c.y -= mVel_0x3c.z;
+        mVel_0x3c.z = 0.0f;
     }
-    field_0x2b0 = (field_0x90 >> 12) & 0xF;
+    field_0x2b0 = (mSpawnParam_0x90 >> 12) & 0xF;
     if (field_0x2b0 != 0) {
         field_0xb0 = 0;
         field_0x230 = 7;
     }
-    if (field_0x230 == 0 && vfunc_0x4C(field_0x4, &mPos) == 1) {
+    if (field_0x230 == 0 && isBlocked_0x4C(mLayer_0x4, &mPos) == 1) {
         mAlive = false;
     }
 }
@@ -162,37 +162,35 @@ void CrystalBall_804AB308::vfunc_0x54() {
     mBox.i.y = -16.0f;
     mBox.f.x = 16.0f;
     mBox.f.y = 16.0f;
-    getGameView_802D6A9C()->fn_802D79E8(field_0x4, 4.0f, 0.0f, false);
+    getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
     s32 mask;
     if (gGameRoot_8053AAF8->field_0x7f == 0) {
-        mask = fn_801F2B7C(2, -1, 1);
+        mask = damagePlayersInBox_801F2B7C(2, -1, 1);
     } else {
-        mask = fn_801F2B7C(0, -1, 1);
+        mask = damagePlayersInBox_801F2B7C(0, -1, 1);
     }
     if (mask > 0) {
         for (s32 i = 0; i < 4; i++) {
             if ((mask >> i) & 1) {
-                fn_80236074(i, 100, 1);
+                dropPlayerForceGems_80236074(i, 100, 1);
             }
         }
     }
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x59, 1, 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x5A, 1, 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &mPos, 0x5B, 1, 1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x59, 1, 1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5A, 1, 1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5B, 1, 1, NULL, NULL, true, 1.0f);
     startSound_801F0E34(0x30001, 0);
 }
 
-// FIXME(shotgun): 99.73 %, regalloc-only; behaviour clean.
 void CrystalBall_804AB308::fn_80322F44() {
     if (field_0x284 == 0) {
         if (!gGameRoot_8053AAF8->field_0x7e) {
             field_0x288 = 0;
         } else if (gGameRoot_8053AAF8->field_0x7f == 1) {
-            s32 base = fn_80236228(field_0x23c);
-            s32 lo = base;
-            s32 hi = base;
+            s32 hi, lo, base;
+            base = hi = lo = fn_80236228(field_0x23c);
             for (s32 i = 0; i < 4; i++) {
-                if (!fn_8022F514(i)) {
+                if (!hasPlayerLeader_8022F514(i)) {
                     if (hi < fn_80236228(i)) {
                         hi = fn_80236228(i);
                     }
@@ -245,8 +243,6 @@ void CrystalBall_804AB308::fn_80322F44() {
     }
 }
 
-// FIXME(shotgun): 96.79 %, missing/extra; behaviour drift.
-// a couple of instructions in the player loop
 void CrystalBall_804AB308::fn_80322BC4() {
     s32 rank = 0;
     s32 n = 0;
@@ -255,47 +251,60 @@ void CrystalBall_804AB308::fn_80322BC4() {
     } else if (gGameRoot_8053AAF8->field_0x7f == 1) {
         s32 base = fn_80236228(field_0x23c);
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && field_0x4 == getPlayerLayer_8023DE58(i) && !fn_80230188(i) &&
+            if (isPlayerActive_8023F264(i) == 1 && mLayer_0x4 == getPlayerLayer_8023DE58(i) && !fn_80230188(i) &&
                 base < fn_80236228(i)) {
                 rank++;
             }
         }
     } else {
-        s32 base = fn_80237774(field_0x23c);
+        s32 base = getPlayerLife_80237774(field_0x23c);
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && field_0x4 == getPlayerLayer_8023DE58(i) && !fn_80230188(i) &&
-                base < fn_80237774(i)) {
+            if (isPlayerActive_8023F264(i) && mLayer_0x4 == getPlayerLayer_8023DE58(i) && !fn_80230188(i) &&
+                base < getPlayerLife_80237774(i)) {
                 rank++;
             }
         }
     }
     s32 candidates[10];
-    if ((field_0x90 >> 18) & 1) {
-        candidates[n++] = 10;
+    if ((mSpawnParam_0x90 >> 18) & 1) {
+        candidates[n] = 10;
+        n++;
     }
-    if ((field_0x90 >> 19) & 1) {
-        candidates[n++] = 3;
+    if ((mSpawnParam_0x90 >> 19) & 1) {
+        candidates[n] = 3;
+        n++;
     }
-    if ((field_0x90 >> 20) & 1) {
-        candidates[n++] = 4;
+    if ((mSpawnParam_0x90 >> 20) & 1) {
+        candidates[n] = 4;
+        n++;
     }
-    if ((field_0x90 >> 21) & 1) {
-        candidates[n++] = 8;
+    if ((mSpawnParam_0x90 >> 21) & 1) {
+        candidates[n] = 8;
+        n++;
     }
-    if ((field_0x90 >> 22) & 1) {
-        candidates[n++] = 6;
+    if ((mSpawnParam_0x90 >> 22) & 1) {
+        candidates[n] = 6;
+        n++;
     }
-    if ((field_0x90 >> 23) & 1) {
-        candidates[n++] = 5;
+    if ((mSpawnParam_0x90 >> 23) & 1) {
+        candidates[n] = 5;
+        n++;
     }
-    if ((field_0x90 >> 24) & 1) {
-        candidates[n++] = 7;
+    if ((mSpawnParam_0x90 >> 24) & 1) {
+        candidates[n] = 7;
+        n++;
     }
-    if ((field_0x90 >> 25) & 1) {
-        candidates[n++] = 1;
+    if ((mSpawnParam_0x90 >> 25) & 1) {
+        candidates[n] = 1;
+        n++;
     }
-    if ((field_0x90 >> 4) & 1) {
-        candidates[n++] = 2;
+    if ((mSpawnParam_0x90 >> 26) & 1) {
+        candidates[n] = 9;
+        n++;
+    }
+    if ((mSpawnParam_0x90 >> 4) & 1) {
+        candidates[n] = 2;
+        n++;
     }
     field_0x294 = candidates[(s32)((f32)n * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) % n];
     if (field_0x294 != 2) {
@@ -324,23 +333,21 @@ void CrystalBall_804AB308::fn_80322BC4() {
     field_0x230 = 4;
 }
 
-// FIXME(shotgun): 98.68 %, missing/extra; behaviour near.
-// the switch over rank is laid out differently
 void CrystalBall_804AB308::fn_80322964() {
     mBox.i.x = -6.0f;
     mBox.i.y = -6.0f;
     mBox.f.x = 6.0f;
     mBox.f.y = 6.0f;
     JGeometry::TVec3f saved = mPos;
-    u8 mask = fn_801F2740(-1);
+    u8 mask = getPlayersInBox_801F2740(-1);
     if (mask != 0) {
         u8 bit = 1;
         for (s32 i = 0; i < 4; i++) {
             if (mask & bit) {
                 JGeometry::TVec3f pp = *getPlayerPos_8023E724(i);
-                s32 dx = (s32)__fabs(mPos.x - pp.x);
-                s32 dy = (s32)__fabs(mPos.y - pp.y);
-                s32 dir = fn_80230CFC(i);
+                s32 dx = (s32)std::fabsf(mPos.x - pp.x);
+                s32 dy = (s32)std::fabsf(mPos.y - pp.y);
+                s32 dir = getPlayerFacing_80230CFC(i);
                 if ((dx >= 0 && dx <= 15 && dir == 0) || dir == 1) {
                     if (mPos.x > pp.x) {
                         mPos.x += (f32)((15 - dx) >> 1);
@@ -348,7 +355,7 @@ void CrystalBall_804AB308::fn_80322964() {
                         mPos.x -= (f32)((15 - dx) >> 1);
                     }
                 }
-                if (!viewLayerFlag(field_0x4)) {
+                if (!viewLayerFlag(mLayer_0x4)) {
                     if ((dy >= 0 && dy <= 15 && dir == 3) || dir == 2) {
                         if (mPos.y > pp.y) {
                             mPos.y += (f32)((15 - dy) >> 1);
@@ -361,7 +368,7 @@ void CrystalBall_804AB308::fn_80322964() {
             bit <<= 1;
         }
     }
-    if (fn_801F2618(NULL, false) == 1) {
+    if (sweepMapBox_801F2618(NULL, false) == 1) {
         mPos = saved;
     }
     mBox.i.x = -8.0f;
@@ -415,12 +422,15 @@ void CrystalBall_804AB308::fn_803226EC() {
     }
 }
 
-// FIXME(shotgun): 82.75 %, missing/extra; behaviour drift.
-// the code comparison chain and the doubled fn_80226850 test are laid out differently
-bool CrystalBall_804AB308::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
-    s32 code = fn_8022461C(pos, layer);
-    s32 tile = fn_80226850(pos, layer);
-    if ((u32)(code - 0x10) <= 6 || code == 0x17) {
+// FIXME(shotgun): 99.04 %, scheduling+regalloc; behaviour clean.
+// layer and pos sit in each other's saved register (r30/r28)
+bool CrystalBall_804AB308::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+    u16 effectA;
+    u16 effectB;
+    s32 code = getTileCollisionCode_8022461C(pos, layer);
+    getRawTile_80226850(pos, layer);
+    if (code == 0x10 || code == 0x11 || code == 0x12 || code == 0x13 || code == 0x14 || code == 0x15 ||
+        code == 0x16 || code == 0x17) {
         field_0x274 = 1;
         return false;
     }
@@ -430,14 +440,12 @@ bool CrystalBall_804AB308::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
             field_0x2b8.y = 8.0f + (f32)((s32)pos->y & 0xFFF0);
             field_0x2a8 = 1;
             mPos.z = 0.0f;
-            field_0x3c.set(0.0f, 0.0f, 0.0f);
+            mVel_0x3c.set(0.0f, 0.0f, 0.0f);
         }
         return false;
     }
     if (code == 0xE && !field_0x2ac) {
         if (mPos.z < 0.1f) {
-            u16 effectA;
-            u16 effectB;
             if (fn_802DEB58()) {
                 effectA = 0x45E;
                 effectB = 0x45F;
@@ -452,63 +460,61 @@ bool CrystalBall_804AB308::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
                     field_0x2a8 = 1;
                     field_0x2ac = 1;
                     mPos.z = 0.0f;
-                    field_0x3c.set(0.0f, 0.0f, 0.0f);
+                    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
                 }
                 return false;
             }
-            spawnEmitter_8013CC50(field_0x4, &mPos, effectA, -1, 1, NULL, NULL, true, 2.0f);
-            spawnEmitter_8013CC50(field_0x4, &mPos, effectB, 0, 0, NULL, NULL, true, 2.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, effectA, -1, 1, NULL, NULL, true, 2.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, effectB, 0, 0, NULL, NULL, true, 2.0f);
             field_0x2ac = 1;
-            fn_801F3668();
+            markDead_801F3668();
         }
         return false;
     }
     if ((code == 0xD || code == 0x3B) && !field_0x2ac) {
         if (mPos.z < 0.1f) {
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x3D0, 0, 1, NULL, NULL, true, 2.0f);
-            fn_801F3668();
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3D0, 0, 1, NULL, NULL, true, 2.0f);
+            markDead_801F3668();
             field_0x2ac = 1;
         }
         return false;
     }
-    if (code == 0 || code == 3 || code == 0xE || code == 0xD || code == 0x3B || code == 4 || code == 5 ||
-        code == 6 || code == 7 || code == 2 || code == 0x50 || code == 0xC || code == 0x27 || code == 0x28 ||
-        code == 0x29 || code == 0x2A || code == 0x2B || code == 0x2C || code == 0x2D || code == 0x2E ||
-        code == 0x2F || code == 0x20 || code == 0x39 || code == 0x3A || code == 0x4C || code == 0x4D ||
-        code == 0x4E || code == 0x4F) {
-        return false;
-    }
-    if (fn_80226850(pos, layer) == 0x3A || fn_80226850(pos, layer) == 0x3D) {
-        field_0x274 = 0;
-        return false;
-    }
-    if (code == 0x25) {
-        if (field_0x274 == 0 && !getGameView_802D6A9C()->field_0x171) {
+    if (code != 0 && code != 3 && code != 0xE && code != 0xD && code != 0x3B && code != 4 && code != 5 &&
+        code != 6 && code != 7 && code != 2 && code != 0x50 && code != 0xC && code != 0x27 && code != 0x28 &&
+        code != 0x29 && code != 0x2A && code != 0x2B && code != 0x2C && code != 0x2D && code != 0x2E &&
+        code != 0x2F && code != 0x20 && code != 0x39 && code != 0x3A && code != 0x4C && code != 0x4D &&
+        code != 0x4E && code != 0x4F) {
+        if (getRawTile_80226850(pos, layer) == 0x3A || getRawTile_80226850(pos, layer) == 0x3D) {
+            field_0x274 = 0;
+            return false;
+        }
+        if (code == 0x25) {
+            if (field_0x274 == 0 && !getGameView_802D6A9C()->field_0x171) {
+                return true;
+            }
+            return false;
+        }
+        if (code == 0x26) {
+            if (field_0x274 == 0 && getGameView_802D6A9C()->field_0x171 == 1) {
+                return true;
+            }
+            return false;
+        }
+        if (field_0x274 == 0 && (code != 0x22 || getGameView_802D6A9C()->field_0x170 == 1)) {
             return true;
         }
-        return false;
-    }
-    if (code == 0x26) {
-        if (field_0x274 == 0 && getGameView_802D6A9C()->field_0x171 == 1) {
-            return true;
-        }
-        return false;
-    }
-    if (field_0x274 == 0 && (code != 0x22 || getGameView_802D6A9C()->field_0x170 == 1)) {
-        return true;
     }
     return false;
 }
 
-// FIXME(shotgun): 99.80 %, scheduling; behaviour clean.
 void CrystalBall_804AB308::vfunc_0x40() {
-    field_0x3c.set(0.0f, 0.0f, 0.0f);
+    mVel_0x3c.zero();
     if (field_0x278 <= 180) {
         field_0x278 = 182;
     }
 }
 
-// FIXME(shotgun): 97.31 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 99.41 %, scheduling+regalloc; behaviour near.
 // (partial)
 void CrystalBall_804AB308::update() {
     if (field_0x230 == 1 || field_0x230 == 3) {
@@ -521,55 +527,56 @@ void CrystalBall_804AB308::update() {
         }
         return;
     }
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
     if (field_0x2a8 > 0) {
         addCalc2_801F71A4(&mPos.x, field_0x2b8.x, 0.1f, 1.0f);
         addCalc2_801F71A4(&mPos.y, field_0x2b8.y, 0.1f, 1.0f);
         field_0x238 += 0.1f;
         field_0x234 -= 0.02f;
         if (field_0x234 < 0.1f) {
-            fn_801F3668();
+            markDead_801F3668();
         }
         return;
     }
     switch (field_0x230) {
     case 0:
     case 8: {
-        if (!viewLayerFlag(field_0x4)) {
+        if (!viewLayerFlag(mLayer_0x4)) {
             if (mPos.z > 0.0f) {
                 if (field_0x27c == 0) {
                     startSound_801F0E34(0x30048, 0);
                     field_0x27c = 1;
                 }
-                field_0x3c.z -= 0.1f;
+                mVel_0x3c.z -= 0.1f;
             } else if (mPos.z < 0.0f) {
                 if (field_0x2a4 == 0) {
                     field_0x230 = 0;
-                    fn_801F2618(NULL, false);
+                    sweepMapBox_801F2618(NULL, false);
                     if (field_0x2a8 > 0 || field_0x2ac == 1) {
                         return;
                     }
                     startSound_801F0E34(0x30049, 0);
-                    spawnEmitter_8013CC50(field_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
                     field_0x2a4 = 1;
-                    field_0x3c.z = 0.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.5f;
-                    field_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                    field_0x3c.y = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    mVel_0x3c.z = 0.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.5f;
+                    mVel_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    mVel_0x3c.y = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
                 } else {
                     field_0x2a4 = 0;
                     mPos.z = 0.0f;
-                    field_0x3c.z = 0.0f;
-                    field_0x3c.y = 0.0f;
-                    field_0x3c.x = 0.0f;
+                    mVel_0x3c.z = 0.0f;
+                    mVel_0x3c.y = 0.0f;
+                    mVel_0x3c.x = 0.0f;
                 }
             }
             if (field_0x230 != 0) {
                 break;
             }
-            fn_801F2618(NULL, false);
+            sweepMapBox_801F2618(NULL, false);
         } else {
-            JGeometry::TVec3f hitNormal(0.0f, 0.0f, 0.0f);
-            fn_801F2618(&hitNormal, false);
+            JGeometry::TVec3f hitNormal;
+            hitNormal.zero();
+            sweepMapBox_801F2618(&hitNormal, false);
             if (hitNormal.y == 0.0f) {
                 if (field_0x27c == 0) {
                     startSound_801F0E34(0x30048, 0);
@@ -579,31 +586,29 @@ void CrystalBall_804AB308::update() {
                     field_0x2a4 = 0;
                     field_0x2a5 = 0;
                 }
-                field_0x3c.y += 0.15f;
+                mVel_0x3c.y += 0.15f;
             } else if (field_0x2a4 == 0) {
                 startSound_801F0E34(0x30049, 0);
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
                 field_0x2a4 = 1;
-                field_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                field_0x3c.y = -0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                mVel_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                mVel_0x3c.y = -0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
             } else {
                 field_0x2a5 = 1;
-                field_0x3c.z = 0.0f;
-                field_0x3c.y = 0.0f;
-                field_0x3c.x = 0.0f;
-                field_0x3c.y = 1.0f;
+                mVel_0x3c.z = 0.0f;
+                mVel_0x3c.y = 0.0f;
+                mVel_0x3c.x = 0.0f;
+                mVel_0x3c.y = 1.0f;
             }
         }
-        JGeometry::TBox2f box = mBox;
-        box.i.x += mPos.x;
-        box.i.y += mPos.y;
-        box.f.x += mPos.x;
-        box.f.y += mPos.y;
+        JGeometry::TVec2<f32> pos(mPos.x, mPos.y);
+        JGeometry::TBox2f box(mBox);
+        box.addPos(pos);
         field_0x29c = -1;
         if (field_0x2a8 == 0) {
             fn_80322964();
             for (s32 i = 0; i < 4; i++) {
-                if (fn_80239C00(i, &box, field_0x4) == true && getPlayerPos_8023E724(i)->z <= 0.0f) {
+                if (fn_80239C00(i, &box, mLayer_0x4) == true && getPlayerPos_8023E724(i)->z <= 0.0f) {
                     field_0x29c = i;
                     break;
                 }
@@ -621,7 +626,7 @@ void CrystalBall_804AB308::update() {
                     mPos = target;
                     field_0x258 = 0x5A;
                     field_0x25c = 10;
-                    field_0x3c.set(0.0f, 0.0f, 0.0f);
+                    mVel_0x3c.zero();
                     field_0x230 = 5;
                     fn_801F3604();
                 }
@@ -629,8 +634,8 @@ void CrystalBall_804AB308::update() {
                 field_0x23c = field_0x29c;
                 if (field_0x94 == 0) {
                     fn_80322F44();
-                    if (field_0x4 >= 8 && gGameRoot_8053AAF8->field_0x7e == 1) {
-                        lbl_8053AED0->fn_8043D67C(0x1A1, field_0x29c, 0);
+                    if (mLayer_0x4 >= 8 && gGameRoot_8053AAF8->field_0x7e == 1) {
+                        lbl_8053AED0->requestMessage_8043D67C(0x1A1, field_0x29c, 0);
                     }
                 } else if (field_0x94 == 2) {
                     fn_80322BC4();
@@ -640,44 +645,44 @@ void CrystalBall_804AB308::update() {
         if (gGameRoot_8053AAF8->field_0x7f == 0) {
             field_0x278--;
             if (field_0x278 <= 0) {
-                fn_801F3668();
+                markDead_801F3668();
             }
         }
         break;
     }
     case 2:
-        if (!viewLayerFlag(field_0x4)) {
+        if (!viewLayerFlag(mLayer_0x4)) {
             if (field_0xc4) {
                 const JGeometry::TVec3f* holder = fn_8023E7B0(field_0xc8);
                 mPos.set(*holder);
-                field_0x4 = getPlayerLayer_8023DE58(field_0xc8);
+                mLayer_0x4 = getPlayerLayer_8023DE58(field_0xc8);
                 field_0x28c = fn_8023BCD4(field_0xc8);
             } else {
-                field_0x3c.z += -0.1f;
-                mPos += field_0x3c;
-                if (mPos.z < 0.0f || fn_801F2618(NULL, false)) {
-                    vfunc_0x24();
+                mVel_0x3c.z += -0.1f;
+                mPos += mVel_0x3c;
+                if (mPos.z < 0.0f || sweepMapBox_801F2618(NULL, false)) {
+                    die_0x24();
                 }
             }
         } else if (field_0xc4) {
             const JGeometry::TVec3f* holder = fn_8023E7B0(field_0xc8);
             mPos.set(*holder);
-            field_0x4 = getPlayerLayer_8023DE58(field_0xc8);
+            mLayer_0x4 = getPlayerLayer_8023DE58(field_0xc8);
             field_0x28c = fn_8023BCD4(field_0xc8);
         } else {
             if (field_0x26c == 0) {
-                field_0x3c.y = field_0x3c.y - field_0x3c.z;
+                mVel_0x3c.y = mVel_0x3c.y - mVel_0x3c.z;
                 mPos.y = mPos.y - mPos.z;
                 mPos.z = 0.0f;
-                field_0x3c.z = 0.0f;
+                mVel_0x3c.z = 0.0f;
                 field_0x26c = 1;
             }
             if (field_0x26c == 1) {
-                field_0x3c.y += 0.15f;
+                mVel_0x3c.y += 0.15f;
             }
-            mPos += field_0x3c;
-            if (fn_801F2618(NULL, false)) {
-                vfunc_0x24();
+            mPos += mVel_0x3c;
+            if (sweepMapBox_801F2618(NULL, false)) {
+                die_0x24();
             }
         }
         if (field_0x24c <= 0 && field_0x294 == field_0x264 && field_0x248 <= 1) {
@@ -689,39 +694,39 @@ void CrystalBall_804AB308::update() {
         field_0x230 = 4;
         break;
     case 4:
-        if (!viewLayerFlag(field_0x4)) {
+        if (!viewLayerFlag(mLayer_0x4)) {
             if (field_0xc4) {
                 const JGeometry::TVec3f* holder = fn_8023E7B0(field_0xc8);
                 mPos.set(*holder);
-                field_0x4 = getPlayerLayer_8023DE58(field_0xc8);
-                field_0x290 = (fn_80230CFC(field_0xc8) & 1) << 1;
+                mLayer_0x4 = getPlayerLayer_8023DE58(field_0xc8);
+                field_0x290 = (getPlayerFacing_80230CFC(field_0xc8) & 1) << 1;
                 field_0x28c = fn_8023BCD4(field_0xc8);
             } else {
-                field_0x3c.z += -0.1f;
-                mPos += field_0x3c;
-                if (mPos.z < 0.0f || fn_801F2618(NULL, false)) {
-                    vfunc_0x24();
+                mVel_0x3c.z += -0.1f;
+                mPos += mVel_0x3c;
+                if (mPos.z < 0.0f || sweepMapBox_801F2618(NULL, false)) {
+                    die_0x24();
                 }
             }
         } else if (field_0xc4) {
             const JGeometry::TVec3f* holder = fn_8023E7B0(field_0xc8);
             mPos.set(*holder);
-            field_0x4 = getPlayerLayer_8023DE58(field_0xc8);
+            mLayer_0x4 = getPlayerLayer_8023DE58(field_0xc8);
             field_0x28c = fn_8023BCD4(field_0xc8);
         } else {
             if (field_0x26c == 0) {
-                field_0x3c.y = field_0x3c.y - field_0x3c.z;
+                mVel_0x3c.y = mVel_0x3c.y - mVel_0x3c.z;
                 mPos.y = mPos.y - mPos.z;
                 mPos.z = 0.0f;
-                field_0x3c.z = 0.0f;
+                mVel_0x3c.z = 0.0f;
                 field_0x26c = 1;
             }
             if (field_0x26c == 1) {
-                field_0x3c.y += 0.15f;
+                mVel_0x3c.y += 0.15f;
             }
-            mPos += field_0x3c;
-            if (fn_801F2618(NULL, false)) {
-                vfunc_0x24();
+            mPos += mVel_0x3c;
+            if (sweepMapBox_801F2618(NULL, false)) {
+                die_0x24();
             }
         }
         if (field_0x248 % 30 == 29) {
@@ -733,13 +738,14 @@ void CrystalBall_804AB308::update() {
         field_0x258--;
         if (field_0x258 <= 0) {
             if (gGameRoot_8053AAF8->field_0x7e == 1) {
-                if (field_0x4 >= 8 && gGameRoot_8053AAF8->field_0x7e == 1) {
-                    lbl_8053AED0->fn_8043D67C(0x1A1, field_0x29c, 0);
+                s32 layer = mLayer_0x4;
+                if (layer >= 8 && gGameRoot_8053AAF8->field_0x7e == 1) {
+                    lbl_8053AED0->requestMessage_8043D67C(0x1A1, field_0x29c, 0);
                 } else {
-                    fn_8038BD08(field_0x29c, 0xD3, field_0x4, mPos, true);
+                    fn_8038BD08(field_0x29c, 0xD3, layer, mPos, true);
                 }
             } else {
-                fn_8038BD08(field_0x29c, 0xD3, field_0x4, mPos, true);
+                fn_8038BD08(field_0x29c, 0xD3, mLayer_0x4, mPos, true);
             }
             field_0x230 = 6;
         } else {
@@ -756,8 +762,8 @@ void CrystalBall_804AB308::update() {
                 field_0x270 = 3;
                 mPos.y = playerPos.y - 19.0f;
                 field_0x25c = 200;
-                field_0x2c8 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x562, 0, 1, NULL, NULL, true, 0.8f);
-                field_0x2c4 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x563, 0, 1, NULL, NULL, true, 0.6f);
+                field_0x2c8 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x562, 0, 1, NULL, NULL, true, 0.8f);
+                field_0x2c4 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x563, 0, 1, NULL, NULL, true, 0.6f);
             }
             fn_80230498(field_0x29c, &playerPos, 0xED + field_0x270, 0xFF, -0x80, -0x80, true);
         }
@@ -791,16 +797,16 @@ void CrystalBall_804AB308::update() {
                 }
             }
         } else if (field_0x2a0 < 0) {
-            field_0x2a0 = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_PEFF, field_0x4, &mPos, (field_0x29c & 3) | 0x24, -1, -1);
+            field_0x2a0 = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_PEFF, mLayer_0x4, &mPos, (field_0x29c & 3) | 0x24, -1, -1);
         }
         break;
     case 7:
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8023A51C(i) == true && getPlayerLayer_8023DE58(i) == field_0x4) {
+            if (fn_8023A51C(i) == true && getField_0x4() == getPlayerLayer_8023DE58(i)) {
                 const JGeometry::TVec3f* p = fn_8023A478(i);
                 f32 dx = p->x - mPos.x;
                 f32 dy = p->y - mPos.y;
-                if (dx * dx + dy * dy <= 6400.0f) {
+                if (!(square(dx) + square(dy) > 6400.0f)) {
                     s32 dir = -1;
                     switch (field_0x2b0) {
                     case 1:
@@ -822,25 +828,25 @@ void CrystalBall_804AB308::update() {
                     }
                     switch (dir) {
                     case 0:
-                        field_0x3c = JGeometry::TVec3f(2.0f, 0.0f, 2.0f);
+                        mVel_0x3c = JGeometry::TVec3f(2.0f, 0.0f, 2.0f);
                         break;
                     case 1:
-                        field_0x3c = JGeometry::TVec3f(-2.0f, 0.0f, 2.0f);
+                        mVel_0x3c = JGeometry::TVec3f(-2.0f, 0.0f, 2.0f);
                         break;
                     case 2:
-                        field_0x3c = JGeometry::TVec3f(0.0f, 2.0f, 2.0f);
+                        mVel_0x3c = JGeometry::TVec3f(0.0f, 2.0f, 2.0f);
                         break;
                     case 3:
-                        field_0x3c = JGeometry::TVec3f(0.0f, -2.0f, 2.0f);
+                        mVel_0x3c = JGeometry::TVec3f(0.0f, -2.0f, 2.0f);
                         break;
                     default:
-                        field_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 2.0f);
+                        mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 2.0f);
                         break;
                     }
                     field_0x2b0 = 0;
                     field_0xb0 = 0x2100A;
                     field_0x230 = 8;
-                    break;
+                    return;
                 }
             }
         }
@@ -849,8 +855,8 @@ void CrystalBall_804AB308::update() {
     fn_803226EC();
 }
 
-// FIXME(shotgun): 97.02 %, missing/extra; behaviour near.
-// a few instructions
+// FIXME(shotgun): 99.36 %, scheduling+regalloc; behaviour clean.
+// setRotScaleMtx's float registers and the li order of flags / held differ
 void CrystalBall_804AB308::draw() {
     if (field_0x230 == 0 && field_0x278 <= 180 && (field_0x278 & 2) == 0) {
         return;
@@ -858,19 +864,24 @@ void CrystalBall_804AB308::draw() {
     if (field_0x94 == 0 && field_0x230 == 4 && field_0xc4 == 1 && field_0x248 % 30 >= 15) {
         return;
     }
-    if (field_0x2b0 >= 6 || field_0x28c == 0) {
+    if (field_0x2b0 >= 6) {
         return;
     }
-    SpriteParams_801F5AE0 params;
-    bool held = false;
+    if (field_0x28c == 0) {
+        return;
+    }
     s32 flags = -1;
+    bool held = false;
+    SpriteParams_801F5AE0 params;
     params.field_0x10.a = field_0x28c;
     params.field_0x2d = 1;
     params.field_0x1d = 1;
     params.field_0x1c = 1;
     Mtx mtx;
     if (field_0x2a8 == 1) {
-        setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x238, 0.0f), field_0x234);
+        PSMTXIdentity(mtx);
+        JGeometry::TVec3f rot(0.0f, field_0x238, 0.0f);
+        setRotScaleMtx(mtx, rot, field_0x234);
         params.mMtx = mtx;
         params.field_0x1d = 0;
         params.field_0x1c = 0;
@@ -897,19 +908,18 @@ void CrystalBall_804AB308::draw() {
         frame = 10;
     }
     drawSprite_801F06F0("enemy_both2_sob.bin", frame + 0x90, &params, flags, 1.0f, 1.0f);
-    fn_803075AC(mSerial, field_0x4, &mPos, frame + 0x90, 0, 2, -1, held, 0, 0);
+    showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, frame + 0x90, 0, 2, -1, held, 0, 0);
 }
 
-// FIXME(shotgun): 95.67 %, missing/extra + reloc-name; behaviour drift.
-// item switch / spawn sequences are laid out differently
-void CrystalBall_804AB308::vfunc_0x24() {
-    s32 code = fn_8022461C(&mPos, field_0x4);
+// FIXME(shotgun): 99.11 %, scheduling+regalloc + reloc-name; behaviour drift.
+void CrystalBall_804AB308::die_0x24() {
+    s32 code = getTileCollisionCode_8022461C(&mPos, mLayer_0x4);
     if (code == 3 && mPos.z < 0.1f) {
         field_0x2b8.x = 8.0f + (f32)((s32)mPos.x & 0xFFF0);
         field_0x2b8.y = 8.0f + (f32)((s32)mPos.y & 0xFFF0);
         field_0x2a8 = 1;
         mPos.z = 0.0f;
-        field_0x3c.set(0.0f, 0.0f, 0.0f);
+        mVel_0x3c.set(0.0f, 0.0f, 0.0f);
         return;
     }
     if (code == 0xE && mPos.z < 0.1f) {
@@ -922,70 +932,73 @@ void CrystalBall_804AB308::vfunc_0x24() {
             field_0x2a8 = 1;
             field_0x2ac = 1;
             mPos.z = 0.0f;
-            field_0x3c.set(0.0f, 0.0f, 0.0f);
+            mVel_0x3c.set(0.0f, 0.0f, 0.0f);
             return;
         }
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x2A9, -1, 1, NULL, NULL, true, 2.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x2AA, 0, 0, NULL, NULL, true, 2.0f);
-        fn_801F3668();
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2A9, -1, 1, NULL, NULL, true, 2.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2AA, 0, 0, NULL, NULL, true, 2.0f);
+        markDead_801F3668();
         return;
     }
-    if ((code == 0xD && mPos.z < 0.1f) || code == 0x3B) {
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x3D0, 0, 1, NULL, NULL, true, 2.0f);
-        fn_801F3668();
-        return;
+    if (code == 0xD || code == 0x3B) {
+        if ((code == 0xD && mPos.z < 0.1f) || code == 0x3B) {
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3D0, 0, 1, NULL, NULL, true, 2.0f);
+            markDead_801F3668();
+            return;
+        }
     }
-    if (field_0x4 >= 8) {
+    if (mLayer_0x4 >= 8) {
         JGeometry::TVec3f p = mPos;
         p.z = 0.0f;
-        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_KMRI, field_0x4, &p, 0, -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_KMRI, mLayer_0x4, &p, 0, -1, -1);
     } else {
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x564, 2, 0, NULL, NULL, true, 0.5f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x564, 2, 0, NULL, NULL, true, 0.5f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x503, 1, 0, NULL, NULL, true, 1.0f);
     }
     startSound_801F0E34(0x30003, 0);
     switch (field_0x94) {
     case 0:
     case 1:
     case 3: {
-        s32 item = field_0x264;
-        if (item < 2) {
+        s32 base = field_0x264;
+        s32 item = base;
+        if (base < 2) {
             item = field_0x294;
         }
         item = adjustItem_80320374(this, item);
         switch (item) {
         case 2: {
-            s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_NNJN, field_0x4, &mPos, 1, -1, -1);
+            s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_NNJN, mLayer_0x4, &mPos, 1, -1, -1);
             if (serial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (actor != NULL) {
-                    actor->field_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    actor->mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
                 }
             }
             break;
         }
         case 4: {
-            JGeometry::TVec3f p(mPos.x, mPos.y - mPos.z, 0.0f);
-            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_NIWA, field_0x4, &p, ((field_0x23c & 3) << 8) + 3, -1, -1);
+            s32 param = ((field_0x23c & 3) << 8) + 3;
+            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_NIWA, mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y - mPos.z, 0.0f), param, -1, -1);
             break;
         }
         case 6:
-            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, field_0x4, &mPos, 0x260002, -1, -1);
+            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, mLayer_0x4, &mPos, 0x260002, -1, -1);
             break;
         case 5: {
-            s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, field_0x4, &mPos, 1, -1, -1);
-            if (viewLayerFlag(field_0x4)) {
+            s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, mLayer_0x4, &mPos, 1, -1, -1);
+            if (viewLayerFlag(mLayer_0x4)) {
                 if (serial >= 0) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (actor != NULL) {
-                        if (field_0x3c.x == 0.0f) {
+                        if (mVel_0x3c.x == 0.0f) {
                             if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() > 0.5f) {
-                                actor->field_0x3c = JGeometry::TVec3f(2.5f, 0.0f, 0.0f);
+                                actor->mVel_0x3c = JGeometry::TVec3f(2.5f, 0.0f, 0.0f);
                             } else {
-                                actor->field_0x3c = JGeometry::TVec3f(-2.5f, 0.0f, 0.0f);
+                                actor->mVel_0x3c = JGeometry::TVec3f(-2.5f, 0.0f, 0.0f);
                             }
                         } else {
-                            actor->field_0x3c = field_0x3c;
+                            actor->mVel_0x3c = mVel_0x3c;
                         }
                     }
                 }
@@ -993,40 +1006,39 @@ void CrystalBall_804AB308::vfunc_0x24() {
                 if (serial >= 0) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (actor != NULL) {
-                        actor->field_0x3c = field_0x3c;
+                        actor->mVel_0x3c = mVel_0x3c;
                     }
                 }
-                if (field_0x3c.x == 0.0f) {
-                    JGeometry::TVec3f p(mPos.x, mPos.y, 0.0f);
-                    s32 a = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, field_0x4, &p, 2, -1, -1);
+                if (mVel_0x3c.x == 0.0f) {
+                    s32 a = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y, 0.0f), 2, -1, -1);
                     if (a >= 0) {
                         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(a);
                         if (actor != NULL) {
-                            f32 v = 0.7f * field_0x3c.y;
-                            actor->field_0x3c = JGeometry::TVec3f(v, v, field_0x3c.z);
+                            f32 v = 0.7f * mVel_0x3c.y;
+                            actor->mVel_0x3c = JGeometry::TVec3f(v, v, mVel_0x3c.z);
                         }
                     }
-                    s32 b = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, field_0x4, &mPos, 2, -1, -1);
+                    s32 b = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, mLayer_0x4, &mPos, 2, -1, -1);
                     if (b >= 0) {
                         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(b);
                         if (actor != NULL) {
-                            actor->field_0x3c = JGeometry::TVec3f(0.7f * -field_0x3c.y, 0.7f * field_0x3c.y, field_0x3c.z);
+                            actor->mVel_0x3c = JGeometry::TVec3f(0.7f * -mVel_0x3c.y, 0.7f * mVel_0x3c.y, mVel_0x3c.z);
                         }
                     }
-                } else if (field_0x3c.y == 0.0f) {
-                    s32 a = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, field_0x4, &mPos, 2, -1, -1);
+                } else if (mVel_0x3c.y == 0.0f) {
+                    s32 a = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, mLayer_0x4, &mPos, 2, -1, -1);
                     if (a >= 0) {
                         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(a);
                         if (actor != NULL) {
-                            f32 v = 0.7f * field_0x3c.x;
-                            actor->field_0x3c = JGeometry::TVec3f(v, v, field_0x3c.z);
+                            f32 v = 0.7f * mVel_0x3c.x;
+                            actor->mVel_0x3c = JGeometry::TVec3f(v, v, mVel_0x3c.z);
                         }
                     }
-                    s32 b = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, field_0x4, &mPos, 2, -1, -1);
+                    s32 b = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BMTY, mLayer_0x4, &mPos, 2, -1, -1);
                     if (b >= 0) {
                         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(b);
                         if (actor != NULL) {
-                            actor->field_0x3c = JGeometry::TVec3f(0.7f * field_0x3c.x, 0.7f * -field_0x3c.x, field_0x3c.z);
+                            actor->mVel_0x3c = JGeometry::TVec3f(0.7f * mVel_0x3c.x, 0.7f * -mVel_0x3c.x, mVel_0x3c.z);
                         }
                     }
                 }
@@ -1034,7 +1046,7 @@ void CrystalBall_804AB308::vfunc_0x24() {
             break;
         }
         case 7:
-            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BHRT, field_0x4, &mPos, 0, -1, -1);
+            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BHRT, mLayer_0x4, &mPos, 0, -1, -1);
             break;
         case 3:
         case 8: {
@@ -1044,13 +1056,13 @@ void CrystalBall_804AB308::vfunc_0x24() {
             } else {
                 param = ((field_0x23c & 3) << 8) + 0x38;
             }
-            JGeometry::TVec3f p(mPos.x, mPos.y - mPos.z, 0.0f);
-            s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_NIWA, field_0x4, &p, param, -1, -1);
+            s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_NIWA, mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y - mPos.z, 0.0f), param, -1, -1);
             if (serial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (actor != NULL) {
-                    field_0x3c.z = 0.0f;
-                    actor->field_0x3c = field_0x3c;
+                    JGeometry::TVec3f vel = mVel_0x3c;
+                    mVel_0x3c.z = 0.0f;
+                    actor->mVel_0x3c = mVel_0x3c;
                 }
             }
             break;
@@ -1060,10 +1072,10 @@ void CrystalBall_804AB308::vfunc_0x24() {
     }
     case 2:
         mPos.z = 0.0f;
-        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_LSTI, field_0x4, &mPos, field_0x294 | 0x180 | ((field_0x298 & 3) << 22), -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_LSTI, mLayer_0x4, &mPos, field_0x294 | 0x180 | ((field_0x298 & 3) << 22), -1, -1);
         break;
     default:
         break;
     }
-    fn_801F3668();
+    markDead_801F3668();
 }

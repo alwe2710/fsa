@@ -14,9 +14,9 @@ static const s32 lbl_804751A8[15] = {
 void IceMeltedByFourPlayers_804AE888::init() {
     mBox.set(-92.0f, -16.0f, 92.0f, 16.0f);
     mBox2.set(mBox);
-    field_0x80.set(mBox);
+    mMapBox_0x80.set(mBox);
     field_0xb8 = 1;
-    field_0xf8 = 2;
+    mKnockbackKind_0xf8 = 2;
     field_0xbc = 3;
     field_0x1a4 = 1;
     field_0xb0 = 0x0A040304;
@@ -39,11 +39,12 @@ IceMeltedByFourPlayers_804AE888::~IceMeltedByFourPlayers_804AE888() {
     }
 }
 
-// FIXME: 99.38 %, missing/extra; behaviour clean.
-// Same shape; the box copy's adds are scheduled differently
-// (the original keeps f.x in f2 and reloads pos.y into it), case 1 stores the
-// 0 of field_0x24c from a register the original holds for its loop, and the
-// request copy differs.
+static inline void applyToAllPlayers() {
+    for (s32 i = 0; i < 4; i++) {
+        fn_80230498(i, getPlayerPos_8023E724(i), 0xE8, 0xFF, -0x80, -0x80, true);
+    }
+}
+
 void IceMeltedByFourPlayers_804AE888::update() {
     if (fn_8037845C() == 1) {
         return;
@@ -53,7 +54,7 @@ void IceMeltedByFourPlayers_804AE888::update() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     fn_8020D58C()->addBox(mSerial);
     fn_80378680();
     switch (field_0x234) {
@@ -84,9 +85,7 @@ void IceMeltedByFourPlayers_804AE888::update() {
                 field_0x244 = 50;
                 field_0x248 = 4;
                 field_0x24c = 0;
-                for (s32 i = 0; i < 4; i++) {
-                    fn_80230498(i, getPlayerPos_8023E724(i), 0xE8, 0xFF, -0x80, -0x80, true);
-                }
+                applyToAllPlayers();
             }
             if (mEmitter230 != NULL) {
                 releaseEmitter_801EE434(mEmitter230);
@@ -113,7 +112,7 @@ u8 IceMeltedByFourPlayers_804AE888::fn_80378880() {
     s32 serial = -1;
     u8 playerMask = 0;
     for (;;) {
-        serial = getActorManager_801F856C()->fn_801F78F4('FIRE', serial);
+        serial = getActorManager_801F856C()->findNextActorById_801F78F4('FIRE', serial);
         if (serial < 0) {
             break;
         }
@@ -121,7 +120,7 @@ u8 IceMeltedByFourPlayers_804AE888::fn_80378880() {
         if (other == NULL) {
             continue;
         }
-        if (field_0x4 != other->field_0x4) {
+        if (mLayer_0x4 != other->mLayer_0x4) {
             continue;
         }
         JGeometry::TBox2f theirs;
@@ -138,16 +137,13 @@ u8 IceMeltedByFourPlayers_804AE888::fn_80378880() {
     return playerMask == 0xF;
 }
 
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
-// regalloc only: the 0.0f compare is fcmpu with the operands
-// in the other registers (f0 and f1 swapped).
 bool IceMeltedByFourPlayers_804AE888::fn_80378680() {
     JGeometry::TBox2f ours;
     ours.set(mBox);
     ours.addPos(mPos.x, mPos.y);
     s32 serial = -1;
     for (;;) {
-        serial = getActorManager_801F856C()->fn_801F78F4('HBMB', serial);
+        serial = getActorManager_801F856C()->findNextActorById_801F78F4('HBMB', serial);
         if (serial < 0) {
             break;
         }
@@ -155,7 +151,7 @@ bool IceMeltedByFourPlayers_804AE888::fn_80378680() {
         if (other == NULL) {
             continue;
         }
-        if (field_0x4 != other->field_0x4) {
+        if (mLayer_0x4 != other->mLayer_0x4) {
             continue;
         }
         JGeometry::TBox2f theirs;
@@ -164,8 +160,8 @@ bool IceMeltedByFourPlayers_804AE888::fn_80378680() {
         if (!theirs.intersect(ours)) {
             continue;
         }
-        JGeometry::TVec3f offset = other->field_0x3c;
-        if (offset.x != 0.0f || offset.y != 0.0f) {
+        JGeometry::TVec3f offset = other->mVel_0x3c;
+        if (offset.x || offset.y) {
             other->mLife = 0;
             continue;
         }
@@ -183,18 +179,15 @@ bool IceMeltedByFourPlayers_804AE888::fn_80378680() {
 // A plain function that update inlines and whose own copy the linker dropped: the original's
 // .sdata2 starts with 1.0f, ahead of fn_80378680's 0.0f and 16.0f, so it was generated before it
 // (tools/pool.py). Spawns the emitter of the melting ice unless it is there already.
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 5-line definition): split out only where the .sdata2 order needs it.
 void IceMeltedByFourPlayers_804AE888::spawnMeltEmitter() {
     if (mEmitter230 == NULL) {
-        mEmitter230 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x456, 0, 1, NULL, NULL, true, 1.0f);
+        mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x456, 0, 1, NULL, NULL, true, 1.0f);
     }
 }
 
-// FIXME: 97.99 %, missing/extra; behaviour clean.
-// Same instructions except the register of the stage loop
-// counter (r30 here, r29 in the original, which holds the 0x10000 constant
-// of the fn_80230FD0 call in r30) and the epilogue: the original returns 1
-// through several copies of li r3, 1.
 u8 IceMeltedByFourPlayers_804AE888::fn_8037845C() {
+    s32 i;
     if (field_0x244 > 0) {
         field_0x244--;
     }
@@ -206,19 +199,23 @@ u8 IceMeltedByFourPlayers_804AE888::fn_8037845C() {
             field_0x248 = 4;
             field_0x244 = 50;
             field_0x24c = 0;
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 fn_80230498(i, getPlayerPos_8023E724(i), 0xE8, 0xFF, -0x80, -0x80, true);
             }
         }
-    } else if (field_0x24c == 0 && field_0x244 > 30) {
-        for (s32 i = 0; i < 4; i++) {
+        return true;
+    }
+    if (field_0x24c == 0 && field_0x244 > 30) {
+        for (i = 0; i < 4; i++) {
             fn_80230498(i, getPlayerPos_8023E724(i), 0xE8, 0xFF, -0x80, -0x80, true);
         }
-    } else if (field_0x24c < 13) {
+        return true;
+    }
+    if (field_0x24c < 13) {
         if (field_0x244 == 0) {
             field_0x24c++;
             field_0x244 = lbl_804751A8[field_0x24c];
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 fn_80230498(i, getPlayerPos_8023E724(i), field_0x24c + 0xDB, 0xFF, -0x80, -0x80, true);
                 if (field_0x24c == 1) {
                     fn_80230FD0(i, 0x10001);
@@ -230,9 +227,9 @@ u8 IceMeltedByFourPlayers_804AE888::fn_8037845C() {
         }
     } else if (field_0x244 == 0 && fn_80230534(false)) {
         field_0x248 = -1;
-        fn_801F0D20(3);
-        vfunc_0x30(0xFF, true);
-        fn_801F3668();
+        playSe_801F0D20(3);
+        setScreenFlag_0x30(0xFF, true);
+        markDead_801F3668();
     }
     return true;
 }
@@ -260,8 +257,8 @@ void IceMeltedByFourPlayers_804AE888::draw() {
         mtx[2][2] = scale;
         params.mMtx = mtx;
     }
-    void* res = fn_804032E8('TIMG', "yukikabe.bti");
-    if (field_0x4 < 8) {
-        gGameRoot2_8053AB10->field_0x20->fn_802F745C(&mPos, res, &params);
+    void* res = getBossArchiveResource_804032E8('TIMG', "yukikabe.bti");
+    if (mLayer_0x4 < 8) {
+        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
     }
 }

@@ -19,7 +19,7 @@ public:
 
     // 0x8010B284: looks at the first player (0-3) that lines up with the
     // icicle (within 40 units in x, not above it in y) and probes the map
-    // tiles above the icicle every 16 units, up to 24 steps (fn_80226850),
+    // tiles above the icicle every 16 units, up to 24 steps (getRawTile_80226850),
     // until the player's height is reached. Returns true when no blocking
     // tile was found; false when no player lines up.
     bool fn_8010B284();
@@ -29,6 +29,9 @@ public:
     // No address (dead-stripped; update inlines it): one frame of the fall,
     // mPos.y = mSpawnPos.y + g t^2 / 2 with g = 9.8 and t in field_0x23c.
     void fall();
+    // Inlined into update() in both state 0 and state 1.
+    inline bool checkAttack();
+    inline bool checkPlayer();
 
     /* 0x230 */ s32 field_0x230;
     /* 0x234 */ s32 field_0x234;

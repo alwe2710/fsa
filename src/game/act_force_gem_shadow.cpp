@@ -8,14 +8,14 @@ void ForceGemShadowNPC_804ACD18::init() {
 
 void ForceGemShadowNPC_804ACD18::update() {
     if (field_0x230 >= 50) {
-        fn_801F3668();
+        markDead_801F3668();
     } else {
         field_0x230++;
     }
 }
 
 void ForceGemShadowNPC_804ACD18::draw() {
-    fn_803075AC(mSerial, field_0x4, &mPos, 0x3CD, false, 2, -1, 0, 0, 0);
+    showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, 0x3CD, false, 2, -1, 0, 0, 0);
 }
 
 ForceGemShadowNPC_804ACD18::~ForceGemShadowNPC_804ACD18() {}

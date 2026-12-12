@@ -68,7 +68,7 @@ at the call, so the cause is often in the callee); the whole-unit check covers t
 --callees works the other way round: it takes each function of a file that MWCC inlined into
 functions that are still open (most inliners first), rewrites THAT function and scores every
 function of the unit. A callee can match on its own while its inlined copies do not: one moved
-declaration in Player's fn_80248970 made five of its callers match. Such a result is kept when
+declaration in Player's 0x80248970 made five of its callers match. Such a result is kept when
 more functions match, none that matched breaks and no data section gets worse; functions that
 were open may move either way.
 
@@ -129,10 +129,10 @@ TYPE_FAMILY = {b"s32": INT_TYPES, b"u32": INT_TYPES, b"s16": INT_TYPES, b"u16": 
                b"f32": FLOAT_TYPES, b"f64": FLOAT_TYPES, b"float": FLOAT_TYPES, b"double": FLOAT_TYPES}
 TIER = {"decl": "a", "commute": "a", "scope": "a", "compound": "a", "if": "a", "boolret": "a", "andif": "a", "early": "a",
         "ternary": "a", "stmt": "a", "const": "a", "loop": "a", "incr": "a", "cond": "a", "untemp": "a", "intlong": "a",
-        "type": "b", "temp": "b", "inline": "b", "swap": "b", "cast": "b", "loopform": "b", "retvar": "b", "nest": "b", "outline": "b", "outblock": "b", "outrun": "b"}
+        "type": "b", "temp": "b", "inline": "b", "swap": "b", "cast": "b", "loopform": "b", "retvar": "b", "nest": "b", "outline": "b", "outblock": "b", "outrun": "b", "callfirst": "b", "getter": "a", "setter": "a"}
 # results a person or a session has to finish before they go into the source: a local that needs a
 # real name, or a value written out twice that was probably a macro or an inline in the original
-NEEDS_HAND = {"temp", "inline", "retvar", "nest", "outline", "outblock", "outrun"}
+NEEDS_HAND = {"callfirst", "temp", "inline", "retvar", "nest", "outline", "outblock", "outrun"}
 ABOVE_FN = ("nest", "outline", "outblock", "outrun")  # kinds that also write a helper above the function
 KINDS_A = [k for k, t in TIER.items() if t == "a"]
 KINDS_B = [k for k, t in TIER.items() if t == "b"]
@@ -1881,6 +1881,185 @@ def gen_temp(c):
                    n.extent.start.line)
 
 
+CMP_OPS = (b"==", b"!=", b"<", b">", b"<=", b">=")
+
+
+def gen_callfirst(c):
+    """A call compared with another value named first: `T v = f(...); if (v == x)` (docs/RULES_CARD.md:
+    `cmpw` operands swapped against a call result). MWCC puts a named call result first in the compare."""
+    p, d = c.p, c.data
+    calls = {ext(n): n for n in c.nodes if n.kind == K.CALL_EXPR and good(p, n)}
+    seen = set()
+    for n in c.nodes:
+        if n.kind != K.BINARY_OPERATOR or not good(p, n):
+            continue
+        b = binop(p, n)
+        if not b or b[1] not in CMP_OPS:
+            continue
+        for side in (b[0], b[2]):
+            call = calls.get(ext(side))
+            if call is None:
+                # an implicit cast or parentheses around the call
+                inner = [k for k in side.get_children()]
+                while len(inner) == 1 and ext(inner[0]) not in calls and inner[0].kind in (K.UNEXPOSED_EXPR, K.PAREN_EXPR):
+                    inner = list(inner[0].get_children())
+                call = calls.get(ext(inner[0])) if len(inner) == 1 else None
+            if call is None or ext(call) in seen:
+                continue
+            ty = call.type
+            if ty.get_canonical().kind not in SCALAR:
+                continue
+            spelling = ty.spelling
+            if not spelling or "(" in spelling or "<dependent" in spelling or "[" in spelling:
+                continue
+            if ty.get_canonical().kind != TK.POINTER:
+                spelling = re.sub(r"^const\s+", "", spelling)
+            st, par = n, c.parent.get(n.hash)
+            while par is not None and par.kind != K.COMPOUND_STMT:
+                st, par = par, c.parent.get(par.hash)
+            if par is None:
+                continue
+            ls = d.rfind(b"\n", 0, ext(st)[0]) + 1
+            if d[ls:ext(st)[0]].strip():
+                continue  # the statement does not start its line
+            sp = (ls, ls)
+            seen.add(ext(call))
+            t = txt(p, call).strip()
+            name = c.fresh(temp_name(t))
+            ind = indent_of(d, ext(st)[0])
+            tyb = spelling.encode()
+            decl = ind + tyb + (b"" if tyb.endswith(b"*") else b" ") + name.encode() + b" = " + t + b";\n"
+            yield Edit("callfirst", f"line {n.extent.start.line}: `{D(t, 36)}` named before the compare (`{name}`)",
+                       [(sp[0], sp[0], decl), (*ext(call), name.encode())], n.extent.start.line)
+
+
+_GETTERS = {}
+
+
+def class_getters(p, cls):
+    """{field name: getter name} for the one-line inline getters of `cls` (`T name() const { return mX; }`)."""
+    key = cls.hash
+    if key in _GETTERS:
+        return _GETTERS[key]
+    got = {}
+    for m in cls.get_children():
+        if m.kind != K.CXX_METHOD or list(m.get_arguments()) or m.is_static_method():
+            continue
+        f = m.extent.start.file
+        if f is None:
+            continue
+        try:
+            with open(f.name, "rb") as fh:
+                fh.seek(m.extent.start.offset)
+                body = fh.read(m.extent.end.offset - m.extent.start.offset)
+        except OSError:
+            continue
+        mm = re.search(rb"\{\s*return\s+(?:this->)?(\w+)\s*;\s*\}\s*$", body)
+        if mm:
+            got.setdefault(mm.group(1).decode(), m.spelling)
+    _GETTERS[key] = got
+    return got
+
+
+def gen_getter(c):
+    """A member read through the class's own one-line inline getter (`mLayer_0x3b4` -> `getLayer()`):
+    MWCC orders an inlined call with the other calls of the expression, a plain member read after
+    them (docs/RULES_CARD.md, "A member loaded into a saved register BEFORE the calls")."""
+    p, d = c.p, c.data
+    writes = set()
+    for n in c.nodes:
+        if n.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+            b = binop(p, n)
+            if b and (n.kind == K.COMPOUND_ASSIGNMENT_OPERATOR or b[1] == b"="):
+                writes.add(ext(b[0]))
+        elif n.kind == K.UNARY_OPERATOR:
+            t = txt(p, n).strip()
+            ch = list(n.get_children())
+            if ch and (t.startswith((b"++", b"--", b"&")) or t.endswith((b"++", b"--"))):
+                writes.add(ext(ch[0]))
+    for n in c.nodes:
+        if n.kind != K.MEMBER_REF_EXPR or not good(p, n) or ext(n) in writes:
+            continue
+        ref = n.referenced
+        if ref is None or ref.kind != K.FIELD_DECL:
+            continue
+        if n.type.get_canonical().kind not in SCALAR:
+            continue
+        par = c.parent.get(n.hash)
+        if par is not None and par.kind == K.CALL_EXPR and ext(par)[0] == ext(n)[0]:
+            continue  # the callee of a method call
+        cls = ref.semantic_parent
+        if cls is None:
+            continue
+        g = class_getters(p, cls).get(ref.spelling)
+        if not g:
+            continue
+        s0, e0 = ext(n)
+        t = p.data[s0:e0]
+        name = ref.spelling.encode()
+        if not t.endswith(name):
+            continue
+        yield Edit("getter", f"line {n.extent.start.line}: `{D(t, 36)}` read through `{g}()`",
+                   [(e0 - len(name), e0, g.encode() + b"()")], n.extent.start.line)
+
+
+_SETTERS = {}
+
+
+def class_setters(cls):
+    """{field name: setter name} for the one-line inline setters of `cls` (`void setX(T v) { mX = v; }`)."""
+    key = cls.hash
+    if key in _SETTERS:
+        return _SETTERS[key]
+    got = {}
+    for m in cls.get_children():
+        if m.kind != K.CXX_METHOD or len(list(m.get_arguments())) != 1 or m.is_static_method():
+            continue
+        f = m.extent.start.file
+        if f is None:
+            continue
+        try:
+            with open(f.name, "rb") as fh:
+                fh.seek(m.extent.start.offset)
+                body = fh.read(m.extent.end.offset - m.extent.start.offset)
+        except OSError:
+            continue
+        arg = list(m.get_arguments())[0].spelling.encode()
+        mm = re.search(rb"\{\s*(?:this->)?(\w+)\s*=\s*" + re.escape(arg) + rb"\s*;\s*\}\s*$", body)
+        if mm and arg:
+            got.setdefault(mm.group(1).decode(), m.spelling)
+    _SETTERS[key] = got
+    return got
+
+
+def gen_setter(c):
+    """`mX = e;` as a statement written through the class's one-line inline setter `setX(e);`."""
+    p, d = c.p, c.data
+    for n in c.nodes:
+        if n.kind != K.BINARY_OPERATOR or not good(p, n):
+            continue
+        b = binop(p, n)
+        if not b or b[1] != b"=" or b[0].kind != K.MEMBER_REF_EXPR:
+            continue
+        par = c.parent.get(n.hash)
+        if par is None or par.kind != K.COMPOUND_STMT:
+            continue  # only a whole statement
+        ref = b[0].referenced
+        if ref is None or ref.kind != K.FIELD_DECL or ref.semantic_parent is None:
+            continue
+        g = class_setters(ref.semantic_parent).get(ref.spelling)
+        if not g:
+            continue
+        lhs = txt(p, b[0])
+        name = ref.spelling.encode()
+        if not lhs.endswith(name):
+            continue
+        s0, e0 = ext(n)
+        new = lhs[:-len(name)] + g.encode() + b"(" + txt(p, b[2]) + b")"
+        yield Edit("setter", f"line {n.extent.start.line}: `{D(txt(p, n), 36)}` through `{g}()`", [(s0, e0, new)],
+                   n.extent.start.line)
+
+
 def gen_swap(c):
     p, d = c.p, c.data
     for comp in c.compounds():
@@ -1912,7 +2091,7 @@ GENERATORS = {"decl": gen_decl, "commute": gen_commute, "scope": gen_scope, "com
               "const": gen_const, "loop": gen_loop, "incr": gen_incr, "cond": gen_cond, "untemp": gen_untemp,
               "type": gen_type, "temp": gen_temp, "inline": gen_inline, "swap": gen_swap, "cast": gen_cast,
               "loopform": gen_loopform, "retvar": gen_retvar, "nest": gen_nest, "outline": gen_outline, "outblock": gen_outblock, "outrun": gen_outrun,
-              "intlong": gen_intlong}
+              "intlong": gen_intlong, "callfirst": gen_callfirst, "getter": gen_getter, "setter": gen_setter}
 
 
 # ---------------------------------------------------------------- the slice of the file a function needs

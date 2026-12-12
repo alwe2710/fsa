@@ -7,16 +7,16 @@
 struct J2DScreen;
 class PaneCtrl_804AF86C;
 
-// Vtable 0x804B1B60, defined in game/tu_80443B0C.cpp. Its
+// Vtable 0x804B1B60, defined in game/map_yagura_window_80443B0C.cpp. Its
 // constructor fn_80444B68 stores the vtable, makes a J2DScreen and PaneCtrl
-// panes; the map screen (MapScreen_804B1288, game/tu_80403D84.cpp) allocates it with
+// panes; the map screen (MapScreen_804B1288, game/map_screen_80403D84.cpp) allocates it with
 // __nw__(0x50) and keeps it in field_0x4.
-class cls_804B1B60 {
+class MapYaguraWindow_804B1B60 {
 public:
-    typedef void (cls_804B1B60::*StateFunc)();
+    typedef void (MapYaguraWindow_804B1B60::*StateFunc)();
 
-    cls_804B1B60(); // fn_80444B68
-    /* 0x08 */ virtual ~cls_804B1B60();
+    MapYaguraWindow_804B1B60(); // fn_80444B68
+    /* 0x08 */ virtual ~MapYaguraWindow_804B1B60();
 
     // 0x804446F0: stores r4 (a word) at 0x44 and sets up the text of the
     // text box 'Tmm01'. The map screen's fn_8040E298 passes 0.
@@ -25,14 +25,14 @@ public:
     // unless the state is 4; true when it is 4 (the map screen's fn_8040B93C waits on it).
     bool fn_804446A4();
     // 0x80444650: unless the state (field_0x4d) is 4, draws its J2DScreen (0x4)
-    // (the map screen's fn_80411230 calls it in state 0x10).
+    // (the map screen's draw_80411230 calls it in state 0x10).
     void fn_80444650();
     void fn_804445E0();
     void fn_80444590();
     void fn_80443DAC();
     void fn_80443D5C();
     // Not in the binary (inlined everywhere): field_0x48 = 10 to 20 frames, at random.
-    void resetCursorTimer();
+    void pool_80543D70();
     void fn_80443B0C(char* dst, s32 msgId, s32 value);
 
     /* 0x00 */ // vtable

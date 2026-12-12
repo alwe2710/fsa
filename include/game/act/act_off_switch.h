@@ -16,8 +16,8 @@ public:
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
     /* 0x230 */ s32 field_0x230;  // update state: 0 idle, 1 waiting for release
-    /* 0x234 */ s32 field_0x234;  // field_0x90 & 0x1F: behaviour (0-4), switched in update
-    /* 0x238 */ s32 field_0x238;  // (field_0x90 >> 22) & 0x1F: the bit passed to GameView::fn_802D8050
+    /* 0x234 */ s32 field_0x234;  // mSpawnParam_0x90 & 0x1F: behaviour (0-4), switched in update
+    /* 0x238 */ s32 field_0x238;  // (mSpawnParam_0x90 >> 22) & 0x1F: the bit passed to GameView::setSwitchBit_802D8050
     /* 0x23C */ bool field_0x23c; // last value written for behaviour 2 (the toggle)
 }; // Size: 0x240
 

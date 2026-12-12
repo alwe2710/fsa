@@ -13,11 +13,11 @@ static const s32 lbl_804713C0[8][3] = {
     {0, 1, 2}, {0, 1, 3}, {0, 2, 3}, {1, 2, 3}, {0, 1, 3}, {0, 1, 4}, {0, 3, 4}, {1, 3, 4},
 };
 
-// fn_8038AD24 / fn_8038BD08 take the position by value; the original copies
+// openMessage_8038AD24 / fn_8038BD08 take the position by value; the original copies
 // mPos after loading the serial and layer, and loads the flags after the copy.
 static inline bool talkAt(s32 player, u32 msg, s32 serial, s32 layer,
                           const JGeometry::TVec3f& pos) {
-    return fn_8038AD24(player, msg, serial, layer, pos, 0x28);
+    return openMessage_8038AD24(player, msg, serial, layer, pos, 0x28);
 }
 
 static inline bool talkAtFlags21(s32 player, u32 msg, s32 layer, const JGeometry::TVec3f& pos) {
@@ -32,7 +32,7 @@ void GamblingShop_804AAA70::init() {
     mState = 0;
     field_0x234 = 0;
     field_0x248 = -1;
-    field_0x264 = field_0x90 >> 31;
+    field_0x264 = mSpawnParam_0x90 >> 31;
     if (field_0x264 != 0) {
         field_0x260 = 0x12C;
     } else {
@@ -42,17 +42,17 @@ void GamblingShop_804AAA70::init() {
     field_0x250[0] = -1;
     field_0x250[1] = -1;
     field_0x250[2] = -1;
-    field_0x26c = field_0x90 & 0xF;
-    field_0x270 = field_0x26c + ((field_0x90 >> 4) & 0xF);
-    field_0x274 = field_0x270 + ((field_0x90 >> 8) & 0xF);
+    field_0x26c = mSpawnParam_0x90 & 0xF;
+    field_0x270 = field_0x26c + ((mSpawnParam_0x90 >> 4) & 0xF);
+    field_0x274 = field_0x270 + ((mSpawnParam_0x90 >> 8) & 0xF);
     field_0x25c = -1;
-    field_0x268 = (field_0x90 >> 24) & 0xF;
+    field_0x268 = (mSpawnParam_0x90 >> 24) & 0xF;
     field_0x278[0] = 0;
     field_0x278[1] = 0;
     field_0x278[2] = 0;
     field_0x278[3] = 0;
-    if (gGameRoot_8053AAF8->field_0x7f && lbl_80529DEC.field_0x118 == 1 &&
-        lbl_80529DEC.field_0x11c == 1) {
+    if (gGameRoot_8053AAF8->field_0x7f && lbl_80529DEC.mStage_0x118 == 1 &&
+        lbl_80529DEC.mLevel_0x11c == 1) {
         field_0x288 = true;
     } else {
         field_0x288 = false;
@@ -63,11 +63,10 @@ void GamblingShop_804AAA70::init() {
     field_0x244 = 0;
 }
 
-// FIXME: 99.51 %, regalloc-only; behaviour clean.
 void GamblingShop_804AAA70::vfunc_0x10() {
     // FIXME: 99.51 %. Regalloc only: the original keeps the chest-slot pointer
     // (this, stored with 0x250(rN)) in r28 and the loop's byte offset in r29.
-    s32 actorEnd = getActorManager_801F856C()->mActorEnd;
+    s32 actorEnd = getActorManager_801F856C()->getActorEnd();
     s32 count = 0;
     for (s32 i = 0; i < actorEnd; i++) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
@@ -123,7 +122,7 @@ void GamblingShop_804AAA70::vfunc_0x10() {
     }
 }
 
-// FIXME: 98.67 %, different; behaviour drift.
+// FIXME: 99.18 %, scheduling+regalloc; behaviour drift.
 void GamblingShop_804AAA70::update() {
     // FIXME: 98.67 %. The layer is read through getField_0x4() (before the
     // getPlayerLayer_8023DE58 calls, as the original). The player/layer and
@@ -134,7 +133,7 @@ void GamblingShop_804AAA70::update() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, field_0x4, mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
 
     if (field_0x288) {
         field_0x244 += 1;
@@ -147,21 +146,21 @@ void GamblingShop_804AAA70::update() {
             field_0x23c = 0x14;
             s32 player = field_0x248;
             if (player >= 0) {
-                player = fn_8022EA0C(player);
+                player = getRepresentativePlayer_8022EA0C(player);
             }
             JGeometry::TVec3f dir;
             f32 dist;
             // The layer is on the left: that compare order is what the original emits.
-            if (player >= 0 && getPlayerLayer_8023DE58(player) == getField_0x4()) {
-                fn_801EE558(&dir, &dist, player + 1);
+            if (player < 0 || getPlayerLayer_8023DE58(player) != getField_0x4()) {
+                getNearestPlayerDir_801EE558(&dir, &dist, 0);
             } else {
-                fn_801EE558(&dir, &dist, 0);
+                getNearestPlayerDir_801EE558(&dir, &dist, player + 1);
             }
             if (dist >= 80.0f) {
                 field_0x238 = 2;
             } else {
-                u16 angle = JMath::atanTable_.atan2_(-dir.x, -dir.y) *
-                            (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+                u16 angle = (s16)(JMath::atanTable_.atan2_(-dir.x, -dir.y) *
+                                  (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 if (angle < 0x2000 || angle >= 0xE000) {
                     field_0x238 = 3;
                 } else if (angle >= 0x2000 && angle < 0x6000) {
@@ -184,7 +183,7 @@ void GamblingShop_804AAA70::update() {
 
     switch (mState) {
     case 0: {
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         s32 player = fn_8022FD8C(mSerial);
         if (player < 0) {
             break;
@@ -202,13 +201,13 @@ void GamblingShop_804AAA70::update() {
             } else {
                 msg = 0x6FF;
             }
-            if (talkAt(player, msg, mSerial, field_0x4, mPos)) {
+            if (talkAt(player, msg, mSerial, mLayer_0x4, mPos)) {
                 field_0x248 = player;
                 mState = 1;
             }
         } else {
             u32 msg = field_0x288 ? 0x5AF : 0x6FB;
-            if (talkAt(player, msg, mSerial, field_0x4, mPos)) {
+            if (talkAt(player, msg, mSerial, mLayer_0x4, mPos)) {
                 field_0x248 = player;
                 mState = 8;
             }
@@ -216,8 +215,8 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 1: {
-        fn_8022FF8C(field_0x248, &box, field_0x4, mSerial, true, false);
-        if (!fn_803865B8(field_0x248)) {
+        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
+        if (!stepMessageWindow_803865B8(field_0x248)) {
             break;
         }
         if (fn_8037EFB4(field_0x248) == 0) {
@@ -249,7 +248,7 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 2: {
-        fn_8022FF8C(field_0x248, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x248, mSerial)) {
             field_0x248 = -1;
             mState = 0;
@@ -257,7 +256,7 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 3: {
-        fn_8022FF8C(field_0x248, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
         if (!fn_80388CAC(field_0x248, mSerial)) {
             break;
         }
@@ -287,7 +286,7 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 4: {
-        s32 player = fn_8022EA0C(field_0x248);
+        s32 player = getRepresentativePlayer_8022EA0C(field_0x248);
         if (getPlayerLayer_8023DE58(player) != getField_0x4()) {
             for (s32 k = 0; k < field_0x24c; k++) {
                 s32 actorSlot = field_0x250[k];
@@ -300,7 +299,7 @@ void GamblingShop_804AAA70::update() {
             mState = 0;
             break;
         }
-        fn_8022FF8C(player, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(player, &box, mLayer_0x4, mSerial, true, false);
         if (fn_8022FD8C(mSerial) != player) {
             break;
         }
@@ -308,14 +307,14 @@ void GamblingShop_804AAA70::update() {
             break;
         }
         u32 msg = field_0x288 ? 0x5AC : 0x700;
-        if (talkAt(player, msg, mSerial, field_0x4, mPos)) {
+        if (talkAt(player, msg, mSerial, mLayer_0x4, mPos)) {
             field_0x248 = player;
             mState = 5;
         }
         break;
     }
     case 5: {
-        fn_8022FF8C(field_0x248, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
         if (!fn_80388CAC(field_0x248, mSerial)) {
             break;
         }
@@ -363,8 +362,8 @@ void GamblingShop_804AAA70::update() {
                 break;
             }
         }
-        s32 player = fn_8022EA0C(field_0x248);
-        if (talkAtFlags21(player, msg, field_0x4, mPos)) {
+        s32 player = getRepresentativePlayer_8022EA0C(field_0x248);
+        if (talkAtFlags21(player, msg, mLayer_0x4, mPos)) {
             for (s32 k = 0; k < field_0x24c; k++) {
                 s32 actorSlot = field_0x250[k];
                 ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[actorSlot];
@@ -379,7 +378,7 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 7: {
-        fn_8022FF8C(field_0x248, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
         if (field_0x234 > 0) {
             field_0x234 -= 1;
             break;
@@ -400,7 +399,7 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 8: {
-        fn_8022FF8C(field_0x248, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x248, mSerial)) {
             field_0x248 = -1;
             mState = 0;
@@ -414,18 +413,19 @@ void GamblingShop_804AAA70::update() {
 void GamblingShop_804AAA70::draw() {
     if (field_0x288) {
         drawSprite_801F06F0("enemy_both_sob.bin", field_0x240 + 0x12C, NULL, 0, 1.0f, 1.0f);
-        fn_80307AC8(mSerial, field_0x4, &mPos, field_0x240 + 0x12C, 0, 0, -1);
+        fn_80307AC8(mSerial, mLayer_0x4, &mPos, field_0x240 + 0x12C, 0, 0, -1);
     } else {
         // FIXME: 82.02 %. The true branch matches; here the frame index is
         // scheduled differently (the original loads field_0x240 before field_0x238 * 2).
         drawSprite_801F06F0("enemy_both_sob.bin", field_0x238 * 2 + field_0x240 + 0xEC, NULL, 0, 1.0f,
                     1.0f);
-        fn_80307AC8(mSerial, field_0x4, &mPos, field_0x238 * 2 + field_0x240 + 0xEC, 0, 0, -1);
+        fn_80307AC8(mSerial, mLayer_0x4, &mPos, field_0x238 * 2 + field_0x240 + 0xEC, 0, 0, -1);
     }
 }
 
 // Not in the binary (update inlines it); the pool has its 3.0f ahead of draw's 1.0f.
 // Swaps two of the three chest slots at random.
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 23-line definition): split out only where the .sdata2 order needs it.
 void GamblingShop_804AAA70::swapTwoChests() {
     s32 roll = (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
     switch (roll) {
@@ -441,6 +441,7 @@ void GamblingShop_804AAA70::swapTwoChests() {
         field_0x250[2] = tmp;
         break;
     }
+    case 2:
     default: {
         s32 tmp = field_0x250[0];
         field_0x250[0] = field_0x250[2];

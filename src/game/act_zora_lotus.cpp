@@ -3,16 +3,19 @@
 #include "game/Player.h"
 #include "game/act/act_zora_lotus.h"
 
-static inline bool contains(const JGeometry::TBox2f& b, const JGeometry::TVec3f& p) {
-    return p.x >= b.i.x && p.y >= b.i.y && p.x < b.f.x && p.y < b.f.y;
+static inline bool contains(f32 x, f32 y, f32 x0, f32 y0, f32 x1, f32 y1) {
+    return x >= x0 && y >= y0 && x < x1 && y < y1;
 }
 
-// Does one of player `i`'s 8 outline points lie inside the lotus's box? The first one inside is reported (fn_8022DF48).
-static inline bool outlineInBox(cls_804AC3E0* self, int i) {
+// Is player `i` on the lotus's layer with one of its 8 outline points inside the lotus's box? The first one inside is reported (fn_8022DF48).
+inline bool ZoraLotus_804AC3E0::outlineInBox(s32 i) {
+    if (getPlayerLayer_8023DE58(i) != getField_0x4()) {
+        return false;
+    }
     for (int j = 0; j < 8; j++) {
         JGeometry::TVec3f point;
         fn_8022E088(i, j, &point);
-        point -= self->mPos;
+        point -= mPos;
         point.z = 0.0f;
         f32 rad = JMath::atanTable_.atan2_(point.y, point.x);
         s16 angle = rad * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
@@ -20,7 +23,7 @@ static inline bool outlineInBox(cls_804AC3E0* self, int i) {
         point.z = 0.0f;
         point.y = dist * JMath::sincosTable_.sinShort(angle);
         point.x = dist * JMath::sincosTable_.cosShort(angle);
-        if (contains(self->mBox, point)) {
+        if (contains(point.x, point.y, mBox.i.x, mBox.i.y, mBox.f.x, mBox.f.y)) {
             fn_8022DF48(i);
             return true;
         }
@@ -29,18 +32,18 @@ static inline bool outlineInBox(cls_804AC3E0* self, int i) {
 }
 
 // An LTZR's mBox is a fixed 24 x 24 square, copied to mBox2.
-static inline void resetBoxes(cls_804AC3E0* self) {
+static inline void resetBoxes(ZoraLotus_804AC3E0* self) {
     if (self->mActorId == 'LTZR') {
         self->mBox.set(-12.0f, -12.0f, 12.0f, 12.0f);
         self->mBox2.set(self->mBox);
     }
 }
 
-cls_804AC3E0::cls_804AC3E0() {
+ZoraLotus_804AC3E0::ZoraLotus_804AC3E0() {
     field_0x2b8 = 0;
 }
 
-void cls_804AC3E0::init() {
+void ZoraLotus_804AC3E0::init() {
     ZoraEnemy_804A3D7C::init();
     mPos.x -= 8.0f;
     mSpawnPos.x -= 8.0f;
@@ -50,7 +53,7 @@ void cls_804AC3E0::init() {
     field_0x2b1 = 1;
 }
 
-void cls_804AC3E0::vfunc_0xA4() {
+void ZoraLotus_804AC3E0::vfunc_0xA4() {
     for (int i = 0; i < 4; i++) {
         field_0x2ac[i] = 0;
     }
@@ -59,8 +62,9 @@ void cls_804AC3E0::vfunc_0xA4() {
     mPos.y = mSpawnPos.y;
 }
 
-// FIXME: 93.27 %. missing/extra: ours reloads mBox.i.y/f.x/f.y in every outline-point test (3 more lfs; the original keeps them in registers), plus register order and the JMath table addresses formed in the other order (reloc-name).
-void cls_804AC3E0::vfunc_0xA8() {
+// FIXME: 99.66 %, scheduling+regalloc; behaviour clean.
+// The box bounds are loaded and the outline point's x/y kept in another register order.
+void ZoraLotus_804AC3E0::vfunc_0xA8() {
     if (field_0x2b0 != 0) {
         field_0x2b2 += 0x800;
         mPos.y = mSpawnPos.y + JMath::sincosTable_.sinShort(field_0x2b2);
@@ -68,31 +72,25 @@ void cls_804AC3E0::vfunc_0xA8() {
             field_0x2b0 = 0;
         }
     }
-    for (int i = 0; i < 4; i++) {
-        bool touching;
-        if (getPlayerLayer_8023DE58(i) != getField_0x4()) {
-            touching = false;
-        } else {
-            touching = outlineInBox(this, i);
-        }
+    for (s32 i = 0; i < 4; i++) {
+        bool touching = outlineInBox(i);
         if (fn_80233E40(i)) {
-            if ((1 << i) & fn_801F2740(-1)) {
-                if (field_0x90 & 1) {
+            if ((1 << i) & getPlayersInBox_801F2740(-1)) {
+                if (mSpawnParam_0x90 & 1) {
                     fn_8022DC3C(i);
                 }
             }
         } else {
             if (touching) {
                 if (mPos.z <= 0.0f) {
-                    JGeometry::TVec3f vec = mPos - mPrevPos;
-                    fn_8023DF68(i, &vec);
+                    fn_8023DF68(i, &(mPos - mPrevPos));
                 }
             }
             if (getPlayerPos_8023E724(i)->z > mPos.z) {
                 touching = false;
             }
             if (touching != field_0x2ac[i]) {
-                spawnEmitter_8013CC50(field_0x4, &mPos, 0x54e, -1, -2, NULL, NULL, true, 1.2f);
+                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x54e, -1, -2, NULL, NULL, true, 1.2f);
                 field_0x2b0 = 1;
             }
             field_0x2ac[i] = touching;
@@ -100,10 +98,10 @@ void cls_804AC3E0::vfunc_0xA8() {
     }
 }
 
-bool cls_804AC3E0::vfunc_0xAC() {
+bool ZoraLotus_804AC3E0::vfunc_0xAC() {
     bool flag = false;
-    if (field_0x90 & 1) {
-        for (int i = 0; i < 4; i++) {
+    if (mSpawnParam_0x90 & 1) {
+        for (s32 i = 0; i < 4; i++) {
             if (fn_80233E40(i)) {
                 f32 diffX = mPos.x - getPlayerPos_8023E724(i)->x;
                 f32 diffY = mPos.y - getPlayerPos_8023E724(i)->y;
@@ -123,7 +121,7 @@ bool cls_804AC3E0::vfunc_0xAC() {
         }
         if (flag) {
             if (field_0x2b8 == NULL) {
-                field_0x2b8 = spawnEmitter_8013CC50(field_0x4, &mPos, 0x553, -1, -2, NULL, NULL, true, 2.0f);
+                field_0x2b8 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x553, -1, -2, NULL, NULL, true, 2.0f);
             }
         } else {
             if (field_0x2b8 != NULL) {
@@ -135,7 +133,7 @@ bool cls_804AC3E0::vfunc_0xAC() {
     return flag;
 }
 
-void cls_804AC3E0::vfunc_0xB0() {
+void ZoraLotus_804AC3E0::vfunc_0xB0() {
     bool flag = false;
     for (int i = 0; i < 4; i++) {
         if (field_0x2ac[i] != 0) {
@@ -149,20 +147,21 @@ void cls_804AC3E0::vfunc_0xB0() {
     }
 }
 
-u8 cls_804AC3E0::vfunc_0x5C() {
+u8 ZoraLotus_804AC3E0::checkHitByPlayer_0x5C() {
     return 0;
 }
 
-u8 cls_804AC3E0::vfunc_0x60() {
+u8 ZoraLotus_804AC3E0::checkHitByActor_0x60() {
     return 0;
 }
 
-u8 cls_804AC3E0::vfunc_0x68() {
+u8 ZoraLotus_804AC3E0::attackPlayers_0x68() {
     return 0;
 }
 
-// FIXME: 94.17 %. missing/extra: ours reloads mBox.i.y/f.x/f.y in every outline-point test (3 more lfs each; the original keeps them in registers), plus register order.
-void cls_804AC3E0::vfunc_0x90(u8 mapHit) {
+// FIXME: 99.75 %, scheduling+regalloc; behaviour clean.
+// The box bounds are loaded and the outline point's x/y kept in another register order.
+void ZoraLotus_804AC3E0::updateState_0x90(u8 mapHit) {
     switch (mState) {
     case 2:
     case 3:
@@ -172,25 +171,20 @@ void cls_804AC3E0::vfunc_0x90(u8 mapHit) {
             vfunc_0xA4();
         } else {
             JGeometry::TBox2f box(mBox);
-            box.i.y += mPos.y;
-            box.i.x += mPos.x;
-            box.f.x += mPos.x;
-            box.f.y += mPos.y;
-            for (int i = 0; i < 4; i++) {
+            box.addPos(mPos.x, mPos.y);
+            for (s32 i = 0; i < 4; i++) {
                 if (fn_80233E40(i) == 1) {
-                    fn_802399D8(i, &box, field_0x4, mSerial);
-                } else if (fn_8023B0F4(i, &box, field_0x4, false, 8.0f) == 1) {
+                    fn_802399D8(i, &box, mLayer_0x4, mSerial);
+                } else if (fn_8023B0F4(i, &box, mLayer_0x4, false, 8.0f) == 1) {
                     if (!fn_8022F478(i) || fn_8022CAF8(i) != 5) {
                         if (mState != 5) {
                             startSound_801F0E34(0x50032, 0);
-                            spawnEmitter_8013CC50(field_0x4, &mPos, 0x15b, 0, -2, NULL, NULL, true, 1.0f);
-                            spawnEmitter_8013CC50(field_0x4, &mPos, 0x15c, -1, 0, NULL, NULL, true, 1.0f);
+                            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x15b, 0, -2, NULL, NULL, true, 1.0f);
+                            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x15c, -1, 0, NULL, NULL, true, 1.0f);
                         }
-                        fn_801BACE8(0);
+                        setState_801BACE8(0);
                     }
-                    if (getPlayerLayer_8023DE58(i) == getField_0x4()) {
-                        outlineInBox(this, i);
-                    }
+                    outlineInBox(i);
                 }
             }
             if (mState == 5) {
@@ -223,8 +217,8 @@ void cls_804AC3E0::vfunc_0x90(u8 mapHit) {
         resetBoxes(this);
         vfunc_0xA8();
         if (mStateTimer >= field_0x250) {
-            if (fn_801D05F8(&mPos, 300.0f) >= 0) {
-                fn_801BACE8(1);
+            if (findNearestPlayer_801D05F8(&mPos, 300.0f) >= 0) {
+                setState_801BACE8(1);
             }
         }
         break;
@@ -233,42 +227,41 @@ void cls_804AC3E0::vfunc_0x90(u8 mapHit) {
         resetBoxes(this);
         vfunc_0xA8();
         if (field_0x54.x != 1.5f) {
-            fn_801CD950(&field_0x54.x, 1.5f, 0.05f);
+            moveToward_801CD950(&field_0x54.x, 1.5f, 0.05f);
             field_0x54.y = field_0x54.x;
             field_0x54.z = field_0x54.x;
-        } else if (mStateTimer >= field_0x250 && mAnim.fn_801D217C()) {
-            fn_801BACE8(2);
+        } else if (mStateTimer >= field_0x250 && mAnim.isLoopEnd_801D217C()) {
+            setState_801BACE8(2);
             vfunc_0xB0();
         }
         break;
     case 2:
-        if (mStateTimer > 1 && mAnim.fn_801D21F0()) {
-            fn_801BACE8(3);
+        if (mStateTimer > 1 && mAnim.isStopped_801D21F0()) {
+            setState_801BACE8(3);
         }
         break;
     case 3:
-        if (mStateTimer >= field_0x250 && mAnim.fn_801D217C()) {
-            fn_801BACE8(5);
+        if (mStateTimer >= field_0x250 && mAnim.isLoopEnd_801D217C()) {
+            setState_801BACE8(5);
         }
         break;
     case 5:
         resetBoxes(this);
-        for (int i = 0; i < 4; i++) {
-            if (getPlayerLayer_8023DE58(i) == getField_0x4()) {
-                outlineInBox(this, i);
-            }
+        for (s32 i = 0; i < 4; i++) {
+            outlineInBox(i);
         }
-        if (mStateTimer > 1 && mAnim.fn_801D21F0()) {
-            fn_801BACE8(0);
+        if (mStateTimer > 1 && mAnim.isStopped_801D21F0()) {
+            setState_801BACE8(0);
         }
         break;
     }
     vfunc_0xAC();
 }
 
-// Not auto-inlined: cls_804AC3E0::draw calls fn_8033FC4C out of line in the original (docs/INLINING.md, pragma rule 1).
+// Not auto-inlined: ZoraLotus_804AC3E0::draw calls fn_8033FC4C out of line in the original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-// FIXME: 99.50 %. regalloc-only: the original keeps cos(rot.z) in f24, cx*sz in f26 and cx*cz in f25
+// FIXME: 99.50 %, regalloc-only; behaviour clean.
+// regalloc-only: the original keeps cos(rot.z) in f24, cx*sz in f26 and cx*cz in f25
 // (ours f26, f25, f24).
 void fn_8033FC4C(Mtx m, const JGeometry::TVec3f& scale, const JGeometry::TVec3f& rot, const JGeometry::TVec3f& trans) {
     f32 sx = sin(rot.x);
@@ -308,8 +301,7 @@ void fn_8033FC4C(Mtx m, const JGeometry::TVec3f& scale, const JGeometry::TVec3f&
 }
 #pragma auto_inline reset
 
-// FIXME: 99.90 %. reloc-name only: the switch's jump table is jumptable_804AC494 in the original, @NNN in ours.
-void cls_804AC3E0::draw() {
+void ZoraLotus_804AC3E0::draw() {
     ZoraEnemy_804A3D7C::draw();
     SpriteParams_801F5AE0 params;
     params.field_0x20 = 0;
@@ -360,5 +352,5 @@ void cls_804AC3E0::draw() {
     drawSprite_801F06F0("enemy_gc_sob.bin", 0x173, &params, -1, 1.0f, 1.0f);
 }
 
-cls_804AC3E0::~cls_804AC3E0() {
+ZoraLotus_804AC3E0::~ZoraLotus_804AC3E0() {
 }

@@ -117,7 +117,7 @@ build/tools/fnscore A.o B.o SYMBOL             # score 0: the function's code is
   function its callers inlined and the linker dropped), or functions out of
   descending address order (`order_check.py`). `pool.py <unit> --fix` searches
   the early runs' code and writes it as plain functions where the pool wants
-  them (act_cannon: 7 functions, 1 -> 6 of 8 matching; tu_801213EC: 2
+  them (act_cannon: 7 functions, 1 -> 6 of 8 matching; escort_base_801213EC: 2
   functions, +18). Its result is a `.hand.diff`: widen each helper to the
   natural function, name it, keep the comment (bottom of act_cannon.cpp).
 - `clones.py`: blocks of the original that recur up to register names (inlined
@@ -184,7 +184,7 @@ Game code is compiled with deferred inlining, as the original was (docs/INLINING
   highest address at the top, the lowest at the bottom (MWCC emits them in
   reverse source order). Includes, types, file-scope data and `inline`
   helpers stay on top. `python3 tools/order_check.py <unit>` checks the
-  compiled order. (The THP unit tu_80427D2C keeps its own `-inline off,deferred`.)
+  compiled order. (The THP unit thp_read_thread_80427D2C keeps its own `-inline off,deferred`.)
 - **Plain functions**: MWCC sees the whole file before it generates code, so a
   caller inlines a small plain function of its file whichever side of it the
   callee sits. Write each function once, at its own address, with its real
@@ -215,7 +215,7 @@ Game code is compiled with deferred inlining, as the original was (docs/INLINING
   `.sdata2`, and data defined anywhere in the file is addressed off the
   section base (`...data.0`). An object the original addresses on its own
   (lis + lfs/lfsu per object), or a constant after the unit's literals,
-  belongs to another unit: fix the split (tu_80457C08 / tu_80457DFC volume
+  belongs to another unit: fix the split (tu_80457C08 / audio_mgr_80457DFC volume
   tables, act_vaati_boss's 90.0f / 1.7f).
 - A unit whose dtor the compiler writes implicitly: deferred writes an implicit
   destructor first; if the original has it elsewhere, declare and define it
@@ -294,14 +294,14 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   live, never with dummy functions. Game code is `-sym off`: one section, in
   emission order.
 - A 4-byte zero gap before an 8-aligned `.rodata` object marks the start of
-  the next unit's data (tu_8021C848 / tu_8021CDE4).
+  the next unit's data (frame_count_seq_8021C848 / act_shadow_link_2_8021CDE4).
 
 ## Known game-code shapes (reviewed; natural source)
 - Library JGeometry methods (e.g. the paired-single `TVec3f::normalize`) are ordinary calls in game code, not an exception: `cflags_game` searches `libs/sdk/include` before `include`, so game units already get the libs `JGeometry.h` -> `JGeometry/Vec.h` (the game-side `include/JSystem/JGeometry.h` is used only by JUTFader.o). An out-of-line copy of such an inline is a small free function calling the member (e.g. `fn_80233C08`); never write asm in game .cpp.
 - Literals before their first visible use: (1) file-scope `static const` aggregates (e.g. GXColor) are emitted before the
-  literal pool in declaration order (tu_802F5040, tu_8016A2B4); (2) a helper the original defined early and inlined into its
+  literal pool in declaration order (tile_map_802F5040, game_root_sub_24_8016A2B4); (2) a helper the original defined early and inlined into its
   callers creates the pool's first literals even though the linker dead-stripped its out-of-line copy: reconstruct it as a
-  plain function with exactly the body the callers inline, with a comment saying so (tu_8016A2B4 getMapTexView: +16 near-misses
+  plain function with exactly the body the callers inline, with a comment saying so (game_root_sub_24_8016A2B4 getMapTexView: +16 near-misses
   flipped). Never invent a helper only to emit constants: its body must be proven by the inlining callers.
   (3) Pool order = codegen order = emission order (lowest address first), each function's literals in source order;
   an `inline` helper creates nothing of its own (its literals land in each caller's block), a plain one creates them at
@@ -315,6 +315,13 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   (4) File-scope sequence tables a unit's `.data` pointer tables index (`{cel, frames, ..., -1, -1}` s16 runs in
   `.rodata` / `.sdata2`) lead `.sdata2` before every literal: one missing or wrong table shifts the whole pool
   (act_princess_zelda had the first pointer table's entries in both).
+- Pool helpers (R2, owner decision 2026-11-22; docs/analysis/POOL_POLICY.md): a plain dead-stripped helper placed by the
+  `.sdata2` order is allowed only when its body is pinned: inlined at **2+ call sites**, or a **one-statement** body, or a
+  body **identical to one in another unit** (setCenter). Name it `pool_<address of the first literal it creates>`
+  (`inl_<an inlining caller's address>` when it creates none) unless real name evidence exists (docs/names/METHOD.md,
+  address kept); comment which R2 clause it passes. A helper that fails R2 (one site, more than one statement) is a trick:
+  `// FAKEMATCH(crack-pass): <why>` on its definition and a row in docs/CRACK_PASS.md, so its unit cannot go Matching;
+  a failing helper in a Matching unit waits for the owner (CRACK_PASS "Pending owner: Matching units").
 - Pane-tag tables: J2D pane tags are u64 ASCII names; write them as multi-char constants (`'Pabb10'`), never hex. A real indexed table
   of them that trips gate.py's check_byte_arrays gets an `array` line in config/G4SE01/blobs.txt once a reviewer confirms it
   (real data the code indexes, original symbol sizes, address order) and writes fsa-wt/_reviews/<unit>.review.md; the owner
@@ -322,10 +329,10 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   (original symbol size, bytes equal to the original, indexed by the code, no more source-like form such as named constants
   or enums available). Workers still stop and report; the coordinator adds the line. Never split or reshape data to get
   under the tripwire.
-- Constant-bound `for` loops count with a plain `int`: an `s32` (signed long) counter makes CW emit a `cmpwi/bge` entry test the original lacks (tu_802F5040 fn_802FF798 87.7 → 99.4 %, tu_80301CD0 fn_80308D0C 93.8 → 100 %).
+- Constant-bound `for` loops count with a plain `int`: an `s32` (signed long) counter makes CW emit a `cmpwi/bge` entry test the original lacks (tile_map_802F5040 fn_802FF798 87.7 → 99.4 %, tu_80301CD0 fn_80308D0C 93.8 → 100 %).
 - Unfused `fmuls, fmuls, fadds` squared sums: `square(a) + square(b)` (game/GameMath.h).
 - A two-value test compiled as `subi; clrlwi; cmplwi 1` is `(x == 2 || x == 3)` with literal constants; its negation is `!(x == 2 || x == 3)` (act_eyeball_switch init). `x != 2 && x != 3` and `x < 2 || x > 3` don't fold.
-- A position difference that the original routes through an extra stack TVec3f (xy psq_st, z reloaded, then a copy) is `a - b` with JGeometry's `TVec3::operator-` (pikmin2 form), e.g. `from.set(mPos - vel48)` (tu_80206B30 vfunc_0x58). Don't add a redundant named copy instead.
+- A position difference that the original routes through an extra stack TVec3f (xy psq_st, z reloaded, then a copy) is `a - b` with JGeometry's `TVec3::operator-` (pikmin2 form), e.g. `from.set(mPos - vel48)` (act_thief_80206B30 vfunc_0x58). Don't add a redundant named copy instead.
 - An extra unreachable `b` after a switch dispatch: an empty `case N: break;`
   for a state value nothing sets (one-line comment).
 - A bool the original materialises (li 1 / li 0, then `cmplwi 1`):
@@ -353,13 +360,13 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   compiler @NNN labels to each includer and renumbers their split symbols.
 - A value kept in one register across a call: a local read once
   (`s32 layer = field_0x4;`) — the original read it once too.
-- Message calls taking the position BY VALUE (`fn_8038AD24`, `fn_8038BD08`,
-  `fn_8038C678`; 338 sites) where the original loads other arguments before
+- Message calls taking the position BY VALUE (`openMessage_8038AD24`, `fn_8038BD08`,
+  `openMessageById_8038C678`; 338 sites) where the original loads other arguments before
   the psq copy of mPos: a class-local inline helper that takes the position
   as `const JGeometry::TVec3f&` and passes it on by value. Arguments loaded
   BEFORE the copy are the helper's parameters; members loaded AFTER it are
   read inside the helper (e.g. `bool talk(u32 player, u32 msg, s32 layer,
-  const TVec3f& pos, u32 flags) { return fn_8038AD24(player, msg,
+  const TVec3f& pos, u32 flags) { return openMessage_8038AD24(player, msg,
   field_0x234, layer, pos, flags); }`). Read the split off the asm; don't
   search parameter orders (scratchpad research_byval.md). Layer before
   serial (fn_8022FE80's order) is a reviewed exception: act_dummy_conversation,
@@ -378,14 +385,14 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   aggregate locals slots in REVERSE declaration order (the later one gets
   the lower sp offset; scope doesn't matter). Declare the one the original
   has higher first, e.g. `JGeometry::TBox2f box;` at the top of the block,
-  then `box.set(...)` where it is filled (tu_801EE24C, act_log_monitor_npc
+  then `box.set(...)` where it is filled (actor_base_801EE24C, act_log_monitor_npc
   do this; scratchpad research_stackslots.md).
 - A constant-bound loop over a member array whose unrolled copies bump the base
   register (`lwz 0xN+4(r3); addi r3, r3, 4` per entry) instead of fixed offsets: the
-  method is `const` (tu_8026FC20 fn_802729F0, tu_801EB00C fn_801EB648). Count the
+  method is `const` (player_8026FC20 fn_802729F0, tu_801EB00C fn_801EB648). Count the
   entries per trip from the loads, not from the dead counter's step.
 - A u8 local holding u8 call results (raw `mr`), returned from a u8 function with
-  `clrlwi r3, rN, 24`: `return (s32)hit;` with a one-line comment (tu_8026FC20
+  `clrlwi r3, rN, 24`: `return (s32)hit;` with a one-line comment (player_8026FC20
   fn_80274238 / fn_80273E7C); `return hit` gives `mr`.
 - `clrlwi` then `neg/or/srwi` on a call result returned as bool: the callee
   returns a byte (`u8`), converted to bool by the caller; declare it `u8`,
@@ -410,7 +417,8 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   return `if (x > hi || x < lo) return;` (a switch gives `cmpwi hi+1; bge`).
 - Positions built on the stack as 8-byte objects (y stored with x, frame
   slots of 8): the callee takes `const JGeometry::TVec2f*`
-  (fn_80238548, fn_80226BC4 tile probes); build `TVec2f p(x, y)`, and TVec3f
+  (hitPlayerGroup_80238548, getCellIndex_80226BC4 tile probes); build `TVec2f p(x, y)`, and TVec3f
+  (hitPlayerGroup_80238548, getCellIndex_80226BC4 tile probes); build `TVec2f p(x, y)`, and TVec3f
   callers pass `(const JGeometry::TVec2f*)&mPos` with a one-line comment.
   Check the callee's body reads only +0/+4 first.
 - `cmpw` operands swapped against a call result (`cmpw r3, rN` in the
@@ -426,7 +434,7 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   `this` past stores; through a plain `this`, a local, a cast or an inlined
   const accessor it never does. Callees on `this` must be const too (only if
   they just read, e.g. startSound_801F0E34, fn_80219E04); rename the symbols to `...CFv`.
-  tu_8020CCA8, tu_801E5FC8, tu_8021AF28 fn_8021B668.
+  tu_8020CCA8, tu_801E5FC8, act_kaepora_gaebora_8021AF28 fn_8021B668.
 - `getGameView_802D6A9C()->field_0x131df[layer]`: `viewLayerFlag(layer)` (game/ViewLayer.h;
   the view in a local, else the index add swaps). act_magic_jar, tu_802242F4.
 - Player bytes 0xC80 / 0xCEE / 0x1215 / 0xCA0 / 0xCE9 tested in a row:
@@ -434,92 +442,93 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   out-of-line copy, Player_804A6F38::fn_802413F0; inlined sites still differ at
   0xCE9 (cmplwi / bne there, neg / or / srwi here; fn_80246F28 94.8 %). Under
   deferred inlining fn_802413F0 can be the plain function in its unit
-  (tu_8023FBF0); follow-up.
+  (player_8023FBF0); follow-up.
 - UNPROVEN (no 100 % example): sin x/y/z, cos x/y/z (bl sin; frsp) into a
   stack Mtx times a scale: `TVec3f rot(x, y, z); setRotScaleMtx(mtx, rot, scale)`
-  (game/RotMatrix.h; scalar 0.0f angles become lfd doubles). tu_801A908C
+  (game/RotMatrix.h; scalar 0.0f angles become lfd doubles). act_manhandla_801A908C
   fn_801A90D4 and act_hardhat_beetle's draw: 99.0 %, regalloc only.
 - frsqrte + three double Newton steps + NaN/fpclassify tail: `std::sqrtf(x)`
-  (std/math.h). Not a counted match: act_sword_soldier fn_80154378 is 99.74 %,
+  (std/math.h). Not a counted match: act_sword_soldier sqrtf_80154378 is 99.74 %,
   instructions identical, only its .sdata2 relocations differ.
 - frsqrte, frsp, one Newton step (`x <= 0` returns x): JGeometry's
   `TUtilf::sqrt` / `inv_sqrt` via `TVec2f::length()`, `TVec3f::normalize()`
   (isZero loads `__float_epsilon`: include libs/sdk's "JSystem/JGeometry.h", not
-  a literal epsilon); bare `frsqrte; fmuls` is `JMAFastSqrt`. cls_800F802C::fn_800F802C
-  (tu_800F7FCC, 100 %: TVec2f::length / TUtilf::sqrt). normalize / isZero /
+  a literal epsilon); bare `frsqrte; fmuls` is `JMAFastSqrt`. HitRing_800F802C::fn_800F802C
+  (act_stone_arrghus_800F7FCC, 100 %: TVec2f::length / TUtilf::sqrt). normalize / isZero /
   inv_sqrt and JMAFastSqrt only in act_quicksand fn_80210E90 (86.6 %, not a
   counted match).
 - A TVec2 stored member by member around calls (stfs x before the second
   getPlayerPos_8023E724 call), then reused for another value: one named `TVec2f v;`
-  assigned `v.x = ...; v.y = ...;` (cls_800F802C::fn_800F802C).
+  assigned `v.x = ...; v.y = ...;` (HitRing_800F802C::fn_800F802C).
 - Emitter deleted and cleared (field read again after bl getEffectSystem_8013C824):
   `deleteEmitter(&mEmitter)` (game/EmitterDelete.h: the manager in a local).
-  act_eyeball_switch EyeballSwitch_804AE678::vfunc_0x24.
+  act_eyeball_switch EyeballSwitch_804AE678::die_0x24.
 - Plain calls, no wrapper: effect `spawnEmitter_8013CC50(field_0x4, &mPos, id, ...)` and
   sound `startSound_801F0E34(id, 0)` (act_coconut.cpp:29-30); actor lookup / spawn
   `getActorManager_801F856C()->findActorBySerial_801F666C(serial)` (act_invisible_npc_wall_tomi.cpp:22),
   `->spawnActor_801F9484(id, layer, &pos, arg, -1, -1)` (act_leaf_effect_npc_generator.cpp:58);
-  random `gGameRoot_8053AAF8->mRandom.get_ufloat_1()` (tu_801C6A4C.cpp:75),
+  random `gGameRoot_8053AAF8->mRandom.get_ufloat_1()` (act_shadow_link_2_801C6A4C.cpp:75),
   `(s32)(k * get_ufloat_1())` (act_sand_crab.cpp:49); resources
   `gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', name)` (vtable slot 0x18,
-  tu_803536C4.cpp:45).
+  act_tingle_time_up_803536C4.cpp:45).
 - J2D pane lookup through vtable slot 0x3C with a two-word tag (r5/r6):
-  `mScreen->search(0x7072737374727431ull /* "prsstrt1" */)` (tu_803DA6B4.cpp:45).
+  `mScreen->search(0x7072737374727431ull /* "prsstrt1" */)` (press_start_overlay_803DA6B4.cpp:45).
 - A compare materialised as a byte and tested (`subfic rX, rX, N; cntlzw; extrwi. rX, rX, 8, 19; bne`):
   an inline returning `u8` with `return x == N ? true : false;`, called in the condition
   (`isGameMode(mode)` in game/GameMode.h).
-  A plain `x == N`, a bool return or `return x == N;` fold into `cmpwi; bne`. tu_80285E58 fn_80286688
-  88.7 -> 100 % and the copy inlined in fn_802870C8; tu_8026FC20 isGameMode(7) (fn_8027057C). Shape
-  sweep (2026-11-06): tu_8013AAD4 fn_8013BBE0 and tu_80158624 fn_80159330 (mode 0xC, 100 %; read
-  gGameRoot_8053AAF8 directly, a `root` local moves the root register), tu_802F5040 fn_802FB69C
-  (both mode-11 tests). A file's own byte helper takes the same form: tu_8025EB18 isField0xd64One
+  A plain `x == N`, a bool return or `return x == N;` fold into `cmpwi; bne`. player_80285E58 fn_80286688
+  88.7 -> 100 % and the copy inlined in updateState_802870C8; player_8026FC20 isGameMode(7) (fn_8027057C). Shape
+  sweep (2026-11-06): tu_8013AAD4 fn_8013BBE0 and shadow_circle_80158624 fn_80159330 (mode 0xC, 100 %; read
+  gGameRoot_8053AAF8 directly, a `root` local moves the root register), tile_map_802F5040 drawPlayerPanel_802FB69C
+  (both mode-11 tests). A file's own byte helper takes the same form: player_8025EB18 isField0xd64One
   `p.field_0xd64 == 1 ? true : false` (fn_8025EE48, fn_8025F2CC to 100 %). It also holds for a bool
   ARGUMENT of an inlined helper (`cntlzw; extrwi.` for `== 0`, `neg; or; srwi.` for `!= 0`):
   act_bird_manager `stepLine(this, mDirection == 0 ? true : false)`. Not this shape: `subfic; cntlzw;
   srwi 5` (the whole word kept, act_fire_rod_fire draw) — a bool, int or u32 local gives extrwi there.
 - Early-out tests ending `bne +8; b end` (the last test jumps over a `b` to the epilogue) instead of
   `beq end`: the tests are ONE condition, `if (a || b || !c) return;`, not separate `if`s
-  (tu_80285E58 fn_80286688; separate `if`s or `if (!c) return;` give `beq`). Also under a guard:
-  tu_8023FBF0 fn_802416FC `if (!root->field_0x7f && (field_0xbfc <= 0 || fn_80270A8C())) return;`.
-  The `bne +8; b` marks the END of an `||` chain, not always the last early-out: tu_8013C5C8 execute is
+  (player_80285E58 fn_80286688; separate `if`s or `if (!c) return;` give `beq`). Also under a guard:
+  player_8023FBF0 fn_802416FC `if (!root->field_0x7f && (field_0xbfc <= 0 || isDeadState_80270A8C())) return;`.
+  The `bne +8; b` marks the END of an `||` chain, not always the last early-out: effect_system_8013C5C8 execute is
   `if (!isGameModeSet() || mode == 0xC) return; if (field_0x94) return;` (99.5 %, regalloc); all three
   tests in one `||` give `different` (97.8 %).
 - A member loaded into a saved register BEFORE the calls of the same expression (`lwz r29, 0x3b4(r31)`
   ahead of the bl's for the other arguments; `lwz r29, 0x4(r31); bl fn_X; cmpw r3, r29`): the original
   read it through an inlined getter (MWCC orders an inlined call with the other calls; a plain member
   read comes after them). Player_804A6F38::getIndex() / getLayer() (Player.h), used for every read in
-  tu_80285E58 (8 sites flipped, nothing else changed). For actors: ActorBase_804A5770::getField_0x4()
+  player_80285E58 (8 sites flipped, nothing else changed). For actors: ActorBase_804A5770::getField_0x4()
   (the layer) and getSerial() (ActorBase.h). With the getter the SOURCE operand order is the cmpw
   order: `call() == getField_0x4()` gives `cmpw r3, rS`, `getLayer() != call()` gives `cmpw rS, r3`
-  (tu_8027E5BC fn_8027FA08). Shape sweep: +7 at 100 % (tu_801CDC8C, tu_8027E5BC x2,
+  (player_8027E5BC getFollowTargetPos_8027FA08). Shape sweep: +7 at 100 % (enemy_base_801CDC8C, player_8027E5BC x2,
   act_special_conversation_npc x3, act_block). Use it only where the asm loads the member BEFORE
   the bl: act_princess_zelda update reads field_0x4 after the call (`lwz r0, 0x4; cmpw r0, r3`) and the
   getter drops it (94.02 -> 93.79); act_horse_race_man fn_801EC7B8 reuses one register for a layer read
   twice into the same local, and the getter drops it (98.28 -> 98.11).
 - Two calls compared, `cmpw r3, r29` with the FIRST call's result in r29: write the call made second
-  on the left, `if (fn_80240888() != fn_80248778())` (MWCC calls the right operand first); a local for
-  the first result gives `cmpw r29, r3` (tu_80285E58). Same in tu_8027E5BC fn_8027E7E0 (to 100 %) and
-  act_princess_zelda `getPlayerLayer_8023DE58(p) == fn_8023E10C(p)`.
+  on the left, `if (getGroupTurn_80240888() != getFollowerIndex_80248778())` (MWCC calls the right operand first); a local for
+  on the left, `if (getGroupTurn_80240888() != getFollowerIndex_80248778())` (MWCC calls the right operand first); a local for
+  the first result gives `cmpw r29, r3` (player_80285E58). Same in player_8027E5BC fn_8027E7E0 (to 100 %) and
+  act_princess_zelda `getPlayerLayer_8023DE58(p) == getPlayerDestLayer_8023E10C(p)`.
 - A `||` chain on one member that the original folds only partly (`cmpwi 8; beq; subi 9; cmplwi 1; ble;
   cmpwi 0x39`): compare the member itself each time (`field_0x1240 == 8 || field_0x1240 == 9 || ...`); a
-  local read once lets MWCC fold 8-10 (tu_80285E58 fn_802870C8). Also tu_8025EB18 fn_8025FCC8 (state
+  local read once lets MWCC fold 8-10 (player_80285E58 updateState_802870C8). Also player_8025EB18 fn_8025FCC8 (state
   0x11 on its own before 0x12-0x16: 87.0 -> 100 %).
 - An old position read back after the member was updated (the original reloads mPos.x for `+= k`
   where ours reuses the saved copy): copy it as a `JGeometry::TVec2f old(mPos);`, not two f32 locals
   (act_bird_manager Path::fn_80209640 92.2 -> 97.8 %, scheduling+regalloc; one example so far).
 - Not the const-this shape: a different order among loads only (no load moved past a store or the
-  prologue) — GameView fn_802D7F40 made const stays 85.2 %. tu_801ED3DC fn_801ED3DC (loads moved above
+  prologue) — GameView fn_802D7F40 made const stays 85.2 %. stopwatch_801ED3DC fn_801ED3DC (loads moved above
   the stores through a global) is: const, 84.0 -> 100 %.
-  Shape sweep 2 (2026-11-06): const to 100 % in tu_801CDC8C fn_801CF0F4, tu_8020CCA8 fn_8020D2AC,
-  tu_801DAC6C fn_801DAD2C / fn_801DACAC. A loop count the original loads above the saves: const AND
+  Shape sweep 2 (2026-11-06): const to 100 % in enemy_base_801CDC8C fn_801CF0F4, tu_8020CCA8 fn_8020D2AC,
+  singleton_801DAC6C fn_801DAD2C / fn_801DACAC. A loop count the original loads above the saves: const AND
   the loop tests the member (`for (i = 0; i < mCount; i++)`); a `s32 count = mCount;` local keeps the
-  load below the saves even under const (tu_801DAC6C fn_801DAE24 86.9 -> 100, tu_80215A94 fn_8021606C
+  load below the saves even under const (singleton_801DAC6C fn_801DAE24 86.9 -> 100, horse_race_table_80215A94 fn_8021606C
   91.6 -> 100; const with the local: 87.4, a drop). Did not generalise: a callee made const only so a
   const caller compiles can lose at its own inlined sites — Player fn_80247BD4 const drops fn_8024762C
   99.8 -> 99.2, so fn_80270ABC (100 % const) stays plain; act_icicle fn_8010B284 (mPos.z for a TVec3
   copy above the saves) made const falls 97.4 -> 84.2. A function already at reloc-name-only with the
-  load above the saves needs nothing (tu_80125B58 fn_80125BF4 const: 99.8 -> 48).
-- The tile-code `vfunc_0x4C` family (fn_8022461C code, fn_80226850 tile): act_bombchu's form generalises —
+  load above the saves needs nothing (act_escorted_woman_arrival_point_80125B58 fn_80125BF4 const: 99.8 -> 48).
+- The tile-code `isBlocked_0x4C` family (getTileCollisionCode_8022461C code, getRawTile_80226850 tile): act_bombchu's form generalises —
   the never-blocking codes as ONE `!=` chain `if (code != 0 && code != 4 && ...) { ... }` around the
   remaining tests, `return (u8)(view->field_0x171 == 0)` / `== 1` for 0x25 / 0x26 (extrwi), `if (code !=
   0x22 || view->field_0x170 == 1) return true;`, then `return false`. A switch gives a search tree, a
@@ -528,22 +537,22 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   locals (clrlwi 16 then cmpwi; a u16 local gives cmplwi). Shape sweep 2: act_octorok_rock 68.7 -> 100,
   act_dropped_item 85.1 -> 100 (its inner tests fall through to the else's shared `return false`),
   act_recovery_heart 61.5 -> 99.96, act_small_key fn_802C1970 85.3 -> 98.5, act_somaria_block 57.5 ->
-  96.8, tu_8017A44C 72.7 -> 99.0, act_two_sword_motion 84.1 -> 92.1 (s32 code).
+  96.8, act_unknown_swbm_8017A44C 72.7 -> 99.0, act_two_sword_motion 84.1 -> 92.1 (s32 code).
 - Resource type codes `u32 type = 'M   '; type += ((s[0] - ' ') << 16) + ((s[1] - ' ') << 8) + (s[2] -
-  ' ');` (GameView): also tu_802E2074 cls_804A9BC8 init ('B   ' set before the sprintf, the add after it;
+  ' ');` (GameView): also act_enemy_generator_2_802E2074 EnemyGenerator2_804A9BC8 init ('B   ' set before the sprintf, the add after it;
   86.5 -> 96.2).
 - Did not generalise (shape sweep 2): `return a() || b();` for a bool local — Player fn_80240DCC (the
   target sets `result = true` first, li r31 1) 92.3 -> 81.2, EnemyBase fn_801D08B4 99.7 -> 91.1; keep
   the local where the target materialises it before the tests. getField_0x4() as a later argument of a
-  call whose earlier argument is itself a call (act_thief fn_801CF888(.., getPlayerPos_8023E724(p),
-  layer): no change), or on another object (tu_8021775C `mOwner->getField_0x4()`: no change).
-- A u16 converted to float with the signed form (xoris): `(s32)mode->fbWidth`, as for u8 (tu_801ED3DC
+  call whose earlier argument is itself a call (act_thief isWayBlocked_801CF888(.., getPlayerPos_8023E724(p),
+  layer): no change), or on another object (vaati_emitters_8021775C `mOwner->getField_0x4()`: no change).
+- A u16 converted to float with the signed form (xoris): `(s32)mode->fbWidth`, as for u8 (stopwatch_801ED3DC
   fn_801ED828 83.8 -> 90.1).
 
 - A u8 global or field tested with `lbz; cmpwi 0` (plain u8 gives cmplwi): `(s32)flag != 0` (reviewed
-  form, tu_8025EB18 fn_80263078's cucco 0x2A1 `== 1`; tu_80285E58 lbl_8053ABA8 / lbl_8053ABF0).
+  form, player_8025EB18 fn_80263078's cucco 0x2A1 `== 1`; player_80285E58 lbl_8053ABA8 / lbl_8053ABF0).
 - A vector copied on through the first copy's address (`addi r4, rB, A; addi r3, rB, B`, store to r4,
-  reload from r4, store to r3): a chained assignment `b = a = v;` (tu_80285E58 0xD1C / 0xCBC); two
+  reload from r4, store to r3): a chained assignment `b = a = v;` (player_80285E58 0xD1C / 0xCBC); two
   statements `a = v; b = a;` swap r3 / r4.
 - A big caller (rule 5) that calls same-unit callees out of line which smaller callers inline: before
   any auto_inline region, check whether the budget gives the original's call list. Inline call sites

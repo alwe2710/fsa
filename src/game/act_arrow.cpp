@@ -14,19 +14,20 @@
 
 // The arrows each player has shot, the unit's .bss object at 0x804C6330 (declared extern: defining it here changes the static initialiser).
 extern s32 lbl_804C6330[4];
-extern const u32 lbl_804662E8[5];
-extern const u32 lbl_804662FC[4];
+// The actor kinds an arrow hits, 'NULL'-terminated.
+const u32 lbl_804662E8[5] = {'TOMI', 'IPOT', 'IBBM', 'BMST', 'NULL'};
+// The z rotation by direction.
+const u32 lbl_804662FC[4] = {0x4000, 0xC000, 0x8000, 0};
 
-// The unit's .data table at 0x804A0530.
-struct ArrowTables_804A0530 {
-    f32 emitterOffset[4][2]; // by direction: where the flame emitter sits relative to mPos
-    s32 turn[4];             // next direction when the arrow spins after a hit
-    s32 frame[4][8];         // sprite frame by direction and spin step
+// The unit's .data tables at 0x804A0530.
+static f32 lbl_804A0530[4][2] = {{12.0f, 0.0f}, {-12.0f, 0.0f}, {0.5f, 12.0f}, {0.5f, -12.0f}};
+static s32 lbl_804A0550[4] = {0, 2, 1, 3};
+static s32 lbl_804A0560[32] = {
+    8, 9, 8, 9, 4, 8, 4, 0,
+    10, 11, 10, 11, 5, 11, 5, 0,
+    12, 13, 12, 13, 6, 12, 6, 0,
+    14, 15, 14, 15, 7, 14, 7, 0,
 };
-ArrowTables_804A0530 lbl_804A0530 = {
-    {{12.0f, 0.0f}, {-12.0f, 0.0f}, {0.5f, 12.0f}, {0.5f, -12.0f}},
-    {0, 2, 1, 3},
-    {{8, 9, 8, 9, 4, 8, 4, 0}, {10, 11, 10, 11, 5, 11, 5, 0}, {12, 13, 12, 13, 6, 12, 6, 0}, {14, 15, 14, 15, 7, 14, 7, 0}}};
 
 // Frees an emitter the arrow owns (the status/frame stores of the original are in
 // the shared JPA emitter code): FIXME(shotgun) stores 1 into the emitter word 0x24 as well.
@@ -39,17 +40,17 @@ static inline void freeEmitter(JPABaseEmitter** emitter) {
 
 // 0x80166814.
 void ArrowPlayer_804A05E0::init() {
-    field_0x98 = (field_0x90 >> 4) & 3;
-    field_0x94 = (field_0x90 >> 8) & 0xF;
-    field_0x90 = field_0x90 & 3;
+    mDir_0x98 = (mSpawnParam_0x90 >> 4) & 3;
+    field_0x94 = (mSpawnParam_0x90 >> 8) & 0xF;
+    mSpawnParam_0x90 = mSpawnParam_0x90 & 3;
     if (fn_8022B160()) {
-        s32 player = fn_8022F340(field_0x90);
+        s32 player = fn_8022F340(mSpawnParam_0x90);
         lbl_804C6330[player]++;
     }
     mEmitters[0] = NULL;
     mEmitters[1] = NULL;
     mBox.set(-2.0f, -2.0f, 2.0f, 2.0f);
-    field_0x80.set(-2.0f, -2.0f, 2.0f, 2.0f);
+    mMapBox_0x80.set(-2.0f, -2.0f, 2.0f, 2.0f);
     field_0x258 = 0;
     field_0x25c = 0;
     field_0x260 = 0;
@@ -59,26 +60,26 @@ void ArrowPlayer_804A05E0::init() {
     field_0x24c = 0;
     field_0x250 = 0;
     field_0x254 = 0;
-    switch (field_0x98) {
+    switch (mDir_0x98) {
     case 0:
-        field_0x3c.x = 5.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.z = 0.0f;
+        mVel_0x3c.x = 5.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.z = 0.0f;
         break;
     case 1:
-        field_0x3c.x = -5.0f;
-        field_0x3c.y = 0.0f;
-        field_0x3c.z = 0.0f;
+        mVel_0x3c.x = -5.0f;
+        mVel_0x3c.y = 0.0f;
+        mVel_0x3c.z = 0.0f;
         break;
     case 2:
-        field_0x3c.x = 0.0f;
-        field_0x3c.y = 5.0f;
-        field_0x3c.z = 0.0f;
+        mVel_0x3c.x = 0.0f;
+        mVel_0x3c.y = 5.0f;
+        mVel_0x3c.z = 0.0f;
         break;
     case 3:
-        field_0x3c.x = 0.0f;
-        field_0x3c.y = -5.0f;
-        field_0x3c.z = 0.0f;
+        mVel_0x3c.x = 0.0f;
+        mVel_0x3c.y = -5.0f;
+        mVel_0x3c.z = 0.0f;
         break;
     }
     field_0x234 = 255.0f;
@@ -89,21 +90,21 @@ void ArrowPlayer_804A05E0::init() {
     field_0x26c = 0;
     field_0x270 = 0;
     mLife = 10000;
-    field_0x268 = field_0x98;
+    field_0x268 = mDir_0x98;
     field_0x230 = 0;
     field_0x274 = 0;
 }
 
 // 0x8016636C. Whether the arrow is blocked at pos: by a collision box, or by the tile there.
 // FIXME(shotgun): 99.28 %, missing/extra; behaviour clean.
-bool ArrowPlayer_804A05E0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool ArrowPlayer_804A05E0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     s32 serial = mSerial;
     CollisionBoxes_8020D58C* boxes = fn_8020D58C();
-    if (boxes->mLists[boxes->field_0x1].fn_8020D6AC(layer, pos, serial, lbl_804662E8) == true) {
+    if (boxes->mLists[boxes->field_0x1].containsPointOfOther_8020D6AC(layer, pos, serial, lbl_804662E8) == true) {
         return true;
     }
-    s32 code = fn_8022461C(pos, layer);
-    s32 tile = fn_80226850(pos, layer);
+    s32 code = getTileCollisionCode_8022461C(pos, layer);
+    s32 tile = getRawTile_80226850(pos, layer);
     if ((u32)(code - 0x10) <= 7 || (tile >= 0x140 && tile <= 0x15F)) {
         field_0x23c = 0;
         field_0x238 = 1;
@@ -122,7 +123,7 @@ bool ArrowPlayer_804A05E0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
         code != 0x20 && code != 0xD && code != 0x39 && code != 0x3A && code != 0x3B && code != 0x4C &&
         code != 0x4D && code != 0x4E && code != 0x4F && code != 0x24) {
         if ((u32)(code - 7) <= 1 || code == 0xA) {
-            if (field_0x98 == 1) {
+            if (mDir_0x98 == 1) {
                 return false;
             }
             if (field_0x238 == 0) {
@@ -134,7 +135,7 @@ bool ArrowPlayer_804A05E0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
             return false;
         }
         if (code == 6 || code == 9 || code == 0xB) {
-            if (field_0x98 == 0) {
+            if (mDir_0x98 == 0) {
                 return false;
             }
             if (field_0x238 == 0) {
@@ -146,7 +147,7 @@ bool ArrowPlayer_804A05E0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
             return false;
         }
         if (code == 4) {
-            if (field_0x98 == 2) {
+            if (mDir_0x98 == 2) {
                 return false;
             }
             if (field_0x238 == 0) {
@@ -158,7 +159,7 @@ bool ArrowPlayer_804A05E0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
             return false;
         }
         if (code == 5) {
-            if (field_0x98 == 3) {
+            if (mDir_0x98 == 3) {
                 return false;
             }
             if (field_0x238 == 0) {
@@ -169,7 +170,7 @@ bool ArrowPlayer_804A05E0::vfunc_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
             }
             return false;
         }
-        if (fn_80226850(pos, layer) == 0x3A || fn_80226850(pos, layer) == 0x3D) {
+        if (getRawTile_80226850(pos, layer) == 0x3A || getRawTile_80226850(pos, layer) == 0x3D) {
             field_0x238 = 0;
             return false;
         }
@@ -218,23 +219,24 @@ ArrowPlayer_804A05E0::~ArrowPlayer_804A05E0() {
 }
 
 // 0x80165730. States: 0 flying, 1 spinning away after a hit, 2/3 burning up, 4 caught by a flame.
-// FIXME(shotgun): 92.10 %, missing/extra + reloc-name; behaviour near.
+// FIXME(shotgun): 99.29 %, scheduling+regalloc + reloc-name; behaviour clean.
 void ArrowPlayer_804A05E0::update() {
+    JGeometry::TVec3f p;
     if (field_0x94 == 3) {
         JGeometry::TBox2f box;
         box.set(mBox);
         box.addPos(mPos.x, mPos.y);
         for (s32 i = 0; i < 4; i++) {
-            if (fn_8023F264(i) && !fn_8022E438(i, field_0x90) && fn_8023B190(i, &box, field_0x4)) {
+            if (isPlayerActive_8023F264(i) && !arePlayersInSameGroup_8022E438(i, mSpawnParam_0x90) && fn_8023B190(i, &box, mLayer_0x4)) {
                 fn_8022E1A0(i, mSerial);
             }
         }
         return;
     }
     if (field_0x230 != 4) {
-        s32 flame = fn_801F2718('FLME');
+        s32 flame = findOverlappingActor_801F2718('FLME');
         if (flame < 0) {
-            flame = fn_801F2718('BLZ2');
+            flame = findOverlappingActor_801F2718('BLZ2');
             if (flame >= 0) {
                 ActorBase_804A5770* a = getActorManager_801F856C()->findActorBySerial_801F666C(flame);
                 if (a == NULL) {
@@ -245,10 +247,10 @@ void ArrowPlayer_804A05E0::update() {
             }
         }
         if (flame >= 0) {
-            field_0x3c.z = 0.0f;
-            field_0x3c.y = 0.0f;
-            field_0x3c.x = 0.0f;
-            mEmitters[0] = spawnEmitter_8013CC50(field_0x4, &mPos, 0xBD, 0, 1, NULL, NULL, true, 1.0f);
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.x = 0.0f;
+            mEmitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xBD, 0, 1, NULL, NULL, true, 1.0f);
             field_0x26c = 2;
             mLife = 0;
             field_0x258 = 0;
@@ -257,54 +259,54 @@ void ArrowPlayer_804A05E0::update() {
             field_0x230 = 4;
         }
     }
-    mPos += field_0x3c;
+    mPos += mVel_0x3c;
     if ((field_0x94 == 2 || field_0x94 == 4) && field_0x230 != 4) {
         if (field_0x260 == 0) {
-            mEmitters[0] = spawnEmitter_8013CC50(field_0x4, &mPos, 0xBD, 0, 1, NULL, NULL, true, 1.0f);
+            mEmitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xBD, 0, 1, NULL, NULL, true, 1.0f);
             field_0x260 = 1;
         }
         if (mEmitters[0] != NULL) {
-            JGeometry::TVec3f p;
             p.x = mPos.x;
             p.y = mPos.y;
             p.z = mPos.z;
-            p.x += lbl_804A0530.emitterOffset[field_0x98][0];
-            p.y += lbl_804A0530.emitterOffset[field_0x98][1];
+            p.x += lbl_804A0530[mDir_0x98][0];
+            p.y += lbl_804A0530[mDir_0x98][1];
             setEmitterPos_8013CB44(mEmitters[0], &p, 0, 2, true);
+            s32 dir = mDir_0x98;
             s32 rz = 0;
-            if (field_0x98 == 2) {
-                rz = lbl_804662FC[field_0x98];
+            if (dir == 2) {
+                rz = lbl_804662FC[dir];
             }
             JGeometry::TVec3<s16> rot;
             rot.x = -1;
             rot.y = (s16)rz;
-            rot.z = (s16)lbl_804662FC[field_0x98];
+            rot.z = (s16)lbl_804662FC[dir];
             mEmitters[0]->setGlobalRotation(rot);
         }
         setEmitterPos_8013CB44(mEmitters[1], &mPos, 0, 1, true);
         mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
         mBox2.set(-8.0f, -8.0f, 8.0f, 8.0f);
-        fn_801F2B7C(field_0x114, field_0x90, 7);
+        damagePlayersInBox_801F2B7C(mParamAtcp_0x114, mSpawnParam_0x90, 7);
     }
     switch (field_0x230) {
     case 0:
         if (field_0x24c == 0) {
             mAlive = false;
         }
-        if ((field_0x274 == 0 && fn_801F2A10(field_0x90, field_0x98, true, true)) || mLife == 0) {
-            if (field_0x98 == 3) {
+        if ((field_0x274 == 0 && fn_801F2A10(mSpawnParam_0x90, mDir_0x98, true, true)) || mLife == 0) {
+            if (mDir_0x98 == 3) {
                 if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
-                    field_0x3c.x = 5.0f;
+                    mVel_0x3c.x = 5.0f;
                 } else {
-                    field_0x3c.x = -5.0f;
+                    mVel_0x3c.x = -5.0f;
                 }
             }
-            field_0x3c.x *= -0.7f;
-            field_0x3c.y *= -0.7f;
-            field_0x3c.z = 5.0f;
+            mVel_0x3c.x *= -0.7f;
+            mVel_0x3c.y *= -0.7f;
+            mVel_0x3c.z = 5.0f;
             startSound_801F0E34(0x400D1, 0);
             field_0x248 = 100;
-            switch (field_0x98) {
+            switch (mDir_0x98) {
             case 0:
                 field_0x258 = 3;
                 break;
@@ -320,15 +322,15 @@ void ArrowPlayer_804A05E0::update() {
             }
             field_0x26c = 2;
             mLife = 0;
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(field_0x4, &mPos, 0x118, 0, 1, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x118, 0, 1, NULL, NULL, true, 1.0f);
             field_0x230 = 1;
             break;
         }
         if (field_0x94 == 0 || field_0x94 == 4) {
             if (mEmitters[1] == NULL) {
                 u16 id = 0;
-                switch (field_0x98) {
+                switch (mDir_0x98) {
                 case 0:
                     id = 0x283;
                     break;
@@ -342,19 +344,18 @@ void ArrowPlayer_804A05E0::update() {
                     id = 0x284;
                     break;
                 }
-                mEmitters[1] = spawnEmitter_8013CC50(field_0x4, &mPos, id, 0, 1, NULL, NULL, true, 1.0f);
+                mEmitters[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, id, 0, 1, NULL, NULL, true, 1.0f);
             } else {
                 setEmitterPos_8013CB44(mEmitters[1], &mPos, 0, 1, true);
             }
-            s32 angle = (s16)fn_801F6874(field_0x98) + 0x2000;
+            s32 angle = (s16)dirToAngle_801F6874(mDir_0x98) + 0x2000;
             for (s32 n = 0; n < 2; n++) {
-                JGeometry::TVec3f p;
                 p.x = mPos.x;
                 p.y = mPos.y;
                 p.z = mPos.z;
                 p.x = mPos.x + 8.0f * JMASinShort(angle);
                 p.y = mPos.y + 8.0f * JMACosShort(angle);
-                gBgRewrite_8053AC98->fn_802A20F0(&p, field_0x90, field_0x4, 0, 0);
+                gBgRewrite_8053AC98->fn_802A20F0(&p, mSpawnParam_0x90, mLayer_0x4, 0, 0);
                 angle -= 0x4000;
             }
         }
@@ -364,22 +365,22 @@ void ArrowPlayer_804A05E0::update() {
             box.addPos(mPos.x, mPos.y);
             if (field_0x274 == 0) {
                 for (s32 i = 0; i < 4; i++) {
-                    if (fn_8023F264(i) && !fn_8022E438(i, field_0x90) && fn_8023B190(i, &box, field_0x4)) {
+                    if (isPlayerActive_8023F264(i) && !arePlayersInSameGroup_8022E438(i, mSpawnParam_0x90) && fn_8023B190(i, &box, mLayer_0x4)) {
                         JGeometry::TVec2f c;
                         c.x = 0.5f * (box.i.x - box.f.x) + box.f.x;
                         c.y = 0.5f * (box.i.y - box.f.y) + box.f.y;
                         if (field_0x94 == 0 || field_0x94 == 4) {
                             if (gGameRoot_8053AAF8->field_0x7f) {
-                                fn_80238548(i, 0, &c, 0);
+                                hitPlayerGroup_80238548(i, 0, &c, 0);
                             } else {
-                                fn_80238548(i, 2, &c, 0);
+                                hitPlayerGroup_80238548(i, 2, &c, 0);
                             }
                             fn_8022E1A0(i, mSerial);
                         } else {
                             if (gGameRoot_8053AAF8->field_0x7f) {
-                                fn_80238548(i, 0, &c, 1);
+                                hitPlayerGroup_80238548(i, 0, &c, 1);
                             } else {
-                                fn_80238548(i, 1, &c, 1);
+                                hitPlayerGroup_80238548(i, 1, &c, 1);
                             }
                             mAlive = false;
                         }
@@ -388,16 +389,16 @@ void ArrowPlayer_804A05E0::update() {
                 }
             }
         }
-        if (fn_801F2618(NULL, false)) {
+        if (sweepMapBox_801F2618(NULL, false)) {
             if (field_0x94 == 2 || field_0x94 == 4) {
-                getActorManager_801F856C()->spawnActor_801F9484('BLZE', field_0x4, &mPos, field_0x90 & 3, -1, -1);
+                getActorManager_801F856C()->spawnActor_801F9484('BLZE', mLayer_0x4, &mPos, mSpawnParam_0x90 & 3, -1, -1);
             }
             field_0x26c = 1;
             mLife = 0;
             freeEmitter(&mEmitters[1]);
-            field_0x3c.x = 0.0f;
-            field_0x3c.y = 0.0f;
-            field_0x3c.z = 0.0f;
+            mVel_0x3c.x = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.z = 0.0f;
             field_0x258 = 0;
             field_0x244 = 0;
             field_0x230 = 2;
@@ -406,20 +407,22 @@ void ArrowPlayer_804A05E0::update() {
                 field_0x258 = field_0x270;
                 startSound_801F0E34(0x3001D, 0);
             }
-            if (field_0x4 < 8) {
+            if (mLayer_0x4 < 8) {
                 gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
             }
         }
         break;
     case 1:
         if (!(field_0x248 & 1)) {
-            field_0x258 = (field_0x258 + 1) & 3;
-            field_0x98 = lbl_804A0530.turn[field_0x258];
+            field_0x258++;
+            field_0x258 &= 3;
+            mDir_0x98 = lbl_804A0550[field_0x258];
         }
-        freeEmitter(&mEmitters[0]);
-        freeEmitter(&mEmitters[1]);
+        for (s32 i = 0; i < 2; i++) {
+            freeEmitter(&mEmitters[i]);
+        }
         addCalc2_801F71A4(&field_0x234, 0.0f, 0.5f, 10.0f);
-        field_0x3c.z -= 0.3f;
+        mVel_0x3c.z -= 0.3f;
         if (mPos.z < 0.0f) {
             mAlive = false;
         }
@@ -429,7 +432,7 @@ void ArrowPlayer_804A05E0::update() {
         field_0x230 = 3;
         // fall through
     case 3:
-        if (field_0x4 < 8) {
+        if (mLayer_0x4 < 8) {
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
         }
         if (field_0x244 == 0) {
@@ -447,8 +450,9 @@ void ArrowPlayer_804A05E0::update() {
         break;
     case 4:
         if (field_0x244 == 0) {
-            freeEmitter(&mEmitters[0]);
-            freeEmitter(&mEmitters[1]);
+            for (s32 i = 0; i < 2; i++) {
+                freeEmitter(&mEmitters[i]);
+            }
             mAlive = false;
         }
         break;
@@ -470,9 +474,9 @@ void ArrowPlayer_804A05E0::update() {
     }
     if (field_0x230 != 4) {
         if (field_0x230 == 0 || field_0x230 == 1) {
-            field_0x268 = field_0x98;
-            if (field_0x4 >= 8 && (field_0x94 == 0 || field_0x94 == 4)) {
-                field_0x268 = field_0x98 * 3;
+            field_0x268 = mDir_0x98;
+            if (mLayer_0x4 >= 8 && (field_0x94 == 0 || field_0x94 == 4)) {
+                field_0x268 = mDir_0x98 * 3;
                 field_0x268 += field_0x264;
                 if (field_0x244 == 0) {
                     field_0x244 = 2;
@@ -483,20 +487,20 @@ void ArrowPlayer_804A05E0::update() {
                 }
             }
         } else {
-            field_0x268 = lbl_804A0530.frame[field_0x98][field_0x258];
+            field_0x268 = lbl_804A0560[mDir_0x98 * 8 + field_0x258];
         }
     }
 }
 
 // 0x8016545C.
-// FIXME(shotgun): 99.39 %, missing/extra + reloc-name; behaviour clean.
 void ArrowPlayer_804A05E0::draw() {
     if (field_0x94 != 3) {
         if (field_0x24c >= 50 || (field_0x24c & 2) == 0) {
             SpriteParams_801F5AE0 params;
             params.field_0x10.a = (u8)(s32)field_0x234;
+            params.field_0x1d = 1;
             if (fn_8022B160() == true) {
-                switch (field_0x90) {
+                switch (mSpawnParam_0x90) {
                 case 0:
                     params.field_0x30 = 0;
                     break;
@@ -512,18 +516,18 @@ void ArrowPlayer_804A05E0::draw() {
                 }
             }
             s32 frame = field_0x268 + 0x4C;
-            if (field_0x4 < 8) {
+            if (mLayer_0x4 < 8) {
                 void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->fn_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
+                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
             }
             s32 base = 0x4C;
             if ((field_0x94 == 0 || field_0x94 == 4) && field_0x230 == 0) {
                 base = 0x2DF;
             }
-            fn_803075AC(mSerial, field_0x4, &mPos, base + field_0x268, false, 2, -1, 0, 0, 0);
+            showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, base + field_0x268, false, 2, -1, 0, 0, 0);
         }
         if ((field_0x94 == 2 || field_0x94 == 4) && field_0x230 != 4) {
-            drawShadow(field_0x4, &mPos, JUtility::TColor(0, 0, 0, 0x80), 32.0f);
+            drawShadow(mLayer_0x4, &mPos, JUtility::TColor(0, 0, 0, 0x80), 32.0f);
         }
     }
 }

@@ -15,7 +15,7 @@
 #include "game/GameMath.h"
 #include "game/Player.h"
 #include "game/act/act_bombchu.h"
-#include "game/act/tu_801688AC.h"
+#include "game/act/act_unknown_bome_801688AC.h"
 #include "game/Map.h"
 #include "game/ViewLayer.h"
 #include "JSystem/JParticle/JPAEmitter.h"
@@ -24,7 +24,7 @@
 #include "JSystem/JMath/JMath.h"
 
 // Forward declaration (defined at its place below fn_801CC9F8).
-f32 tileCenter(f32 v);
+f32 pool_8053EF98(f32 v);
 
 
 
@@ -36,12 +36,12 @@ f32 tileCenter(f32 v);
 static inline s32 forceGemKind(ActorBase_804A5770* actor) {
     s32 kind = -1;
     if (actor->field_0x94 == 0 || actor->field_0x94 == 3) {
-        kind = actor->field_0x90 & 0xFF;
+        kind = actor->mSpawnParam_0x90 & 0xFF;
     }
     return kind;
 }
 
-// Not auto-inlined: fn_801CD950 calls fn_801CD9F0 and fn_801CD930 calls fn_801CD970 out of line
+// Not auto-inlined: moveToward_801CD950 calls fn_801CD9F0 and stepAngle_801CD930 calls fn_801CD970 out of line
 // in the original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
 // Moves *value towards target by at most step; nonzero while it has not
@@ -73,28 +73,23 @@ s32 fn_801CD9F0(f32* value, f32 target, f32 step) {
     return result;
 }
 
-// FIXME: 90.62 %, scheduling+regalloc; behaviour clean.
-// Same instructions modulo registers: the target extends target and step
-// once up front (extsh r7, r4; extsh. r0, r5) and keeps them in r7 / r5; ours keeps the
-// extended target in r6 and the step in r7. With (s16, s16) parameters this is 100 %, but
-// then fn_801CD930's callers (it forwards r4 / r5 unextended) would need extsh.
 // Steps *angle towards target by at most step; true while it has not reached
 // the target.
+// FIXME: 99.06 %, regalloc-only; behaviour clean.
 bool fn_801CD970(s16* angle, s32 target, s32 step) {
     s16 diff = (s16)target - *angle;
-    s16 amount = step;
-    if (amount < 0) {
-        amount = -amount;
+    if ((s16)step < 0) {
+        step = (s16)-step;
     }
     if (diff > 0) {
-        diff -= amount;
+        diff -= step;
         if (diff > 0) {
             *angle = (s16)target - diff;
         } else {
             *angle = target;
         }
     } else {
-        diff += amount;
+        diff += step;
         if (diff < 0) {
             *angle = (s16)target - diff;
         } else {
@@ -111,19 +106,19 @@ bool fn_801CD970(s16* angle, s32 target, s32 step) {
 
 // Moves *value toward target by `step`; nonzero while it has not reached the
 // target (see EnemyBase.h).
-s32 fn_801CD950(f32* value, f32 target, f32 step) {
+s32 moveToward_801CD950(f32* value, f32 target, f32 step) {
     return fn_801CD9F0(value, target, step);
 }
 
 // Steps *angle towards target by at most step; the result of fn_801CD970 is
 // not used.
-void fn_801CD930(s16* angle, s32 target, s32 step) {
+void stepAngle_801CD930(s16* angle, s32 target, s32 step) {
     fn_801CD970(angle, target, step);
 }
 
 // Moves *value towards target by the fraction `factor` (at most 1) of the
 // distance; true while it is further than `threshold` away.
-bool fn_801CD8E4(f32* value, f32 target, f32 factor, f32 threshold) {
+bool approachValue_801CD8E4(f32* value, f32 target, f32 factor, f32 threshold) {
     if (factor > 1.0f) {
         factor = 1.0f;
     }
@@ -135,9 +130,16 @@ bool fn_801CD8E4(f32* value, f32 target, f32 factor, f32 threshold) {
     return true;
 }
 
+static inline void stepToward(f32* cur, f32 target, f32 factor) {
+    if (factor > 1.0f) {
+        factor = 1.0f;
+    }
+    *cur += factor * (target - *cur);
+}
+
 // Moves *cur toward *target by `factor` of the way, the step clamped between minStep and
-// maxStep; true once the point is on the target.
-// FIXME(shotgun): 84.16 %, missing/extra; behaviour drift.
+// maxStep; true while it has not reached the target.
+// FIXME: 90.51 %, missing/extra; behaviour drift.
 bool fn_801CD754(JGeometry::TVec2f* cur, const JGeometry::TVec2f* target, f32 factor, f32 minStep, f32 maxStep) {
     if (factor > 1.0f) {
         factor = 1.0f;
@@ -145,8 +147,7 @@ bool fn_801CD754(JGeometry::TVec2f* cur, const JGeometry::TVec2f* target, f32 fa
         factor = 0.0f;
     }
     JGeometry::TVec2f d(target->x - cur->x, target->y - cur->y);
-    f32 sq = square(d.x) + square(d.y);
-    f32 len = JGeometry::TUtilf::sqrt(sq);
+    f32 len = JGeometry::TUtilf::sqrt(square(d.x) + square(d.y));
     if (len > 0.0f) {
         f32 step = len * factor;
         if (step < minStep) {
@@ -166,15 +167,8 @@ bool fn_801CD754(JGeometry::TVec2f* cur, const JGeometry::TVec2f* target, f32 fa
             }
             factor = f;
         }
-        f32 fx = factor;
-        if (factor > 1.0f) {
-            fx = 1.0f;
-        }
-        cur->x = fx * (target->x - cur->x) + cur->x;
-        if (factor > 1.0f) {
-            factor = 1.0f;
-        }
-        cur->y = factor * (target->y - cur->y) + cur->y;
+        stepToward(&cur->x, target->x, factor);
+        stepToward(&cur->y, target->y, factor);
     }
     return !(cur->x == target->x && cur->y == target->y);
 }
@@ -191,7 +185,7 @@ f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
 }
 
 // A random integer in [0, n).
-s32 fn_801CD664(s32 n) {
+s32 randInt_801CD664(s32 n) {
     return n * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
 }
 
@@ -211,12 +205,12 @@ s32 fn_801CD580(s32 except) {
 }
 
 // A random integer in [0, 4) other than a and b.
-// FIXME(shotgun): 98.59 %, different; behaviour clean.
+// FIXME(shotgun): 99.48 %, different; behaviour clean.
 s32 fn_801CD398(s32 a, s32 b) {
     if (a == b) {
-        s32 choices[4];
-        s32 count = 0;
+        s32 choices[3];
         s32* out = choices;
+        s32 count = 0;
         for (s32 i = 0; i < 4; i++) {
             if (i != a) {
                 *out++ = i;
@@ -225,9 +219,9 @@ s32 fn_801CD398(s32 a, s32 b) {
         }
         return choices[(s32)(count * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
     } else {
-        s32 choices[4];
-        s32 count = 0;
+        s32 choices[2];
         s32* out = choices;
+        s32 count = 0;
         for (s32 i = 0; i < 4; i++) {
             if (i != a && i != b) {
                 *out++ = i;
@@ -239,7 +233,7 @@ s32 fn_801CD398(s32 a, s32 b) {
 }
 
 // Swaps the pairs 0<->1 and 2<->3; any other value maps to 0.
-s32 fn_801CD354(s32 value) {
+s32 oppositeDir_801CD354(s32 value) {
     s32 result = 0;
     switch (value) {
     case 0:
@@ -273,7 +267,7 @@ s32 fn_801CD30C(s32 value) {
 }
 
 // Whether `layer` is one of the upper layers (8 and up).
-bool fn_801CD2F8(s32 layer) {
+bool isUpperLayer_801CD2F8(s32 layer) {
     bool result = false;
     if (layer >= 8) {
         result = true;
@@ -305,10 +299,10 @@ bool fn_801CD228(s32 layer) {
     return result;
 }
 
-// Whether `player` has no owner (fn_8022F514 is false) and fn_80303750 says yes.
+// Whether `player` has no owner (hasPlayerLeader_8022F514 is false) and fn_80303750 says yes.
 bool fn_801CD1D0(s32 player) {
     bool result = false;
-    if (!fn_8022F514(player)) {
+    if (!hasPlayerLeader_8022F514(player)) {
         if (fn_80303750(player)) {
             result = true;
         }
@@ -316,52 +310,47 @@ bool fn_801CD1D0(s32 player) {
     return result;
 }
 
-// FIXME: 79.09 %, scheduling+regalloc; behaviour clean.
-// As fn_801CD0D0 (scheduling of the x / y loads and subtracts).
-// The other way round: from the 0xCC/0xD0 box space to the 0xDC/0xE0 one.
+// As fn_801CD0D0, the other way round: from the 0xCC/0xD0 box space to the 0xDC/0xE0 one.
 void fn_801CD150(const JGeometry::TVec3f* in, JGeometry::TVec3f* out) {
     GameView_804A9950* view = getGameView_802D6A9C();
     GameView_804A9950* upper = getGameView_802D6A9C();
-    out->x = upper->field_0xdc.i.x + (in->x - view->mVisibleBox.i.x);
-    out->y = upper->field_0xdc.i.y + (in->y - view->mVisibleBox.i.y);
-    out->z = in->z;
+    f32 dx = in->x - view->mVisibleBox.i.x;
+    f32 dy = in->y - view->mVisibleBox.i.y;
+    out->set(upper->field_0xdc.i.x + dx, upper->field_0xdc.i.y + dy, in->z);
 }
 
-// FIXME: 79.09 %, scheduling+regalloc; behaviour clean.
-// Same instructions; the target loads and subtracts both
-// coordinates first, then adds the box corner and loads z last (ours interleaves x and y).
-// Converts `in` from the view's 0xDC/0xE0 box space to the 0xCC/0xD0 one:
-// out = (in.x, in.y) - (0xDC, 0xE0) + (0xCC, 0xD0); z is copied.
 void fn_801CD0D0(const JGeometry::TVec3f* in, JGeometry::TVec3f* out) {
     GameView_804A9950* view = getGameView_802D6A9C();
     GameView_804A9950* upper = getGameView_802D6A9C();
-    out->x = view->mVisibleBox.i.x + (in->x - upper->field_0xdc.i.x);
-    out->y = view->mVisibleBox.i.y + (in->y - upper->field_0xdc.i.y);
-    out->z = in->z;
+    f32 dx = in->x - upper->field_0xdc.i.x;
+    f32 dy = in->y - upper->field_0xdc.i.y;
+    out->set(view->mVisibleBox.i.x + dx, view->mVisibleBox.i.y + dy, in->z);
 }
 
-// FIXME(shotgun): 98.14 %, missing/extra; behaviour clean.
 bool fn_801CCFE4(s32 player) {
     bool result = false;
-    if (fn_8023F264(player)) {
-        if (!fn_80236B50(player) && !fn_8022DCD8(player) && !fn_80234C5C(player) && !fn_8023EA28(player) &&
+    if (isPlayerActive_8023F264(player)) {
+        if (!isPlayerDead_80236B50(player) && !fn_8022DCD8(player) && !fn_80234C5C(player) && !fn_8023EA28(player) &&
             !fn_80230188(player) && !fn_8022D534(player) && !fn_802349EC(player)) {
-            s32 mode = fn_8022CAF8(player);
-            if (mode < 6 && mode >= 4) {
+            switch (fn_8022CAF8(player)) {
+            case 4:
+            case 5:
                 if (!fn_8022F478(player)) {
                     result = true;
                 }
-            } else {
+                break;
+            default:
                 result = true;
+                break;
             }
         }
     }
     return result;
 }
 
-// Whether fn_80230188 holds for every player that takes part (fn_80138A30).
+// Whether fn_80230188 holds for every player that takes part (getPlayerCount_80138A30).
 bool fn_801CCF7C() {
-    s32 count = gGameRoot_8053AAF8->fn_80138A30();
+    s32 count = gGameRoot_8053AAF8->getPlayerCount_80138A30();
     for (s32 i = 0; i < count; i++) {
         if (!fn_80230188(i)) {
             return false;
@@ -371,25 +360,22 @@ bool fn_801CCF7C() {
 }
 
 // fn_80236228 for the player that `player` stands for: the one
-// fn_8022F3DC names while fn_8022F514 says it has one, else itself.
+// getPlayerLeader_8022F3DC names while hasPlayerLeader_8022F514 says it has one, else itself.
 s32 fn_801CCF34(s32 player) {
     s32 target = player;
-    if (fn_8022F514(player)) {
-        target = fn_8022F3DC(player);
+    if (hasPlayerLeader_8022F514(player)) {
+        target = getPlayerLeader_8022F3DC(player);
     }
     return fn_80236228(target);
 }
 
-// FIXME: 96.94 %, missing/extra; behaviour near.
-// FIXME(shotgun): the original does not contract dx*dx + dy*dy into fmadds.
 s32 fn_801CCE3C(const JGeometry::TVec3f* pos, s32 layer) {
     s32 best = -1;
     f32 bestDist = FLT_MAX;
     for (s32 i = 0; i < 4; i++) {
-        if (fn_8023F264(i) && layer == getPlayerLayer_8023DE58(i) && !fn_8022F514(i)) {
-            f32 dy = getPlayerPos_8023E724(i)->y - pos->y;
-            f32 dx = getPlayerPos_8023E724(i)->x - pos->x;
-            f32 d = dx * dx + dy * dy;
+        if (isPlayerActive_8023F264(i) && layer == getPlayerLayer_8023DE58(i) && !hasPlayerLeader_8022F514(i)) {
+            f32 d = square(getPlayerPos_8023E724(i)->x - pos->x) +
+                    square(getPlayerPos_8023E724(i)->y - pos->y);
             if (d < bestDist) {
                 bestDist = d;
                 best = i;
@@ -399,16 +385,16 @@ s32 fn_801CCE3C(const JGeometry::TVec3f* pos, s32 layer) {
     return best;
 }
 
-// The player (fn_8023F264) whose fn_80236228 value is the lowest, or -1 when
+// The player (isPlayerActive_8023F264) whose fn_80236228 value is the lowest, or -1 when
 // none qualifies or the lowest is shared.
 s32 fn_801CCDA4() {
     // Declared in this order for the original's register assignment.
     s32 best = -1;
     s32 tie = 0x7FFFFFFF;
     s32 lowest = tie;
-    s32 count = gGameRoot_8053AAF8->fn_80138A30();
+    s32 count = gGameRoot_8053AAF8->getPlayerCount_80138A30();
     for (s32 i = 0; i < count; i++) {
-        if (fn_8023F264(i)) {
+        if (isPlayerActive_8023F264(i)) {
             s32 value = fn_80236228(i);
             if (value < lowest) {
                 lowest = value;
@@ -426,21 +412,21 @@ s32 fn_801CCDA4() {
 
 // Like fn_801CCCC4 but the snapped (x, y) of `in` goes to `out`.
 void fn_801CCD34(const JGeometry::TVec3f* in, JGeometry::TVec3f* out) {
-    out->x = tileCenter(in->x);
-    out->y = tileCenter(in->y);
+    out->x = pool_8053EF98(in->x);
+    out->y = pool_8053EF98(in->y);
 }
 
 // Snaps pos (x, y) down to a multiple of 16 and adds 8 (the centre of a 16x16
 // tile).
 void fn_801CCCC4(JGeometry::TVec3f* pos) {
-    pos->x = tileCenter(pos->x);
-    pos->y = tileCenter(pos->y);
+    pos->x = pool_8053EF98(pos->x);
+    pos->y = pool_8053EF98(pos->y);
 }
 
 // Whether the tile at pos is one of the codes 0x40-0x49.
 bool fn_801CCC78(const JGeometry::TVec3f* pos, s32 layer) {
     bool result = false;
-    switch (fn_80226998(pos, layer)) {
+    switch (getTileAt_80226998(reinterpret_cast<const JGeometry::TVec2f&>(*pos), layer)) {
     case 0x40:
     case 0x41:
     case 0x42:
@@ -457,31 +443,33 @@ bool fn_801CCC78(const JGeometry::TVec3f* pos, s32 layer) {
     return result;
 }
 
-// FIXME(shotgun): 97.12 %, missing/extra; behaviour clean.
 bool fn_801CCBD0(const JGeometry::TVec3f* pos, s32 layer) {
-    JGeometry::TVec3f p;
+    // An 8-byte position (frame size); getTileAt_80226998 reads only x and y.
+    JGeometry::TVec2f p;
     p.x = pos->x;
     p.y = pos->y;
     bool found = false;
     for (s32 i = 0; i < 2; i++) {
-        s32 tile = fn_80226998(&p, layer);
-        if (tile >= 0x19C && tile < 0x19E) {
+        switch (getTileAt_80226998(p, layer)) {
+        case 0x19C:
+        case 0x19D:
             found = true;
+            break;
         }
         p.y -= 16.0f;
     }
     return found;
 }
 
-// Whether the tile (fn_802265FC) at pos (x, y - z) and the one 16 units further down are both
-// code 2, on a layer with the view's flag. fn_802265FC reads only x and y: the probes are TVec2f
+// Whether the tile (getTileCollisionCodeAlt_802265FC) at pos (x, y - z) and the one 16 units further down are both
+// code 2, on a layer with the view's flag. getTileCollisionCodeAlt_802265FC reads only x and y: the probes are TVec2f
 // on the stack (act_bomb passes its centre the same way).
 bool fn_801CCB1C(const JGeometry::TVec3f* pos, s32 layer) {
     bool result = false;
     JGeometry::TVec2f p(pos->x, pos->y - pos->z);
-    if (viewLayerFlag(layer) && fn_802265FC((const JGeometry::TVec3f*)&p, layer) == 2) {
+    if (viewLayerFlag(layer) && getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&p, layer) == 2) {
         JGeometry::TVec2f below(p.x, 16.0f + p.y);
-        if (fn_802265FC((const JGeometry::TVec3f*)&below, layer) == 2) {
+        if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&below, layer) == 2) {
             result = true;
         }
     }
@@ -489,18 +477,18 @@ bool fn_801CCB1C(const JGeometry::TVec3f* pos, s32 layer) {
 }
 
 // Whether pos and the four points 7 units left, right, up and down of it all have tile code 0
-// (fn_802265FC), on a layer with the view's flag. The probes are TVec2f, as in fn_801CCB1C.
+// (getTileCollisionCodeAlt_802265FC), on a layer with the view's flag. The probes are TVec2f, as in fn_801CCB1C.
 bool fn_801CC9F8(const JGeometry::TVec3f* pos, s32 layer) {
     bool result = false;
-    if (viewLayerFlag(layer) && fn_802265FC(pos, layer) == 0) {
+    if (viewLayerFlag(layer) && getTileCollisionCodeAlt_802265FC(pos, layer) == 0) {
         JGeometry::TVec2f right(7.0f + pos->x, pos->y);
-        if (fn_802265FC((const JGeometry::TVec3f*)&right, layer) == 0) {
+        if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&right, layer) == 0) {
             JGeometry::TVec2f left(pos->x - 7.0f, pos->y);
-            if (fn_802265FC((const JGeometry::TVec3f*)&left, layer) == 0) {
+            if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&left, layer) == 0) {
                 JGeometry::TVec2f down(pos->x, 7.0f + pos->y);
-                if (fn_802265FC((const JGeometry::TVec3f*)&down, layer) == 0) {
+                if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&down, layer) == 0) {
                     JGeometry::TVec2f up(pos->x, pos->y - 7.0f);
-                    if (fn_802265FC((const JGeometry::TVec3f*)&up, layer) == 0) {
+                    if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&up, layer) == 0) {
                         result = true;
                     }
                 }
@@ -561,42 +549,43 @@ bool fn_801CC8E4(ActorBase_804A5770* actor) {
 // copies are inlined in fn_801CCD34 and fn_801CCCC4, and its 8.0f sits in .sdata2 between
 // fn_801CC350's literals and fn_801CC9F8's, where its own copy was emitted (RULES_CARD,
 // "Literals before their first visible use" 2-3).
-f32 tileCenter(f32 v) {
+// R2 pool helper (inlined at 4 call sites; one-statement body); was tileCenter.
+f32 pool_8053EF98(f32 v) {
     return 8.0f + (u32)((s32)v & ~0xF);
 }
 
-// FIXME(shotgun): 95.47 %, scheduling+regalloc; behaviour clean.
 bool fn_801CC820(s32 player, JGeometry::TVec3f* out) {
+    s32 serial;
     bool found = false;
     if (out != NULL) {
-        out->zero();
+        out->set(0.0f, 0.0f, 0.0f);
     }
-    s32 serial = fn_8023B2B0(player);
+    serial = fn_8023B2B0(player);
     if (serial >= 0) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
         if (actor != NULL && actor->mAlive && actor->mActorId == ACTOR_ARRW && actor->mLife > 0) {
             found = true;
             if (out != NULL) {
-                out->x = actor->field_0x3c.x;
-                out->y = actor->field_0x3c.y;
-                out->z = actor->field_0x3c.z;
+                out->x = actor->mVel_0x3c.x;
+                out->y = actor->mVel_0x3c.y;
+                out->z = actor->mVel_0x3c.z;
             }
-            actor->fn_801F3668();
+            actor->markDead_801F3668();
         }
     }
     return found;
 }
 
-// FIXME(shotgun): 96.22 %, scheduling+regalloc; behaviour clean.
 bool fn_801CC730(s32 player, s32* outPlayer, JGeometry::TVec3f* outVel) {
+    s32 serial;
     bool found = false;
     if (outPlayer != NULL) {
         *outPlayer = -1;
     }
     if (outVel != NULL) {
-        outVel->zero();
+        outVel->set(0.0f, 0.0f, 0.0f);
     }
-    s32 serial = fn_8023B2B0(player);
+    serial = fn_8023B2B0(player);
     if (serial >= 0) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
         if (actor != NULL && actor->mAlive && actor->mActorId == ACTOR_ARRW && actor->mLife > 0) {
@@ -605,9 +594,9 @@ bool fn_801CC730(s32 player, s32* outPlayer, JGeometry::TVec3f* outVel) {
                 *outPlayer = serial;
             }
             if (outVel != NULL) {
-                outVel->x = actor->field_0x3c.x;
-                outVel->y = actor->field_0x3c.y;
-                outVel->z = actor->field_0x3c.z;
+                outVel->x = actor->mVel_0x3c.x;
+                outVel->y = actor->mVel_0x3c.y;
+                outVel->z = actor->mVel_0x3c.z;
             }
             actor->mLife = 0;
         }
@@ -615,16 +604,16 @@ bool fn_801CC730(s32 player, s32* outPlayer, JGeometry::TVec3f* outVel) {
     return found;
 }
 
-// FIXME(shotgun): 96.22 %, scheduling+regalloc; behaviour clean.
 bool fn_801CC640(s32 player, s32* outPlayer, JGeometry::TVec3f* outVel) {
+    s32 serial;
     bool found = false;
     if (outPlayer != NULL) {
         *outPlayer = -1;
     }
     if (outVel != NULL) {
-        outVel->zero();
+        outVel->set(0.0f, 0.0f, 0.0f);
     }
-    s32 serial = fn_8023B358(player);
+    serial = fn_8023B358(player);
     if (serial >= 0) {
         ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
         if (actor != NULL && actor->mAlive && actor->mActorId == ACTOR_PCDM && actor->mLife > 0) {
@@ -633,9 +622,9 @@ bool fn_801CC640(s32 player, s32* outPlayer, JGeometry::TVec3f* outVel) {
                 *outPlayer = serial;
             }
             if (outVel != NULL) {
-                outVel->x = actor->field_0x3c.x;
-                outVel->y = actor->field_0x3c.y;
-                outVel->z = actor->field_0x3c.z;
+                outVel->x = actor->mVel_0x3c.x;
+                outVel->y = actor->mVel_0x3c.y;
+                outVel->z = actor->mVel_0x3c.z;
             }
             actor->mLife = 0;
         }
@@ -643,7 +632,7 @@ bool fn_801CC640(s32 player, s32* outPlayer, JGeometry::TVec3f* outVel) {
     return found;
 }
 
-// FIXME(shotgun): 77.73 %, missing/extra + reloc-name; behaviour clean.
+// FIXME(shotgun): 99.85 %, operands; behaviour clean.
 bool fn_801CC538(s32 player, const JGeometry::TVec2f* pos, JGeometry::TVec3f* out, s32* outPlayer) {
     bool found = false;
     if (outPlayer != NULL) {
@@ -657,11 +646,11 @@ bool fn_801CC538(s32 player, const JGeometry::TVec2f* pos, JGeometry::TVec3f* ou
             if (outPlayer != NULL) {
                 *outPlayer = serial;
             }
-            ((cls_804A0738*)actor)->field_0x254 = 1;
+            ((UnknownBOME_804A0738*)actor)->field_0x254 = 1;
             if (out != NULL) {
-                JGeometry::TVec3f v(pos->x, pos->y, 0.0f);
-                JGeometry::TVec3f d = actor->field_0x3c * 3.0f;
-                out->sub(v, d);
+                JGeometry::TVec3f d = actor->mVel_0x3c;
+                d.scale(3.0f);
+                out->sub(JGeometry::TVec3f(pos->x, pos->y, 0.0f), d);
             }
         }
     }
@@ -695,7 +684,7 @@ void fn_801CC350(const JGeometry::TVec3f* normal, JGeometry::TVec3f* vel) {
 
 // The distance between two angles as a fraction of a half turn (0-1).
 static inline f32 angleDistance(s16 a, s16 b) {
-    return (1.0f / 32768.0f) * __fabsf((s16)(a - b));
+    return (1.0f / 32768.0f) * JMAAbs((s16)(a - b));
 }
 
 // How far box a sticks out of box b, as the move that puts it back (out); true if it does.
@@ -730,10 +719,18 @@ bool fn_801CC29C(const JGeometry::TBox2f* a, const JGeometry::TBox2f* b, JGeomet
 static inline f32 edgeSlope(s16 a) {
     f32 c = JMASCos(a);
     f32 t = 0.0f;
-    if (__fabsf(c) > FLT_EPSILON) {
+    if (JMAAbs(c) > FLT_EPSILON) {
         t = (1.0f / c) * JMASSin(a);
     }
     return __fabsf(t);
+}
+
+// corner - p in the XY plane (TVec2 operator- shape, with a TVec3 on the right).
+static inline JGeometry::TVec2f cornerOffset(const JGeometry::TVec2f& corner, const JGeometry::TVec3f* p) {
+    JGeometry::TVec2f ret(corner);
+    ret.x -= p->x;
+    ret.y -= p->y;
+    return ret;
 }
 
 static inline u16 cornerAngle(const JGeometry::TVec2f& d) {
@@ -743,10 +740,9 @@ static inline u16 cornerAngle(const JGeometry::TVec2f& d) {
 // Pushes a point inside box along `angle` out through the box edge the ray leaves by, then
 // `speed` further along that direction. Writes the result to out; leaves the point alone (out
 // = point) when it is outside the box.
-// FIXME(shotgun): 72.41 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 97.37 %, missing/extra; behaviour near.
 void fn_801CBB98(const JGeometry::TBox2f* box, const JGeometry::TVec3f* p, s32 angleArg, f32 speed, JGeometry::TVec2f* out) {
-    out->x = p->x;
-    out->y = p->y;
+    out->set(p->x, p->y);
     bool inside = false;
     if (p->x >= box->i.x && p->y >= box->i.y && p->x < box->f.x && p->y < box->f.y) {
         inside = true;
@@ -756,7 +752,7 @@ void fn_801CBB98(const JGeometry::TBox2f* box, const JGeometry::TVec3f* p, s32 a
     }
     u16 ua = angleArg;
     f32 sn = JMASSin(angleArg);
-    if (__fabsf(sn) <= FLT_EPSILON) {
+    if (JMAAbs(sn) <= FLT_EPSILON) {
         if (JMASCos(angleArg) > 0.0f) {
             out->y = box->f.y + speed;
         } else {
@@ -764,7 +760,7 @@ void fn_801CBB98(const JGeometry::TBox2f* box, const JGeometry::TVec3f* p, s32 a
         }
         return;
     }
-    if (__fabsf(JMASCos(angleArg)) <= FLT_EPSILON) {
+    if (JMAAbs(JMASCos(angleArg)) <= FLT_EPSILON) {
         if (sn > 0.0f) {
             out->x = box->f.x + speed;
         } else {
@@ -773,60 +769,56 @@ void fn_801CBB98(const JGeometry::TBox2f* box, const JGeometry::TVec3f* p, s32 a
         return;
     }
     if (ua <= 0x4000) {
-        JGeometry::TVec2f pp(p->x, p->y);
-        u16 ca = cornerAngle(JGeometry::TVec2f(box->f.x, box->f.y) - pp);
+        u16 ca = cornerAngle(cornerOffset(box->f, p));
         if (ua < ca) {
-            out->x = p->x + __fabsf(box->f.y - p->y) * edgeSlope(angleArg);
+            out->x = p->x + JMAAbs(box->f.y - p->y) * edgeSlope(angleArg);
             out->y = box->f.y;
         } else {
             out->x = box->f.x;
-            out->y = p->y + __fabsf(box->f.x - p->x) * edgeSlope((s16)(0x4000 - angleArg));
+            out->y = p->y + JMAAbs(box->f.x - p->x) * edgeSlope((s16)(0x4000 - angleArg));
         }
         out->x += speed * JMASSin(angleArg);
         out->y += speed * JMASCos(angleArg);
     } else if (ua >= 0x4000 && ua <= 0x8000) {
+        u16 ca = cornerAngle(JGeometry::TVec2f(box->f.x, box->i.y) - JGeometry::TVec2f(p->x, p->y));
         s16 a2 = 0x8000 - ua;
-        JGeometry::TVec2f pp(p->x, p->y);
-        u16 ca = cornerAngle(JGeometry::TVec2f(box->f.x, box->i.y) - pp);
-        if ((s32)(ca - ua) < 0) {
-            out->x = p->x + __fabsf(p->y - box->i.y) * edgeSlope(a2);
+        if ((u32)(ca - ua) >> 31) { // sign bit of the difference
+            out->x = p->x + JMAAbs(p->y - box->i.y) * edgeSlope(a2);
             out->y = box->i.y;
         } else {
             out->x = box->f.x;
-            out->y = p->y - __fabsf(box->f.x - p->x) * edgeSlope((s16)(0x4000 - a2));
+            out->y = p->y - JMAAbs(box->f.x - p->x) * edgeSlope((s16)(0x4000 - a2));
         }
         out->x += speed * JMASSin(a2);
         out->y -= speed * JMASCos(a2);
     } else if (ua >= 0x8000 && ua <= 0xC000) {
+        u16 ca = cornerAngle(cornerOffset(box->i, p));
         s16 a3 = ua - 0x8000;
-        JGeometry::TVec2f pp(p->x, p->y);
-        u16 ca = cornerAngle(JGeometry::TVec2f(box->i.x, box->i.y) - pp);
-        if ((s32)(ua - ca) < 0) {
-            out->x = p->x - __fabsf(p->y - box->i.y) * edgeSlope(a3);
+        if ((u32)(ua - ca) >> 31) {
+            out->x = p->x - JMAAbs(p->y - box->i.y) * edgeSlope(a3);
             out->y = box->i.y;
         } else {
             out->x = box->i.x;
-            out->y = p->y - __fabsf(p->x - box->i.x) * edgeSlope((s16)(0x4000 - a3));
+            out->y = p->y - JMAAbs(p->x - box->i.x) * edgeSlope((s16)(0x4000 - a3));
         }
         out->x -= speed * JMASSin(a3);
         out->y -= speed * JMASCos(a3);
     } else {
+        u16 ca = cornerAngle(JGeometry::TVec2f(box->i.x, box->f.y) - JGeometry::TVec2f(p->x, p->y));
         s16 a4 = 0x10000 - ua;
-        JGeometry::TVec2f pp(p->x, p->y);
-        u16 ca = cornerAngle(JGeometry::TVec2f(box->i.x, box->f.y) - pp);
-        if ((s32)(ca - ua) < 0) {
-            out->x = p->x - __fabsf(box->f.y - p->y) * edgeSlope(a4);
+        if ((u32)(ca - ua) >> 31) {
+            out->x = p->x - JMAAbs(box->f.y - p->y) * edgeSlope(a4);
             out->y = box->f.y;
         } else {
             out->x = box->i.x;
-            out->y = p->y + __fabsf(p->x - box->i.x) * edgeSlope((s16)(0x4000 - a4));
+            out->y = p->y + JMAAbs(p->x - box->i.x) * edgeSlope((s16)(0x4000 - a4));
         }
         out->x -= speed * JMASSin(a4);
         out->y += speed * JMASCos(a4);
     }
 }
 
-// FIXME: 96.55 %, scheduling+regalloc; behaviour clean.
+// FIXME: 96.89 %, scheduling+regalloc; behaviour clean.
 // Scheduling + regalloc: in both 45-degree turns the original computes the new y
 // (fmadds) before the new x (fmsubs); ours the other way round, so the float registers differ.
 // Steps pos (xy) away from center by speed when it is within radius: straight out, but turned to
@@ -916,42 +908,41 @@ void fn_801CB71C(JPABaseEmitter** emitter, const JGeometry::TVec3f* pos, s32 hei
     }
 }
 
-// FIXME: 86.49 %, scheduling+regalloc; behaviour clean.
-// As fn_801CB4A4: saved registers are assigned in a different order.
+static inline JPABaseEmitter* spawnEmitterHelper(int layer, const JGeometry::TVec3f* pos, u16 id, s32 height, s32 depth) {
+    return spawnEmitter_8013CC50(layer, pos, id, height, depth + 1, NULL, NULL, true, 1.0f);
+}
+
 // Two effects (spawnEmitter_8013CC50 0x24A and 0x24B) at pos on `layer`; arg3 is passed
 // on and arg4 is passed on plus 1 (as the depth).
 void fn_801CB688(s32 layer, const JGeometry::TVec3f* pos, s32 arg3, s32 arg4) {
-    spawnEmitter_8013CC50(layer, pos, 0x24A, arg3, arg4 + 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(layer, pos, 0x24B, arg3, arg4 + 1, NULL, NULL, true, 1.0f);
+    spawnEmitterHelper(layer, pos, 0x24A, arg3, arg4);
+    spawnEmitterHelper(layer, pos, 0x24B, arg3, arg4);
 }
 
-// FIXME(shotgun): 88.94 %, scheduling+regalloc; behaviour clean.
 void fn_801CB5CC(s32 layer, const JGeometry::TVec3f* pos, s32 arg5, s32 arg6) {
-    spawnEmitter_8013CC50(layer, pos, 0xFF, arg5, arg6 + 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(layer, pos, 0x100, arg5, arg6 + 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(layer, pos, 0x101, arg5, arg6 + 1, NULL, NULL, true, 1.0f);
+    spawnEmitterHelper(layer, pos, 0xFF, arg5, arg6);
+    spawnEmitterHelper(layer, pos, 0x100, arg5, arg6);
+    spawnEmitterHelper(layer, pos, 0x101, arg5, arg6);
 }
 
 // Two effects (spawnEmitter_8013CC50 0x117 and 0x118) at pos on `layer`; arg3 is passed
 // on and arg4 is passed on plus 1 (as the depth).
-// FIXME: 86.49 %, scheduling+regalloc; behaviour clean.
 void fn_801CB538(s32 layer, const JGeometry::TVec3f* pos, s32 arg3, s32 arg4) {
-    spawnEmitter_8013CC50(layer, pos, 0x117, arg3, arg4 + 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(layer, pos, 0x118, arg3, arg4 + 1, NULL, NULL, true, 1.0f);
+    spawnEmitterHelper(layer, pos, 0x117, arg3, arg4);
+    spawnEmitterHelper(layer, pos, 0x118, arg3, arg4);
 }
 
 // Two effects (spawnEmitter_8013CC50 0x473 and 0x474) at pos on `layer`; arg3 and arg4 + 1
 // are the height and depth of both.
-// FIXME: 86.49 %, scheduling+regalloc; behaviour clean.
 void fn_801CB4A4(s32 layer, const JGeometry::TVec3f* pos, s32 arg3, s32 arg4) {
-    spawnEmitter_8013CC50(layer, pos, 0x473, arg3, arg4 + 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(layer, pos, 0x474, arg3, arg4 + 1, NULL, NULL, true, 1.0f);
+    spawnEmitterHelper(layer, pos, 0x473, arg3, arg4);
+    spawnEmitterHelper(layer, pos, 0x474, arg3, arg4);
 }
 
-// Asks the actor manager for a 'RUPY' (fn_801F8544 with id ACTOR_RUPY) at pos on
+// Asks the actor manager for a 'RUPY' (spawnActorSimple_801F8544 with id ACTOR_RUPY) at pos on
 // `layer`; the flag picks 5 or 4 in the low bits of its last argument.
 s32 fn_801CB434(s32 layer, const JGeometry::TVec3f* pos, bool flag) {
-    return getActorManager_801F856C()->fn_801F8544(ACTOR_RUPY, layer, pos, 0x261E00 | (flag ? 5 : 4));
+    return getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, layer, pos, 0x261E00 | (flag ? 5 : 4));
 }
 
 // Looks up the TIMG resource `name` in the game archive and initialises

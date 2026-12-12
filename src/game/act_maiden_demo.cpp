@@ -33,10 +33,13 @@ static const s16* lbl_8049D710[12] = {
     lbl_80464694, lbl_804646A8, lbl_804646B8, lbl_804646D4, lbl_804646E4, lbl_804646F4,
 };
 
-// The Maiden's compare words (0x80464704), then one per-mode offset table
-// (modes 0..5) for each of three checks.
-static const s32 lbl_80464704[22] = {
-    0x199, 0x1E7, 0x17F, 0x201, 0x1CD, 0x1B3, 0, 0, 0, 0x276, 0x2B2, 0x47E, 0x76C, 0x83E, 0x848, 0xA3C,
+// The Maiden's base sprite frames (modes 0..5), demo frame table (0x8046471C),
+// then one per-mode offset table (modes 0..5) for each of three checks.
+static const s32 lbl_80464704[6] = {
+    0x199, 0x1E7, 0x17F, 0x201, 0x1CD, 0x1B3,
+};
+static const s32 lbl_8046471C[16] = {
+    0, 0, 0, 0x276, 0x2B2, 0x47E, 0x76C, 0x83E, 0x848, 0xA3C,
     0xAF0, 0xC9E, 0xD5C, 0xD66, 0xE24, 0,
 };
 static const s32 lbl_8046475C[6] = {0xA, 0x1E, 0x32, 0, 0x14, 0x28};
@@ -44,7 +47,7 @@ static const s32 lbl_80464774[6] = {0x14, 0x37, 0x4B, 0, 0x28, 0x41};
 static const s32 lbl_8046478C[6] = {5, 0xA, 0, 0, 0xF, 0x14};
 static const s32 lbl_804647A4[3] = {0x0235023D, 0x02340236, 0x02370238};
 
-cls_8049D740::cls_8049D740()
+MaidenCutscene_8049D740::MaidenCutscene_8049D740()
     : field_0x230(0),
       mMode(0),
       field_0x238(0),
@@ -59,7 +62,7 @@ cls_8049D740::cls_8049D740()
       mEmitter2a0(NULL) {
 }
 
-cls_8049D740::~cls_8049D740() {
+MaidenCutscene_8049D740::~MaidenCutscene_8049D740() {
     releaseEmitter_801EE434(mEmitter298);
     mEmitter298 = NULL;
     releaseEmitter_801EE434(mEmitter29c);
@@ -68,44 +71,44 @@ cls_8049D740::~cls_8049D740() {
     mEmitter2a0 = NULL;
 }
 
-void cls_8049D740::init() {
-    cls_8049D140::init();
-    mMode = field_0x90 & 0x1F;
-    mAnim.fn_801D2608(lbl_8049D710, 12);
+void MaidenCutscene_8049D740::init() {
+    DemoActorBase_8049D140::init();
+    mMode = mSpawnParam_0x90 & 0x1F;
+    mAnim.setKeyTables_801D2608(lbl_8049D710, 12);
     mAnim.startAnim_801D22DC(5, 2, false);
-    mAnim.fn_801D1F14(0.0f);
+    mAnim.setFrame_801D1F14(0.0f);
 }
 
-void cls_8049D740::vfunc_0x10() {
-    s32 serial = getActorManager_801F856C()->fn_801F7A08(ACTOR_DMGL);
+void MaidenCutscene_8049D740::vfunc_0x10() {
+    s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_DMGL);
     ActorBase_804A5770* goal = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
     if (goal != NULL) {
         mGoalPos = goal->mPos;
     }
 }
 
-// FIXME: 96.57 %, missing/extra; behaviour drift.
-void cls_8049D740::update() {
-    cls_8049D140::update();
+// FIXME: 97.94 %, scheduling+regalloc; behaviour drift.
+void MaidenCutscene_8049D740::update() {
+    DemoActorBase_8049D140::update();
     JGeometry::TBox2f box = mBox;
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
     if (field_0x238 == 0 || field_0x238 == 1) {
-        fn_80239914(&box, field_0x4, mSerial);
+        fn_80239914(&box, mLayer_0x4, mSerial);
     }
     if (field_0x238 >= 2 && field_0x238 <= 5) {
         gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
     }
     switch (field_0x238) {
     case 0: {
-        fn_8022FEB8(&box, field_0x4, mSerial, true, false);
+        fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         s32 player = fn_8022FD8C(mSerial);
         if (player >= 0 && player < 4 && isPlayerBitSet(gGameRoot_8053AAF8, player)) {
             JGeometry::TVec3f pos = mPos;
             pos.y += -32.0f;
-            if (fn_8038AD24(player, 0x23E, mSerial, field_0x4, pos, 0x20)) {
+            if (openMessage_8038AD24(player, 0x23E, mSerial, mLayer_0x4, pos, 0x20)) {
                 field_0x240 = player;
                 fn_80112654(1);
             }
@@ -113,22 +116,22 @@ void cls_8049D740::update() {
         break;
     }
     case 1:
-        fn_8022FF8C(field_0x240, &box, field_0x4, mSerial, true, false);
+        fn_8022FF8C(field_0x240, &box, mLayer_0x4, mSerial, true, false);
         if (fn_80388CAC(field_0x240, mSerial)) {
             field_0x240 = -1;
             fn_80112654(0);
         }
         break;
     case 3:
-        if (mAnim.fn_801D208C() && mAnim.mAnim == 0xA) {
+        if (mAnim.isAnimEnd_801D208C() && mAnim.mAnim == 0xA) {
             mAnim.startAnim_801D22DC(0, 2, false);
-            mAnim.fn_801D1F14(0.0f);
+            mAnim.setFrame_801D1F14(0.0f);
         }
         break;
     case 4:
-        if (mAnim.fn_801D208C() && mAnim.mAnim == 0xA) {
+        if (mAnim.isAnimEnd_801D208C() && mAnim.mAnim == 0xA) {
             mAnim.startAnim_801D22DC(0, 2, false);
-            mAnim.fn_801D1F14(0.0f);
+            mAnim.setFrame_801D1F14(0.0f);
         }
         break;
     case 12:
@@ -137,20 +140,20 @@ void cls_8049D740::update() {
         }
         break;
     case 13:
-        shrinkCrystal();
+        pool_8053C628();
         break;
     case 15:
         mDrawEnabled = false;
         break;
     }
-    mAnim.fn_801D1C18();
+    mAnim.update_801D1C18();
     if (field_0x230 != 0) {
         fn_80112AE8();
     }
 }
 
-void cls_8049D740::draw() {
-    cls_8049D140::draw();
+void MaidenCutscene_8049D740::draw() {
+    DemoActorBase_8049D140::draw();
     if (field_0x230 == 0) {
         s32 baseFrame = lbl_80464704[mMode];
         SpriteParams_801F5AE0 params;
@@ -158,87 +161,65 @@ void cls_8049D740::draw() {
     }
 }
 
-// FIXME: 97.89 %, missing/extra; behaviour drift.
-void cls_8049D740::vfunc_0x54() {
-    cls_801192AC* state = fn_8011921C();
-    s32 id = state->field_0x8;
-    if (field_0x23c != 0) {
-        return;
-    }
-    if (id == lbl_80464704[8]) {
-        fn_80112654(2);
-        return;
-    }
-    if (id == lbl_80464704[9] + lbl_8046475C[mMode]) {
-        fn_80112654(3);
-        return;
-    }
-    if (id == lbl_80464704[10]) {
-        fn_80112654(4);
-        return;
-    }
-    if (id == lbl_80464704[11]) {
-        fn_80112654(5);
-        return;
-    }
-    if (id == lbl_80464704[12]) {
-        fn_80112654(6);
-        return;
-    }
-    if (id == lbl_80464704[13]) {
-        fn_80112654(7);
-        return;
-    }
-    if (id == lbl_80464704[14]) {
-        fn_80112654(8);
-        return;
-    }
-    if (id == lbl_80464704[15] + lbl_8046478C[mMode]) {
-        fn_80112654(9);
-        return;
-    }
-    if (id == lbl_80464704[16]) {
-        fn_80112654(0xA);
-        return;
-    }
-    if (id == lbl_80464704[17]) {
-        fn_80112654(0xB);
-        return;
-    }
-    if (id == lbl_80464704[18] + lbl_80464774[mMode]) {
-        fn_80112654(0xC);
-        return;
-    }
-    if (id == lbl_80464704[20]) {
-        fn_80112654(0xF);
+// FIXME: 98.43 %, regalloc-only; behaviour clean.
+void MaidenCutscene_8049D740::vfunc_0x54() {
+    s32 id = fn_8011921C()->field_0x8;
+    switch (field_0x23c) {
+    case 0:
+        if (id == lbl_8046471C[2]) {
+            fn_80112654(2);
+        } else if (id == lbl_8046471C[3] + lbl_8046475C[mMode]) {
+            fn_80112654(3);
+        } else if (id == lbl_8046471C[4]) {
+            fn_80112654(4);
+        } else if (id == lbl_8046471C[5]) {
+            fn_80112654(5);
+        } else if (id == lbl_8046471C[6]) {
+            fn_80112654(6);
+        } else if (id == lbl_8046471C[7]) {
+            fn_80112654(7);
+        } else if (id == lbl_8046471C[8]) {
+            fn_80112654(8);
+        } else if (id == lbl_8046471C[9] + lbl_8046478C[mMode]) {
+            fn_80112654(9);
+        } else if (id == lbl_8046471C[10]) {
+            fn_80112654(0xA);
+        } else if (id == lbl_8046471C[11]) {
+            fn_80112654(0xB);
+        } else if (id == lbl_8046471C[12] + lbl_80464774[mMode]) {
+            fn_80112654(0xC);
+        } else if (id == lbl_8046471C[14]) {
+            fn_80112654(0xF);
+        }
+        break;
     }
 }
 
-s32 cls_8049D740::vfunc_0x58() {
+s32 MaidenCutscene_8049D740::vfunc_0x58() {
     return field_0x238;
 }
 
-s32 cls_8049D740::vfunc_0x5C() {
+u8 MaidenCutscene_8049D740::vfunc_0x5C() {
     return 1;
 }
 
-// FIXME: 87.84 %, missing/extra; behaviour drift.
-void cls_8049D740::fn_80112AE8() {
+// Not auto-inlined: update() calls fn_80112AE8 out of line in the original.
+#pragma auto_inline off
+// FIXME: lwz of field_0x244 and mMode are swapped.
+void MaidenCutscene_8049D740::fn_80112AE8() {
+    s32 mode;
     field_0x248 += 0.01f;
 
     Mtx mtx1;
     PSMTXTrans(mtx1, mPos.x, mPos.y, mPos.z);
     JGeometry::TVec3f axis1(1.0f, 0.0f, 0.0f);
-    fn_8010F668(mtx1, &axis1, 0.08726646f);
+    makeAxisRotation_8010F668(mtx1, &axis1, 0.08726646f);
 
     Mtx mtx2;
-    for (s32 i = 0; i < 3; i++) {
-        for (s32 j = 0; j < 4; j++) {
-            mtx2[i][j] = 0.0f;
-        }
-    }
+    mtx2[0][0] = mtx2[1][0] = mtx2[2][0] = mtx2[0][1] = mtx2[1][1] = mtx2[2][1] = mtx2[0][2] = mtx2[1][2] =
+        mtx2[2][2] = mtx2[0][3] = mtx2[1][3] = mtx2[2][3] = 0.0f;
     JGeometry::TVec3f axis2(0.0f, 0.0f, 1.0f);
-    fn_8010F668(mtx2, &axis2, field_0x248);
+    makeAxisRotation_8010F668(mtx2, &axis2, field_0x248);
 
     PSMTXConcat(mtx1, mtx2, mtx1);
 
@@ -248,41 +229,42 @@ void cls_8049D740::fn_80112AE8() {
     }
 
     s32 frame = field_0x244;
-    s32 mode = mMode;
+    mode = mMode;
     f32 scale = field_0x250;
     GameRootSub20_801902C0::Crystal& crystal = fn_801902C0()->mCrystals[mode];
     if (crystal.mModel != NULL && !crystal.mActive) {
         crystal.mActive = 1;
         crystal.mPos.set(scale, scale, scale);
-        PSMTXCopy(mtx1, crystal.mMtx);
+        JMath::gekko_ps_copy12(crystal.mMtx, mtx1);
         crystal.field_0x48 = -1.0f;
         crystal.field_0x4c = frame;
         crystal.field_0x54 = 0;
         crystal.field_0x58 = 1;
     }
 }
+#pragma auto_inline reset
 
-void cls_8049D740::fn_80112654(s32 kind) {
+void MaidenCutscene_8049D740::fn_80112654(s32 kind) {
     switch (kind) {
     case 0:
     case 1:
     case 2:
         break;
     case 3:
-        mEmitter298 = spawnEmitter_8013CC50(field_0x4, &mPos, fn_801123C8(0, mMode), 0, 0, NULL, NULL, true, 1.0f);
-        mEmitter29c = spawnEmitter_8013CC50(field_0x4, &mPos, fn_801123C8(1, mMode), 0, 0, NULL, NULL, true, 1.0f);
+        mEmitter298 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, fn_801123C8(0, mMode), 0, 0, NULL, NULL, true, 1.0f);
+        mEmitter29c = spawnEmitter_8013CC50(mLayer_0x4, &mPos, fn_801123C8(1, mMode), 0, 0, NULL, NULL, true, 1.0f);
         mAnim.startAnim_801D22DC(0xA, 0, false);
-        mAnim.fn_801D1F14(0.0f);
+        mAnim.setFrame_801D1F14(0.0f);
         break;
     case 4:
-        spawnEmitter_8013CC50(field_0x4, &mPos, fn_801123C8(2, mMode), 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, fn_801123C8(3, mMode), 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, fn_801123C8(4, mMode), 0, 0, NULL, NULL, true, 1.0f);
-        mEmitter2a0 = spawnEmitter_8013CC50(field_0x4, &mPos, fn_801123C8(5, mMode), 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, fn_801123C8(2, mMode), 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, fn_801123C8(3, mMode), 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, fn_801123C8(4, mMode), 0, 0, NULL, NULL, true, 1.0f);
+        mEmitter2a0 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, fn_801123C8(5, mMode), 0, 0, NULL, NULL, true, 1.0f);
         break;
     case 5:
         mAnim.startAnim_801D22DC(8, 2, false);
-        mAnim.fn_801D1F14(0.0f);
+        mAnim.setFrame_801D1F14(0.0f);
         break;
     case 6:
         if (mEmitter298 != NULL) {
@@ -298,12 +280,12 @@ void cls_8049D740::fn_80112654(s32 kind) {
             mEmitter2a0 = NULL;
         }
         mAnim.startAnim_801D22DC(0xB, 0, false);
-        mAnim.fn_801D1F14(0.0f);
+        mAnim.setFrame_801D1F14(0.0f);
         break;
     case 7: {
         JGeometry::TVec3f pos = mPos;
         pos.y += -16.0f;
-        spawnEmitter_8013CC50(field_0x4, &pos, 0x33B, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33B, 0, 0, NULL, NULL, true, 1.0f);
         break;
     }
     case 8:
@@ -327,19 +309,19 @@ void cls_8049D740::fn_80112654(s32 kind) {
             mAnim.startAnim_801D22DC(2, 2, false);
             break;
         }
-        mAnim.fn_801D1F14(0.0f);
+        mAnim.setFrame_801D1F14(0.0f);
         break;
     case 9:
         mAnim.startAnim_801D22DC(3, 2, false);
-        mAnim.fn_801D1F14(0.0f);
+        mAnim.setFrame_801D1F14(0.0f);
         break;
     case 10:
         mAnim.startAnim_801D22DC(6, 0, false);
-        mAnim.fn_801D1F14(0.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0xC1, 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0xC2, 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0xC3, 0, 0, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(field_0x4, &mPos, 0xC4, 0, 0, NULL, NULL, true, 1.0f);
+        mAnim.setFrame_801D1F14(0.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xC1, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xC2, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xC3, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xC4, 0, 0, NULL, NULL, true, 1.0f);
         break;
     case 11:
         field_0x230 = 1;
@@ -423,19 +405,24 @@ u16 fn_801123C8(s32 kind, s32 mode) {
 // Plain helpers inlined into update() (cases 12 and 13) whose out-of-line
 // copies the linker dropped; defined at the bottom so deferred inlining pools
 // their .sdata2 constants before draw().
-bool cls_8049D740::moveToGoal() {
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 15-line definition): split out only where the .sdata2 order needs it.
+bool MaidenCutscene_8049D740::moveToGoal() {
     field_0x248 += 0.04f;
-    fn_801CD950(&field_0x24c, 2.0f, 0.05f);
+    moveToward_801CD950(&field_0x24c, 2.0f, 0.05f);
     s16 angle = (s32)(JMath::atanTable_.atan2_(mGoalPos.x - mPos.x, mGoalPos.y - mPos.y) *
                       10430.378f);
-    field_0x3c.x = field_0x24c * JMath::sincosTable_.sinShort(angle);
-    field_0x3c.y = field_0x24c * JMath::sincosTable_.cosShort(angle);
-    s32 doneX = fn_801CD950(&mPos.x, mGoalPos.x, field_0x3c.x);
-    s32 doneY = fn_801CD950(&mPos.y, mGoalPos.y, field_0x3c.y);
-    fn_801CD950(&field_0x250, 0.05f, -0.005f);
-    return doneX == 0 && doneY == 0;
+    mVel_0x3c.x = field_0x24c * JMath::sincosTable_.sinShort(angle);
+    mVel_0x3c.y = field_0x24c * JMath::sincosTable_.cosShort(angle);
+    s32 doneX = moveToward_801CD950(&mPos.x, mGoalPos.x, mVel_0x3c.x);
+    s32 doneY = moveToward_801CD950(&mPos.y, mGoalPos.y, mVel_0x3c.y);
+    moveToward_801CD950(&field_0x250, 0.05f, -0.005f);
+    if (doneX == 0 && doneY == 0) {
+        return true;
+    }
+    return false;
 }
 
-void cls_8049D740::shrinkCrystal() {
-    fn_801CD950(&field_0x250, 0.0f, -0.02f);
+// R2 pool helper (one-statement body); was shrinkCrystal.
+void MaidenCutscene_8049D740::pool_8053C628() {
+    moveToward_801CD950(&field_0x250, 0.0f, -0.02f);
 }

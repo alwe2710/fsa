@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "game/GameAudio.h"
 #include "game/ActorBase.h"
 #include "game/ActorManager.h"
@@ -5,7 +6,7 @@
 #include "game/GameGlobals.h"
 #include "JSystem/J2D/J2DPicture.h"
 #include "JSystem/JUtility/JUTVideo.h"
-#include "game/act/tu_8010DF44.h"
+#include "game/act/demo_actor_base_8010DF44.h"
 
 void spawnFadeEmitters();
 
@@ -21,6 +22,21 @@ static JGadget::TAllocator<ActorBase_804A5770*> lbl_8053AA90;
 
 // The texture name fn_80119D48 loads (.sdata 0x80539F10).
 const char* lbl_80539F10 = "kk_black.bti";
+
+inline ActorVector::ActorVector(const JGadget::TAllocator<ActorBase_804A5770*>& alloc)
+    : mAllocator(alloc),
+      mBegin(NULL),
+      mEnd(NULL),
+      mCapacity(0),
+      mExtend(JGadget::vector::extend_default) {}
+
+inline cls_801192AC::cls_801192AC()
+    : field_0x0(0),
+      field_0x1(0),
+      field_0x2(0),
+      field_0x4(0x13),
+      field_0x8(0),
+      mActors(JGadget::TAllocator<ActorBase_804A5770*>(lbl_8053AA90)) {}
 
 inline cls_80119E5C::cls_80119E5C() {
     field_0x0 = 0;
@@ -77,7 +93,7 @@ void cls_80119E5C::fn_80119D48() {
     }
 }
 
-void cls_80119E5C::fn_80119998(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {
+void cls_80119E5C::startFade_80119998(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {
     field_0x0 = 1;
     field_0x1 = 0;
     field_0x2 = 0;
@@ -218,7 +234,7 @@ void cls_80119E5C::fn_80119628() {
 
 void cls_80119E5C::fn_801194C4() {
     if (field_0x0 != 0 && field_0x24 != 2 && field_0x14 != 0.0f) {
-        gGameRoot2_8053AB10->fn_8013B490();
+        gGameRoot2_8053AB10->setPort_8013B490();
         switch (field_0x24) {
         case 1:
             field_0x2c->setBlackWhite(JUtility::TColor(0xFFFFFFFF), JUtility::TColor(0));
@@ -234,9 +250,10 @@ void cls_80119E5C::fn_801194C4() {
     }
 }
 
-// A plain function that fn_80119628 inlines (fn_80119998 has the same code written out; calling
+// A plain function that fn_80119628 inlines (startFade_80119998 has the same code written out; calling
 // this there costs its match) and whose own copy the linker dropped: the original's .sdata2 has its 1.0f ahead of fn_801194C4's conversion constant, so it was
 // generated before it (tools/pool.py). The four emitters of the fade of kind 2 (field_0x24).
+// FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 7-line definition): split out only where the .sdata2 order needs it.
 void spawnFadeEmitters() {
     JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
     spawnEmitter_8013CC50(0, &pos, 0x3EC, 0, 0, NULL, NULL, true, 1.0f);
@@ -246,20 +263,7 @@ void spawnFadeEmitters() {
 }
 
 void cls_80119E5C::fn_80119468(s32 g, s32 mode) {
-    fn_80119998(fadeFrames(mode), 0, mode, 0, 2, 0, g);
-}
-
-inline cls_801192AC::cls_801192AC() {
-    field_0x0 = 0;
-    field_0x1 = 0;
-    field_0x2 = 0;
-    field_0x4 = 0x13;
-    field_0x8 = 0;
-    mActors.mAllocator = lbl_8053AA90;
-    mActors.mBegin = NULL;
-    mActors.mEnd = NULL;
-    mActors.mCapacity = 0;
-    mActors.mExtend = JGadget::vector::extend_default;
+    startFade_80119998(fadeFrames(mode), 0, mode, 0, 2, 0, g);
 }
 
 // JGadget::TVector::erase(first, last): copies the tail down, then destroys the rest.
@@ -271,22 +275,17 @@ static inline ActorBase_804A5770** copyDown(ActorBase_804A5770** first, ActorBas
     return result;
 }
 
-static inline void eraseRange(ActorBase_804A5770**& end, ActorBase_804A5770** first,
-                              ActorBase_804A5770** last) {
-    ActorBase_804A5770** newEnd = copyDown(last, end, first);
-    for (ActorBase_804A5770** it = newEnd; it != end; it++) {
-    }
-    end = newEnd;
+// std::uninitialized_copy(T*, T*, T*): MSL's <memory> (not on the game include path) forwards to
+// __uninitialized_copy_helper<T, true, false>::uninitialized_copy, the loop above.
+static inline ActorBase_804A5770** uninitializedCopy(ActorBase_804A5770** first, ActorBase_804A5770** last,
+                                            ActorBase_804A5770** result) {
+    return copyDown(first, last, result);
 }
 
-// FIXME: 97.48 %, missing/extra; behaviour near.
 cls_801192AC::~cls_801192AC() {
-    eraseRange(mActors.mEnd, mActors.mBegin, mActors.mEnd);
-    eraseRange(mActors.mEnd, mActors.mBegin, mActors.mEnd);
-    delete mActors.mBegin;
+    mActors.clear();
 }
 
-// FIXME(shotgun): 82.22 %, missing/extra + reloc-name; behaviour drift.
 extern "C" cls_801192AC* fn_8011921C() {
     static cls_801192AC lbl_804BC540;
     return &lbl_804BC540;
@@ -304,32 +303,28 @@ struct ActorVectorDealloc {
     ActorBase_804A5770** mPointer;
 };
 
-// FIXME: 97.56 %, regalloc-only; behaviour clean.
-// FIXME(shotgun): TVector::reserve(20) inline; copy loop and empty destroy loop.
-void cls_801192AC::fn_801190E4() {
-    if (mActors.mCapacity >= 20) {
+// JGadget::TVector::reserve: new storage, copy, destroy the old elements, free the old storage.
+inline void ActorVector::reserve(u32 n) {
+    if (mCapacity >= n) {
         return;
     }
-    ActorBase_804A5770** p = (ActorBase_804A5770**)operator new(20 * sizeof(ActorBase_804A5770*));
+    ActorBase_804A5770** p = (ActorBase_804A5770**)operator new(n * sizeof(ActorBase_804A5770*));
     if (p == NULL) {
         return;
     }
-    ActorVectorDealloc guard(mActors.mAllocator, p);
-    copyDown(mActors.mBegin, mActors.mEnd, p);
-    ActorBase_804A5770** old = mActors.mBegin;
-    for (ActorBase_804A5770** it = mActors.mBegin; it != mActors.mEnd; ++it) {
-    }
-    guard.set(old);
-    mActors.mEnd = p + (mActors.mEnd - mActors.mBegin);
-    mActors.mBegin = p;
-    mActors.mCapacity = 20;
+    ActorVectorDealloc guard(mAllocator, p);
+    uninitializedCopy(mBegin, mEnd, p);
+    DestroyElement_(mBegin, mEnd);
+    guard.set(mBegin);
+    mEnd = p + (mEnd - mBegin);
+    mBegin = p;
+    mCapacity = n;
 }
 
-// FIXME(shotgun): 97.68 %, different; behaviour drift.
-// The per-frame pass: clears the four player bits of lbl_8053AED0's 0xDD; with field_0x2
-// raises the flag at field_0x30's 0x284 (0.05f at 0x28C); unless paused (field_0x1) runs each
-// listed actor's vfunc_0x54 and, when all their vfunc_0x5C say done and field_0x4 < 0xE,
-// resets (fn_801184F0 with the fade); counts field_0x8 up.
+void cls_801192AC::fn_801190E4() {
+    mActors.reserve(20);
+}
+
 void cls_801192AC::fn_80118E20() {
     if (field_0x0 == 0) {
         return;
@@ -350,7 +345,7 @@ void cls_801192AC::fn_80118E20() {
     }
     bool done = true;
     for (ActorBase_804A5770** it = mActors.mBegin; it != mActors.mEnd; it++) {
-        cls_8049D140* actor = static_cast<cls_8049D140*>(*it);
+        DemoActorBase_8049D140* actor = static_cast<DemoActorBase_8049D140*>(*it);
         if (actor != NULL) {
             actor->vfunc_0x54();
             if (!actor->vfunc_0x5C()) {
@@ -382,26 +377,24 @@ static inline ActorBase_804A5770** copyBackward(ActorBase_804A5770** first, Acto
     return result;
 }
 
-// FIXME: 95.09 %, missing/extra; behaviour clean.
 ActorBase_804A5770** ActorVector::Insert_raw(ActorBase_804A5770** pos, u32 count) {
+    ActorBase_804A5770** const pFirst = pos;
     if (count == 0) {
         return pos;
     }
     u32 size = mBegin == NULL ? 0 : mEnd - mBegin;
     if (count + size <= mCapacity) {
-        ActorBase_804A5770** newEnd = pos + count;
+        ActorBase_804A5770** newEnd = pFirst + count;
         if (newEnd < mEnd) {
             ActorBase_804A5770** tail = mEnd - count;
-            copyForward(tail, mEnd, mEnd);
-            copyBackward(pos, tail, mEnd);
-            for (ActorBase_804A5770** it = pos; it != newEnd; it++) {
-            }
+            uninitializedCopy(tail, mEnd, mEnd);
+            copyBackward(pFirst, tail, mEnd);
+            DestroyElement_(pFirst, newEnd);
             mEnd += count;
             return pos;
         }
-        copyForward(pos, mEnd, newEnd);
-        for (ActorBase_804A5770** it = pos; it != mEnd; it++) {
-        }
+        uninitializedCopy(pFirst, mEnd, newEnd);
+        DestroyElement_(pFirst, mEnd);
         mEnd += count;
         return pos;
     }
@@ -414,10 +407,9 @@ ActorBase_804A5770** ActorVector::Insert_raw(ActorBase_804A5770** pos, u32 count
         return mEnd;
     }
     ActorVectorDealloc guard(mAllocator, data);
-    ActorBase_804A5770** gap = copyForward(mBegin, pos, data);
-    copyForward(pos, mEnd, gap + count);
-    for (ActorBase_804A5770** it = mBegin; it != mEnd; it++) {
-    }
+    ActorBase_804A5770** const gap = uninitializedCopy(mBegin, pFirst, data);
+    uninitializedCopy(pFirst, mEnd, gap + count);
+    DestroyElement_(mBegin, mEnd);
     guard.set(mBegin);
     mEnd = data + (count + (mEnd - mBegin));
     mBegin = data;
@@ -461,32 +453,23 @@ void cls_801192AC::fn_8011888C(ActorBase_804A5770* actor) {
 // by-value predicate of the std::find_if the original uses: matches an actor by its serial
 struct ActorSerialEq {
     s32 mSerial;
+    ActorSerialEq(s32 serial) : mSerial(serial) {}
     bool operator()(ActorBase_804A5770* actor) const { return mSerial == actor->mSerial; }
 };
 
-// FIXME: 90.25 %, missing/extra; behaviour near.
-// FIXME: erase of the found element (TVector::erase inline); still differs in the stack frame.
 void cls_801192AC::fn_80118798(ActorBase_804A5770* actor) {
-    ActorSerialEq pred = {actor->mSerial};
-    ActorBase_804A5770** end = mActors.mEnd;
-    ActorBase_804A5770** it = mActors.mBegin;
-    while (it != end && !pred(*it)) {
-        it++;
-    }
-    if (it != end) {
-        ActorBase_804A5770** next = it + 1;
-        while (next < end) {
-            *it++ = *next++;
-        }
-        for (ActorBase_804A5770** p = it; p != mActors.mEnd; p++) {
-        }
-        mActors.mEnd = it;
+    ActorBase_804A5770** it = std::find_if(mActors.mBegin, mActors.mEnd, ActorSerialEq(actor->mSerial));
+    if (it != mActors.mEnd) {
+        mActors.erase(it);
     }
 }
 
-// FIXME(shotgun): 54.97 %, missing/extra; behaviour clean.
-// The original is TVector size() == 0, then std::find_if with a
-// by-value predicate (its actorId is spilled to the stack); same stand-in note as fn_80118798.
+struct ActorIdEq {
+    u32 mActorId;
+    ActorIdEq(u32 actorId) : mActorId(actorId) {}
+    bool operator()(ActorBase_804A5770* actor) const { return mActorId == actor->mActorId; }
+};
+
 ActorBase_804A5770** cls_801192AC::fn_8011871C(ActorBase_804A5770** from, u32 actorId) {
     u32 count;
     if (mActors.mBegin == NULL) {
@@ -500,13 +483,7 @@ ActorBase_804A5770** cls_801192AC::fn_8011871C(ActorBase_804A5770** from, u32 ac
     if (from == mActors.mEnd) {
         return mActors.mEnd;
     }
-    while (from != mActors.mEnd) {
-        if ((*from)->mActorId == actorId) {
-            return from;
-        }
-        from++;
-    }
-    return mActors.mEnd;
+    return std::find_if(from, mActors.mEnd, ActorIdEq(actorId));
 }
 
 bool cls_801192AC::fn_801186B0(u32 value) {
@@ -521,23 +498,13 @@ bool cls_801192AC::fn_801186B0(u32 value) {
     return false;
 }
 
-// FIXME(shotgun): 97.59 %, different; behaviour drift.
-// (the vector clear is a plain assignment; the
-// erase(begin(), end()) inline: the copy and empty destroy loops; the extra copy of the source pointer differs)
 bool cls_801192AC::fn_801184F0(bool flag) {
     getActorManager_801F856C()->fn_801F6884();
     field_0x0 = 0;
     if (flag) {
         fadeObject()->fn_80119958();
     }
-    ActorBase_804A5770** first = mActors.mBegin;
-    ActorBase_804A5770** end = mActors.mEnd;
-    for (ActorBase_804A5770** last = end; last < end; last++) {
-        *first++ = *last;
-    }
-    for (ActorBase_804A5770** it = first; it != end; it++) {
-    }
-    mActors.mEnd = first;
+    mActors.clear();
     field_0x0 = 0;
     field_0x1 = 0;
     field_0x2 = 0;

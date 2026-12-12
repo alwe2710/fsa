@@ -24,6 +24,7 @@ void JMAQuatLerp(register const Quaternion *p, register const Quaternion *q, f32
 {
     register f32 pxy, pzw, qxy, qzw;
     register f32 dp;
+#ifdef __MWERKS__
     __asm // compute dot product
     {
         // clang-format off
@@ -38,6 +39,9 @@ void JMAQuatLerp(register const Quaternion *p, register const Quaternion *q, f32
         ps_sum0     dp, dp, dp, dp
         // clang-format on
     }
+#else
+    dp = p->x * q->x + p->y * q->y + p->z * q->z + p->w * q->w;
+#endif
 
     if (dp < 0.0)
     {
@@ -57,6 +61,7 @@ void JMAQuatLerp(register const Quaternion *p, register const Quaternion *q, f32
 void JMAFastVECNormalize(register const Vec *src, register Vec *dst)
 {
     register f32 vxy, rxy, vz, length;
+#ifdef __MWERKS__
     __asm {
         // clang-format off
         psq_l vxy, 0(src), 0, 0
@@ -71,18 +76,51 @@ void JMAFastVECNormalize(register const Vec *src, register Vec *dst)
         stfs vz, dst->z
         // clang-format on
     }
+#else
+    length = 1.0f / sqrtf(src->x * src->x + src->y * src->y + src->z * src->z);
+    dst->x = src->x * length;
+    dst->y = src->y * length;
+    dst->z = src->z * length;
+#endif
 }
 
-// FIXME: FSA has an unnamed function here, fn_80093280 (0x2C bytes, called
-// from game code): the fast vector magnitude
-//   psq_l xy,0(v); lfs z,8(v); ps_mul; ps_madd; ps_sum0  (squared length)
-//   fcmpu 0.0f,sq; frsqrte r,sq; beqlr; fmuls sq,sq,r; blr
-// i.e. sq == 0 ? sq : sq * frsqrte(sq). No donor has it and none names it, so
-// it is not written yet (its 0.0f constant is .sdata2 0x8053B944).
+// pikmin2's map has JMAFastVECMag(const Vec*) (0x2C bytes) at this place, right before
+// JMAFastVECNormalize; FSA's copy is called from game code under its provisional name
+// (include/game/GameGlobals.h). The magnitude: 0 for the zero vector, else sq * frsqrte(sq).
+// FIXME: FSA's .sdata2 has JMAMTXApplyScale's 1.0f before this 0.0f: a function using 1.0f
+// (pikmin2's map has the unused JMALagrangeInterpolation here) was compiled before this one.
+extern "C" f32 fn_80093280(register const Vec *vec)
+{
+    register f32 zero = 0.0f;
+    register f32 sq, vxy;
+#ifdef __MWERKS__
+    __asm {
+        // clang-format off
+        psq_l vxy, 0(vec), 0, 0
+        lfs sq, vec->z
+        ps_mul vxy, vxy, vxy
+        ps_madd sq, sq, sq, vxy
+        ps_sum0 sq, sq, vxy, vxy
+        fcmpu cr0, zero, sq
+        frsqrte vxy, sq
+        beqlr
+        fmuls sq, sq, vxy
+        // clang-format on
+    }
+#else
+    sq = vec->x * vec->x + vec->y * vec->y + vec->z * vec->z;
+    if (sq != zero) {
+        sq = sq * (1.0f / sqrtf(sq));
+    }
+#endif
+    return sq;
+}
+
 void JMAVECScaleAdd(register const Vec *vec1, register const Vec *vec2, register Vec *dst, register f32 scale)
 {
     register f32 v1xy, v2xy, rxy, v1z, v2z, rz;
     // clang-format off
+#ifdef __MWERKS__
     __asm {
         // load vector XY of vector 1
         psq_l v1xy, 0(vec1), 0, 0
@@ -101,6 +139,11 @@ void JMAVECScaleAdd(register const Vec *vec1, register const Vec *vec2, register
         // store result Z in dst
         psq_st rz,  8(dst), 1, 0
     }
+#else
+    dst->x = vec1->x * scale + vec2->x;
+    dst->y = vec1->y * scale + vec2->y;
+    dst->z = vec1->z * scale + vec2->z;
+#endif
     // clang-format on
 }
 
@@ -108,6 +151,7 @@ void JMAVECLerp(register const Vec *vec1, register const Vec *vec2, register Vec
 {
     register f32 v1xy, v2xy, v1z, v2z;
     // clang-format off
+#ifdef __MWERKS__
     __asm {
         // load XY components of both vectors
         psq_l v1xy, 0(vec1), 0, 0
@@ -129,6 +173,11 @@ void JMAVECLerp(register const Vec *vec1, register const Vec *vec2, register Vec
         // store result z in dst
         stfs v2z, 8(dst)
     }
+#else
+    dst->x = (vec2->x - vec1->x) * t + vec1->x;
+    dst->y = (vec2->y - vec1->y) * t + vec1->y;
+    dst->z = (vec2->z - vec1->z) * t + vec1->z;
+#endif
     // clang-format on
 
     /*dst->x = (vec2->x - vec1->x) * t + vec1->x;
@@ -150,6 +199,7 @@ register f32 xScale, register f32 yScale, register f32 zScale)
     register f32 scale, x, y, z;
     register f32 normal = 1.0f;
     // clang-format off
+#ifdef __MWERKS__
     __asm {
         // scale first 2 components
         psq_l x, 0(src), 0, 0
@@ -175,6 +225,14 @@ register f32 xScale, register f32 yScale, register f32 zScale)
         psq_st y, 0x18(dst), 0, 0
         psq_st z, 0x28(dst), 0, 0
     }
+#else
+    for (int r = 0; r < 3; r++) {
+        dst[r][0] = src[r][0] * xScale;
+        dst[r][1] = src[r][1] * yScale;
+        dst[r][2] = src[r][2] * zScale;
+        dst[r][3] = src[r][3] * normal;
+    }
+#endif
     // clang-format on
 
     /*

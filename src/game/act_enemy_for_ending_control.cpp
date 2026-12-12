@@ -44,13 +44,12 @@ static EndingControlFunc lbl_804AD400[8] = {
     &EnemyForEndingControl_804AD48C::fn_8035B650,
 };
 
-// The sequence tables by fn_8035C15C's argument (.data).
+// The sequence tables by stepSequence_8035C15C's argument (.data).
 const EndingStep_804AD460* lbl_804AD460[11] = {
     lbl_804724F8, lbl_80472518, lbl_80472538, lbl_80472558, lbl_80472570, lbl_804725B8,
     lbl_80472600, lbl_80472648, lbl_80472680, lbl_804726B8, lbl_804726C8,
 };
 
-// FIXME(shotgun): 88.07 %, missing/extra
 void EnemyForEndingControl_804AD48C::init() {
     mPos.x = 1280.0f;
     mPos.y = 1781.0f;
@@ -64,36 +63,35 @@ void EnemyForEndingControl_804AD48C::init() {
     field_0x268 = 0;
     field_0x26c = 0;
     field_0x238 = 0;
-    for (s32 i = 0; i < 8; i++) {
+    // Original bug: loops to 20 despite mActors having 8 elements (overruns past 0x2A4 to 0x2C8).
+    for (u32 i = 0; i < 20; i++) {
         mActors[i] = -1;
     }
-    // FIXME(shotgun): the original loop runs to i < 20 (overrunning the 0x2A4 object to 0x2C8), omitted to avoid UB
     mEmitter298 = NULL;
     mEmitter29C = NULL;
     mEmitter2A0 = NULL;
-    fn_80119DD0()->fn_80119998(0x96, 0, 0, 0, 0, 0x14, 0);
+    fn_80119DD0()->startFade_80119998(0x96, 0, 0, 0, 0, 0x14, 0);
     field_0x270 = -1;
     field_0x274 = 0;
 }
 
 void EnemyForEndingControl_804AD48C::vfunc_0x10() {}
 
-// FIXME: 99.19%. regalloc-only: f2/f0, f0/f1, f3/f2, f1/f3
-void EnemyForEndingControl_804AD48C::update() {
-    // Locals in the order the original loads them (ahead of the camera loads).
-    f32 y = field_0x23c.y;
-    f32 h = field_0x254;
-    f32 x = field_0x23c.x;
-    f32 y1 = y + h;
-    f32 y0 = y - h;
-    gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
+static inline void setCameraBox(const JGeometry::TBox2f& box) {
     Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-    if (camera->field_0x7f5 == 0) {
-        camera->field_0x7f4 = 1;
-        camera->field_0x7f8 = 5;
-        camera->field_0x808.set(x, y0, x, y1);
-        camera->field_0x7f6 = 0;
+    if (camera->mShowWholeArea_0x7f5 == 0) {
+        camera->mFocusOverride_0x7f4 = 1;
+        camera->mFocusMode_0x7f8 = 5;
+        camera->mFocusBox_0x808.set(box);
+        camera->mOverrideBlend_0x7f6 = 0;
     }
+}
+
+void EnemyForEndingControl_804AD48C::update() {
+    JGeometry::TBox2f box(field_0x23c.x, field_0x23c.y - field_0x254, field_0x23c.x,
+                          field_0x23c.y + field_0x254);
+    gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
+    setCameraBox(box);
     field_0x274++;
     if (field_0x260 != 0) {
         field_0x260--;
@@ -123,16 +121,16 @@ void EnemyForEndingControl_804AD48C::draw() {
 }
 
 // Restarts the sequencer on table `seq`: stores `arg` (0x250), clears the
-// timer and the step index, then runs the first step (fn_8035C15C inlined).
-void cls_804A5958::fn_8035C1C4(s32 seq, s32 arg) {
+// timer and the step index, then runs the first step (stepSequence_8035C15C inlined).
+void EndingActorBase_804A5958::startSequence_8035C1C4(s32 seq, s32 arg) {
     field_0x250 = arg;
     field_0x244 = 0;
     field_0x24c = 0;
-    fn_8035C15C(seq);
+    stepSequence_8035C15C(seq);
 }
 
 // Advances the sequencer; true once the sequence is over.
-bool cls_804A5958::fn_8035C15C(s32 seq) {
+bool EndingActorBase_804A5958::stepSequence_8035C15C(s32 seq) {
     if (field_0x244 == 0) {
         const EndingStep_804AD460* steps = lbl_804AD460[seq];
         if (steps[field_0x24c].value < 0) {
@@ -145,52 +143,52 @@ bool cls_804A5958::fn_8035C15C(s32 seq) {
     return false;
 }
 
-// FIXME: 99.37%. regalloc-only: r28/r27, f1/f0
+static inline void setCameraRange(f32 x0, f32 y0, f32 x1, f32 y1) {
+    Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
+    if (camera->mBlendBoxOn_0x840 == 0) {
+        camera->mBlendBoxOn_0x840 = 1;
+        camera->mBlendBox_0x844.set(x0, y0, x1, y1);
+        camera->mBlendWeight_0x854 = 1.0f;
+        camera->mMargin_0x1d4 = -1.0f;
+        camera->mMinHalfWidth_0x1d8 = -1.0f;
+    }
+}
+
+// FIXME: 99.68 %, regalloc-only; behaviour clean.
+// FIXME: regalloc-only: i/serial, zeldaSerial/link
 void EnemyForEndingControl_804AD48C::fn_8035BE24() {
     gGameRoot_8053AAF8->fn_801365C8(0);
     gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
-    // Locals in the order the original loads them.
-    f32 y = field_0x23c.y;
-    Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-    f32 h = field_0x254;
-    f32 y1 = y + h;
-    f32 x = field_0x23c.x;
-    f32 y0 = y - h;
-    if (camera->field_0x840 == 0) {
-        camera->field_0x840 = 1;
-        camera->field_0x844.set(x, y0, x, y1);
-        camera->field_0x854 = 1.0f;
-        camera->field_0x1d4 = -1.0f;
-        camera->field_0x1d8 = -1.0f;
-    }
+    setCameraRange(field_0x23c.x, field_0x23c.y - field_0x254, field_0x23c.x,
+                   field_0x23c.y + field_0x254);
 
     mActors[0] = getActorManager_801F856C()->spawnActor_801F9484(
-        ACTOR_EZLD, field_0x4, &(mPos + JGeometry::TVec3f(0.0f, -37.0f, 0.0f)), 0, -1, -1);
+        ACTOR_EZLD, mLayer_0x4, &(mPos + JGeometry::TVec3f(0.0f, -37.0f, 0.0f)), 0, -1, -1);
     s32 zelda = mActors[0];
     if (zelda >= 0) {
-        cls_804A5958* actor =
-            static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(zelda));
+        EndingActorBase_804A5958* actor =
+            static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(zelda));
         actor->field_0x23c = mSerial;
     }
 
     for (s32 i = 0; i < 6; i++) {
         mActors[i + 1] = getActorManager_801F856C()->spawnActor_801F9484(
-            ACTOR_EMIK, field_0x4, &mPos, i, -1, -1);
+            ACTOR_EMIK, mLayer_0x4, &mPos, i, -1, -1);
         s32 serial = mActors[i + 1];
         if (serial >= 0) {
-            cls_804A5958* maiden =
-                static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
+            EndingActorBase_804A5958* maiden =
+                static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
             maiden->field_0x23c = mSerial;
         }
     }
 
     s32 zeldaSerial = mActors[0];
     mActors[7] = getActorManager_801F856C()->spawnActor_801F9484(
-        ACTOR_ELNK, field_0x4, &(mPos + JGeometry::TVec3f(-48.0f, 200.0f, 0.0f)), zeldaSerial, -1, -1);
+        ACTOR_ELNK, mLayer_0x4, &(mPos + JGeometry::TVec3f(-48.0f, 200.0f, 0.0f)), zeldaSerial, -1, -1);
     s32 link = mActors[7];
     if (link >= 0) {
-        cls_804A5958* actor =
-            static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(link));
+        EndingActorBase_804A5958* actor =
+            static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(link));
         actor->field_0x23c = mSerial;
     }
 
@@ -218,18 +216,18 @@ void EnemyForEndingControl_804AD48C::fn_8035BB20() {
         return;
     }
 
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x405, 0, -1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x406, 0, -1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x407, 0, -1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x408, 0, -1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x409, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x40a, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x40b, 0, 0, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x40c, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x405, 0, -1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x406, 0, -1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x407, 0, -1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x408, 0, -1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x409, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x40a, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x40b, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x40c, 0, 0, NULL, NULL, true, 1.0f);
 
-    mEmitter298 = spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x4a2, 0, 0, NULL, NULL, true, 1.0f);
-    mEmitter29C = spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x4a3, 0, 0, NULL, NULL, true, 1.0f);
-    mEmitter2A0 = spawnEmitter_8013CC50(field_0x4, &field_0x248, 0x46d, 0, 0, NULL, NULL, true, 1.0f);
+    mEmitter298 = spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x4a2, 0, 0, NULL, NULL, true, 1.0f);
+    mEmitter29C = spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x4a3, 0, 0, NULL, NULL, true, 1.0f);
+    mEmitter2A0 = spawnEmitter_8013CC50(mLayer_0x4, &field_0x248, 0x46d, 0, 0, NULL, NULL, true, 1.0f);
 
     field_0x270 = 0x258;
     setActorFlag(0, 1);
@@ -272,8 +270,8 @@ void EnemyForEndingControl_804AD48C::fn_8035B8C8() {
     }
     if (field_0x260 == 0xF0) {
         setActorFlag(0, 1);
-        cls_804A5958* ezld =
-            static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[0]));
+        EndingActorBase_804A5958* ezld =
+            static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[0]));
         if (ezld != NULL) {
             ezld->field_0x244 = 0;
             ezld->field_0x248 = 0;
@@ -295,8 +293,8 @@ void EnemyForEndingControl_804AD48C::fn_8035B8C8() {
             setActorFlag(i, 3);
         }
     } else {
-        cls_804A5958* maiden4 =
-            static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[5]));
+        EndingActorBase_804A5958* maiden4 =
+            static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[5]));
         if (maiden4 != NULL && maiden4->mState == 2 && maiden4->field_0x234 == 0) {
             for (int i = 1; i <= 6; i++) {
                 setActorFlag(i, 1);
@@ -322,8 +320,8 @@ void EnemyForEndingControl_804AD48C::fn_8035B81C() {
         arrived++;
     }
     if (arrived >= 2) {
-        cls_804A5958* ezld =
-            static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[0]));
+        EndingActorBase_804A5958* ezld =
+            static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[0]));
         if (ezld != NULL) {
             ezld->field_0x238 = 1;
         }
@@ -335,13 +333,13 @@ void EnemyForEndingControl_804AD48C::fn_8035B81C() {
 // setup flag.
 void EnemyForEndingControl_804AD48C::fn_8035B7A8() {
     if (field_0x234 != 0) {
-        cls_804A5958* ezld =
-            static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[0]));
+        EndingActorBase_804A5958* ezld =
+            static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[0]));
         if (ezld != NULL) {
             ezld->field_0x238 = 1;
         }
-        cls_804A5958* elnk =
-            static_cast<cls_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[7]));
+        EndingActorBase_804A5958* elnk =
+            static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(mActors[7]));
         if (elnk != NULL) {
             elnk->field_0x238 = 1;
         }
@@ -352,7 +350,7 @@ void EnemyForEndingControl_804AD48C::fn_8035B7A8() {
 // Phase handler in lbl_804AD3A0 (read by fn_8035C650).
 void EnemyForEndingControl_804AD48C::fn_8035B650() {
     if (field_0x234 == 0) {
-        fn_80119DD0()->fn_80119998(0x96, 0, 1, 0, 0, 0xFA, 0);
+        fn_80119DD0()->startFade_80119998(0x96, 0, 1, 0, 0, 0xFA, 0);
         field_0x234++;
         field_0x260 = 0x11C;
     } else if (field_0x260 == 0) {
@@ -370,7 +368,7 @@ void EnemyForEndingControl_804AD48C::fn_8035B650() {
         }
         mAlive = false;
     } else if (field_0x260 == 1) {
-        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_ENDM, field_0x4, &mPos, 0, -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_ENDM, mLayer_0x4, &mPos, 0, -1, -1);
         JGeometry::TVec3f pos(-100.0f, -100.0f, 0.0f);
         for (s32 i = 0; i < 4; i++) {
             fn_80230498(i, &pos, 0, 0xFF, -0x80, -0x80, true);
