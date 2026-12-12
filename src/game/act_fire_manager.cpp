@@ -4,8 +4,6 @@
 #include "game/GameGlobals.h"
 #include "game/act/act_fire_manager.h"
 
-// FIXME: 99.8%. The original emits `lis r0, 0x4330` (the unsigned int-to-float
-// exponent) before `lis r4, 0x19` (the RNG multiplier); here they are swapped.
 void FireManager_804AB2B0::init() {
     field_0x24c = 0;
     field_0x250 = mSpawnParam_0x90 & 0xF;
@@ -17,8 +15,8 @@ void FireManager_804AB2B0::init() {
     field_0x244 = (mSpawnParam_0x90 >> 8) & 0xFF;
     field_0x245 = (mSpawnParam_0x90 >> 16) & 0xFF;
     field_0x240 = field_0x245 * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-    field_0x254 = (mSpawnParam_0x90 >> 24) & 1;
-    field_0x255 = (mSpawnParam_0x90 >> 25) & 1;
+    field_0x254 = (mSpawnParam_0x90 & 0x01000000) != 0;
+    field_0x255 = (mSpawnParam_0x90 & 0x02000000) != 0;
     field_0x24c = ((mSpawnParam_0x90 & 0x30) ^ 0x20) | 0xF | (field_0x250 << 6) |
                   (mSpawnParam_0x90 & 0xF8000000) | (field_0x255 << 16);
     field_0x248 = ((mSpawnParam_0x90 >> 4) & 3) ^ 2;
