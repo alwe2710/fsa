@@ -514,7 +514,7 @@ void CrystalBall_804AB308::vfunc_0x40() {
     }
 }
 
-// FIXME(shotgun): 99.41 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.87 %, regalloc-only; behaviour near.
 // (partial)
 void CrystalBall_804AB308::update() {
     if (field_0x230 == 1 || field_0x230 == 3) {
@@ -745,7 +745,8 @@ void CrystalBall_804AB308::update() {
                     fn_8038BD08(field_0x29c, 0xD3, layer, mPos, true);
                 }
             } else {
-                fn_8038BD08(field_0x29c, 0xD3, mLayer_0x4, mPos, true);
+                s32 layer = mLayer_0x4;
+                fn_8038BD08(field_0x29c, 0xD3, layer, mPos, true);
             }
             field_0x230 = 6;
         } else {
