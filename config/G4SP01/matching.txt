@@ -341,6 +341,7 @@ game/act_debug_warp_settings.cpp
 game/act_dummy_conversation.cpp
 game/act_enemy_count_wipe_out_check.cpp
 game/act_environment_control_2.cpp
+game/act_fairy_revival.cpp
 game/act_fireball_generator.cpp
 game/act_focus_npc.cpp
 game/act_force_gem_buried.cpp
@@ -362,6 +363,7 @@ game/act_invisible_npc_wall.cpp
 game/act_invisible_npc_wall_tomi.cpp
 game/act_item_pedestal.cpp
 game/act_keeps_escorted_girl_from_going_8012FBCC.cpp
+game/act_leever_80182914.cpp
 game/act_light_environment_control_802EF76C.cpp
 game/act_local_switch.cpp
 game/act_logic_switch_control_80104C3C.cpp
@@ -437,6 +439,7 @@ game/tu_801D2918.cpp
 game/tu_801D2C60.cpp
 game/tu_801DCC98.cpp
 game/tu_801DD1AC.cpp
+game/tu_801E4A18.cpp
 game/tu_801E5FC8.cpp
 game/tu_801E667C.cpp
 game/tu_80212AC0.cpp
