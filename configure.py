@@ -1600,7 +1600,7 @@ config.libs = [
         Object(Matching, "game/prologue_overlay_8044C028.cpp"),
         Object(NonMatching, "game/collect_screen_8044C7F0.cpp"),
         Object(NonMatching, "game/pause_screen_80453AF8.cpp"),
-        Object(NonMatching, "game/rupee_digit_sprites_8045560C.cpp"),
+        Object(Matching, "game/rupee_digit_sprites_8045560C.cpp"),
         Object(NonMatching, "game/actor_sound_obj_80455CA4.cpp"),
         Object(Matching, "game/tu_80457C08.cpp"),
         Object(NonMatching, "game/audio_mgr_80457DFC.cpp"),
