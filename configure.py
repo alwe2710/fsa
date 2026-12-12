@@ -1243,7 +1243,7 @@ config.libs = [
         Object(NonMatching, "game/tu_801D6CEC.cpp"),
         Object(Matching, "game/act_unknown_bgbl_801D7AFC.cpp"),
         Object(NonMatching, "game/tu_801D8400.cpp"),
-        Object(NonMatching, "game/sequencer_801DA7C0.cpp"),
+        Object(Matching, "game/sequencer_801DA7C0.cpp"),
         Object(NonMatching, "game/singleton_801DAC6C.cpp"),
         Object(NonMatching, "game/act_frostare_child_frosteye_801DB18C.cpp"),
         Object(NonMatching, "game/act_frostare_tail.cpp"),
