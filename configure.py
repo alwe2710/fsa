@@ -1449,7 +1449,7 @@ config.libs = [
         Object(Matching, "game/act_gambling_chest.cpp"),
         Object(NonMatching, "game/act_shovel_old_timer.cpp"),
         Object(Matching, "game/act_knight_of_hyrule.cpp"),
-        Object(NonMatching, "game/act_tingle_tower.cpp"),
+        Object(Matching, "game/act_tingle_tower.cpp"),
         Object(Matching, "game/sound_effect_seq_80316E34.cpp"),
         Object(NonMatching, "game/act_tingle_first.cpp"),
         Object(NonMatching, "game/act_special_conversation_npc.cpp"),
