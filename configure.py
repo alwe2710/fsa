@@ -1120,7 +1120,7 @@ config.libs = [
         Object(NonMatching, "game/act_hyrule_castle_barrier.cpp"),
         Object(NonMatching, "game/act_zora_escort.cpp"),
         Object(NonMatching, "game/escort_base_801213EC.cpp"),
-        Object(NonMatching, "game/act_escort_woman.cpp"),
+        Object(Matching, "game/act_escort_woman.cpp"),
         Object(NonMatching, "game/act_escorted_woman_arrival_point_80125B58.cpp"),
         Object(Matching, "game/act_vaati_buster.cpp"),
         Object(NonMatching, "game/act_zora_escort_goal.cpp"),
