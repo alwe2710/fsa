@@ -428,6 +428,7 @@ game/act_wave_se.cpp
 game/act_zelda_scroll_lock.cpp
 game/act_zoom.cpp
 game/act_zoom_out_npc.cpp
+game/act_zora_escort_goal.cpp
 game/actor_sub_1_dc_801EAB0C.cpp
 game/audio_res_loader_80442810.cpp
 game/bomb_drop_timer_802188B0.cpp
