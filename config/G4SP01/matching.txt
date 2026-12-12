@@ -371,6 +371,7 @@ game/act_light_environment_control_802EF76C.cpp
 game/act_local_switch.cpp
 game/act_logic_switch_control_80104C3C.cpp
 game/act_magic_jar.cpp
+game/act_merchant.cpp
 game/act_message_check_npc.cpp
 game/act_off_switch.cpp
 game/act_panel_rewrite_npc_2.cpp
@@ -454,6 +455,7 @@ game/tu_801DD1AC.cpp
 game/tu_801E4A18.cpp
 game/tu_801E5FC8.cpp
 game/tu_801E667C.cpp
+game/tu_8020CCA8.cpp
 game/tu_80212AC0.cpp
 game/tu_80214244.cpp
 game/tu_802153A8.cpp
