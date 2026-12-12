@@ -1402,7 +1402,7 @@ config.libs = [
         Object(NonMatching, "game/game_view_802D39B8.cpp"),
         Object(Matching, "game/act_coconut.cpp"),
         Object(Matching, "game/act_gravestone.cpp"),
-        Object(NonMatching, "game/act_view_mode.cpp"),
+        Object(Matching, "game/act_view_mode.cpp"),
         Object(Matching, "game/act_ura_colour.cpp"),
         Object(Matching, "game/act_particle_npc.cpp"),
         Object(Matching, "game/act_off_switch.cpp"),
