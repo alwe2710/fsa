@@ -398,6 +398,7 @@ game/act_spotlight.cpp
 game/act_spotlight_se.cpp
 game/act_stage_info_npc.cpp
 game/act_stone.cpp
+game/act_stop_npc.cpp
 game/act_story_demo_control_npc_8011A0F8.cpp
 game/act_switch_or.cpp
 game/act_talking_npc.cpp

@@ -14,8 +14,8 @@ public:
     StopNPC_804AA2D8() {}
     /* 0x08 */ virtual ~StopNPC_804AA2D8();
     /* 0x0C */ virtual void init();
-    /* 0x14 */ virtual void update() {}
-    /* 0x20 */ virtual void draw() {}
+    /* 0x14 */ virtual void update();
+    /* 0x20 */ virtual void draw();
 
     // Undoes init(): called by the destructor (inlined) and by
     // act_liftable_item on the actor it finds by serial.
