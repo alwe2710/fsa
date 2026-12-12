@@ -5,6 +5,10 @@
 #include "game/Player.h"
 
 
+static inline bool boxHas(const JGeometry::TBox2f& b, const JGeometry::TVec3f* p) {
+    return p->x >= b.i.x && p->y >= b.i.y && p->x < b.f.x && p->y < b.f.y;
+}
+
 inline bool RoomWarpForL72_8049E8F8::playersInside() {
     JGeometry::TBox2f box(mBox);
     box.i.x += mPos.x;
@@ -27,11 +31,7 @@ inline bool RoomWarpForL72_8049E8F8::playersInside() {
                 return false;
             }
             JGeometry::TVec3f* pos = getPlayerPos_8023E724(i);
-            bool inside = false;
-            if (pos->x >= box.i.x && pos->y >= box.i.y && pos->x < box.f.x && pos->y < box.f.y) {
-                inside = true;
-            }
-            if (!inside) {
+            if (!boxHas(box, pos)) {
                 return false;
             }
         }
@@ -66,9 +66,6 @@ void RoomWarpForL72_8049E8F8::init() {
     mMapBox_0x80.f = mBox.f;
 }
 
-// The player's x and y are loaded into f1 and f0 in the original and f0 and
-// f1 here (registers only).
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
 void RoomWarpForL72_8049E8F8::update() {
     ActorBase_804A5770::update();
     switch (field_0x230) {

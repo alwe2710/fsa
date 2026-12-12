@@ -386,6 +386,7 @@ game/act_pull_switch.cpp
 game/act_random_toggle_switch_8011E96C.cpp
 game/act_red_blue_switch.cpp
 game/act_rock.cpp
+game/act_room_warp_for_l72_8012EA00.cpp
 game/act_sandstorm.cpp
 game/act_shadow_link_2_801C6A4C.cpp
 game/act_shadow_link_2_801D3CBC.cpp
