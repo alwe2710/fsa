@@ -1132,7 +1132,7 @@ config.libs = [
         Object(NonMatching, "game/act_blizzard_battle.cpp"),
         Object(Matching, "game/act_coloured_floor_toggle_8012DAC0.cpp"),
         Object(NonMatching, "game/act_snow_wall.cpp"),
-        Object(NonMatching, "game/act_room_warp_for_l72_8012EA00.cpp"),
+        Object(Matching, "game/act_room_warp_for_l72_8012EA00.cpp"),
         Object(Matching, "game/act_ice_floor_check_npc.cpp"),
         Object(Matching, "game/ice_floor_check_list_8012F3E4.cpp"),
         Object(Matching, "game/act_ice_floor_check_npc_monitor_8012F8AC.cpp"),
