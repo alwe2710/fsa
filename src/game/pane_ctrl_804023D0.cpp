@@ -54,6 +54,9 @@ static inline void moveX(PaneCtrl_804AF86C* self, f32 centreX) {
 GameState_804B0FE0::GameState_804B0FE0() {
     mSolidHeap_0x4 = NULL;
     mHeap = NULL;
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    field_0xc_pal = 0;
+#endif
     mAudioMgr_0xc = NULL;
     mBossArchive_0x10 = NULL;
     mDataArchive_0x14 = NULL;
@@ -76,9 +79,6 @@ GameState_804B0FE0::GameState_804B0FE0() {
     mClientThreadArchive_0x58 = NULL;
     field_0x5c = NULL;
     field_0x60 = NULL;
-#if FSA_VERSION == 2  // FSA_VERSION_PAL
-    field_0x64_pal = 0;
-#endif
     field_0x1b0 = 0;
     field_0x214 = 0;
     field_0x215 = 0;

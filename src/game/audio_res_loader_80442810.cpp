@@ -4,6 +4,13 @@
 #include "dolphin/os.h"
 #include "game/cls_804B1A38.h"
 
+// The game directory on the disc: "GC4Sword_usa" in the US build, "GC4Sword_pal" in the EU one.
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+#define GC4SWORD_DIR "GC4Sword_pal"
+#else
+#define GC4SWORD_DIR "GC4Sword_usa"
+#endif
+
 static DvdToMainRamCommand_804B0FA0* lbl_8053AEE8;
 static DvdMountMemArchiveCommand_804B0FC0* lbl_8053AEEC;
 
@@ -25,13 +32,13 @@ AudioResLoader_804B1A38::~AudioResLoader_804B1A38() {}
 void AudioResLoader_804B1A38::fn_80442810() {
     if (field_0x4 == 0) {
         if (lbl_8053AEE8 == NULL) {
-            lbl_8053AEE8 = fn_804019A8("/GC4Sword_usa/AudioRes/JaiInit.baa", 2, lbl_80529DEC.mSolidHeap_0x4);
+            lbl_8053AEE8 = fn_804019A8("/" GC4SWORD_DIR "/AudioRes/JaiInit.baa", 2, lbl_80529DEC.mSolidHeap_0x4);
             if (lbl_8053AEE8 == NULL) {
                 return;
             }
         }
         if (lbl_8053AEEC == NULL) {
-            lbl_8053AEEC = requestMountMemArchive_80401E10("/GC4Sword_usa/AudioRes/Seqs/JaiSeqs.arc", 1, lbl_80529DEC.mSolidHeap_0x4);
+            lbl_8053AEEC = requestMountMemArchive_80401E10("/" GC4SWORD_DIR "/AudioRes/Seqs/JaiSeqs.arc", 1, lbl_80529DEC.mSolidHeap_0x4);
             if (lbl_8053AEEC == NULL) {
                 return;
             }

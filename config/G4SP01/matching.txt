@@ -429,13 +429,17 @@ game/act_zelda_scroll_lock.cpp
 game/act_zoom.cpp
 game/act_zoom_out_npc.cpp
 game/actor_sub_1_dc_801EAB0C.cpp
+game/audio_res_loader_80442810.cpp
 game/bomb_drop_timer_802188B0.cpp
+game/button_icons_80440BF4.cpp
 game/card_mgr_803B9940.cpp
 game/demo_actor_base_8010DF44.cpp
 game/emitter_move_seq_8021F4B0.cpp
 game/escort_actor_list_80131D98.cpp
 game/frame_count_seq_8021C848.cpp
 game/ice_floor_check_list_8012F3E4.cpp
+game/mg_shooting_screen_80447FAC.cpp
+game/press_start_overlay_803DA6B4.cpp
 game/save_data_803B8C74.cpp
 game/sequencer_801DA7C0.cpp
 game/sound_effect_seq_80316E34.cpp

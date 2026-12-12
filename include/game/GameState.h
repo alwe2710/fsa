@@ -95,6 +95,11 @@ public:
     // and the 0x90-byte object fn_8045A080 builds in that heap.
     /* 0x004 */ JKRSolidHeap* mSolidHeap_0x4;
     /* 0x008 */ JKRExpHeap* mHeap;
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+    // PAL-only word after mHeap: every offset from here on is +4 in the EU binary (audio_res_loader,
+    // button_icons, mg_shooting_screen read the archives at +4). Names keep the USA offsets.
+    /* 0x00C */ s32 field_0xc_pal;
+#endif
     /* 0x00C */ AudioMgr_8045A080* mAudioMgr_0xc; // the object gAudioMgr_8053AF80 also holds (calls init_80459AE4)
     // Resource archives (the loader object's 0x14, an archive fn_80401AC8 /
     // fn_80401D20 create as JKRAramArchive or JKRMemArchive). The ones set
@@ -123,11 +128,6 @@ public:
     /* 0x058 */ JKRArchive* mClientThreadArchive_0x58;
     /* 0x05C */ cls_804AA8C8* field_0x5c; // GameRoot's destructor deletes it (vtable slot 0x8)
     /* 0x060 */ cls_804AA8B8* field_0x60; // the same
-#if FSA_VERSION == 2  // FSA_VERSION_PAL
-    // PAL-only word before field_0x64: every offset from here on is +4 in the EU binary
-    // (the constructor zeroes it before field_0x1b0). Names keep the USA offsets.
-    /* 0x064 */ s32 field_0x64_pal;
-#endif
     /* 0x064 */ s32 field_0x64; // -1 after fn_80403680; 15 units
     // Per-player word tables, preset by fn_80403680. fn_80403414 /
     // fn_804033D4 / fn_8040336C read 0x68 / 0x78 / 0x88 when
