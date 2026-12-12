@@ -333,6 +333,7 @@ game/act_burning_block.cpp
 game/act_cactus.cpp
 game/act_candlestick_switch.cpp
 game/act_chain_switch.cpp
+game/act_check_switch.cpp
 game/act_coconut.cpp
 game/act_coloured_floor_toggle_8012DAC0.cpp
 game/act_damage_npc_802E6EC4.cpp
@@ -341,6 +342,7 @@ game/act_debug_warp_settings.cpp
 game/act_dummy_conversation.cpp
 game/act_enemy_count_wipe_out_check.cpp
 game/act_environment_control_2.cpp
+game/act_escort_woman.cpp
 game/act_fairy_revival.cpp
 game/act_fireball_generator.cpp
 game/act_focus_npc.cpp
@@ -396,6 +398,7 @@ game/act_special_bg_draw_object.cpp
 game/act_spike_floor_check.cpp
 game/act_spotlight.cpp
 game/act_spotlight_se.cpp
+game/act_spreading_fire.cpp
 game/act_stage_info_npc.cpp
 game/act_stone.cpp
 game/act_stop_npc.cpp

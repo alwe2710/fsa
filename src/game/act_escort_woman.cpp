@@ -74,7 +74,6 @@ bool EscortWoman_8049E1D0::vfunc_0x58() {
     return false;
 }
 
-// FIXME: 99.85%, scheduling: mSerial (0x198) and mLayer_0x4 (0x4) are loaded in the reverse order before the talk call.
 s32 EscortWoman_8049E1D0::vfunc_0x5C(const s32* dir) {
     if (field_0x33c == 17) {
         return 3;
@@ -91,7 +90,8 @@ s32 EscortWoman_8049E1D0::vfunc_0x5C(const s32* dir) {
             fn_8022FE80(getRepresentativePlayer_8022EA0C(fn_8012285C()), mLayer_0x4, mSerial, false, false);
             s32 player = fn_8022FD8C(mSerial);
             if (player >= 0) {
-                if (talk(player, 0x442, mSerial, mLayer_0x4, mPos, 0x28)) {
+                s32 serial = mSerial;
+                if (talk(player, 0x442, serial, mLayer_0x4, mPos, 0x28)) {
                     field_0x3d0 = field_0x33c;
                     vfunc_0x6C(3);
                 }
