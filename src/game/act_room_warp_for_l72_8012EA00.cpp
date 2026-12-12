@@ -4,14 +4,8 @@
 #include "game/GameView.h"
 #include "game/Player.h"
 
-// Whether p (x, y) is at or past the corner `min` on both axes.
-static inline bool isAtOrPast(const JGeometry::TVec3f& p, const JGeometry::TVec2f& min) {
-    return p.x >= min.x && p.y >= min.y;
-}
-
-// Whether p (x, y) is before the corner `max` on both axes.
-static inline bool isBefore(const JGeometry::TVec3f& p, const JGeometry::TVec2f& max) {
-    return p.x < max.x && p.y < max.y;
+static inline bool contains(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
+    return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 
 inline bool RoomWarpForL72_8049E8F8::playersInside() {
@@ -35,12 +29,7 @@ inline bool RoomWarpForL72_8049E8F8::playersInside() {
             if (fn_80230188(i)) {
                 return false;
             }
-            JGeometry::TVec3f* pos = getPlayerPos_8023E724(i);
-            bool inside = false;
-            if (isAtOrPast(*pos, box.i) && isBefore(*pos, box.f)) {
-                inside = true;
-            }
-            if (!inside) {
+            if (!contains(box, *getPlayerPos_8023E724(i))) {
                 return false;
             }
         }
