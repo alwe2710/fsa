@@ -402,6 +402,7 @@ game/act_stop_npc.cpp
 game/act_story_demo_control_npc_8011A0F8.cpp
 game/act_switch_or.cpp
 game/act_talking_npc.cpp
+game/act_talking_npc_2.cpp
 game/act_temple_bti_display.cpp
 game/act_thief_80206B30.cpp
 game/act_tingle_buster.cpp

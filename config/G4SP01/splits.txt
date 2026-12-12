@@ -6109,7 +6109,7 @@ game/save_data_803B8C74.cpp:
 	.ctors      start:0x80476CA8 end:0x80476CAC
 	.rodata     start:0x8048E848 end:0x8048E868
 	.data       start:0x804CB780 end:0x804CB798
-	.bss        start:0x8052A280 end:0x8052C480 align:16
+	.bss        start:0x8052A280 end:0x8052C480 align:32
 
 game/card_mgr_803B9940.cpp:
 	extab       start:0x8000EFF4 end:0x8000F074
