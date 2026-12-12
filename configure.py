@@ -1593,7 +1593,7 @@ config.libs = [
         Object(NonMatching, "game/mg_oni_screen_804465B8.cpp"),
         Object(Matching, "game/mg_kokko_screen_80447618.cpp"),
         Object(Matching, "game/mg_shooting_screen_80447FAC.cpp"),
-        Object(NonMatching, "game/tu_80448940.cpp"),
+        Object(Matching, "game/tu_80448940.cpp"),
         Object(NonMatching, "game/mg_fishing_screen_8044998C.cpp"),
         Object(NonMatching, "game/mg_volleyball_screen_8044A828.cpp"),
         Object(Matching, "game/staff_roll_loader_8044B80C.cpp"),
