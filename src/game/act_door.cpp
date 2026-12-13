@@ -219,8 +219,12 @@ static const s32 lbl_8046D7F8[4] = {16, -16, 0, 0};
 
 // FIXME(shotgun): 98.80 %, missing/extra; behaviour near.
 void Door_804A8D88::update() {
+    s32 cell;
+    s32 layer;
+    f32 offset;
+    bool talk;
     JGeometry::TVec2f pos(field_0x258.x, field_0x258.y);
-    s32 cell = getCellIndex_80226BC4(&pos, mLayer_0x4);
+    cell = getCellIndex_80226BC4(&pos, mLayer_0x4);
     s32 state = field_0x230;
     switch (state) {
     case 0:
@@ -232,7 +236,7 @@ void Door_804A8D88::update() {
                     getGameView_802D6A9C()->setScreenMaskBit_802D7D00(mLayer_0x4, bit, true);
                 }
             }
-            s32 layer = mLayer_0x4;
+            layer = mLayer_0x4;
             u8 upper = 8;
             if (layer < 8) {
                 upper = 1;
@@ -470,7 +474,7 @@ void Door_804A8D88::update() {
                 }
                 const JGeometry::TVec3f* spawnPos = &warp->field_0x238;
                 s32 raw = (warp->mSpawnParam_0x90 >> 24) & 7;
-                s32 layer = raw + 7;
+                layer = raw + 7;
                 if (raw == 0) {
                     layer = raw;
                 }
@@ -490,7 +494,7 @@ void Door_804A8D88::update() {
             }
             fn_8023EE28(field_0x248);
             key->fn_802C1DFC();
-            bool talk = false;
+            talk = false;
             if (gGameRoot_8053AAF8->field_0x7e == 1) {
                 if (fn_802308E0(field_0x248) == true) {
                     talk = true;
@@ -642,7 +646,7 @@ void Door_804A8D88::update() {
             spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(8.0f + field_0x258.x, 4.0f + field_0x258.y, 0.0f), 0x4B4, 0, 0, NULL, NULL, true, 1.0f);
             spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(8.0f + field_0x258.x, 4.0f + field_0x258.y, 0.0f), 0x4B5, 0, 0, NULL, NULL, true, 1.0f);
         } else {
-            f32 offset = 0.0f;
+            offset = 0.0f;
             if (field_0x238 == 0) {
                 if (field_0x23c == 0) {
                     offset = 16.0f;
@@ -716,7 +720,7 @@ void Door_804A8D88::update() {
             break;
         }
         gBgRewrite_8053AC98->fn_802A3948(&field_0x258, 0, mLayer_0x4, 0xBC);
-        s32 layer = mLayer_0x4;
+        layer = mLayer_0x4;
         JGeometry::TVec3f right(16.0f + field_0x258.x, field_0x258.y, field_0x258.z);
         gBgRewrite_8053AC98->fn_802A3948(&right, 0, layer, 0xBD);
         spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(16.0f + field_0x258.x, 8.0f + field_0x258.y, 0.0f), 0xCD, 0, 0, NULL, NULL, true, 1.0f);

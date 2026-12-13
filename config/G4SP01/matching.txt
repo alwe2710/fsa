@@ -346,6 +346,7 @@ game/act_enemy_generator_3.cpp
 game/act_environment_control_2.cpp
 game/act_escort_woman.cpp
 game/act_fairy_revival.cpp
+game/act_falling_floor.cpp
 game/act_fireball_generator.cpp
 game/act_focus_npc.cpp
 game/act_force_gem_buried.cpp
