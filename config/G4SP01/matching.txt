@@ -416,6 +416,7 @@ game/act_talking_npc.cpp
 game/act_talking_npc_2.cpp
 game/act_temple_bti_display.cpp
 game/act_thief_80206B30.cpp
+game/act_thwomp.cpp
 game/act_tingle_buster.cpp
 game/act_tingle_time_up_803536C4.cpp
 game/act_torch.cpp

@@ -26,16 +26,18 @@ void Thwomp_804AB5D8::init() {
 // sweepMapBox_801F2618's result zero-extended at the call (clrlwi r30, r3, 24) and
 // tests it with cmpwi; a bool gives mr + clrlwi.
 void Thwomp_804AB5D8::update() {
+    s32 hitMap;
+    s32 i;
     bool hit = false;
     JGeometry::TVec2f pos(mPos.x, mPos.y);
     JGeometry::TBox2f box(mBox);
     box.addPos(pos);
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         field_0x238[i] = 0;
     }
     mPos += mVel_0x3c;
-    s32 hitMap = sweepMapBox_801F2618(NULL, false);
-    for (s32 i = 0; i < 4; i++) {
+    hitMap = sweepMapBox_801F2618(NULL, false);
+    for (i = 0; i < 4; i++) {
         if (isPlayerActive_8023F264(i) && !fn_8023EA28(i)) {
             if (getPlayerPos_8023E724(i)->y > mPos.y && mPos.x - 15.0f < getPlayerPos_8023E724(i)->x &&
                 15.0f + mPos.x > getPlayerPos_8023E724(i)->x && field_0x230 == 1 && !hitMap) {

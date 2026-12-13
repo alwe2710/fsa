@@ -23,15 +23,17 @@ static inline u16 tileCodeAt(LeafEffectNPCGenerator_804AE288* self, s32 x, s32 y
 // r28, counters r30/r26), and its spawn position TVec3f sits at sp+0x10
 // (ours sp+0x14).
 void LeafEffectNPCGenerator_804AE288::init() {
+    s32 x;
+    s32 y;
     if (fn_802DEBA0()) {
         return;
     }
     f32 originX = 512.0f * (s32)(mPos.x / 512.0f);
     f32 originY = 384.0f * (s32)(mPos.y / 384.0f);
     for (s32 i = 0; i < 24; i++) {
-        s32 y = (s32)(16.0f * i + originY);
+        y = (s32)(16.0f * i + originY);
         for (s32 j = 0; j < 32; j++) {
-            s32 x = (s32)(16.0f * j + originX);
+            x = (s32)(16.0f * j + originX);
             u16 code = tileCodeAt(this, x, y);
             if (code == 0x1E1 || code == 0x1E2 || code == 0x1F1 || code == 0x1F2) {
                 JGeometry::TVec3f pos(f32(x), f32(y), 0.0f);
