@@ -438,6 +438,7 @@ game/bomb_drop_timer_802188B0.cpp
 game/button_icons_80440BF4.cpp
 game/card_mgr_803B9940.cpp
 game/demo_actor_base_8010DF44.cpp
+game/dvd_mount_aram_archive_command_80401848.cpp
 game/emitter_move_seq_8021F4B0.cpp
 game/escort_actor_list_80131D98.cpp
 game/frame_count_seq_8021C848.cpp

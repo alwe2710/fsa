@@ -6243,7 +6243,7 @@ game/dvd_mount_aram_archive_command_80401848.cpp:
 	.ctors      start:0x80476CE0 end:0x80476CE4
 	.data       start:0x804CCBF0 end:0x804CCC30
 	.bss        start:0x80543FA0 end:0x80545400
-	.sdata      start:0x80557550 end:0x80557570
+	.sdata      start:0x80557550 end:0x80557558
 	.sbss       start:0x80558118 end:0x80558120
 
 game/pane_ctrl_804023D0.cpp:
@@ -6571,6 +6571,7 @@ game/act_seesaw_lift.cpp:
 	.ctors      start:0x80476D64 end:0x80476D68
 	.data       start:0x804CDA80 end:0x804CDB50
 	.bss        start:0x80549040 end:0x80549140
+	.sdata      start:0x80557558 end:0x80557560
 	.sdata2     start:0x80560D00 end:0x80560D68
 
 game/act_enemy_for_ending_control.cpp:
@@ -6651,6 +6652,7 @@ game/act_crystal_demo_2.cpp:
 	.rodata     start:0x804AD068 end:0x804AD2A0
 	.data       start:0x804CE808 end:0x804CE9E0
 	.bss        start:0x80549948 end:0x80549A48
+	.sdata      start:0x80557560 end:0x80557570
 	.sdata2     start:0x80561100 end:0x80561190
 
 game/act_four_person_pull_switch.cpp:
