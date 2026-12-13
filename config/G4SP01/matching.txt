@@ -447,6 +447,7 @@ game/emitter_move_seq_8021F4B0.cpp
 game/escort_actor_list_80131D98.cpp
 game/frame_count_seq_8021C848.cpp
 game/ice_floor_check_list_8012F3E4.cpp
+game/mg_horse_race_screen_804455E0.cpp
 game/mg_shooting_screen_80447FAC.cpp
 game/press_start_overlay_803DA6B4.cpp
 game/rupee_digit_sprites_8045560C.cpp
