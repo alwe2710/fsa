@@ -367,6 +367,7 @@ game/act_invisible_npc_wall_tomi.cpp
 game/act_item_pedestal.cpp
 game/act_keeps_escorted_girl_from_going_8012FBCC.cpp
 game/act_leever_80182914.cpp
+game/act_liftable_item.cpp
 game/act_light_environment_control_802EF76C.cpp
 game/act_local_switch.cpp
 game/act_logic_switch_control_80104C3C.cpp
