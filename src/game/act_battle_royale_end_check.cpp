@@ -81,8 +81,6 @@ void BattleRoyaleEndCheck_804B0380::fn_803D6BDC() {
         } else {
             lbl_80529DEC.field_0x1a8 = 4;
         }
-        // FIXME: 99.59 %. Regalloc only: the original keeps the actor bound in
-        // r30 and the byte offset of mActors[i] in r29; this puts them the other way.
         s32 actorEnd = getActorManager_801F856C()->mActorEnd;
         for (s32 i = 0; i < actorEnd; i++) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
@@ -146,12 +144,10 @@ void BattleRoyaleEndCheck_804B0380::fn_803D69AC() {
     }
 }
 
-// FIXME: 99.78 %, regalloc-only; behaviour clean.
 void BattleRoyaleEndCheck_804B0380::fn_803D6730() {
-    // FIXME: 99.78 %. Regalloc only: the original loads mWinner into r4 and the
-    // camera into r5 before the move; this puts them the other way round.
     mTimer--;
-    startCameraMove(gGameRoot2_8053AB10->field_0x24, mWinner);
+    Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
+    startCameraMove(camera, mWinner);
     if (mTimer <= 0) {
         field_0x238++;
         mTimer = 2;

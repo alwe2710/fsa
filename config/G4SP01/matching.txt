@@ -325,6 +325,7 @@ game/act_advance_notice_se.cpp
 game/act_all_enemies_defeated_check_switch.cpp
 game/act_arrow_marker.cpp
 game/act_attack_hitbox_when_player_is_thrown.cpp
+game/act_battle_royale_end_check.cpp
 game/act_bg_rewrite_check_switch.cpp
 game/act_blade_trap.cpp
 game/act_block_for_2_3_players.cpp
