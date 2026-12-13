@@ -40,6 +40,7 @@ u8 fn_801B7550(void) {
 // 0x801B73B8.
 // FIXME(shotgun): 99.75 %, regalloc-only; behaviour clean.
 void GoalWarp_804A39DC::init() {
+    s32 i;
     mBox.set(-128.0f, -128.0f, 128.0f, 128.0f);
     field_0x25c = fn_801B7550();
     field_0x260 = field_0x25c;
@@ -73,7 +74,7 @@ void GoalWarp_804A39DC::init() {
         field_0x230 = 0;
     } else {
         fn_80119DD0()->fn_80119468(0, 0);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             fn_8023EE28(i);
         }
         field_0x230 = 6;
