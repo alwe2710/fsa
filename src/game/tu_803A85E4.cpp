@@ -6,6 +6,13 @@
 #include "game/connect_screen_803F0A54.h"
 #include "JSystem/JKernel/JKRArchive.h"
 
+// The PAL build loads the SCL palette from the same archive as the SCH images.
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+#define SCL_ARCHIVE mMsgArchive_0xa8
+#else
+#define SCL_ARCHIVE field_0xa4
+#endif
+
 cls_804AF878* lbl_8053AD98;
 
 cls_804AF878::cls_804AF878() {
@@ -18,15 +25,15 @@ cls_804AF878::cls_804AF878() {
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 0, 0, 0);
         res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gb_ch_obj_tr_schE.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 0, 0x7000, 0);
-        res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCL ', "cu_cl_obj_base_scl.szs");
+        res = gGameRoot_8053AAF8->SCL_ARCHIVE->getResource('SCL ', "cu_cl_obj_base_scl.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 0, 0, 0, false);
         res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "player_sch.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 2, 0x4000, 0);
-        res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCL ', "cu_cl_obj_base_scl.szs");
+        res = gGameRoot_8053AAF8->SCL_ARCHIVE->getResource('SCL ', "cu_cl_obj_base_scl.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 2, 0, 0, false);
         res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "gals_sch.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpriteImage_802F9714(res, 0, 3, 0, 0);
-        res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCL ', "cu_cl_obj_base_scl.szs");
+        res = gGameRoot_8053AAF8->SCL_ARCHIVE->getResource('SCL ', "cu_cl_obj_base_scl.szs");
         gGameRoot2_8053AB10->field_0x20->loadSpritePalette_802F93F4(res, 0, 3, 0, 0, false);
         gGameRoot2_8053AB10->field_0x20->mDrawSprites_0x2364 = 1;
     }
