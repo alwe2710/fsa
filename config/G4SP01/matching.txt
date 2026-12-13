@@ -467,6 +467,7 @@ game/tu_8021BCBC.cpp
 game/tu_8021BFA8.cpp
 game/tu_8021FDB8.cpp
 game/tu_802242F4.cpp
+game/tu_8037ACC4.cpp
 game/tu_80457C08.cpp
 game/tu_8045A640.cpp
 game/tu_8045B6F0.cpp
