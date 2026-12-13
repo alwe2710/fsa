@@ -425,6 +425,7 @@ game/act_tutorial_old_man.cpp
 game/act_unknown_bgbl_801D7AFC.cpp
 game/act_unknown_dmyk_802F3B74.cpp
 game/act_unknown_fbal_802201D8.cpp
+game/act_unknown_gsck_802F4AEC.cpp
 game/act_unknown_htmk_8034A6B0.cpp
 game/act_unknown_ibbm_8020FE50.cpp
 game/act_unknown_slef_80213E00.cpp

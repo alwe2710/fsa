@@ -5248,17 +5248,17 @@ game/act_stage_info_npc.cpp:
 	.bss        start:0x804F3AD8 end:0x804F3BD8
 
 game/act_unknown_gsck_802F4AEC.cpp:
-	extab       start:0x8000D3B4 end:0x8000D3DC
-	extabindex  start:0x8001C710 end:0x8001C74C
-	.text       start:0x802FBF30 end:0x802FC504
+	extab       start:0x8000D3B4 end:0x8000D3D4
+	extabindex  start:0x8001C710 end:0x8001C740
+	.text       start:0x802FBF30 end:0x802FC484
 	.ctors      start:0x80476B48 end:0x80476B4C
 	.data       start:0x804C7760 end:0x804C77B8
 	.bss        start:0x804F3BD8 end:0x804F3CD8
 
 game/tile_map_802F5040.cpp:
-	extab       start:0x8000D3DC end:0x8000D514
-	extabindex  start:0x8001C74C end:0x8001C8F0
-	.text       start:0x802FC504 end:0x80307BAC
+	extab       start:0x8000D3D4 end:0x8000D514
+	extabindex  start:0x8001C740 end:0x8001C8F0
+	.text       start:0x802FC484 end:0x80307BAC
 	.ctors      start:0x80476B4C end:0x80476B50
 	.rodata     start:0x8048A9A8 end:0x8048C258
 	.data       start:0x804C77B8 end:0x804C77E8
