@@ -445,6 +445,7 @@ game/frame_count_seq_8021C848.cpp
 game/ice_floor_check_list_8012F3E4.cpp
 game/mg_shooting_screen_80447FAC.cpp
 game/press_start_overlay_803DA6B4.cpp
+game/rupee_digit_sprites_8045560C.cpp
 game/save_data_803B8C74.cpp
 game/sequencer_801DA7C0.cpp
 game/sound_effect_seq_80316E34.cpp

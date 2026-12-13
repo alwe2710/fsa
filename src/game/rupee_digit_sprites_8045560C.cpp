@@ -18,11 +18,10 @@ static const char* lbl_804B1DF0[11] = {
     "kk_rupyNum_09.bti", "rupy_num_exclamation.bti",
 };
 
-// FIXME: 99%. Regalloc only: the loop counter is r27 and the ResTIMG r28 in
-// the original; swapped here.
 RupeeDigitSprites_804B1E1C::RupeeDigitSprites_804B1E1C() {
+    const ResTIMG* timg;
     for (int i = 0; i < 11; i++) {
-        const ResTIMG* timg = static_cast<const ResTIMG*>(getMain2DResource_804030C4('TIMG', lbl_804B1DF0[i]));
+        timg = static_cast<const ResTIMG*>(getMain2DResource_804030C4('TIMG', lbl_804B1DF0[i]));
         mDigits[i] = new J2DPicture(timg);
     }
     fn_8045560C();
