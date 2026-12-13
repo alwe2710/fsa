@@ -77,7 +77,6 @@ void ShopItem_8049CDC0::init() {
     mAnim.setFrame_801D1F14(0.0f);
 }
 
-// FIXME: 99.84 %, scheduling+regalloc; behaviour drift.
 void ShopItem_8049CDC0::update() {
     ActorBase_804A5770::update();
     JGeometry::TBox2f box = mBox;
@@ -85,6 +84,7 @@ void ShopItem_8049CDC0::update() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
+    s32 slot;
     switch (mState) {
     case 0: {
         fn_80239914(&box, mLayer_0x4, mSerial);
@@ -96,14 +96,16 @@ void ShopItem_8049CDC0::update() {
         if (!fn_802300EC(player)) {
             break;
         }
-        s32 slot = player;
+        slot = player;
         if (hasPlayerLeader_8022F514(player)) {
             slot = getPlayerLeader_8022F3DC(player);
         }
         if (lbl_8053AD30->fn_80309D6C(getPlayerInputSlot_8030AAF4(slot), 0x120) == 0) {
             break;
         }
-        if (showMessage(player, lbl_8046403C[0], mSerial, mLayer_0x4, mMsgPos)) {
+        s32 serial = mSerial;
+        s32 layer = mLayer_0x4;
+        if (showMessage(player, lbl_8046403C[0], serial, layer, mMsgPos)) {
             mPlayer = player;
             mState = 1;
         }
