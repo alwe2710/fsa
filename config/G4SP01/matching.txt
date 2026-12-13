@@ -399,6 +399,7 @@ game/act_shutter.cpp
 game/act_side_view_gate_display_npc.cpp
 game/act_sign.cpp
 game/act_snowball.cpp
+game/act_spawner.cpp
 game/act_special_bg_draw_object.cpp
 game/act_spike_floor_check.cpp
 game/act_spotlight.cpp

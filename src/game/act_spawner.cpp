@@ -52,8 +52,9 @@ void SpawnerGenerator_804A9328::init() {
     field_0x258.z = mPos.z;
 }
 
-// FIXME: 99.96% regalloc-only: target->ours r28->r29 on flag
 void SpawnerGenerator_804A9328::update() {
+    s32 arg;
+    s32 serial;
     switch (field_0x230) {
     case 0:
     case 1: {
@@ -91,7 +92,7 @@ void SpawnerGenerator_804A9328::update() {
                     case 13:
                     case 14:
                     case 18: {
-                        s32 arg = lbl_8046DFE0[field_0x234[field_0x254]];
+                        arg = lbl_8046DFE0[field_0x234[field_0x254]];
                         field_0x274[field_0x240] = getActorManager_801F856C()->spawnActor_801F9484('SLR1', mLayer_0x4, &field_0x258, arg, -1, -1);
                         break;
                     }
@@ -99,19 +100,19 @@ void SpawnerGenerator_804A9328::update() {
                     case 7:
                     case 8:
                     case 9: {
-                        s32 arg = lbl_8046DFE0[field_0x234[field_0x254]];
+                        arg = lbl_8046DFE0[field_0x234[field_0x254]];
                         field_0x274[field_0x240] = getActorManager_801F856C()->spawnActor_801F9484('RUPY', mLayer_0x4, &field_0x258, arg, -1, -1);
                         break;
                     }
                     case 12:
                     case 15:
                     case 17: {
-                        s32 arg = lbl_8046DFE0[field_0x234[field_0x254]];
+                        arg = lbl_8046DFE0[field_0x234[field_0x254]];
                         field_0x274[field_0x240] = getActorManager_801F856C()->spawnActor_801F9484('BMTY', mLayer_0x4, &field_0x258, arg, -1, -1);
                         break;
                     }
                     case 19: {
-                        s32 arg = lbl_8046DFE0[field_0x234[field_0x254]];
+                        arg = lbl_8046DFE0[field_0x234[field_0x254]];
                         field_0x274[field_0x240] = getActorManager_801F856C()->spawnActor_801F9484('HNRY', mLayer_0x4, &field_0x258, arg, -1, -1);
                         break;
                     }
@@ -172,7 +173,6 @@ void SpawnerGenerator_804A9328::update() {
         break;
     }
     case 2: {
-        s32 serial;
         for (int i = 0; i < field_0x244 + 1; i++) {
             serial = field_0x274[i];
             if (serial >= 0) {
