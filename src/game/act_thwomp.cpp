@@ -20,9 +20,7 @@ void Thwomp_804AB5D8::init() {
     mBox.set(-15.0f, -23.0f, 15.0f, 15.0f);
 }
 
-// FIXME: 98.55 %. Scheduling and register allocation only: the li of `hit`
-// is placed two instructions earlier than in the original, which shifts the
-// r28-r30 assignment. hitMap is an s32 because the original keeps
+// hitMap is an s32 because the original keeps
 // sweepMapBox_801F2618's result zero-extended at the call (clrlwi r30, r3, 24) and
 // tests it with cmpwi; a bool gives mr + clrlwi.
 void Thwomp_804AB5D8::update() {
