@@ -1099,7 +1099,7 @@ config.libs = [
         Object(NonMatching, "game/act_wind_environment.cpp"),
         Object(NonMatching, "game/act_cannon.cpp"),
         Object(Matching, "game/act_merchant.cpp"),
-        Object(NonMatching, "game/act_shop_item.cpp"),
+        Object(Matching, "game/act_shop_item.cpp"),
         Object(NonMatching, "game/act_princess_zelda.cpp"),
         Object(NonMatching, "game/act_icicle.cpp"),
         Object(NonMatching, "game/act_snowball.cpp"),
