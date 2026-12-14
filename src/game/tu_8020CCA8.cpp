@@ -73,8 +73,6 @@ void cls_804A51E4::fn_8020CF7C() const {
 
 // Nothing is drawn in state 0, or in state 0xE while the scale (field_0x54) is
 // zero; from state 0xE the sprite is scaled by field_0x54.
-// FIXME: 98.83%. Only the loads of field_0x54.y and .x for the scale matrix are
-// swapped (the target loads y first; same as PushSwitchInPyramid_804AE8F4::draw).
 void cls_804A51E4::draw() {
     if (mState == 0) {
         return;
@@ -89,11 +87,14 @@ void cls_804A51E4::draw() {
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
-        mtx[0][0] = field_0x54.x;
+        // Matching-only: the original reads y before x for the scale matrix.
+        f32 y = field_0x54.y;
+        f32 x = field_0x54.x;
+        mtx[0][0] = x;
         mtx[0][1] = 0.0f;
         mtx[0][2] = 0.0f;
         mtx[1][0] = 0.0f;
-        mtx[1][1] = field_0x54.y;
+        mtx[1][1] = y;
         mtx[1][2] = 0.0f;
         mtx[2][0] = 0.0f;
         mtx[2][1] = 0.0f;
