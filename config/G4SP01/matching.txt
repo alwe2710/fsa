@@ -328,6 +328,8 @@ game/act_attack_hitbox_when_player_is_thrown.cpp
 game/act_battle_royale_end_check.cpp
 game/act_bg_rewrite_check_switch.cpp
 game/act_blade_trap.cpp
+game/act_blizzard_8033F448.cpp
+game/act_block.cpp
 game/act_block_for_2_3_players.cpp
 game/act_boss_display_test_npc.cpp
 game/act_burning_block.cpp
@@ -341,16 +343,19 @@ game/act_damage_npc_802E6EC4.cpp
 game/act_deadrock.cpp
 game/act_debug_warp_settings.cpp
 game/act_dummy_conversation.cpp
+game/act_ending_map_skipper.cpp
 game/act_enemy_count_wipe_out_check.cpp
 game/act_enemy_generator_3.cpp
 game/act_environment_control_2.cpp
 game/act_escort_woman.cpp
 game/act_fairy_revival.cpp
 game/act_falling_floor.cpp
+game/act_fire_manager.cpp
 game/act_fireball_generator.cpp
 game/act_focus_npc.cpp
 game/act_force_gem_buried.cpp
 game/act_force_gem_shadow.cpp
+game/act_four_person_pull_switch.cpp
 game/act_four_person_pull_switch_pswb.cpp
 game/act_four_person_pull_switch_pswk.cpp
 game/act_gambling_chest.cpp
@@ -364,8 +369,10 @@ game/act_hyrule_castle_barrier.cpp
 game/act_ice_floor_check_npc.cpp
 game/act_ice_floor_check_npc_monitor_8012F8AC.cpp
 game/act_ice_melted_by_four_players.cpp
+game/act_icicle.cpp
 game/act_invisible_npc_wall.cpp
 game/act_invisible_npc_wall_tomi.cpp
+game/act_iron_ball_80333958.cpp
 game/act_item_pedestal.cpp
 game/act_keeps_escorted_girl_from_going_8012FBCC.cpp
 game/act_leever_80182914.cpp
@@ -416,6 +423,7 @@ game/act_talking_npc.cpp
 game/act_talking_npc_2.cpp
 game/act_temple_bti_display.cpp
 game/act_thief_80206B30.cpp
+game/act_thief_8020F798.cpp
 game/act_thwomp.cpp
 game/act_tingle_buster.cpp
 game/act_tingle_time_up_803536C4.cpp
@@ -431,6 +439,7 @@ game/act_unknown_ibbm_8020FE50.cpp
 game/act_unknown_slef_80213E00.cpp
 game/act_ura_colour.cpp
 game/act_vaati_buster.cpp
+game/act_view_mode.cpp
 game/act_wait_switch.cpp
 game/act_warp_entrance_wall.cpp
 game/act_wave_se.cpp
@@ -466,6 +475,7 @@ game/tu_801DD1AC.cpp
 game/tu_801E4A18.cpp
 game/tu_801E5FC8.cpp
 game/tu_801E667C.cpp
+game/tu_80204638.cpp
 game/tu_8020CCA8.cpp
 game/tu_80212AC0.cpp
 game/tu_80214244.cpp
@@ -476,6 +486,7 @@ game/tu_8021BFA8.cpp
 game/tu_8021FDB8.cpp
 game/tu_802242F4.cpp
 game/tu_8037ACC4.cpp
+game/tu_803B7DCC.cpp
 game/tu_80457C08.cpp
 game/tu_8045A640.cpp
 game/tu_8045B6F0.cpp
