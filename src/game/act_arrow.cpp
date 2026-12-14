@@ -517,7 +517,7 @@ void ArrowPlayer_804A05E0::draw() {
             }
             s32 frame = field_0x268 + 0x4C;
             if (mLayer_0x4 < 8) {
-                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
+                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
             }
             s32 base = 0x4C;

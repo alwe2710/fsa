@@ -185,7 +185,7 @@ void WoodenForceGem_804AB1F0::draw() {
         setRotScaleMtx(mtxA, JGeometry::TVec3f(0.0f, field_0x23c, 0.0f), scale);
         params.mMtx = mtxA;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', name);
+            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', name);
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
         }
         return;

@@ -204,7 +204,7 @@ void Cannon_8049CCF0::draw() {
     s32 frame = mAnim.mCel + 0x14C;
     JGeometry::TVec3f* pos = &mPos;
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
     }
     showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mAnim.mCel + 0x14C, false, 1, -1, 0, 0, 0);

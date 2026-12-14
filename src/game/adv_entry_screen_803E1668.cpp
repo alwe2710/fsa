@@ -2249,23 +2249,23 @@ void AdvEntryScreen_804B0B00::fn_803E51C4() {
             } else {
                 params.field_0x10.a = 255.0f * scale;
             }
-            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         } else {
             params.field_0x10.a = 255.0f * scale;
             s32 count = field_0x220[i];
             if (count <= 10) {
-                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xDB, &params, 1.0f, 1.0f);
             } else if (count <= 36) {
-                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, (count - 10) / 2 + 0xDB, &params, 1.0f, 1.0f);
             } else if (count < 100) {
-                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
             } else {
                 s32 frame = lbl_804779B0[count - 100] + 0x10;
-                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -2811,7 +2811,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
                 pos.z = 0.0f;
                 params.field_0x0[7] = i + 12;
                 s32 frame = lbl_804779B0[field_0x220[0] % 30] + 0x10;
-                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -2848,7 +2848,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
             pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         }
     } else if (field_0x220[0] < 212) {
@@ -2869,7 +2869,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
                 params.field_0x0[7] = i + 12;
             }
             s32 frame = lbl_804779B0[field_0x220[0] % 30] + 0x10;
-            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
         }
     } else {
@@ -2905,7 +2905,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
             pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         }
     }

@@ -424,6 +424,8 @@ cflags_jsystem_mkdd = [
     "-fp fmadd",
     "-char signed",
     "-rostr",
+    # JSystem units that differ per release (JMath.cpp, J3DUDL.cpp) branch on this.
+    f"-DFSA_VERSION={version_num}",
 ]
 
 # Framework flags

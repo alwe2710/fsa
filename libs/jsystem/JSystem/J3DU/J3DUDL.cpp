@@ -1,3 +1,4 @@
+#if FSA_VERSION == 2  // FSA_VERSION_PAL: the US object of this unit is still empty
 #include "JSystem/J3D/J3DShape.h"
 
 // This TU's only content in the EU DOL is a weak copy of
@@ -19,3 +20,4 @@
 int getJ3DShapeMtxUseMtxNum(J3DShapeMtx* mtx) {
     return mtx->getUseMtxNum();
 }
+#endif

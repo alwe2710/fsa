@@ -193,6 +193,15 @@ class GameMode_804B0688;
 class cls_804AF878;
 class cls_804AF480;
 struct cls_804AE9A0;
+// The archive the actors' sprite/character/texture resources ('SOB ', 'SCH ', 'TIMG', ...)
+// come from: gGameRoot_8053AAF8->field_0xa4 in the USA binary, read at +0xA8 in the PAL one
+// (the PAL game state has one more word, see GameState.h).
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
+#define GAME_RES_ARCHIVE mMsgArchive_0xa8
+#else
+#define GAME_RES_ARCHIVE field_0xa4
+#endif
+
 struct GameRoot_8049EF20 {
     // vtable 0x8049EF20: one slot, the destructor (0x80138E78).
     virtual ~GameRoot_8049EF20();

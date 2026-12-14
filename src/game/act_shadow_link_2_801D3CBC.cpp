@@ -40,7 +40,7 @@ void ShadowLink2_804A43E8::fn_801D41B8() const {
         if (field_0x560 != 4) {
             params.field_0x0[7] = field_0x560 + 0xC;
         }
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, id, &params, 1.0f, 1.0f);
     }
 }
@@ -80,7 +80,7 @@ void ShadowLink2_804A43E8::fn_801D3DAC(s32 frame) const {
                 drawShadow_801EF830(mLayer_0x4, &mPos, &params, 7, "player_sob.bin", frame, NULL);
             }
             if (mLayer_0x4 < 8) {
-                void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
             }
             if (mLayer_0x4 == 8) {

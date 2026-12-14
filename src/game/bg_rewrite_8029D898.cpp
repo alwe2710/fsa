@@ -96,11 +96,11 @@ void BgRewrite_804A7C98::fn_802A3A0C() {
         if (getGameView_802D6A9C()->field_0x40 == 0x10) {
             u32 off = lbl_8046C4A8[field_0xc] + 0x4000;
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_anim_b_sch.bin"), off, 0, 0x3800, 0x800);
+                gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SCH ', "bg_anim_b_sch.bin"), off, 0, 0x3800, 0x800);
         } else {
             u32 off = lbl_8046C4A8[field_0xc];
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_anim_b_sch.bin"), off, 0, 0x3800, 0x800);
+                gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SCH ', "bg_anim_b_sch.bin"), off, 0, 0x3800, 0x800);
         }
     }
     field_0x18--;
@@ -115,26 +115,26 @@ void BgRewrite_804A7C98::fn_802A3A0C() {
         if (c == 'l') {
             u32 off = lbl_8046C4A8[field_0x1c] + 0x2000;
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x5800, 0x400);
+                gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x5800, 0x400);
             field_0x18 = 0x14;
         } else if (c == 's' || c == 'w') {
             u32 off = lbl_8046C4A8[field_0x1c] + 0x6000;
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x1c00, 0x400);
+                gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x1c00, 0x400);
         } else if (c == 'k' || c == 'v') {
             if (field_0x1c >= 4) {
                 field_0x1c = 0;
             }
             u32 off = lbl_8046C4A8[field_0x1c] + 0x1000;
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x5c00, 0x400);
+                gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x5c00, 0x400);
         } else if (getGameView_802D6A9C()->field_0x40 == 0x1b || *name == 'y') {
             if (field_0x1c >= 4) {
                 field_0x1c = 0;
             }
             u32 off = lbl_8046C4A8[field_0x1c * 2] + 0x4000;
             gGameRoot2_8053AB10->field_0x20->loadTileImages_802FA160(
-                gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x5800, 0x800);
+                gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SCH ', "bg_anim_sch.bin"), off, 0, 0x5800, 0x800);
         }
     }
 }

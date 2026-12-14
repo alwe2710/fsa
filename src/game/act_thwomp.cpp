@@ -94,7 +94,7 @@ void Thwomp_804AB5D8::update() {
 
 void Thwomp_804AB5D8::draw() {
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, 0x17A, NULL, 1.0f, 1.0f);
     }
     showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, 0x17A, false, 2, -1, 0, 0, 0);

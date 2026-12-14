@@ -1762,7 +1762,7 @@ void ActorBase_804A5770::playSe_801F0D20(u32 id) {
 static inline void drawSob(s32 layer, const JGeometry::TVec3f* pos, const char* name, s32 frame,
                            SpriteParams_801F5AE0* params, f32 scaleX, f32 scaleY) {
     if (layer < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', name);
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', name);
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, scaleX, scaleY);
     }
 }
@@ -2037,7 +2037,7 @@ void drawShadow_801EF830(s32 layer, const JGeometry::TVec3f* pos, const SpritePa
             sp.field_0x1d++;
             tilePos.set(pos->x, pos->y + 0.1f, pos->z);
             if (layer < 8) {
-                void* r = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
+                void* r = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&tilePos, r, frame2, &sp, 1.0f, 1.0f);
             }
         } else if (kind == 7) {
@@ -2062,7 +2062,7 @@ void drawShadow_801EF830(s32 layer, const JGeometry::TVec3f* pos, const SpritePa
             sp.mMtx = m;
             if (name != NULL) {
                 if (layer < 8) {
-                    void* r = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', name);
+                    void* r = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', name);
                     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&flatPos, r, frame, &sp, 1.0f, 1.0f);
                 }
             } else if (layer < 8) {
@@ -2072,7 +2072,7 @@ void drawShadow_801EF830(s32 layer, const JGeometry::TVec3f* pos, const SpritePa
             JGeometry::TVec3f p(pos->x, pos->y, 0.0f);
             f32 scale = getShadowScale(kind);
             if (layer < 8) {
-                void* r = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "kage_sob.bin");
+                void* r = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "kage_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&p, r, kind, &sp, scale, 1.0f);
             }
         }
@@ -2094,7 +2094,7 @@ extern "C" void drawSobSprite_801EF574(const char* sobName, s32 arg1, const JGeo
     sp.field_0x1c = 0;
     sp.field_0x1d = -2;
     sp.field_0x20 = 0;
-    void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', sobName);
+    void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', sobName);
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, arg1, &sp, 1.0f, 1.0f);
 }
 

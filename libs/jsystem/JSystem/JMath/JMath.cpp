@@ -84,6 +84,7 @@ void JMAFastVECNormalize(register const Vec *src, register Vec *dst)
 #endif
 }
 
+#if FSA_VERSION == 2  // FSA_VERSION_PAL
 // pikmin2's JMALagrangeInterpolation is unused here and dead-stripped from
 // the final DOL, but its (lost) body referenced 1.0f before this function's
 // 0.0f - verified empirically: without some earlier use of 1.0f, the .sdata2
@@ -93,6 +94,7 @@ void JMAFastVECNormalize(register const Vec *src, register Vec *dst)
 static f32 fn_JMALagrangeInterpolation_unused(f32 t) {
     return (1.0f - t) * t;
 }
+#endif
 
 // pikmin2's map has JMAFastVECMag(const Vec*) (0x2C bytes) at this place, right before
 // JMAFastVECNormalize; FSA's copy is called from game code under its provisional name

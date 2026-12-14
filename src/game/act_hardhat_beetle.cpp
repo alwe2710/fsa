@@ -209,7 +209,7 @@ void HardhatBeetle_804A06C0::draw() {
         params.mMtx = mtx;
         s32 frame = mFrame + 0x92;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
+            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
         }
     } else {

@@ -74,7 +74,7 @@ void Thief_804A5A30::fn_8020F80C(s32 frame) {
         mPos.z -= lbl_8046A238[mType].mHeight;
     }
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both_sob.bin");
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
     }
     if (mLayer_0x4 == 8) {

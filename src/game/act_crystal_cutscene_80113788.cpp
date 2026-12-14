@@ -552,7 +552,7 @@ u8 CrystalCutscene_8049D83C::vfunc_0x5C() {
 static inline void drawSob_80113B54(ActorBase_804A5770* actor, const char* name, s32 frame, SpriteParams_801F5AE0* params) {
     const JGeometry::TVec3f* pos = &actor->mPos;
     if (actor->mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', name);
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', name);
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, 1.0f, 1.0f);
     }
 }

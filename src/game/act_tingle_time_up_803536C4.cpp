@@ -81,7 +81,7 @@ void TingleTimeUp_804ACC68::draw() {
         }
         s32 frame = lbl_80472240[field_0x24c] + field_0x244;
         if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
+            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&p, res, frame, &params, 1.0f, 1.0f);
         }
     }
@@ -101,7 +101,7 @@ void TingleTimeUp_804ACC68::draw() {
     }
     s32 frame = lbl_80472260[field_0x23c] + 0xC0;
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_both2_sob.bin");
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
     }
 }

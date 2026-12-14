@@ -229,7 +229,7 @@ static inline void drawShadowSob(ActorBase_804A5770* actor, const char* name, s3
 
 static inline void drawSob(s32 layer, const JGeometry::TVec3f* pos, const char* name, s32 frame) {
     if (layer < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', name);
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', name);
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, NULL, 1.0f, 1.0f);
     }
 }

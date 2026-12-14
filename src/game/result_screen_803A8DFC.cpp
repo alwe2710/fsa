@@ -3231,7 +3231,7 @@ void ResultScreen_804AF9A0::fn_803A8F5C() {
             params.field_0x1c = -1;
         }
         s32 frame = mPlayerSpriteFrame_0x3c0[i];
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPlayerSpritePos_0x2f0[i], res, frame, &params, 1.0f, 1.0f);
         if (field_0x4db & (u8)(1 << i)) {
             SpriteParams_801F5AE0 params2;
@@ -3247,7 +3247,7 @@ void ResultScreen_804AF9A0::fn_803A8F5C() {
                 params2.field_0x1c = -1;
             }
             frame = mPlayerSpriteFrame_0x3c0[i];
-            res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "player_sob.bin");
+            res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPlayerSpritePos_0x2f0[i], res, frame, &params2, 1.0f, 1.0f);
         }
     }

@@ -264,7 +264,7 @@ void Snowball_8049D020::draw() {
     JGeometry::TVec3f* pos = &mPos;
     s32 frame = mSprite.mCel + 0x165;
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('SOB ', "enemy_gc_sob.bin");
+        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");
         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params2, 1.0f, 1.0f);
     }
 }
