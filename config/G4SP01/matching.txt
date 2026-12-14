@@ -329,7 +329,6 @@ game/act_battle_royale_end_check.cpp
 game/act_bg_rewrite_check_switch.cpp
 game/act_blade_trap.cpp
 game/act_blizzard_8033F448.cpp
-game/act_block.cpp
 game/act_block_for_2_3_players.cpp
 game/act_boss_display_test_npc.cpp
 game/act_burning_block.cpp
@@ -355,7 +354,6 @@ game/act_fireball_generator.cpp
 game/act_focus_npc.cpp
 game/act_force_gem_buried.cpp
 game/act_force_gem_shadow.cpp
-game/act_four_person_pull_switch.cpp
 game/act_four_person_pull_switch_pswb.cpp
 game/act_four_person_pull_switch_pswk.cpp
 game/act_gambling_chest.cpp
@@ -365,11 +363,8 @@ game/act_global_switch.cpp
 game/act_gravestone.cpp
 game/act_heart_container.cpp
 game/act_horse_race_end_area.cpp
-game/act_hyrule_castle_barrier.cpp
 game/act_ice_floor_check_npc.cpp
 game/act_ice_floor_check_npc_monitor_8012F8AC.cpp
-game/act_ice_melted_by_four_players.cpp
-game/act_icicle.cpp
 game/act_invisible_npc_wall.cpp
 game/act_invisible_npc_wall_tomi.cpp
 game/act_iron_ball_80333958.cpp
@@ -407,7 +402,6 @@ game/act_shop_item.cpp
 game/act_shutter.cpp
 game/act_side_view_gate_display_npc.cpp
 game/act_sign.cpp
-game/act_snowball.cpp
 game/act_spawner.cpp
 game/act_special_bg_draw_object.cpp
 game/act_spike_floor_check.cpp
@@ -446,7 +440,6 @@ game/act_wave_se.cpp
 game/act_zelda_scroll_lock.cpp
 game/act_zoom.cpp
 game/act_zoom_out_npc.cpp
-game/act_zora_escort_goal.cpp
 game/actor_sub_1_dc_801EAB0C.cpp
 game/audio_res_loader_80442810.cpp
 game/bomb_drop_timer_802188B0.cpp
@@ -486,7 +479,6 @@ game/tu_8021BFA8.cpp
 game/tu_8021FDB8.cpp
 game/tu_802242F4.cpp
 game/tu_8037ACC4.cpp
-game/tu_803B7DCC.cpp
 game/tu_80457C08.cpp
 game/tu_8045A640.cpp
 game/tu_8045B6F0.cpp
