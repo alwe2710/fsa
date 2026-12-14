@@ -179,21 +179,20 @@ void Cucco_804AB8C0::init() {
     }
 }
 
-// FIXME(shotgun): 97.88 %, missing/extra; behaviour clean.
 void Cucco_804AB8C0::vfunc_0x10() {
     s32 next;
+    ActorBase_804A5770* other;
     s32 serial = -1;
     if (field_0x16c == -1) {
         return;
     }
     while (true) {
-        // Still differs: the original tests `next` before copying it to `serial`, and loads 16.0f before the other two arguments.
         next = getActorManager_801F856C()->findNextActorById_801F78F4(ACTOR_NIWA, serial);
         serial = next;
         if (next < 0) {
             return;
         }
-        ActorBase_804A5770* other = getActorManager_801F856C()->findActorBySerial_801F666C(next);
+        other = getActorManager_801F856C()->findActorBySerial_801F666C(next);
         if (other == NULL) {
             continue;
         }
@@ -710,7 +709,7 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     return blocked;
 }
 
-// FIXME(shotgun): 99.57 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.62 %, missing/extra + reloc-name; behaviour drift.
 void Cucco_804AB8C0::update() {
     if (field_0x230 == 2) {
         if (fn_8022F9E4(field_0x25c, mSerial, false, false) == 1) {
@@ -806,10 +805,10 @@ void Cucco_804AB8C0::update() {
                     field_0x2a4[1] = 1;
                 }
                 if (field_0x258 == 0) {
-                    f32 dy = mPos.y - field_0x2d0.y;
                     f32 dx = mPos.x - field_0x2d0.x;
+                    f32 dy = mPos.y - field_0x2d0.y;
                     if (sqrtf_80154378(dx * dx + dy * dy) > 48.0f && field_0x290 == 0) {
-                        outAngle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+                        outAngle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     } else {
                         outAngle = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
                     }
@@ -885,7 +884,7 @@ void Cucco_804AB8C0::update() {
                 field_0x238 = 2;
                 findTargetPlayer_801EEC98(mSerial, &outAngle, &outDir, &dist, NULL, 0, 0);
                 if (outDir < 0 || field_0x174 > 0 || dist > 64.0f) {
-                    outAngle = (s32)(JMath::atanTable_.atan2_(-(mPos.x - field_0x2d0.x), -(mPos.y - field_0x2d0.y)) * 10430.378f);
+                    outAngle = (s32)(JMath::atanTable_.atan2_(-(mPos.x - field_0x2d0.x), -(mPos.y - field_0x2d0.y)) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 }
                 outAngle += 0x8000;
                 if (r27 == 1) {

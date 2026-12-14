@@ -17,8 +17,8 @@ void PointCheckNPC_804A81C8::init() {
     }
 }
 
-// The original reloads mLayer_0x4 for spawnEmitter_8013CC50 after building pos (ours reuses the compare's load); the rest is registers and load order.
-// FIXME: 98.67 %, missing/extra; behaviour drift.
+// Left: registers and load order (setTile_802F9974 argument loads).
+// FIXME: 98.90 %, scheduling+regalloc; behaviour drift.
 void PointCheckNPC_804A81C8::update() {
     JGeometry::TVec2<f32> p(mPos.x + 4.0f, mPos.y + 4.0f);
     JGeometry::TBox2f box(mBox);
@@ -147,7 +147,7 @@ void PointCheckNPC_804A81C8::update() {
             field_0x238--;
             if (field_0x238 == 0) {
                 if (player < 0) {
-                    if (mLayer_0x4 >= 8) {
+                    if (getField_0x4() >= 8) {
                         JGeometry::TVec3f pos(mPos.x + 8.0f, mPos.y + 8.0f, 0.0f);
                         getActorManager_801F856C()->spawnActor_801F9484('KMRI', mLayer_0x4, &pos, 3, -1, -1);
                     } else {

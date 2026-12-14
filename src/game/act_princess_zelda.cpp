@@ -191,7 +191,7 @@ inline s32 PrincessZelda_8049CEE0::findTalker() {
     if (!fn_8022C5EC(player, 0x120)) {
         return -1;
     }
-    if (!openMessage_8038AD24(player, 0x170, mSerial, mLayer_0x4, mPos, 0x20)) {
+    if (!openMessage_8038AD24(player, 0x170, getSerial(), getField_0x4(), mPos, 0x20)) {
         return -1;
     }
     return player;
@@ -204,7 +204,7 @@ inline void PrincessZelda_8049CEE0::talkToFirstPlayer() {
     }
     fn_8022FE80(0, mLayer_0x4, mSerial, false, false);
     if (fn_8022FD8C(mSerial) >= 0) {
-        if (openMessage_8038AD24(0, 0x170, mSerial, mLayer_0x4, mPos, 0x28)) {
+        if (openMessage_8038AD24(0, 0x170, getSerial(), getField_0x4(), mPos, 0x28)) {
             lbl_8053AA81 = 0;
             setState_801096C8(4);
         }
@@ -235,7 +235,6 @@ inline bool PrincessZelda_8049CEE0::stepRail() {
 }
 
 // The position copies for openMessage_8038AD24 are made before serial and layer are loaded (after, in the original).
-// FIXME: 97.75 %, scheduling; behaviour near.
 void PrincessZelda_8049CEE0::update() {
     ActorBase_804A5770::update();
     field_0x330 = 1.0f;
@@ -304,7 +303,7 @@ void PrincessZelda_8049CEE0::update() {
                 fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
                 s32 player = fn_8022FD8C(mSerial);
                 if (player >= 0 && !hasPlayerLeader_8022F514(player)) {
-                    if (openMessage_8038AD24(player, 0x230, mSerial, mLayer_0x4, mPos, 0x28)) {
+                    if (openMessage_8038AD24(player, 0x230, getSerial(), getField_0x4(), mPos, 0x28)) {
                         field_0x300 = player;
                         setState_801096C8(2);
                     }
@@ -482,7 +481,7 @@ void PrincessZelda_8049CEE0::update() {
         fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         field_0x31c = fn_8022FD8C(mSerial);
         if (field_0x31c >= 0 && (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << field_0x31c))) {
-            if (openMessage_8038AD24(field_0x31c, 0x16E, mSerial, mLayer_0x4, mPos, 0x28)) {
+            if (openMessage_8038AD24(field_0x31c, 0x16E, getSerial(), getField_0x4(), mPos, 0x28)) {
                 setState_801096C8(17);
             }
         }
@@ -703,12 +702,6 @@ bool PrincessZelda_8049CEE0::setState_801096C8(s32 state) {
     return true;
 }
 
-static inline void setLifeMeter(LifeMeter_804B174C* meter, s32 serial, f32 yOffset, s32 index) {
-    meter->field_0x250 = serial;
-    meter->field_0x254 = yOffset;
-    meter->field_0x24c = index;
-}
-
 void PrincessZelda_8049CEE0::fn_80109534() {
     if (field_0x310 < 0) {
         field_0x310 = getActorManager_801F856C()->spawnActor_801F9484('LIMT', mLayer_0x4, &mPos, 0, -1, -1);
@@ -731,9 +724,9 @@ void PrincessZelda_8049CEE0::fn_80109534() {
     switch (field_0x328) {
     case 12:
         if (mSpriteAnim.mKey < 8) {
-            setLifeMeter(meter, mSerial, -28.0f, mLife + 2);
+            meter->fn_8019CEF8(mSerial, -28.0f, mLife + 2);
         } else if (mSpriteAnim.mKey < 12) {
-            setLifeMeter(meter, mSerial, -28.0f, mLife);
+            meter->fn_8019CEF8(mSerial, -28.0f, mLife);
         } else {
             meter->mDrawEnabled = false;
         }
@@ -744,11 +737,11 @@ void PrincessZelda_8049CEE0::fn_80109534() {
             return;
         }
         if (life == 4) {
-            setLifeMeter(meter, mSerial, -28.0f, life);
+            meter->fn_8019CEF8(mSerial, -28.0f, life);
         } else if (field_0x30c < 45 && field_0x2f8 != 0) {
-            setLifeMeter(meter, mSerial, -28.0f, life + 2);
+            meter->fn_8019CEF8(mSerial, -28.0f, life + 2);
         } else {
-            setLifeMeter(meter, mSerial, -28.0f, life);
+            meter->fn_8019CEF8(mSerial, -28.0f, life);
         }
         break;
     }

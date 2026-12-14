@@ -743,7 +743,6 @@ void EscortBase_8049E0C8::fn_80122548() {
     }
 }
 
-// FIXME(shotgun): 99.96 %, regalloc-only; behaviour clean.
 void EscortBase_8049E0C8::fn_80122148() {
     if (fn_8012285C() >= 0) {
         if (isPlayerHidden(fn_8012285C()) || !fn_8023BCD4(fn_8012285C())) {
@@ -774,8 +773,7 @@ void EscortBase_8049E0C8::fn_80122148() {
         }
         field_0x37c = 0.5f;
         s32 player = fn_8012285C();
-        s32 layer = getPlayerDestLayer_8023E10C(fn_8012285C());
-        if (getPlayerLayer_8023DE58(player) == layer) {
+        if (getPlayerLayer_8023DE58(player) == getPlayerDestLayer_8023E10C(fn_8012285C())) {
             mPos.x = pos.x;
             mPos.y = pos.y;
             mPos.z = pos.z;
@@ -969,16 +967,6 @@ static inline s32 heartIndex(s32 life) {
     return life;
 }
 
-// LifeMeter_804B174C::fn_8019CEF8's body, which the original inlines into fn_801217EC: it was a
-// header inline (its out-of-line copy sits with act_princess_zelda_ganon_battle_80197070's other inline copies at that unit's
-// end). It stays a plain function in act_princess_zelda_ganon_battle_80197070 until its out-of-line caller there (fn_80198828)
-// is written; then this copy goes and both call the header inline.
-static inline void followActor(LifeMeter_804B174C* meter, s32 serial, f32 yOffset, s32 index) {
-    meter->field_0x250 = serial;
-    meter->field_0x254 = yOffset;
-    meter->field_0x24c = index;
-}
-
 // update's life-meter refresh: respawns the missing meters, then shows each meter (or hides it)
 // and points it at the escort with its heart index. `dead` is update's mLife == 0.
 // FIXME: 99.75 %, regalloc-only; behaviour clean.
@@ -1003,19 +991,19 @@ void EscortBase_8049E0C8::fn_801217EC(bool dead) {
         }
         if (dead) {
             if (mAnim.mKey < 8) {
-                followActor(meter, mSerial, -28.0f, heartIndex(mLife + 2 - i * 4));
+                meter->fn_8019CEF8(mSerial, -28.0f, heartIndex(mLife + 2 - i * 4));
             } else if (mAnim.mKey < 12) {
-                followActor(meter, mSerial, -28.0f, mLife);
+                meter->fn_8019CEF8(mSerial, -28.0f, mLife);
             } else {
                 meter->mDrawEnabled = false;
             }
         } else if (field_0x335) {
-            followActor(meter, mSerial, -28.0f, heartIndex(mLife - i * 4));
+            meter->fn_8019CEF8(mSerial, -28.0f, heartIndex(mLife - i * 4));
         } else if (field_0x333) {
             if (field_0x354 < 45) {
-                followActor(meter, mSerial, -28.0f, heartIndex(mLife + 2 - i * 4));
+                meter->fn_8019CEF8(mSerial, -28.0f, heartIndex(mLife + 2 - i * 4));
             } else {
-                followActor(meter, mSerial, -28.0f, heartIndex(mLife - i * 4));
+                meter->fn_8019CEF8(mSerial, -28.0f, heartIndex(mLife - i * 4));
             }
         }
     }
@@ -1139,10 +1127,11 @@ void EscortBase_8049E0C8::vfunc_0x90() {}
 
 void EscortBase_8049E0C8::vfunc_0x8C() {}
 
-s32 EscortBase_8049E0C8::vfunc_0x88() {}
+// Bare blr: r3 is still `this`, which is what the original returns (the caller discards it).
+s32 EscortBase_8049E0C8::vfunc_0x88() { return (s32)this; }
 
 // 0x84/0x88: s32 slots whose result the caller (fn_80123394) passes on, but the base body is a bare blr.
-s32 EscortBase_8049E0C8::vfunc_0x84() {}
+s32 EscortBase_8049E0C8::vfunc_0x84() { return (s32)this; }
 
 void EscortBase_8049E0C8::vfunc_0x74() {}
 

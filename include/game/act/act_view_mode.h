@@ -15,7 +15,7 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
-    /* 0x230 */ s32 field_0x230; // mSpawnParam_0x90 >> 27 (init); the bit passed to GameView::isScreenFlagSet_802D800C
+    /* 0x230 */ s32 field_0x230; // top five bits of mSpawnParam_0x90 (init); the bit passed to GameView::isScreenFlagSet_802D800C
 }; // Size: 0x234
 
 #endif

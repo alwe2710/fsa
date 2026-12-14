@@ -1542,11 +1542,7 @@ s32 fn_8023885C(s32 serial) {
 // same offset from its own position (fn_802710C8, then endFormActor_80248FF0 when it
 // lands); then fn_80270D34(damage) on every player who follows a leader.
 // Whether `player` itself was hit.
-// The original returns `clrlwi r3, hit, 24`, ours `mr`: a u8 return gives the
-// clrlwi but breaks the bool wrappers fn_80271038 / fn_80271068 / fn_80271098 /
-// hitOwnGroup_80272160.
-// FIXME: 99.70 %, different; behaviour near.
-bool hitPlayerGroup_80238548(s32 player, s32 damage, const JGeometry::TVec2f* pos, s32 arg) {
+u8 hitPlayerGroup_80238548(s32 player, s32 damage, const JGeometry::TVec2f* pos, s32 arg) {
     if (gPlayerManager_8053AC90 == NULL) {
         return false;
     }
@@ -1679,7 +1675,7 @@ bool fn_80237A80(s32 player) {
     return true;
 }
 
-bool fn_802379E4(s32 player, const JGeometry::TVec3f* pos) {
+u8 fn_802379E4(s32 player, const JGeometry::TVec3f* pos) {
     if (gPlayerManager_8053AC90 == NULL) {
         return false;
     }
@@ -1689,7 +1685,7 @@ bool fn_802379E4(s32 player, const JGeometry::TVec3f* pos) {
     return false;
 }
 
-bool fn_80237948(s32 player, const JGeometry::TVec2f* pos) {
+u8 fn_80237948(s32 player, const JGeometry::TVec2f* pos) {
     if (gPlayerManager_8053AC90 == NULL) {
         return false;
     }
@@ -1699,7 +1695,7 @@ bool fn_80237948(s32 player, const JGeometry::TVec2f* pos) {
     return false;
 }
 
-bool fn_802378AC(s32 player, const JGeometry::TVec2f* pos) {
+u8 fn_802378AC(s32 player, const JGeometry::TVec2f* pos) {
     if (gPlayerManager_8053AC90 == NULL) {
         return false;
     }
@@ -2476,8 +2472,9 @@ bool fn_80234134(s32 player) {
     return gPlayerManager_8053AC90->mPlayers[player]->fn_80240870();
 }
 
-// No final return (see progress/game__tu_8022AD64.md, "Missing final return"): an inactive
-// player falls through with r3 still the index, which the caller uses.
+// The original has no final return: an inactive player falls through with r3 still the
+// index, which the caller (cls_804AA8B8::fn_80306A94) uses. Written out as `return player`
+// (same code under MWCC) so other compilers return it too (found by the browser port).
 s32 fn_802340A0(s32 player) {
     if (gPlayerManager_8053AC90 == NULL) {
         return 0;
@@ -2485,6 +2482,7 @@ s32 fn_802340A0(s32 player) {
     if (isPlayerActive_8023F264(player)) {
         return gPlayerManager_8053AC90->mPlayers[player]->fn_80240868();
     }
+    return player;
 }
 
 s32 fn_80234004(s32 player) {
@@ -3782,14 +3780,23 @@ void fn_8022E088(s32 player, s32 index, JGeometry::TVec3f* out) {
 }
 
 // The fallbacks return the address of a zeroed local (the original does: stfs 0.0f twice to
-// the frame, addi r3, r1).
+// the frame, addi r3, r1); its only caller (player_8023FBF0) reads x, y at once. Other compilers
+// may drop the stores, so they get static storage (found by the browser port).
 const JGeometry::TVec2f* fn_8022DFD4(s32 player) {
     if (gPlayerManager_8053AC90 == NULL) {
+#ifdef __MWERKS__
         JGeometry::TVec2f zero(0.0f, 0.0f);
+#else  // a frame local's address is only still valid on the GameCube (the caller reads it at once)
+        static const JGeometry::TVec2f zero(0.0f, 0.0f);
+#endif
         return &zero;
     }
     if (!isPlayerActive_8023F264(player)) {
+#ifdef __MWERKS__
         JGeometry::TVec2f zero(0.0f, 0.0f);
+#else  // a frame local's address is only still valid on the GameCube (the caller reads it at once)
+        static const JGeometry::TVec2f zero(0.0f, 0.0f);
+#endif
         return &zero;
     }
     return gPlayerManager_8053AC90->mPlayers[player]->fn_802422C4();
@@ -4071,7 +4078,7 @@ void fn_8022CA6C(s32 player, s32 a, bool b) {
     }
 }
 
-bool fn_8022C9AC(s32 player) {
+u8 fn_8022C9AC(s32 player) {
     if (gPlayerManager_8053AC90 == NULL) {
         return false;
     }
@@ -4183,7 +4190,7 @@ u32 fn_8022C52C(s32 player, u32 arg) {
     return 0;
 }
 
-s32 fn_8022C46C(s32 player, u32 arg) {
+u32 fn_8022C46C(s32 player, u32 arg) {
     if (gPlayerManager_8053AC90 == NULL) {
         return 0;
     }

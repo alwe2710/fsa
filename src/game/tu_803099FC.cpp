@@ -4,6 +4,8 @@
 #include "JSystem/JUtility/JUTGamePad.h"
 
 static u8 lbl_8053AD38[8];
+// 0x805076E8: 0x10 bytes at the start of this unit's .bss, not referenced by any code.
+static u8 lbl_805076E8[0x10];
 
 // Key repeat of one direction bit: repeats after 20 frames, then every 10.
 static inline void updateRepeat(const u32& held, const u32& pressed, u32& repeat, s32& counter, u32 bit) {
@@ -23,10 +25,8 @@ static inline void updateRepeat(const u32& held, const u32& pressed, u32& repeat
     }
 }
 
-// FIXME: __sinit_tu_803099FC_cpp (compiler-generated from the GameAudio.h include, no source
-// line of its own; precedent act_phantom_ganon_2.cpp) is 99.61 %: the JAudio pool records are
-// 0x10 lower in our .bss than in the original, whose first 0x10 bytes (0x805076E8) belong to an
-// object not identified yet (pollInputs_8030A43C, now written, has no static).
+// __sinit_tu_803099FC_cpp is compiler-generated from the GameAudio.h include (no source
+// line of its own; precedent act_phantom_ganon_2.cpp).
 
 // 0x8030AC4C
 cls_804AA8C8::cls_804AA8C8() {
@@ -78,10 +78,7 @@ s32 getPlayerInputSlot_8030AAF4(s32 player) {
     return -0x3E7;
 }
 
-// FIXME(shotgun): 99.67 %, missing/extra; behaviour near.
-// What still differs: the target materialises mState >= 4 as a value (li 4; subi; orc; srwi;
-// subf; srwi.) as main in tu_801344C0 does, where we emit cmplwi 4; and the target does not mask
-// fn_803006E8's result at the call (ours clrlwi), which suggests it returns a 32-bit value.
+// What still differs: register allocation in the key-bit expression only.
 // 0x8030A43C
 void cls_804AA8C8::pollInputs_8030A43C() {
     s32 i;
@@ -120,7 +117,7 @@ void cls_804AA8C8::pollInputs_8030A43C() {
                     memcpy(client.mTransfer, &lbl_80506DE8[i], lbl_80541618[lbl_8053AD08] * 4);
                     OSSendMessage(&client.mQueue, (OSMessage)10, 1);
                     if (lbl_8053AD34[i] != 0 && (keys & 0xFF) == fn_803006E8(((keys & 0xFF0000) >> 16) | (keys & 0xFF00))) {
-                        field_0x4[i] = (((keys >> 20) & 1) ? 2 : 0) | ((keys >> 21) & 1) | (((keys >> 22) & 1) ? 8 : 0) |
+                        field_0x4[i] = (((keys >> 22) & 1) ? 8 : 0) | ((((keys >> 20) & 1) ? 2 : 0) | ((keys >> 21) & 1)) |
                                        (((keys >> 23) & 1) ? 4 : 0) | (((keys >> 9) & 1) ? 0x40 : 0) |
                                        (((keys >> 8) & 1) ? 0x20 : 0) | (((keys >> 19) & 1) ? 0x1000 : 0) |
                                        (((keys >> 18) & 1) ? 0x400 : 0) | (((keys >> 16) & 1) ? 0x100 : 0) |
@@ -242,15 +239,13 @@ void cls_804AA8C8::pollInputs_8030A43C() {
     fn_8030A078();
 }
 
-// FIXME: 93.29 %, missing/extra; behaviour near.
-// FIXME: the original keeps the inlined fn_8030A308 byte in r3 and tests it with clrlwi./bnelr.
-// 0x8030A3B0
-bool cls_804AA8C8::fn_8030A3B0(s32 slot) {
+u8 cls_804AA8C8::fn_8030A3B0(s32 slot) {
     if (slot == -0x3E7) {
-        return false;
+        return 0;
     }
-    if (fn_8030A308(slot)) {
-        return true;
+    u8 result = fn_8030A308(slot);
+    if (result) {
+        return result;
     }
     return lbl_8053AD38[slot] != 0;
 }

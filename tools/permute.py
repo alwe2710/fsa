@@ -133,10 +133,10 @@ TYPE_FAMILY = {b"s32": INT_TYPES, b"u32": INT_TYPES, b"s16": INT_TYPES, b"u16": 
                b"f32": FLOAT_TYPES, b"f64": FLOAT_TYPES, b"float": FLOAT_TYPES, b"double": FLOAT_TYPES}
 TIER = {"decl": "a", "commute": "a", "scope": "a", "compound": "a", "if": "a", "boolret": "a", "andif": "a", "early": "a",
         "ternary": "a", "stmt": "a", "const": "a", "loop": "a", "incr": "a", "cond": "a", "untemp": "a", "intlong": "a",
-        "type": "b", "temp": "b", "inline": "b", "swap": "b", "cast": "b", "loopform": "b", "retvar": "b", "nest": "b", "outline": "b", "outblock": "b", "outrun": "b"}
+        "type": "b", "temp": "b", "inline": "b", "swap": "b", "cast": "b", "loopform": "b", "retvar": "b", "nest": "b", "outline": "b", "outblock": "b", "outrun": "b", "callfirst": "b", "getter": "a", "setter": "a", "subst": "a"}
 # results a person or a session has to finish before they go into the source: a local that needs a
 # real name, or a value written out twice that was probably a macro or an inline in the original
-NEEDS_HAND = {"temp", "inline", "retvar", "nest", "outline", "outblock", "outrun"}
+NEEDS_HAND = {"callfirst", "temp", "inline", "retvar", "nest", "outline", "outblock", "outrun"}
 ABOVE_FN = ("nest", "outline", "outblock", "outrun")  # kinds that also write a helper above the function
 KINDS_A = [k for k, t in TIER.items() if t == "a"]
 KINDS_B = [k for k, t in TIER.items() if t == "b"]
@@ -1885,6 +1885,278 @@ def gen_temp(c):
                    n.extent.start.line)
 
 
+CMP_OPS = (b"==", b"!=", b"<", b">", b"<=", b">=")
+
+
+def gen_callfirst(c):
+    """A call compared with another value named first: `T v = f(...); if (v == x)` (docs/RULES_CARD.md:
+    `cmpw` operands swapped against a call result). MWCC puts a named call result first in the compare."""
+    p, d = c.p, c.data
+    calls = {ext(n): n for n in c.nodes if n.kind == K.CALL_EXPR and good(p, n)}
+    seen = set()
+    for n in c.nodes:
+        if n.kind != K.BINARY_OPERATOR or not good(p, n):
+            continue
+        b = binop(p, n)
+        if not b or b[1] not in CMP_OPS:
+            continue
+        for side in (b[0], b[2]):
+            call = calls.get(ext(side))
+            if call is None:
+                # an implicit cast or parentheses around the call
+                inner = [k for k in side.get_children()]
+                while len(inner) == 1 and ext(inner[0]) not in calls and inner[0].kind in (K.UNEXPOSED_EXPR, K.PAREN_EXPR):
+                    inner = list(inner[0].get_children())
+                call = calls.get(ext(inner[0])) if len(inner) == 1 else None
+            if call is None or ext(call) in seen:
+                continue
+            ty = call.type
+            if ty.get_canonical().kind not in SCALAR:
+                continue
+            spelling = ty.spelling
+            if not spelling or "(" in spelling or "<dependent" in spelling or "[" in spelling:
+                continue
+            if ty.get_canonical().kind != TK.POINTER:
+                spelling = re.sub(r"^const\s+", "", spelling)
+            st, par = n, c.parent.get(n.hash)
+            while par is not None and par.kind != K.COMPOUND_STMT:
+                st, par = par, c.parent.get(par.hash)
+            if par is None:
+                continue
+            ls = d.rfind(b"\n", 0, ext(st)[0]) + 1
+            if d[ls:ext(st)[0]].strip():
+                continue  # the statement does not start its line
+            sp = (ls, ls)
+            seen.add(ext(call))
+            t = txt(p, call).strip()
+            name = c.fresh(temp_name(t))
+            ind = indent_of(d, ext(st)[0])
+            tyb = spelling.encode()
+            decl = ind + tyb + (b"" if tyb.endswith(b"*") else b" ") + name.encode() + b" = " + t + b";\n"
+            yield Edit("callfirst", f"line {n.extent.start.line}: `{D(t, 36)}` named before the compare (`{name}`)",
+                       [(sp[0], sp[0], decl), (*ext(call), name.encode())], n.extent.start.line)
+
+
+_GETTERS = {}
+
+
+def class_getters(p, cls):
+    """{field name: getter name} for the one-line inline getters of `cls` (`T name() const { return mX; }`)."""
+    key = cls.hash
+    if key in _GETTERS:
+        return _GETTERS[key]
+    got = {}
+    for m in cls.get_children():
+        if m.kind != K.CXX_METHOD or list(m.get_arguments()) or m.is_static_method():
+            continue
+        f = m.extent.start.file
+        if f is None:
+            continue
+        try:
+            with open(f.name, "rb") as fh:
+                fh.seek(m.extent.start.offset)
+                body = fh.read(m.extent.end.offset - m.extent.start.offset)
+        except OSError:
+            continue
+        mm = re.search(rb"\{\s*return\s+(?:this->)?(\w+)\s*;\s*\}\s*$", body)
+        if mm:
+            got.setdefault(mm.group(1).decode(), m.spelling)
+    _GETTERS[key] = got
+    return got
+
+
+def gen_getter(c):
+    """A member read through the class's own one-line inline getter (`mLayer_0x3b4` -> `getLayer()`):
+    MWCC orders an inlined call with the other calls of the expression, a plain member read after
+    them (docs/RULES_CARD.md, "A member loaded into a saved register BEFORE the calls")."""
+    p, d = c.p, c.data
+    writes = set()
+    for n in c.nodes:
+        if n.kind in (K.BINARY_OPERATOR, K.COMPOUND_ASSIGNMENT_OPERATOR):
+            b = binop(p, n)
+            if b and (n.kind == K.COMPOUND_ASSIGNMENT_OPERATOR or b[1] == b"="):
+                writes.add(ext(b[0]))
+        elif n.kind == K.UNARY_OPERATOR:
+            t = txt(p, n).strip()
+            ch = list(n.get_children())
+            if ch and (t.startswith((b"++", b"--", b"&")) or t.endswith((b"++", b"--"))):
+                writes.add(ext(ch[0]))
+    for n in c.nodes:
+        if n.kind != K.MEMBER_REF_EXPR or not good(p, n) or ext(n) in writes:
+            continue
+        ref = n.referenced
+        if ref is None or ref.kind != K.FIELD_DECL:
+            continue
+        if n.type.get_canonical().kind not in SCALAR:
+            continue
+        par = c.parent.get(n.hash)
+        if par is not None and par.kind == K.CALL_EXPR and ext(par)[0] == ext(n)[0]:
+            continue  # the callee of a method call
+        cls = ref.semantic_parent
+        if cls is None:
+            continue
+        g = class_getters(p, cls).get(ref.spelling)
+        if not g:
+            continue
+        s0, e0 = ext(n)
+        t = p.data[s0:e0]
+        name = ref.spelling.encode()
+        if not t.endswith(name):
+            continue
+        yield Edit("getter", f"line {n.extent.start.line}: `{D(t, 36)}` read through `{g}()`",
+                   [(e0 - len(name), e0, g.encode() + b"()")], n.extent.start.line)
+
+
+_SETTERS = {}
+
+
+def class_setters(cls):
+    """{field name: setter name} for the one-line inline setters of `cls` (`void setX(T v) { mX = v; }`)."""
+    key = cls.hash
+    if key in _SETTERS:
+        return _SETTERS[key]
+    got = {}
+    for m in cls.get_children():
+        if m.kind != K.CXX_METHOD or len(list(m.get_arguments())) != 1 or m.is_static_method():
+            continue
+        f = m.extent.start.file
+        if f is None:
+            continue
+        try:
+            with open(f.name, "rb") as fh:
+                fh.seek(m.extent.start.offset)
+                body = fh.read(m.extent.end.offset - m.extent.start.offset)
+        except OSError:
+            continue
+        arg = list(m.get_arguments())[0].spelling.encode()
+        mm = re.search(rb"\{\s*(?:this->)?(\w+)\s*=\s*" + re.escape(arg) + rb"\s*;\s*\}\s*$", body)
+        if mm and arg:
+            got.setdefault(mm.group(1).decode(), m.spelling)
+    _SETTERS[key] = got
+    return got
+
+
+def gen_setter(c):
+    """`mX = e;` as a statement written through the class's one-line inline setter `setX(e);`."""
+    p, d = c.p, c.data
+    for n in c.nodes:
+        if n.kind != K.BINARY_OPERATOR or not good(p, n):
+            continue
+        b = binop(p, n)
+        if not b or b[1] != b"=" or b[0].kind != K.MEMBER_REF_EXPR:
+            continue
+        par = c.parent.get(n.hash)
+        if par is None or par.kind != K.COMPOUND_STMT:
+            continue  # only a whole statement
+        ref = b[0].referenced
+        if ref is None or ref.kind != K.FIELD_DECL or ref.semantic_parent is None:
+            continue
+        g = class_setters(ref.semantic_parent).get(ref.spelling)
+        if not g:
+            continue
+        lhs = txt(p, b[0])
+        name = ref.spelling.encode()
+        if not lhs.endswith(name):
+            continue
+        s0, e0 = ext(n)
+        new = lhs[:-len(name)] + g.encode() + b"(" + txt(p, b[2]) + b")"
+        yield Edit("setter", f"line {n.extent.start.line}: `{D(txt(p, n), 36)}` through `{g}()`", [(s0, e0, new)],
+                   n.extent.start.line)
+
+
+_HELPERS = {}
+_OPND = rb"(?:[A-Za-z_]\w*(?:\s*(?:->|\.)\s*\w+|\s*\[[^\[\]]+\])*|-?\d+(?:\.\d*)?f?|0x[0-9A-Fa-f]+)"
+
+
+def file_bytes(name, cache={}):
+    if name not in cache:
+        try:
+            with open(name, "rb") as fh:
+                cache[name] = fh.read()
+        except OSError:
+            cache[name] = b""
+    return cache[name]
+
+
+def tu_helpers(p):
+    """One-expression inline helpers visible in the file: [(name, class or None, regex, param count)]."""
+    key = (p.path, len(p.data))
+    if key in _HELPERS:
+        return _HELPERS[key]
+    out, seen = [], set()
+
+    def visit(cur, depth):
+        for n in cur.get_children():
+            if n.kind in (K.NAMESPACE, K.CLASS_DECL, K.STRUCT_DECL, K.CLASS_TEMPLATE, K.LINKAGE_SPEC) and depth < 4:
+                visit(n, depth + 1)
+                continue
+            if n.kind not in (K.FUNCTION_DECL, K.CXX_METHOD) or not n.is_definition():
+                continue
+            body = [k for k in n.get_children() if k.kind == K.COMPOUND_STMT]
+            if not body:
+                continue
+            st = list(body[0].get_children())
+            if len(st) != 1 or st[0].kind != K.RETURN_STMT:
+                continue
+            f = st[0].extent.start.file
+            if f is None:
+                continue
+            data = file_bytes(f.name)
+            e = data[st[0].extent.start.offset:st[0].extent.end.offset].strip()
+            if not e.startswith(b"return"):
+                continue
+            e = e[6:].strip().rstrip(b";").strip()
+            if len(e) < 10 or not re.search(rb"[\[\(\+\-\*/&|<>!=?]", e):
+                continue
+            params = [a.spelling.encode() for a in n.get_arguments()]
+            if any(not q or len(re.findall(rb"\b" + re.escape(q) + rb"\b", e)) != 1 for q in params):
+                continue
+            k = (n.spelling, e)
+            if k in seen:
+                continue
+            seen.add(k)
+            toks = re.findall(rb"\w+|->|::|&&|\|\||[<>=!]=|<<|>>|\S", e)
+            rx = b""
+            for t in toks:
+                if t in params:
+                    rx += b"(" + _OPND + b")"
+                else:
+                    rx += re.escape(t)
+                rx += rb"\s*"
+            order = [t for t in toks if t in params]
+            cls = n.semantic_parent.spelling if n.kind == K.CXX_METHOD and not n.is_static_method() else None
+            try:
+                out.append((n.spelling, cls, re.compile(rb"(?<![\w.>])(?:this->)?" + rx[:-3] + rb"(?![\w(\[.])"),
+                            [params.index(t) for t in order], len(params)))
+            except re.error:
+                pass
+    visit(p.tu.cursor, 0)
+    _HELPERS[key] = out
+    return out
+
+
+def gen_subst(c):
+    """An expression that is the body of a one-expression inline helper of this file or its headers,
+    written as a call of that helper (an inlined call is ordered and coloured as a call)."""
+    p, d = c.p, c.data
+    s0, e0 = ext(c.body)
+    own = c.fn.semantic_parent.spelling if c.fn.kind in (K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR) else None
+    for name, cls, rx, order, n in tu_helpers(p):
+        if cls is not None and cls != own:
+            continue
+        if name == c.fn.spelling:
+            continue
+        for m in rx.finditer(d, s0, e0):
+            args = [None] * n
+            for gi, pi in enumerate(order):
+                args[pi] = m.group(gi + 1).strip()
+            if any(a is None for a in args):
+                continue
+            new = name.encode() + b"(" + b", ".join(args) + b")"
+            line = d.count(b"\n", 0, m.start()) + 1
+            yield Edit("subst", f"line {line}: `{D(m.group(0), 36)}` as `{name}()`", [(m.start(), m.end(), new)], line)
+
+
 def gen_swap(c):
     p, d = c.p, c.data
     for comp in c.compounds():
@@ -1916,7 +2188,7 @@ GENERATORS = {"decl": gen_decl, "commute": gen_commute, "scope": gen_scope, "com
               "const": gen_const, "loop": gen_loop, "incr": gen_incr, "cond": gen_cond, "untemp": gen_untemp,
               "type": gen_type, "temp": gen_temp, "inline": gen_inline, "swap": gen_swap, "cast": gen_cast,
               "loopform": gen_loopform, "retvar": gen_retvar, "nest": gen_nest, "outline": gen_outline, "outblock": gen_outblock, "outrun": gen_outrun,
-              "intlong": gen_intlong}
+              "intlong": gen_intlong, "callfirst": gen_callfirst, "getter": gen_getter, "setter": gen_setter, "subst": gen_subst}
 
 
 # ---------------------------------------------------------------- the slice of the file a function needs

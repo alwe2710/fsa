@@ -201,7 +201,6 @@ void TinglesTowerTingleAndSign_804AAD60::draw() {
     }
 }
 
-// FIXME: 99.94 %, regalloc-only; behaviour clean.
 // FIXME: regalloc-only (f1/f2 swapped in box check).
 void TinglesTowerTingleAndSign_804AAD60::fn_80315EE8() {
     updateFacing();
@@ -217,7 +216,8 @@ void TinglesTowerTingleAndSign_804AAD60::fn_80315EE8() {
             if (!fn_8023EA28(i) && !fn_8022F478(i) && fn_802300EC(i) && getPlayerFacing_80230CFC(i) == 2) {
                 const JGeometry::TVec3f* pPos = getPlayerPos_8023E724(i);
                 bool inBox = false;
-                if (pPos->x >= box.i.x && pPos->y >= box.i.y && pPos->x < box.f.x && pPos->y < box.f.y) {
+                f32 px = pPos->x;
+                if (px >= box.i.x && pPos->y >= box.i.y && px < box.f.x && pPos->y < box.f.y) {
                     inBox = true;
                 }
                 if (inBox) {
@@ -349,7 +349,34 @@ void TinglesTowerTingleAndSign_804AAD60::fn_80315C84() {
 
 void TinglesTowerTingleAndSign_804AAD60::fn_80315C80() {}
 
-// FIXME(shotgun): 98.10 %, different; behaviour clean.
+// How many other players in the mask have a higher fn_80236228 value than player p.
+// A helper of its own: the original starts the loop counter as a copy of the zeroed count.
+static inline s32 getRank(s32 p) {
+    s32 score = fn_80236228(p);
+    s32 rank = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (i != p && (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << i))) {
+            if (score < fn_80236228(i)) {
+                rank++;
+            }
+        }
+    }
+    return rank;
+}
+
+static inline void sortPlayersDescending(TinglesTowerTingleAndSign_804AAD60* self) {
+    for (s32 n = gGameRoot_8053AAF8->getPlayerCount_80138A30() - 1; n > 0; n--) {
+        for (s32 i = 0; i < n; i++) {
+            s32 vNext = fn_80236228(self->field_0x244[i + 1]);
+            if (fn_80236228(self->field_0x244[i]) < vNext) {
+                s32 tmp = self->field_0x244[i];
+                self->field_0x244[i] = self->field_0x244[i + 1];
+                self->field_0x244[i + 1] = tmp;
+            }
+        }
+    }
+}
+
 void TinglesTowerTingleAndSign_804AAD60::fn_80315864() {
     JGeometry::TBox2f box(field_0x258);
     box.i.x += mPos.x;
@@ -361,16 +388,7 @@ void TinglesTowerTingleAndSign_804AAD60::fn_80315864() {
         switch (field_0x238) {
         case 0: {
             if (nextMessage(0x486)) {
-                for (s32 n = gGameRoot_8053AAF8->getPlayerCount_80138A30() - 1; n > 0; n--) {
-                    for (s32 i = 0; i < n; i++) {
-                        s32 vNext = fn_80236228(field_0x244[i + 1]);
-                        if (fn_80236228(field_0x244[i]) < vNext) {
-                            s32 tmp = field_0x244[i];
-                            field_0x244[i] = field_0x244[i + 1];
-                            field_0x244[i + 1] = tmp;
-                        }
-                    }
-                }
+                sortPlayersDescending(this);
             }
             break;
         }
@@ -378,18 +396,7 @@ void TinglesTowerTingleAndSign_804AAD60::fn_80315864() {
         case 2:
         case 3:
         case 4: {
-            s32 rank;
-            s32 i;
-            s32 p = field_0x244[4 - field_0x238];
-            s32 score = fn_80236228(p);
-            rank = 0;
-            for (i = 0; i < 4; i++) {
-                if (i != p && (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << i))) {
-                    if (score < fn_80236228(i)) {
-                        rank++;
-                    }
-                }
-            }
+            s32 rank = getRank(field_0x244[4 - field_0x238]);
             fn_803894BC(field_0x254, rank + 1);
             fn_8038938C(field_0x254, fn_80236228(field_0x244[4 - field_0x238]));
             if (rank != 0) {

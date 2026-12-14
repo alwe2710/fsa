@@ -81,7 +81,7 @@ void cls_80204638::fn_80204834() {
 
 inline s32 cls_80204638::getNearest(const JGeometry::TVec3f* pos) const {
     s32 nearest = 0;
-    if (mCount > 1) {
+    if (1 < mCount) {
         f32 best = FLT_MAX;
         for (s32 i = 0; i < mCount; i++) {
             f32 dy = mPositions[i].y - pos->y;
@@ -96,7 +96,6 @@ inline s32 cls_80204638::getNearest(const JGeometry::TVec3f* pos) const {
     return nearest;
 }
 
-// FIXME(shotgun): 99.17 %, regalloc-only; behaviour clean.
 bool cls_80204638::fn_802046FC(JGeometry::TVec3f* vel, JGeometry::TVec3f* pos) {
     if (mCount >= 10) {
         return false;

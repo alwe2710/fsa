@@ -43,8 +43,6 @@ void IronBall_804AB968::init() {
     startSound_801F0E34(0x30019, 0);
 }
 
-// FIXME: 99.74%. Regalloc only: the |x| + |y| speed sum uses f1, f0 / f0, f1 here;
-// the original has f1 (|y|), f3 (|x|) then frsp into f0, f1.
 void IronBall_804AB968::update() {
     damagePlayersInBox_801F2B7C(-100, -1, 1);
     if (!isScreenFlagSet_0x34()) {
@@ -52,7 +50,7 @@ void IronBall_804AB968::update() {
         if (isBlocked_0x4C(mLayer_0x4, &mPos) || field_0x244 > 600) {
             mAlive = false;
         }
-        field_0x234 -= (s32)(0.5f + (FABS(mVel_0x3c.y) + FABS(mVel_0x3c.x)));
+        field_0x234 -= (s32)(0.5f + ((f32)fabs(mVel_0x3c.x) + (f32)fabs(mVel_0x3c.y)));
         if (field_0x234 <= 15) {
             field_0x238 = 1;
             if (field_0x234 <= 0) {

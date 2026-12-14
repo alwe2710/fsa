@@ -55,11 +55,10 @@ MagicCircleGenerator_804A9FB0::~MagicCircleGenerator_804A9FB0() {
     }
 }
 
-// FIXME: 98.65 %, regalloc-only; behaviour clean.
 // FIXME: regalloc-only (r28-r31 permuted).
 void MagicCircleGenerator_804A9FB0::update() {
-    s32 layer;
     u32 param;
+    s32 layer;
     switch (field_0x244) {
     case 0: {
         mMapBox_0x80.i.x = -9.0f;

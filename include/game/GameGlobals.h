@@ -472,6 +472,17 @@ struct GameRoot_8049EF20 {
 
 extern GameRoot_8049EF20* gGameRoot_8053AAF8;
 
+// A random value in [0, max). The original reaches mRandom.get_ufloat() through this extra
+// inline level (its union slot is allocated after std::sqrtf's slot); the name is ours.
+inline f32 randomFloat(f32 max) {
+    return gGameRoot_8053AAF8->mRandom.get_ufloat(max);
+}
+
+// A random value in (-max, max]; the name is ours.
+inline f32 getRandFX(f32 max) {
+    return max - 2.0f * max * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+}
+
 // Owner: game/tu_801E667C.cpp (.sdata). Read by player_window_select_80441318 and act_horse_race_man.
 extern s32 lbl_8053A160;
 // .sbss flags: game/act_princess_zelda_ganon_battle_80197070.cpp (the ZLD2 actor) and act_dodongo; the
@@ -515,6 +526,9 @@ public:
     /* 0x28 */ s32 field_0x28;
     /* 0x2C */ J2DPicture* field_0x2c; // "kk_black.bti", made by fn_80119D48
     void startFade_80119998(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g);
+    // Inline: act_opening_narration_801286C0's callers materialise the value after
+    // fn_80119DD0 returns (a plain store keeps it in a saved register across the call).
+    void setField_0x1(u8 v) { field_0x1 = v; }
     // 0x80119468 (game/tu_80118384.cpp): startFade_80119998 with the fade length picked by `mode`.
     void fn_80119468(s32 g, s32 mode);
     // 0x80119958: resets every field but the picture.
@@ -998,7 +1012,7 @@ public:
     u8 fn_8030A308(s32 slot);
     // Owner: game/tu_803099FC.cpp (0x8030A3B0, same unit). Called with a slot
     // from getPlayerInputSlot_8030AAF4 by Player_804A6F38::fn_80247564, result passed on.
-    bool fn_8030A3B0(s32 slot);
+    u8 fn_8030A3B0(s32 slot);
     // SHARED-EDIT (connect_screen_803F0A54 fn_803F8050): owner game/tu_803099FC.cpp
     // (0x80309A9C, same unit). Called like fn_80309C4C (r4 a button mask 4 /
     // 8, r5 an input slot); the result is tested with cmplwi 0.
@@ -1957,6 +1971,8 @@ struct GameRootSub24_8016A3AC {
     void setField_0x1cc(u8 value) { field_0x1cb[1] = value; }
     void setField_0x1cd(u8 value) { field_0x1cb[2] = value; }
     void setField_0x1ce(u8 value) { field_0x1cb[3] = value; }
+    // Same shape (bl fn_8016A3AC; li; stw 0x1d8) in UnknownENDM_804AA0FC::update.
+    void setField_0x1d8(s32 value) { field_0x1d8 = value; }
     ~GameRootSub24_8016A3AC();
 };
 // game/game_root_sub_24_8016A2B4.cpp (0x8016A3AC): returns gGameRoot_8053AAF8->field_0x4->field_0x24.
