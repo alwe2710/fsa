@@ -1464,7 +1464,7 @@ config.libs = [
         Object(NonMatching, "game/act_fairy_invincible.cpp"),
         Object(NonMatching, "game/act_oshin_unidentified_803276C4.cpp"),
         Object(Matching, "game/act_cactus.cpp"),
-        Object(NonMatching, "game/act_thwomp.cpp"),
+        Object(Matching, "game/act_thwomp.cpp"),
         Object(NonMatching, "game/act_force_gem_spawner.cpp"),
         Object(NonMatching, "game/act_force_gem.cpp"),
         Object(NonMatching, "game/act_force_gem_2.cpp"),
