@@ -22,9 +22,9 @@ void Blizzard_804AC388::init() {
 }
 
 // FIXME: 99.13 %, regalloc-only; behaviour clean.
-// FIXME: regalloc-only. The spawned flag is r28 and the second and third loop
-// counter r29 in the original, the reverse here.
 void Blizzard_804AC388::update() {
+    // Matching-only: one loop counter shared by both loops.
+    s32 i;
     bool spawned = false;
     if (field_0x23c == true) {
         getGameView_802D6A9C()->fn_802D9FF4(field_0x234, field_0x238);
@@ -36,7 +36,7 @@ void Blizzard_804AC388::update() {
         mAlive = false;
     } else {
         if (field_0x230 <= 0) {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (isPlayerActive_8023F264(i) && getPlayerLayer_8023DE58(i) < 8 && !fn_80230188(i) &&
                     !fn_8022F478(i) && !fn_80236D14(i)) {
                     JGeometry::TVec3f* player = getPlayerPos_8023E724(i);
@@ -59,7 +59,7 @@ void Blizzard_804AC388::update() {
             startSound_801F0E34(0x30036, 0);
             spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(x, y, 0.0f), 0x1bc, 2, 2, NULL, NULL, true, 1.0f);
         }
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (!hasPlayerLeader_8022F514(i) && fn_80236A18(i) && isPlayerActive_8023F264(i)) {
                 field_0x23c = true;
             }
