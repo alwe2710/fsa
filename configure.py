@@ -1557,7 +1557,7 @@ config.libs = [
         Object(NonMatching, "game/tu_803BACF8.cpp"),
         Object(NonMatching, "game/file_select_803BC6F0.cpp"),
         Object(NonMatching, "game/save_screen_803D2C34.cpp"),
-        Object(NonMatching, "game/act_battle_royale_end_check.cpp"),
+        Object(Matching, "game/act_battle_royale_end_check.cpp"),
         Object(NonMatching, "game/total_screen_803D7098.cpp"),
         Object(NonMatching, "game/act_tingle_803D9944.cpp"),
         Object(Matching, "game/press_start_overlay_803DA6B4.cpp"),
