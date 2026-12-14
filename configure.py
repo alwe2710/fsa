@@ -1437,7 +1437,7 @@ config.libs = [
         Object(Matching, "game/act_pot_2_generator.cpp"),
         Object(Matching, "game/act_pot_2.cpp"),
         Object(Matching, "game/act_stage_info_npc.cpp"),
-        Object(NonMatching, "game/act_unknown_gsck_802F4AEC.cpp"),
+        Object(Matching, "game/act_unknown_gsck_802F4AEC.cpp"),
         Object(NonMatching, "game/tile_map_802F5040.cpp"),
         Object(NonMatching, "game/tu_803006E8.cpp"),
         Object(NonMatching, "game/tu_80301CD0.cpp"),

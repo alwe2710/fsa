@@ -11,16 +11,20 @@ void UnknownGSCK_804AA800::init() {
 }
 
 void UnknownGSCK_804AA800::update() {
-    // FIXME: 99.34%. Registers only: the original keeps bit3 (mSpawnParam_0x90 >> 7) in r28,
-    // bit1 in r30 and bit2 in r27; here bit3 gets r30, bit1 r28, and the player
-    // loop counters get r27 (original r28/r30).
-    u32 args = mSpawnParam_0x90;
-    u32 bit3 = (args >> 7) & 0x1F;
+    // Matching-only: the locals are declared up front in this order, and bit1 is a u8; this gives the
+    // original's register assignment.
+    s32 i;
+    u32 bit3;
+    u32 args;
+    u32 bit2;
+    u8 bit1;
+    args = mSpawnParam_0x90;
+    bit3 = (args >> 7) & 0x1F;
 
     switch (field_0x230) {
     case 0: {
-        u32 bit1 = (args >> 17) & 0x1F;
-        u32 bit2 = (args >> 12) & 0x1F;
+        bit1 = (args >> 17) & 0x1F;
+        bit2 = (args >> 12) & 0x1F;
         if (!getGameView_802D6A9C()->fn_802D7F40((args >> 22) & 0x1F)) {
             break;
         }
@@ -51,14 +55,14 @@ void UnknownGSCK_804AA800::update() {
         }
         break;
     case 2:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&pos);
         }
         field_0x238--;
         if (field_0x238 == 0) {
             field_0x234++;
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
                 fn_80230498(i, &pos, field_0x234 + 0xDB, 0xFF, -0x80, -0x80, true);
                 if (field_0x234 == 1) {
@@ -73,7 +77,7 @@ void UnknownGSCK_804AA800::update() {
         }
         break;
     case 3:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&pos);
         }
