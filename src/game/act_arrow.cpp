@@ -219,7 +219,7 @@ ArrowPlayer_804A05E0::~ArrowPlayer_804A05E0() {
 }
 
 // 0x80165730. States: 0 flying, 1 spinning away after a hit, 2/3 burning up, 4 caught by a flame.
-// FIXME(shotgun): 99.29 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 99.32 %, scheduling+regalloc + reloc-name; behaviour clean.
 void ArrowPlayer_804A05E0::update() {
     JGeometry::TVec3f p;
     if (field_0x94 == 3) {

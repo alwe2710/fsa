@@ -67,7 +67,7 @@ void Armos_8049F260::init() {
 }
 
 
-// FIXME(shotgun): 99.38 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.75 %, missing/extra; behaviour near.
 // Still differs: the original tests `away` with cmplwi 1 and null-checks the collected actor twice.
 void Armos_8049F260::update() {
     JGeometry::TBox2f box = mBox;

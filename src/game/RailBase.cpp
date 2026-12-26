@@ -199,7 +199,7 @@ JGeometry::TVec3f cls_800FE3EC::fn_800FDC70(JGeometry::TVec3f pos, s32 arg4, u8 
     return diff;
 }
 
-// FIXME(shotgun): 99.88 %, operands; behaviour clean.
+// FIXME(shotgun): 99.90 %, operands; behaviour clean.
 // (only stack slots differ: the original's target point is the by-value result of an inlined getter - the body of
 // getRailPointPos_800FE294 - copied into dest, so its temporary sits below dir and dest)
 // 0x800FD998

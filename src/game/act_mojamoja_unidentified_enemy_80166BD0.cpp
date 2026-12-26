@@ -47,7 +47,7 @@ void MojamojaUnidentifiedEnemy_804A0668::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99.76 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: 99.84 %, scheduling+regalloc; behaviour clean.
 // FIXME: only the .sdata2 literals differ (lbl_ names vs @NNN, not split into this unit).
 void MojamojaUnidentifiedEnemy_804A0668::update() {
     if (mEmitter26c != NULL) {

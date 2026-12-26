@@ -1113,6 +1113,8 @@ u8 ActorBase_804A5770::checkActorHit_801F2DB4(u32 includeId, u32 excludeId, cons
 // on this layer, with hitPlayerGroup_80238548 at the box's centre (moved through
 // fn_801CD0D0 for a player below layer 8 while this is on 8); damage -100
 // means mParamAtcp_0x114 ("atcp"). Returns the bits of the players hit.
+// FIXME: 99.47 %, regalloc-only; behaviour clean.
+// Follows getPlayersInBox_801F2740, which it inlines.
 u8 ActorBase_804A5770::damagePlayersInBox_801F2B7C(s32 damage, s32 skipPlayer, s32 arg) {
     u32 result = getPlayersInBox_801F2740(skipPlayer);
     if (result) {
@@ -1226,10 +1228,15 @@ s32 ActorBase_804A5770::findOverlappingPlayer_801F285C(JGeometry::TVec2f* outXY,
 // The players other than skipPlayer whose box (fn_8023B190) overlaps mBox
 // on this layer, as bits; on a layer without the view's flag the player's z
 // must also be within 32 of mPos.z. damagePlayersInBox_801F2B7C inlines it.
+// FIXME: 99.15 %, different; behaviour near.
+// The target ends in clrlwi r3, r30, 24 where ours returns hits with mr. `bool hits` gives that
+// narrowing and 100 %, but it must not be used: this is a bit per player, and in standard C++
+// `hits |= 1 << i` on a bool stores 1 for every player, so a port would report players 2-4 as player 1.
+// const: the box's first floats load before the register saves.
 u8 ActorBase_804A5770::getPlayersInBox_801F2740(s32 skipPlayer) const {
     JGeometry::TBox2f box;
     toScreenBox(&box, mBox, mPos);
-    bool hits = 0;
+    u8 hits = 0;
     for (s32 i = 0; i < 4; i++) {
         if (i == skipPlayer) {
             continue;

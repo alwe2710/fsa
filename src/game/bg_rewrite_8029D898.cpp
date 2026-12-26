@@ -1197,7 +1197,7 @@ u8 BgRewrite_804A7C98::fn_8029E888(const JGeometry::TVec3f* pos, s32 player, s32
     return field_0x24 == 0x30;
 }
 
-// FIXME(shotgun): 99.35 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.44 %, regalloc-only; behaviour clean.
 // (the player-mask test: the original keeps the bool and compares it with 1)
 bool BgRewrite_804A7C98::fn_8029E508(const JGeometry::TVec3f* pos, s32 player, s32 layer) {
     s32 i;

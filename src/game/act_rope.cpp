@@ -41,7 +41,7 @@ void Rope_804A3A68::init() {
     mAnim.setRandomFrame_801D1D60();
 }
 
-// FIXME: 97.84 %, different; behaviour clean.
+// FIXME: 97.88 %, different; behaviour clean.
 // Only the integer registers of the target search differ: the
 // original keeps found in r27, dir in r28 and i in r29 (the zeros copied with
 // mr from r27, and found = dir = 1 as li/mr in the last branch); ours puts

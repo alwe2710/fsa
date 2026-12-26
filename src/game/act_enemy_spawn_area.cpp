@@ -54,7 +54,7 @@ void EnemySpawnArea_804A2CB0::init() {
     mState = 0;
 }
 
-// FIXME: 99.56 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.66 %, scheduling+regalloc; behaviour clean.
 // Register allocation only: the two random-offset sequences use r4/r5
 // swapped for the global pointer and the LCG multiplier, and in the second loop the
 // counters i and gone are in r31/r30 here, r30/r31 in the original.

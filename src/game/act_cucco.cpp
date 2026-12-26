@@ -32,7 +32,7 @@ Cucco_804AB8C0::~Cucco_804AB8C0() {
     releaseEmitter_801EE434(mEmitter300);
 }
 
-// FIXME(shotgun): 94.60 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 94.63 %, scheduling+regalloc; behaviour clean.
 void Cucco_804AB8C0::init() {
     u16 angle = 0;
     mBox.i.x = -7.0f;
@@ -414,7 +414,7 @@ u8 Cucco_804AB8C0::fn_80332378() {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 99.08 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.30 %, scheduling+regalloc; behaviour clean.
 void Cucco_804AB8C0::fn_80331E6C() {
     if (field_0x2a4[0] == 1) {
     s32 count;
@@ -685,7 +685,7 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
         field_0x2b4 = 0.0f;
         return false;
     }
-    u8 blocked = false;
+    bool blocked = false;
     if (code == 3 && tile != 0xC) {
         blocked = false;
     } else if (code == 0x27 || code == 2 || code == 0x39) {
@@ -709,7 +709,7 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     return blocked;
 }
 
-// FIXME(shotgun): 99.62 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.64 %, missing/extra + reloc-name; behaviour drift.
 void Cucco_804AB8C0::update() {
     if (field_0x230 == 2) {
         if (fn_8022F9E4(field_0x25c, mSerial, false, false) == 1) {

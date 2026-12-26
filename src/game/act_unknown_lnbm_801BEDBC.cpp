@@ -118,7 +118,7 @@ void UnknownLNBM_804A4188::update() {
     }
 }
 
-// FIXME: 91.02 %, scheduling+regalloc; behaviour clean.
+// FIXME: 95.57 %, scheduling+regalloc; behaviour clean.
 // Same instructions as ActorBase_804A5770::isBlocked_0x4C (actor_base_801EE24C); only the saved
 // registers differ: the target keeps this in r31, the result in r30, layer in r29 and pos in r28
 // (this code: result r31, this r30, pos r29, layer r28), so the prologue stores and the argument

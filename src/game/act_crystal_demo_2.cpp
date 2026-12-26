@@ -718,7 +718,7 @@ static inline void setCameraBox(const JGeometry::TBox2f& box) {
 }
 
 // differs: register choice for the camera box and the message position.
-// FIXME: 98.78 %, scheduling + reloc-name; behaviour drift.
+// FIXME: 99.83 %, reloc-name; behaviour drift.
 void CrystalCutscene5464_804AE088::fn_80369DDC() {
     if (field_0x258 != 0) {
         field_0x258--;
@@ -746,7 +746,7 @@ void CrystalCutscene5464_804AE088::fn_80369DDC() {
         }
     }
     if (field_0x240 <= 5 && fn_8016A3AC()->field_0x1ef == 0 && field_0x398 == NULL) {
-        field_0x398 = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x54C, 0, 1, NULL, NULL, true, 1.0f);
+        field_0x398 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x54C, 0, 1, NULL, NULL, true, 1.0f);
     }
     JGeometry::TVec3f pos;
     JGeometry::TVec3f camPos;
@@ -812,14 +812,14 @@ void CrystalCutscene5464_804AE088::fn_80369DDC() {
                 pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                         (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
                 pos.y += -16.0f;
-                fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+                fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
                 if (fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62)) {
                     field_0x268++;
                     fn_8011921C()->fn_80118454();
                 }
             }
         } else {
-            fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+            fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
             if (stepMessageWindow_803865B8(0)) {
                 fn_80388EEC(0);
                 vfunc_0x60(6);
@@ -839,7 +839,7 @@ void CrystalCutscene5464_804AE088::fn_80369DDC() {
     }
     case 7:
         field_0x24c = 0xE1;
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
         if (stepMessageWindow_803865B8(0)) {
             fn_80388EEC(0);
             vfunc_0x60(8);
@@ -869,7 +869,7 @@ void CrystalCutscene5464_804AE088::fn_80369DDC() {
         if (PSVECDistance(&pos, &camPos) >= 0.1f) {
             break;
         }
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
         if (stepMessageWindow_803865B8(0)) {
             fn_80388EEC(0);
             vfunc_0x60(0xB);
@@ -891,7 +891,7 @@ void CrystalCutscene5464_804AE088::fn_80369DDC() {
         if (fn_8011921C()->field_0x1 == 0) {
             moveToward_801CD950(&field_0x284, 0.0f, -0.0002f);
         }
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
         if (stepMessageWindow_803865B8(0)) {
             fn_80388EEC(0);
             fn_8011921C()->fn_801183BC();

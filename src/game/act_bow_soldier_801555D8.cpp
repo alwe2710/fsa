@@ -1097,7 +1097,7 @@ void BowSoldier_804A00C8::update() {
     }
 }
 
-// FIXME(shotgun): 99.09 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.43 %, scheduling+regalloc; behaviour clean.
 void BowSoldier_804A00C8::draw() {
     if (field_0x94 == 2) {
         return;

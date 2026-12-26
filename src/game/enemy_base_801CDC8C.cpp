@@ -513,7 +513,7 @@ bool EnemyBase_804A4808::isStepBlocked_801CFCF0(s32 dir) {
     return fn_801CFD68(dir, dist);
 }
 
-// FIXME: 98.53 %, missing/extra; behaviour clean.
+// FIXME: 98.91 %, missing/extra; behaviour clean.
 // The target copies `layer` into a second register (mr r31,
 // r28) after getGameView_802D6A9C and uses the copy for isBlocked_0x4C; the
 // rest is registers.

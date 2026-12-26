@@ -308,7 +308,7 @@ void UnknownFSOB_804A5568::fn_801E8B1C(f32 a, f32 b, const JGeometry::TVec2f* ce
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 98.98 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.15 %, scheduling+regalloc; behaviour clean.
 // UnknownFSOB_804A5568
 void UnknownFSOB_804A5568::fn_801E8080() const {
     f32 len = 0.0f;

@@ -72,13 +72,13 @@ static inline void setScaleMtx(Mtx m, f32 s) {
     m[2][2] = s;
 }
 
-// FIXME(shotgun): 99.49 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.59 %, regalloc-only; behaviour clean.
 void ChiefSoldier_804A0B90::fn_801752D8() {
     s32 i;
     s32 gone;
     s32 serial;
     s32 spawned;
-    if (getField_0x4() >= 8 && field_0x23c == 1 && lbl_80529DEC.mStage_0x118 == 6) {
+    if (mLayer_0x4 >= 8 && field_0x23c == 1 && lbl_80529DEC.mStage_0x118 == 6) {
         for (i = 0, gone = 0; i < 4; i++) {
             serial = field_0x2c0[i];
             if (serial < 0) {
@@ -101,7 +101,7 @@ void ChiefSoldier_804A0B90::fn_801752D8() {
             s32 layer = getField_0x4();
             if (layer == getPlayerLayer_8023DE58(0)) {
                 for (i = 0, spawned = 0; i < 4; i++) {
-                    field_0x2c0[i] = getActorManager_801F856C()->spawnActor_801F9484('KETH', getField_0x4(), &mPos, 4, -1, -1);
+                    field_0x2c0[i] = getActorManager_801F856C()->spawnActor_801F9484('KETH', mLayer_0x4, &mPos, 4, -1, -1);
                     serial = field_0x2c0[i];
                     if (serial >= 0) {
                         Keese_804A02B8* keese = static_cast<Keese_804A02B8*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
@@ -552,7 +552,7 @@ void ChiefSoldier_804A0B90::fn_80174220() {
     mPos.z = z;
 }
 
-// FIXME: 99.59 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 99.65 %, missing/extra; behaviour near.
 void ChiefSoldier_804A0B90::update() {
     s32 i;
     u16 angle = 0;

@@ -62,7 +62,7 @@ static inline u32 pairParam(u32 param, s32 enc, s32 dx, s32 dy, u32 kind) {
 // 0x80228B60. Decodes the spawn parameter (mSpawnParam_0x90: kind in the low 7 bits, layer, a 6-bit cell
 // offset to the destination), sets the destination (field_0x238) and the trigger box, and for the
 // paired kinds 0x19-0x1C spawns the other warp and turns this one into the matching kind.
-// FIXME(shotgun): 99.24 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.27 %, scheduling+regalloc; behaviour clean.
 void Warp_804A6DC8::init() {
     field_0x256 = 0;
     field_0x278 = 0;
@@ -70,17 +70,17 @@ void Warp_804A6DC8::init() {
     for (s32 i = 0; i < 4; i++) {
         field_0x27c[i] = NULL;
     }
-    int kind = mSpawnParam_0x90 & 0x7F;
+    s32 kind = mSpawnParam_0x90 & 0x7F;
     if (kind == 0x20) {
         field_0x254 = 1;
     } else {
         field_0x254 = 0;
     }
-    int destLayer = warpLayer(mSpawnParam_0x90);
+    s32 destLayer = warpLayer(mSpawnParam_0x90);
     JGeometry::TBox2f* destBox = layerBox(destLayer);
     f32 destX = destBox->i.x;
     f32 destY = destBox->i.y;
-    int myLayer = getField_0x4();
+    s32 myLayer = mLayer_0x4;
     JGeometry::TBox2f* myBox = layerBox(myLayer);
     f32 myX = myBox->i.x;
     f32 myY = myBox->i.y;
@@ -94,7 +94,7 @@ void Warp_804A6DC8::init() {
     } else {
         field_0x238.set((f32)((mSpawnParam_0x90 >> 13) & 0x1F8) + destX, (f32)((mSpawnParam_0x90 >> 5) & 0x1F8) + destY, 0.0f);
     }
-    int enc = layerCode(getField_0x4());
+    s32 enc = layerCode(mLayer_0x4);
     kind = mSpawnParam_0x90 & 0x7F;
     if (kind == 0x19) {
         u32 param = pairParam(mSpawnParam_0x90, enc, (s32)(mPos.x - myX), (s32)(mPos.y - myY), 1);
@@ -147,7 +147,7 @@ void Warp_804A6DC8::init() {
     } else if (kind == 0x15) {
         if (viewLayerFlag(getField_0x4())) {
             mBox.set(-4.0f, -4.0f, 4.0f, 4.0f);
-        } else if (getField_0x4() >= 8) {
+        } else if (mLayer_0x4 >= 8) {
             mBox.set(-4.0f, -4.0f, 4.0f, 20.0f);
         } else {
             mBox.set(-4.0f, -20.0f, 4.0f, 4.0f);
@@ -155,7 +155,7 @@ void Warp_804A6DC8::init() {
     } else if (kind == 0x23) {
         if (viewLayerFlag(getField_0x4())) {
             mBox.set(-4.0f, -4.0f, 4.0f, 4.0f);
-        } else if (getField_0x4() >= 8) {
+        } else if (mLayer_0x4 >= 8) {
             mBox.set(-4.0f, -20.0f, 4.0f, 4.0f);
         } else {
             mBox.set(-4.0f, -4.0f, 4.0f, 20.0f);
@@ -183,13 +183,13 @@ void Warp_804A6DC8::init() {
     mEmitter250 = NULL;
     kind = mSpawnParam_0x90 & 0x7F;
     if (kind == 0xE) {
-        mEmitter24c = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x553, 0, -1, NULL, NULL, true, 1.0f);
-        mEmitter250 = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x4EE, 0, 0, NULL, NULL, true, 1.0f);
+        mEmitter24c = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x553, 0, -1, NULL, NULL, true, 1.0f);
+        mEmitter250 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x4EE, 0, 0, NULL, NULL, true, 1.0f);
     }
     kind = mSpawnParam_0x90 & 0x7F;
     if (kind == 0x25) {
-        mEmitter24c = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x553, -1, -1, NULL, NULL, true, 1.0f);
-        mEmitter250 = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x4EE, 0, 0, NULL, NULL, true, 1.0f);
+        mEmitter24c = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x553, -1, -1, NULL, NULL, true, 1.0f);
+        mEmitter250 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x4EE, 0, 0, NULL, NULL, true, 1.0f);
     }
     field_0x244 = getGameView_802D6A9C()->mScreenX_0x14;
     field_0x248 = getGameView_802D6A9C()->mScreenY_0x18;

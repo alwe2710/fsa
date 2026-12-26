@@ -152,7 +152,7 @@ void RotatingSkull_804A8588::update() {
                 if (sweepMapBox_801F2618(&field_0x270, false) == 1) {
                     field_0x230 = 1;
                     field_0x270.normalize();
-                    field_0x270 *= -1.0f;
+                    field_0x270.scale(-1.0f);
                     field_0x270.z = 0.0f;
                     mVel_0x3c.x = mVel_0x3c.y = mVel_0x3c.z = 0.0f;
                     f32 speed = 1.0f;

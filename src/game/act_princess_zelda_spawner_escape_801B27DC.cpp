@@ -65,7 +65,7 @@ void PrincessZeldaSpawnerEscape_804A3698::init() {
 }
 
 // 0x801B29EC.
-// FIXME(shotgun): 99.62 %, different; behaviour near.
+// FIXME(shotgun): 99.80 %, operands; behaviour near.
 // Still differs: the actor loop's second zero is a register copy (mr) in the original, and registers and stack slots.
 void PrincessZeldaSpawnerEscape_804A3698::update() {
     s32 i;

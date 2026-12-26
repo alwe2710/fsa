@@ -407,7 +407,7 @@ void GiantGeneratorEffect_804AA350::fn_802ED7D8() {
     field_0x24c++;
 }
 
-// FIXME: 98.59 %, missing/extra; behaviour near.
+// FIXME: 98.83 %, missing/extra; behaviour near.
 // JMAFastSqrtNewton's frsqrte result gets an frsp the original does not have
 bool GiantGeneratorEffect_804AA350::fn_802ED538() {
     bool result = true;

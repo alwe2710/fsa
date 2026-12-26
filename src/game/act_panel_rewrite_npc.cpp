@@ -251,11 +251,11 @@ void PanelRewriteNPC_804A8E40::vfunc_0x54(u8 arg) {
 
 // The original keeps `this` in r31 from entry and the layer temporary in r30;
 // ours rotates the callee-saved registers for this, the temporary, and other.
-// FIXME: 96.65 %, scheduling+regalloc; behaviour clean.
+// FIXME: 96.70 %, scheduling+regalloc; behaviour clean.
 bool PanelRewriteNPC_804A8E40::vfunc_0x58() {
     ActorBase_804A5770* other;
     s32 serial = -1;
-    if (viewLayerFlag(getField_0x4())) {
+    if (viewLayerFlag(mLayer_0x4)) {
         return false;
     }
     while (true) {
@@ -272,7 +272,7 @@ bool PanelRewriteNPC_804A8E40::vfunc_0x58() {
                     vfunc_0x5C(mPos.y + 8.0f, otherPos.y, 8.0f) &&
                     vfunc_0x5C(mPos.z, otherPos.z, 8.0f)) {
                     SmallKey_804A8CD8* key = static_cast<SmallKey_804A8CD8*>(other);
-                    if (key->fn_802C1970(getField_0x4(), &mPos)) {
+                    if (key->fn_802C1970(mLayer_0x4, &mPos)) {
                         key->fn_802C2B64();
                         return true;
                     }

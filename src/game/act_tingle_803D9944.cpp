@@ -77,7 +77,7 @@ s32 lbl_804B0444[10] = {0x20, 2, 2, 2, 2, 2, 2, 2, 2, 0x20};
 u16 lbl_804B046C[6] = {0x3A7, 0x3A8, 0x3A9, 0x3AA, 0x3AB, 0};
 s32 lbl_8053A210[2] = {0, 1}; // state 5
 
-// FIXME(shotgun): 99.10 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 99.46 %, missing/extra; behaviour drift.
 void Tingle_804B0478::update() {
     s32 i;
     switch (mState) {
@@ -129,7 +129,7 @@ void Tingle_804B0478::update() {
             box.i.y += mPos.y;
             box.f.x += mPos.x;
             box.f.y += mPos.y;
-            fn_8022FEB8(&box, getField_0x4(), mSerial, false, false);
+            fn_8022FEB8(&box, mLayer_0x4, mSerial, false, false);
             field_0x244 = fn_8022FD8C(mSerial);
             if (field_0x244 >= 0) {
                 if (fn_8038BD08(field_0x244, 0x406, getField_0x4(), pos, 0x28)) {
@@ -286,7 +286,7 @@ void Tingle_804B0478::update() {
     }
 }
 
-// FIXME(shotgun): 93.86 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 94.03 %, scheduling+regalloc; behaviour clean.
 void Tingle_804B0478::draw() {
     int i;
     if (field_0x248 != 0) {

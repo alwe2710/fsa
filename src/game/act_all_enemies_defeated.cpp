@@ -200,7 +200,8 @@ void AllEnemiesDefeated_804A2AB0::fn_8019D958() {
     }
 }
 
-// FIXME: 98.90 %, scheduling+regalloc. The original allocates this to r29 and actor
+// FIXME: 99.86 %, scheduling+regalloc; behaviour clean.
+// The original allocates this to r29 and actor
 // to r28; ours swaps this to r28 and actor to r29.
 void AllEnemiesDefeated_804A2AB0::fn_8019D2AC() {
     JGeometry::TVec3f pos;

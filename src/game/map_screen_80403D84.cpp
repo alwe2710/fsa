@@ -1079,7 +1079,7 @@ void MapScreen_804B1288::update_804108B4() {
     }
 }
 
-// FIXME(shotgun): 99.22 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.52 %, scheduling+regalloc; behaviour clean.
 // (mLevel_0x348 reloads) + pool literals
 void MapScreen_804B1288::fn_8040F480() {
     u8 mode = 0;
@@ -1169,8 +1169,8 @@ void MapScreen_804B1288::fn_8040F480() {
         }
     }
     if (mStage_0x340 < 8) {
-        f32 x = lbl_8048C95C[(mStage_0x340 << 2) + mLevel_0x348][0];
-        f32 y = lbl_8048C95C[(mStage_0x340 << 2) + mLevel_0x348][1];
+        f32 x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
+        f32 y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
         mCursorX_0x394 = x;
         mCursorY_0x398 = y;
     }
@@ -1281,7 +1281,7 @@ void MapScreen_804B1288::fn_8040F480() {
                         field_0x388 = 0;
                     }
                 } else {
-                    s32 idx = (mStage_0x340 << 2) + 2;
+                    s32 idx = mStage_0x340 * 4 + 2;
                     f32 x = lbl_8048C95C[idx][0];
                     f32 y = lbl_8048C95C[idx][1];
                     mCursorX_0x394 = x;
@@ -1299,7 +1299,7 @@ void MapScreen_804B1288::fn_8040F480() {
                     field_0x388 = 0;
                 }
             } else {
-                s32 idx = (mStage_0x340 << 2) + 1;
+                s32 idx = mStage_0x340 * 4 + 1;
                 f32 x = lbl_8048C95C[idx][0];
                 f32 y = lbl_8048C95C[idx][1];
                 mCursorX_0x394 = x;

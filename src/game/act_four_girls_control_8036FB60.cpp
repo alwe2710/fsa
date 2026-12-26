@@ -276,7 +276,7 @@ void FourGirlsControl_804AE4B0::fn_80371D50(s32 arg) {
 }
 
 // Turns the sprites towards the nearest player, and lets the player pick one up.
-// FIXME(shotgun): 94.40 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 99.75 %, regalloc-only; behaviour clean.
 void FourGirlsControl_804AE4B0::fn_80371A2C() {
     f32 nearest[4];
     for (s32 i = 0; i < 4; i++) {
@@ -326,7 +326,7 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
                 box.i.y += pos.y;
                 box.f.x += pos.x;
                 box.f.y += pos.y;
-                fn_8022FEB8(&box, getField_0x4(), mSerial, true, false);
+                fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
                 s32 player = fn_8022FD8C(mSerial);
                 if (player >= 0) {
                     if (fn_802300EC(player)) {
@@ -348,7 +348,7 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
             box.i.y += pos.y;
             box.f.x += pos.x;
             box.f.y += pos.y;
-            fn_8022FF8C(field_0x3a4, &box, getField_0x4(), mSerial, true, false);
+            fn_8022FF8C(field_0x3a4, &box, mLayer_0x4, mSerial, true, false);
             if (fn_80388CAC(field_0x3a4, mSerial)) {
                 field_0x3a4 = -1;
                 field_0x3a8 = 0;

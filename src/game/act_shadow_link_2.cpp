@@ -241,7 +241,7 @@ void ShadowLink2_804A43E8::fn_801C50A8(int state) {
 }
 
 // 0x801C3B7C.
-// FIXME: 99.87 %, regalloc-only; behaviour near.
+// FIXME: 99.91 %, regalloc-only; behaviour near.
 // FIXME(shotgun): behaviour drift remains (see fingerprint).
 void ShadowLink2_804A43E8::setState_801C3B7C(int state) {
     fn_801C50A8(state);

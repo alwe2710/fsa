@@ -203,7 +203,7 @@ void Pot_804A9428::draw() {
     }
 }
 
-// FIXME: 99.59 %, regalloc-only; behaviour drift.
+// FIXME: 99.65 %, regalloc-only; behaviour drift.
 // FIXME: regalloc-only (r26/r27/r28 in loops and rupee type, f1/f2/f3 in heartPos)
 void Pot_804A9428::die_0x24() {
     int i;

@@ -140,7 +140,7 @@ inline void bobForceGem(FleeingForceGem_804AB170* gem) {
 }
 
 // 0x8031C598.
-// FIXME(shotgun): 99.95 %, regalloc-only + reloc-name; behaviour near.
+// FIXME(shotgun): 99.96 %, regalloc-only + reloc-name; behaviour near.
 void FleeingForceGem_804AB170::update() {
     s32 player = 0;
     u16 angle = 0;
@@ -206,13 +206,13 @@ void FleeingForceGem_804AB170::update() {
                 field_0x278 = 0;
             }
         }
-        s32 hit = fn_8023AF14(&box, getField_0x4(), false, mPos.z);
+        s32 hit = fn_8023AF14(&box, mLayer_0x4, false, mPos.z);
         findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, &player, 0, 0);
         if (hit < 0) {
             for (s32 i = 0; i < 4; i++) {
                 if (!fn_80230188(i) && !fn_8023EA28(i)) {
-                    if (fn_8023B9CC(i, &box, getField_0x4(), &pos2, true) == 1 ||
-                        fn_8023B848(i, &box, getField_0x4(), &pos2) == 1) {
+                    if (fn_8023B9CC(i, &box, mLayer_0x4, &pos2, true) == 1 ||
+                        fn_8023B848(i, &box, mLayer_0x4, &pos2) == 1) {
                         hit = i;
                         break;
                     }
@@ -235,7 +235,7 @@ void FleeingForceGem_804AB170::update() {
                             fn_80230498(hit, &playerPos, 0xED, 0xFF, -0x80, -0x80, true);
                         }
                         getActorManager_801F856C()->spawnActor_801F9484(
-                            'IMUP', getField_0x4(), &effectPos, (mSpawnParam_0x90 & 3) + 0xA00000 + (hit << 24) + (hit << 26) + 4, -1, -1);
+                            'IMUP', mLayer_0x4, &effectPos, (mSpawnParam_0x90 & 3) + 0xA00000 + (hit << 24) + (hit << 26) + 4, -1, -1);
                         markDead_801F3668();
                         return;
                     }
@@ -249,7 +249,7 @@ void FleeingForceGem_804AB170::update() {
     }
     if (field_0x17d != 0) {
         field_0x240[4] = 20;
-        field_0x270 = getField_0x4();
+        field_0x270 = mLayer_0x4;
         field_0x27c = mVel_0x3c;
     }
     if (player >= 0 || field_0x240[4] != 0) {
@@ -324,7 +324,7 @@ void FleeingForceGem_804AB170::update() {
                     mVel_0x3c.z = 0.0f;
                     if (dist < 100.0f || field_0x240[4] != 0) {
                         field_0x274 = field_0x276;
-                        s32 curLayer = getField_0x4();
+                        s32 curLayer = mLayer_0x4;
                         GameView_804A9950* view = getGameView_802D6A9C();
                         const JGeometry::TBox2f* boxPtr;
                         if (curLayer < 8) {
@@ -368,8 +368,8 @@ void FleeingForceGem_804AB170::update() {
                         sweepMapBox_801F2618(NULL, false);
                     }
                 } else {
-                    if (field_0x270 != getField_0x4()) {
-                        field_0x270 = getField_0x4();
+                    if (field_0x270 != mLayer_0x4) {
+                        field_0x270 = mLayer_0x4;
                         field_0x27c.x = 0.0f;
                         field_0x27c.y = 2.0f * JMath::sincosTable_.cosShort(field_0x276);
                     }
@@ -437,11 +437,11 @@ void FleeingForceGem_804AB170::update() {
                     }
                     if (splash == true) {
                         field_0x238 = 0.0f;
-                        spawnEmitter_8013CC50(getField_0x4(), &mPos, effect1, -1, 1, NULL, NULL, true, 1.0f);
-                        spawnEmitter_8013CC50(getField_0x4(), &mPos, effect2, 0, 0, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, effect1, -1, 1, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, effect2, 0, 0, NULL, NULL, true, 1.0f);
                     }
                 } else if (field_0x230 == 6) {
-                    spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x3D0, 0, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3D0, 0, 0, NULL, NULL, true, 1.0f);
                     startSound_801F0E34(0x30022, 0);
                 }
             }
@@ -486,9 +486,9 @@ void FleeingForceGem_804AB170::update() {
         sweepMapBox_801F2618(NULL, false);
     }
     if (mVel_0x3c.squared() > 0.1f) {
-        spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x345, 0, 0, NULL, NULL, true, 0.15f);
+        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x345, 0, 0, NULL, NULL, true, 0.15f);
     }
-    if (field_0x230 != 8 && field_0x230 != 9 && getField_0x4() < 8) {
+    if (field_0x230 != 8 && field_0x230 != 9 && mLayer_0x4 < 8) {
         gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&JGeometry::TVec3f(mPos.x, mPos.y - mPos.z, 0.0f));
     }
     field_0x240[0]++;

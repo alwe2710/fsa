@@ -171,7 +171,7 @@ inline bool CrystalCutscene_8049D83C::isSkipPressed() {
 }
 
 // 0x80114C98.
-// FIXME(shotgun): 99.53 %, regalloc-only; behaviour drift.
+// FIXME(shotgun): 99.70 %, regalloc-only; behaviour drift.
 void CrystalCutscene_8049D83C::update() {
     s32 i;
     DemoActorBase_8049D140::update();
@@ -348,7 +348,7 @@ void CrystalCutscene_8049D83C::vfunc_0x54() {
 // 0x80113EC4.
 // Still differs: `this` and the .rodata base take each other's register (r31 / r29), the loop
 // counters rotate with them, and case 6 zeroes field_0x233 from the loop counter's register.
-// FIXME(shotgun): 98.07 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 99.89 %, regalloc-only; behaviour drift.
 void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
     switch (arg) {
     case 2:
@@ -367,10 +367,10 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         field_0x234 = 1;
         field_0x240 = 1;
         field_0x24c = lbl_804648B4[1];
-        field_0x2c4[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x2AE, 0, 2, NULL, NULL, true, 0.5f);
-        field_0x2c4[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464938[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
-        field_0x2c4[2] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464948[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
-        field_0x2a4 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464958[field_0x238], 0, 2, NULL, NULL, true, 1.0f);
+        field_0x2c4[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2AE, 0, 2, NULL, NULL, true, 0.5f);
+        field_0x2c4[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80464938[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
+        field_0x2c4[2] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80464948[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
+        field_0x2a4 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80464958[field_0x238], 0, 2, NULL, NULL, true, 1.0f);
         s32 swevSerial = getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_SWEV);
         ActorBase_804A5770* swev = getActorManager_801F856C()->findActorBySerial_801F666C(swevSerial);
         if (swev != NULL) {
@@ -401,7 +401,7 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         pos.y = (s32)JUTVideo::getManager()->getRenderMode()->efbHeight / 2.0f;
         pos.z = 0.0f;
         pos.y += -16.0f;
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
         if (fn_8038BD08(0, lbl_80464850[field_0x238], getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
@@ -491,9 +491,9 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         mAnim.setFrame_801D1F14(0.0f);
         break;
     case 13:
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
         fn_8022FD8C(mSerial);
-        fn_8038BD08(0, 0x14B, getField_0x4(), JGeometry::TVec3f(0.0f, -16.0f, 0.0f), 0x4022);
+        fn_8038BD08(0, 0x14B, mLayer_0x4, JGeometry::TVec3f(0.0f, -16.0f, 0.0f), 0x4022);
         fn_8011921C()->fn_80118454();
         break;
     case 15:
@@ -504,8 +504,8 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         break;
     case 16:
         mDrawEnabled = true;
-        field_0x2e8[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x32C, 0, 0, NULL, NULL, true, 1.0f);
-        field_0x2e8[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x183, 0, 0, NULL, NULL, true, 1.0f);
+        field_0x2e8[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x32C, 0, 0, NULL, NULL, true, 1.0f);
+        field_0x2e8[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x183, 0, 0, NULL, NULL, true, 1.0f);
         mAnim.startAnim_801D22DC(2, 2, false);
         mAnim.setFrame_801D1F14(0.0f);
         break;

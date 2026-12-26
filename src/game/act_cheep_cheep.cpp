@@ -7,7 +7,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
 
-// FIXME: 98.19 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.13 %, regalloc-only; behaviour clean.
 // scheduling+regalloc: the 0x19660d constant and li 0 use swapped registers (r5/r6), and fcmpu cr0, f1, f0 loads 0.0f into f1 instead of f0.
 void CheepCheep_804A11B8::init() {
     mBox.i.x = -8.0f;

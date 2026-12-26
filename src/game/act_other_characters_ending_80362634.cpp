@@ -208,7 +208,7 @@ OtherCharactersEnding_804ADF28::~OtherCharactersEnding_804ADF28() {
 
 // Still differs: the original keeps the switch value in a register for case 4/0x11's test (ours reloads field_0x234;
 // a local for it leaves only case 5's loop start, where the original copies i into the slot offset and stores i's 0).
-// FIXME: 99.34 %, missing/extra; behaviour drift.
+// FIXME: 99.41 %, missing/extra; behaviour drift.
 void OtherCharactersEnding_804ADF28::init() {
     s32 i;
     field_0x234 = mSpawnParam_0x90 & 0x1f;
@@ -305,13 +305,13 @@ void OtherCharactersEnding_804ADF28::init() {
         break;
     case 5: {
         field_0x24c = -1;
-        int end = getActorManager_801F856C()->getActorEnd();
+        s32 end = getActorManager_801F856C()->getActorEnd();
         field_0x23c = 0;
         for (i = 0; i < end; i++) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
             if (actor != NULL && actor->mActorId == ACTOR_EOWL) {
                 field_0x24c = i;
-                int slot = field_0x24c;
+                s32 slot = field_0x24c;
                 ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
                 if (owl == NULL) {
                     field_0x24c = -1;
@@ -409,7 +409,7 @@ void OtherCharactersEnding_804ADF28::init() {
     case 12: {
         field_0x24c = -1;
         field_0x27c[0] = mPos;
-        int end = getActorManager_801F856C()->getActorEnd();
+        s32 end = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < end; i++) {
             EndingOwl_804ADF28* actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
             if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
@@ -418,7 +418,7 @@ void OtherCharactersEnding_804ADF28::init() {
             }
         }
         field_0x23c = 0;
-        int slot = field_0x24c;
+        s32 slot = field_0x24c;
         if (slot >= 0) {
             ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
             if (owl != NULL) {
@@ -1008,7 +1008,7 @@ void OtherCharactersEnding_804ADF28::fn_80364340() {
     }
 }
 
-// FIXME: 99.71 %, regalloc-only; behaviour clean.
+// FIXME: 99.76 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80363FFC() {
     s32 tileX;
     s32 tileY;
@@ -1092,7 +1092,7 @@ void OtherCharactersEnding_804ADF28::fn_80363F7C() {
     mPos.add(mVel_0x3c);
 }
 
-// FIXME(shotgun): 99.59 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.72 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80363880() {
     s32 i = field_0x24c;
     if (i >= 0) {

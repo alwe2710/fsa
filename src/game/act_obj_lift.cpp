@@ -339,7 +339,7 @@ void OBJLift_804ACA00::fn_803511F0() {
 // 0x80351020.
 // Not auto-inlined: fn_80350974 calls fn_80351020 out of line in the original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-// FIXME(shotgun): 96.72 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 96.77 %, scheduling+regalloc; behaviour clean.
 // float register assignment differs (the box test is probably an inline).
 bool OBJLift_804ACA00::fn_80351020(s32 player) {
     s32 layer = mLayer_0x4;

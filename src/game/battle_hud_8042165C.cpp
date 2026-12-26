@@ -584,7 +584,7 @@ void BattleHud_804B146C::fn_80425F24() {
     mScreen->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
 }
 
-// FIXME(shotgun): 97.86 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.00 %, regalloc-only; behaviour clean.
 void BattleHud_804B146C::fn_804257E4() {
     for (int i = 0; i < 4; i++) {
         u8 bit = (u8)(1 << i);
@@ -641,7 +641,7 @@ void BattleHud_804B146C::fn_804257E4() {
                 if (val < 0) {
                     val = 0;
                 }
-                for (int j = 0; j < 4; j++) {
+                for (s32 j = 0; j < 4; j++) {
                     updateGaugeBar(i, j, val);
                 }
             }
@@ -685,7 +685,7 @@ void BattleHud_804B146C::fn_804257E4() {
             field_0xf8[i] += 3.0f;
         }
     }
-    for (int i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << i)) {
             fn_8042215C(i);
             fn_80421D78(i);

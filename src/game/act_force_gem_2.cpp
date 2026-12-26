@@ -257,7 +257,7 @@ void ForceGem2_804AB850::update() {
     }
 }
 
-// FIXME: 99.25 %, regalloc-only; behaviour clean.
+// FIXME: 99.29 %, regalloc-only; behaviour clean.
 // Register allocation only: the original keeps the scale (field_0x238)
 // in f29 and the cos of the zero angle in f31; ours swap them, so the products and the
 // sin / cos results shift registers. Loading the scale before or after the rotation

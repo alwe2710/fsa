@@ -92,7 +92,7 @@ void Log_804ACD70::init() {
     mEmitter2e0 = NULL;
 }
 
-// FIXME(shotgun): 97.58 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 97.62 %, scheduling+regalloc; behaviour clean.
 void Log_804ACD70::update() {
     JGeometry::TBox2f box(mMapBox_0x80);
     box.i.x += mPos.x;
@@ -101,7 +101,7 @@ void Log_804ACD70::update() {
     box.f.y += mPos.y;
     switch (field_0x230) {
     case 0: {
-        fn_80239914(&box, getField_0x4(), mSerial);
+        fn_80239914(&box, mLayer_0x4, mSerial);
         fn_8020D58C()->addBox(&box, getField_0x4(), mSerial);
         fn_80354FE8();
         if (isMotionless() == false) {
@@ -235,10 +235,10 @@ void Log_804ACD70::update() {
             mPos.add(mVel_0x3c);
             if (mPos.z < 0.0f || sweepMapBox_801F2618(NULL, false)) {
                 if (mPos.z < 0.0f) {
-                    if (getRawTile_80226850(&mPos, getField_0x4()) == 0x90) {
-                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, getField_0x4(), 0x91);
-                    } else if (getRawTile_80226850(&mPos, getField_0x4()) == 0x91) {
-                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, getField_0x4(), 0x92);
+                    if (getRawTile_80226850(&mPos, mLayer_0x4) == 0x90) {
+                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, mLayer_0x4, 0x91);
+                    } else if (getRawTile_80226850(&mPos, mLayer_0x4) == 0x91) {
+                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, mLayer_0x4, 0x92);
                     }
                 }
                 field_0x230 = 2;

@@ -290,7 +290,7 @@ Bomb_8049F784::~Bomb_8049F784() {
     }
 }
 
-// FIXME(shotgun): 98.95 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.71 %, scheduling+regalloc; behaviour near.
 void Bomb_8049F784::update() {
     JGeometry::TBox2f box(mBox);
     JGeometry::TVec2f pos(mPos.x, mPos.y);

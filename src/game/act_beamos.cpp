@@ -180,7 +180,7 @@ void Beamos_804A40E0::updateState_0x90(u8 mapHit) {
     }
 }
 
-// FIXME: 90.76 %, scheduling+regalloc; behaviour clean.
+// FIXME: 95.25 %, scheduling+regalloc; behaviour clean.
 // FIXME: The original keeps `this` in r30 (ours uses r31), and its box corners
 // load mPos.y before 8.0f and add as (y, c) where ours adds (c, y).
 void Beamos_804A40E0::updateBehavior_0x9C(u8 mapHit) {
@@ -190,7 +190,7 @@ void Beamos_804A40E0::updateBehavior_0x9C(u8 mapHit) {
         field_0x2aa--;
     }
     JGeometry::TBox2f box(mPos.x - 8.0f, mPos.y - 8.0f, mPos.x + 8.0f, mPos.y + 8.0f);
-    fn_80239914(&box, getField_0x4(), mSerial);
+    fn_80239914(&box, mLayer_0x4, mSerial);
     if (field_0x2aa == 0) {
         listBox.set(mPos.x - 8.0f, mPos.y - 8.0f, mPos.x + 8.0f, mPos.y + 8.0f);
         fn_8020D58C()->addBox(&listBox, getField_0x4(), mSerial);

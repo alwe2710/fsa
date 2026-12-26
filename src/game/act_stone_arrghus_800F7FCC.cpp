@@ -617,7 +617,7 @@ void StoneArrghus_8049C718::fn_800FBA14() {
     }
 }
 
-// FIXME(shotgun): 99.84 %, operands; behaviour clean.
+// FIXME(shotgun): 99.94 %, operands; behaviour clean.
 void StoneArrghus_8049C718::fn_800FB6E0(s32 mode) {
     u16 angle = 0;
     f32 dist = 0.0f;
@@ -670,7 +670,7 @@ void StoneArrghus_8049C718::fn_800FB6E0(s32 mode) {
     field_0x264 = 0;
 }
 
-// FIXME(shotgun): 99.75 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.79 %, regalloc-only; behaviour clean.
 void StoneArrghus_8049C718::fn_800FB32C() {
     fn_800FA1A4();
     if (mCooldown != 0) {

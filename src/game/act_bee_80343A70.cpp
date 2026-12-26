@@ -7,7 +7,7 @@
 #include "game/act/act_bee_80343A70.h"
 
 // 0x803450AC.
-// FIXME(shotgun): 98.45 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 98.52 %, regalloc-only; behaviour clean.
 void Bee_804AC600::init() {
     field_0x270 = mSpawnParam_0x90 & 1;
     mLife = 1;
@@ -91,7 +91,7 @@ static inline s32 findNearestBomb(Bee_804AC600* self) {
 }
 
 // 0x80343D90.
-// FIXME(shotgun): 99.01 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.72 %, regalloc-only; behaviour clean.
 void Bee_804AC600::update() {
     JGeometry::TVec3f diff;
     diff.x = diff.y = diff.z = 0.0f;

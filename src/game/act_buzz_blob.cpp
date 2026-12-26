@@ -231,7 +231,8 @@ void BuzzBlob_8049F444::update() {
     }
 }
 
-// FIXME: 98.59% (scheduling+regalloc). The setRotScaleMtx float registers (f26-f31) are allocated
+// FIXME: 98.62 %, scheduling+regalloc; behaviour clean.
+// (scheduling+regalloc). The setRotScaleMtx float registers (f26-f31) are allocated
 // in a different order and the mtx[1][1]/mtx[2][2] stores are scheduled differently; a local for
 // field_0x258.y reaches 99.32% but only steers the scheduler.
 void BuzzBlob_8049F444::draw() {
