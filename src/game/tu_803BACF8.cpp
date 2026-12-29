@@ -77,7 +77,7 @@ static inline bool isCardStatusValid(CARDFileInfo* file) {
     return true;
 }
 
-// FIXME: 94.17 %, missing/extra; behaviour near.
+// FIXME: 92.47 %, missing/extra; behaviour near.
 s32 fn_803BBF08(CARDFileInfo* file, void* src, void* bodySrc, u32 size, u32 bodySize) {
     snprintf((char*)(lbl_805222C0 + 0x1C00), 0x20, "Four Swords Adventures");
     OSCalendarTime cal;
@@ -108,20 +108,20 @@ s32 fn_803BBF08(CARDFileInfo* file, void* src, void* bodySrc, u32 size, u32 body
         memset(lbl_80526020, 0, 0x1D4C);
     }
 
-    SaveSector_803BACF8* const img1 = &lbl_8051E2C0;
-    SaveSector_803BACF8* const img2 = &lbl_805202C0;
+    SaveSector_803BACF8* img1 = &lbl_8051E2C0;
+    SaveSector_803BACF8* img2 = &lbl_805202C0;
     img1->mHeader = 0;
     img2->mHeader = 0;
     memcpy(img1->mData, src, size);
     memcpy(img2->mData, src, size);
     memcpy(img1->mBodies, lbl_805242C0, 0x1D4C);
     memcpy(img2->mBodies, lbl_80526020, 0x1D4C);
-    img2->field_0x2 = lbl_80529DEC.getSoundMode();
-    img1->field_0x2 = lbl_80529DEC.getSoundMode();
+    img2->field_0x2 = lbl_80529DEC.mSoundMode_0x245;
+    img1->field_0x2 = lbl_80529DEC.mSoundMode_0x245;
     img2->field_0x3 = lbl_80529DEC.field_0x244;
     img1->field_0x3 = lbl_80529DEC.field_0x244;
-    img2->field_0x4 = lbl_80529DEC.getField_0x246();
-    img1->field_0x4 = lbl_80529DEC.getField_0x246();
+    img2->field_0x4 = lbl_80529DEC.field_0x246;
+    img1->field_0x4 = lbl_80529DEC.field_0x246;
 
     u32 chk1 = img1->calcChecksum();
     img1->mChecksum = chk1;

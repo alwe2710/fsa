@@ -22,8 +22,6 @@ public:
     // 0x802C3AE4: the key lying on the floor (pick-up, pushes, pits; registers its place with
     // the view through fn_802D6D70).
     void fn_802C3AE4();
-    // Inlined by init, update and others: hands the key's state, position and home to the game view.
-    void saveState();
     void fn_802C2C30();
     // Not in the binary: plain functions that update and fn_802C2C30 inline.
     bool dropAtPlayer();
