@@ -41,6 +41,7 @@ Tier a rewrites keep the function's behaviour by construction and read as code a
   scope     an uninitialised declaration moved into the block that uses it, or out of it
   boolret   `if (c) return true; return false;`  <->  `return c;`
   const     const put on, or taken off, a local that is never written
+  constparam  const on the by-value scalar parameters the function never writes
   intlong   a local declared `int` instead of `s32` or the other way round (same size, but another type
             to MWCC: handed to an inline function's parameter of the other type it is copied first)
 
@@ -97,6 +98,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_python  # noqa: E402,F401  (stops on a wrong Python)
 import scratch  # noqa: E402
 
 try:
@@ -128,7 +130,7 @@ TYPE_FAMILY = {b"s32": INT_TYPES, b"u32": INT_TYPES, b"s16": INT_TYPES, b"u16": 
                b"unsigned char": INT_TYPES, b"signed char": INT_TYPES, b"bool": INT_TYPES, b"BOOL": INT_TYPES,
                b"f32": FLOAT_TYPES, b"f64": FLOAT_TYPES, b"float": FLOAT_TYPES, b"double": FLOAT_TYPES}
 TIER = {"decl": "a", "commute": "a", "scope": "a", "compound": "a", "if": "a", "boolret": "a", "andif": "a", "early": "a",
-        "ternary": "a", "stmt": "a", "const": "a", "loop": "a", "incr": "a", "cond": "a", "untemp": "a", "intlong": "a",
+        "ternary": "a", "stmt": "a", "const": "a", "constparam": "a", "loop": "a", "incr": "a", "cond": "a", "untemp": "a", "intlong": "a",
         "type": "b", "temp": "b", "inline": "b", "swap": "b", "cast": "b", "loopform": "b", "retvar": "b", "nest": "b", "outline": "b", "outblock": "b", "outrun": "b", "callfirst": "b", "getter": "a", "setter": "a", "subst": "a"}
 # results a person or a session has to finish before they go into the source: a local that needs a
 # real name, or a value written out twice that was probably a macro or an inline in the original
@@ -1745,6 +1747,23 @@ def gen_inline(c):
                    d.n.extent.start.line)
 
 
+def gen_constparam(c):
+    """`const` on the function's by-value scalar parameters that it never writes, all at once and one
+    by one. The mangled name does not change, only the order of the argument copies."""
+    edits = []
+    for a in c.fn.get_arguments():
+        if a.type.get_canonical().kind not in SCALAR - {TK.POINTER} or a.type.is_const_qualified() or not a.spelling:
+            continue
+        if any(c.written(u) or by_reference(c, u) for u in c.uses(a)):
+            continue
+        edits.append((a.spelling, (ext(a)[0], ext(a)[0], b"const ")))
+    line = c.fn.extent.start.line
+    if len(edits) > 1:
+        yield Edit("constparam", f"line {line}: parameters {', '.join(n for n, _ in edits)} const", [e for _, e in edits], line)
+    for n, e in edits:
+        yield Edit("constparam", f"line {line}: parameter `{n}` const", [e], line)
+
+
 def gen_type(c):
     p, d = c.p, c.data
     for st in c.nodes:
@@ -2181,7 +2200,7 @@ def gen_cast(c):
 
 GENERATORS = {"decl": gen_decl, "commute": gen_commute, "scope": gen_scope, "compound": gen_compound, "if": gen_if,
               "boolret": gen_boolret, "andif": gen_andif, "early": gen_early, "ternary": gen_ternary, "stmt": gen_stmt,
-              "const": gen_const, "loop": gen_loop, "incr": gen_incr, "cond": gen_cond, "untemp": gen_untemp,
+              "const": gen_const, "constparam": gen_constparam, "loop": gen_loop, "incr": gen_incr, "cond": gen_cond, "untemp": gen_untemp,
               "type": gen_type, "temp": gen_temp, "inline": gen_inline, "swap": gen_swap, "cast": gen_cast,
               "loopform": gen_loopform, "retvar": gen_retvar, "nest": gen_nest, "outline": gen_outline, "outblock": gen_outblock, "outrun": gen_outrun,
               "intlong": gen_intlong, "callfirst": gen_callfirst, "getter": gen_getter, "setter": gen_setter, "subst": gen_subst}

@@ -83,6 +83,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
+import check_python  # noqa: F401  (stops on a wrong Python)
 import fingerprint as FP  # noqa: E402
 import grind_broker as BR  # noqa: E402
 import grind_style as ST  # noqa: E402

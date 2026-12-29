@@ -76,6 +76,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_python  # noqa: F401  (stops on a wrong Python)
+
 APPROVALS = Path("config/G4SE01/approved_symbol_changes.txt")
 PROTECTED = [
     "config/G4SE01/approved_symbol_changes.txt", "config/G4SE01/provenance_reviewed.txt",

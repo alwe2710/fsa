@@ -22,6 +22,7 @@ and mention them in your report.
 
 ## Commands
 ```sh
+. <main checkout>/.venv/bin/activate                # every new shell (`uv sync` there makes it)
 timeout 1800 ninja build/G4SE01/report_honest.json  # once at the start
 python3 tools/progress.py | head -1                  # baseline: write it in your checkpoint
 python3 tools/try.py <unit> [<function>]             # every attempt: compile + diff + classify, ≤20 lines
@@ -48,6 +49,9 @@ python3 tools/permute.py --shared --units <unit>         # a statement written o
 python3 tools/flagsweep.py <unit> --fn <function>        # which compiler setting brings it closer, and why
 python3 tools/scratch.py <unit> [--sym] [--src FILE] [--fn NAME]
 python3 tools/clones.py [--fn <unit> <function>]     # shared blocks / inlined helper copies
+python3 tools/hidden_diffs.py <unit> [<function>] [--src FILE]   # wrong types and wrong branch targets a good score hides
+python3 tools/report_delta.py <before.json>          # what got better or worse since a saved honest report
+python3 tools/dol_diff.py build/link_check/<name>.elf   # where a trial link differs from the original
 python3 tools/pool.py <unit> [--fix]                 # the literal pool: why loads read `lbl_` vs `@N` (reloc-name)
 build/tools/fnscore A.o B.o SYMBOL             # score 0: the function's code is the same in both
 ```
@@ -125,6 +129,17 @@ build/tools/fnscore A.o B.o SYMBOL             # score 0: the function's code is
   stretches with our lines and whether they match, plus what is unique to it. Use
   it before a big or derived function: write the helper once, fix it where its
   copies differ, every caller moves. Without `--fn`: top clusters, known helpers.
+- **A better score is not proof.** `hidden_diffs.py <unit> --src FILE` compares a candidate with the
+  source: a type change that adds a `clrlwi` / `extsb` / `extsh`, or a `cmplw` where the original has
+  `cmpw`, is wrong however much closer it scores (over half the better scores of a sweep over all
+  integer types of the open functions were). Without `--src` it lists what the source has now, and
+  branches that go to another place than the original's: objdiff charges those 1-2 points, so
+  "regalloc-only, behaviour clean" can hide a wrong if / else. Read the FIXME above a function before
+  trying a form: it may say the form was rejected.
+- `report_delta.py`: keep a copy of the honest report before you start and compare after every `ninja`.
+  A form can score better in a scratch build and lose matched data or a match elsewhere.
+- Under load the compiler fails at random (wibo: `missing import FormatMessageA`). `scratch.py` and its
+  `farm` try again; a script that runs the compiler itself must too, or it counts a crash as "no gain".
 - `fnscore`: native per-function scorer (built on first use from
   tools/fnscore.cpp); 0 means the same code. Its `farm` mode compiles many
   candidates in parallel; confirm what matters with objdiff (try.py).
@@ -582,6 +597,34 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   member by member through a reference, `const Vec& d = tbl[i]; TVec3f step; step.x = d.x; step.y =
   d.y; step.z = d.z; v += step;` (tu_802684A4 canPush; TVec3f(Vec) gives psq_l, the (x, y, z)
   constructor loads z first, `tbl[i].x` per member gives lfsx).
+- `const` on by-value parameters, in the definition: `bool Foo::isBlocked_0x4C(const s32 layer, const TVec3f* pos)`.
+  The mangled name stays the same; the argument copies change order ("layer and pos sit in each other's
+  register", "only the clrlwi on the u16 argument is missing"). 10 functions matched at once. Leave it off a
+  parameter the body reassigns; stepping the parameter itself is then the original's form. `permute.py --kinds constparam`.
+- `clrlwi r3, rN, 24` right before a bool return can also mean the result sat in a `const bool` local
+  (`const bool blocked = isTileBlocked(...); ... return blocked;`), usually set from an inline that returns bool.
+- `int` and `s32` in one loop: MWCC does not merge a common subexpression of the two types. Two running
+  copies of `i * 10` mean one use was an `int` and the other an `s32` (an inline helper's `s32` parameter called
+  with an `int` counter: connect_screen / adv_entry_screen). See docs/REGALLOC.md, "An argument of another type is a copy".
+- Getters of vectors and boxes return `const T&` (ActorBase getPos()): through a plain reference or a pointer
+  MWCC reuses the loaded value, through the const one it loads again, as the original does (act_seesaw_lift
+  fn_803584C0, act_warp fn_80226FC8).
+- A bool block (`bool f = false; ...; if (f)`) with the flag or `this` in the wrong saved register was an inlined
+  `bool` member. Keep a switch that belongs to it inside that one member, not in a second helper
+  (act_crystal_ball_generator_801291A0 isItemGone: `break;` / `default: return true;`, then `return false;`).
+- Two TVec / TBox locals in each other's stack slot: a block with its own vector or box was an inlined `void`
+  function (docs/REGALLOC.md, "Stack slots"). Surest where the file has the block twice, word for word; `permute.py
+  --kinds outblock` and `--shared`.
+- Stores to a vector or box in an odd order (y, x, z; or f.y, i.y, i.x, f.x) are ONE call, `pos.set(x, y, z)` or
+  `box.set(x0, y0, x1, y1)`: its arguments are evaluated right to left (act_goal_802A4654 draw 93.7 -> 98.9 %).
+  Stores in member order with a load between them are the opposite case: `pos.x = ...; pos.y = ...;` one by one,
+  not a constructor or `set()` (act_keese and act_octorok_rock draw). The original's store order decides.
+- A direction scaled by a length: `TVec2f dir(sin, cos); dir.scale(r);`, not `sin * r, cos * r`.
+- Hand-written scale or translation stores into an Mtx: `setScaleMtx` / `setTrans` (game/SimpleMtx.h).
+- `fadds` / `fmuls` with the operands swapped, one of them a constant: the constant was a named local at the top
+  of the block (`f32 length = 36.0f;`).
+- A draw call's position or resource loaded before the `if (mLayer < 8)` test: take it into a local before the
+  test, or put the test into a small inline that gets it as an argument.
 - The inlined-getter shape also covers Player::getFacing() (0x3DC): tu_802684A4's block pushes
   (fn_8026EE60 family, five functions) and `field_0x1c == getFacing()` (cmpw register order).
 

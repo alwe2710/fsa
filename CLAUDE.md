@@ -10,15 +10,19 @@ this repo in `../recomp/` (fsa-recomp and its worktrees). The live remote-play
 host still runs from `../fsa-host/`. Neither is part of this project; don't
 build, change or depend on them from here.
 
-## Build (Linux)
+## Build (Linux, macOS)
 
 ```sh
+uv sync && . .venv/bin/activate         # Python and packages (pyproject.toml); activate in every new shell
 python3 configure.py
 ninja build/G4SE01/report_honest.json   # compile every unit and write the (honest) objdiff report
 ```
 
 `orig/sys/main.dol` is the extracted original (never commit it). Tools (dtk,
 objdiff-cli, wibo, compilers) are downloaded into `build/` on the first run.
+In a git worktree, activate the main checkout's `.venv`. `configure.py` refuses
+another Python than the one in `build.ninja`, because the switch re-downloads
+every tool and recompiles everything (`tools/check_python.py`).
 
 A plain `ninja` also links every `Matching` unit's compiled object (all other
 code comes from dtk's split of the original) into `main.dol` and ends in
@@ -163,7 +167,7 @@ lacks), `.bss` (split weak `memPool_` copies yourself, see
 docs/COORDINATOR.md) and kept weak copies are diffed as compiled.
 
 <!-- status:start -->
-Status (2026-12-29, honest report, written by `tools/site_data.py`): 10,597 of 11,557 functions, 2,924,136 of 4,442,032 bytes of code (65.83 %); weighted 93.27 % (4,143,144 bytes, honest plus partial credit for 836 structurally matched functions). Game code 5,877 / 6,789 functions (57.9 %; Player 73.3 %, Enemies & bosses 47.6 %, NPCs 57.6 %, Objects & gimmicks 55.6 %, Stage & world 33.6 %, Menus & screens 62.2 %, Game core 77.2 %, Media & link 56.9 %); JSystem 3,654 / 3,702 functions (98.1 %); Dolphin SDK 610 / 610 functions (100 %); GX 172 / 172 functions (100 %); MSL, Runtime, TRK 284 / 284 functions (100 %). 531 of 904 split units are Matching; `ninja` ends in SHA-1 OK.
+Status (2026-12-29, honest report, written by `tools/site_data.py`): 10,864 of 11,557 functions, 3,237,808 of 4,442,032 bytes of code (72.89 %); weighted 93.18 % (4,139,154 bytes, honest plus partial credit for 575 structurally matched functions). Game code 6,144 / 6,789 functions (66.6 %; Player 78.7 %, Enemies & bosses 57.8 %, NPCs 68.3 %, Objects & gimmicks 67.9 %, Stage & world 40.0 %, Menus & screens 69.1 %, Game core 83.5 %, Media & link 58.0 %); JSystem 3,654 / 3,702 functions (98.1 %); Dolphin SDK 610 / 610 functions (100 %); GX 172 / 172 functions (100 %); MSL, Runtime, TRK 284 / 284 functions (100 %). 574 of 904 split units are Matching; `ninja` ends in SHA-1 OK.
 <!-- status:end -->
 
 ## Layout

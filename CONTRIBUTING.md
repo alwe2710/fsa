@@ -50,16 +50,18 @@ Useful reading, in this order:
 You need your own legally obtained copy of the game. Nothing from the disc may
 be committed.
 
-1. Install Python 3.8+ and
-   [ninja](https://github.com/ninja-build/ninja/releases). On Linux, wibo is
-   downloaded automatically to run the Windows compilers; on Windows they run
-   natively.
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+   [ninja](https://github.com/ninja-build/ninja/releases) (macOS:
+   `brew install uv ninja`). On Linux and macOS, wibo is downloaded
+   automatically to run the Windows compilers; on Windows they run natively.
 2. Fork and clone the repository. The working branch is `matching`.
 3. Extract the disc's system data so that `orig/sys/main.dol` exists, for
    example with `dtk disc extract` or Dolphin's *Export Partition Root*.
-4. Build:
+4. Set up Python (3.12+ and the packages `pyproject.toml` pins) and build:
 
    ```sh
+   uv sync
+   . .venv/bin/activate         # in every new shell, before any tool
    python3 configure.py
    ninja
    ```
@@ -68,6 +70,8 @@ be committed.
    compiles every unit, writes the report
    (`build/G4SE01/report_honest.json`), links `main.dol` and checks its SHA-1
    against `config/G4SE01/build.sha1`. A fresh clone must pass that check.
+   The README's "Building" section covers setup without uv and changing the
+   Python of a configured checkout.
 
 5. Get the donor projects. `tools/gate.py` compares your changes with other
    decompilations in a `donors` folder next to your checkout and stops without

@@ -2,6 +2,7 @@
 # Install tools needed for the FSA decompilation project.
 # Run once after cloning. Safe to re-run.
 set -e
+cd "$(dirname "$0")"
 
 echo "=== FSA Decompilation Tool Setup ==="
 
@@ -14,6 +15,9 @@ if ! command -v uv &>/dev/null; then
 else
     echo "[ok] uv $(uv --version)"
 fi
+
+# --- Python environment (.venv, from pyproject.toml) ---
+uv sync
 
 # --- m2c (decompiler: assembly → C) ---
 M2C_BIN="$HOME/.local/share/uv/tools/m2c/bin/m2c"
@@ -56,6 +60,7 @@ fi
 
 echo ""
 echo "=== Done. Next steps ==="
+echo "  . .venv/bin/activate  # in every new shell"
 echo "  python configure.py   # downloads dtk, wibo, compilers, generates build.ninja"
 echo "  ninja                 # builds the project (link step fails on Linux — that's expected)"
 echo "  python tools/m2c_batch.py            # mass-convert all unmatched functions"
