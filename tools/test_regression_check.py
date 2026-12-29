@@ -130,29 +130,32 @@ class RegressionCheck(unittest.TestCase):
         write(self.a, fn())
         path = self.a / "report_honest.json"
         path.write_text(path.read_text().replace('"total_code": "1000"', '"total_code": Infinity'))
+        (self.a / "structural.json").touch()
         self.cannot_compare("unexpected report format")
 
     def test_a_structural_report_older_than_the_honest_one(self):
         # The same percentages, so only the times tell that the credit is out of date.
         reports = self.a / "build/G4SE01"
         write(reports, fn())
-        self.assertEqual(RC.built(self.a), reports)
+        (self.a / "configure.py").touch()
+        for form in (self.a, reports):  # the checkout or the report folder
+            self.assertEqual(self.run_main(form, form)[0], 0)
         os.utime(reports / "structural.json", ns=(0, 0))
+        for form in (self.a, reports):
+            self.assertEqual(self.run_main(form, form)[0], 2)
         with self.assertRaisesRegex(RC.ReportError, "older than report_honest.json"):
-            RC.built(self.a)
+            RC.credit_map(reports)
 
     def test_a_checkout_never_uses_reports_in_its_root(self):
         write(self.a, fn())
-        with self.assertRaises(RC.ReportError):
-            RC.built(self.a)
         (self.a / "configure.py").touch()
         with self.assertRaises(RC.ReportError):
-            RC.located(self.a)
+            RC.credit_map(RC.located(self.a))
 
     def test_reports_from_different_builds(self):
         for other in ([fn(pct=100)], [fn(pct=98.0)], [fn("g")]):
-            write(self.b, *other)
             write(self.a, fn())
+            write(self.b, *other)
             (self.b / "structural.json").replace(self.a / "structural.json")
             self.cannot_compare("different builds|doesn't have")
 
@@ -162,6 +165,7 @@ class RegressionCheck(unittest.TestCase):
         report = json.loads(path.read_text())
         report["units"][0]["functions"].pop()
         path.write_text(json.dumps(report))
+        (self.a / "structural.json").touch()
         self.cannot_compare("don't add up to its totals")
 
     def test_two_functions_at_one_address(self):

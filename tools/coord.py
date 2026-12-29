@@ -36,6 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_python  # noqa: F401  (stops on a wrong Python)
+import merge_guard  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 CLAIMS = REPO / "progress" / "claims.json"
@@ -267,7 +268,8 @@ def cmd_merge(args):
         sys.exit(f"{args.unit}: state is {state!r}; only ACCEPTed units merge")
     wt = claims[args.unit]["worktree"]
     subprocess.run(["python3", "tools/merge_unit.py", args.unit, args.message], cwd=REPO, check=True)
-    run("git", "push", "-q")
+    with merge_guard.locked():  # merge_unit.py took it for the merge itself
+        run("git", "push", "-q")
     run("git", "worktree", "remove", "--force", wt, check=False)
     run("git", "branch", "-D", f"unit/{slug_of(args.unit)}", check=False)
     print(f"merged, pushed, worktree removed: {args.unit}")
@@ -279,6 +281,13 @@ def cmd_status(_):
 
 
 def cmd_promote(args):
+    if not args.apply:
+        return promote(args)
+    with merge_guard.locked():
+        promote(args)
+
+
+def promote(args):
     claims = with_claims()
     report = {u["name"]: u for u in honest_units()}
     fake = re.compile(r"FakeMatch|force_order|fakematch|NO_INLINE\(\)|CW_FORCE_(STRINGS|BSS)|fake_function", re.I)
@@ -378,4 +387,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except merge_guard.Unfinished as e:
+        sys.exit(f"stopped: {e}")

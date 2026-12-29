@@ -37,22 +37,26 @@ def _read(path):
 
 
 def built(checkout):
-    """The folder ninja writes the reports to, refused when structural.json is older than the honest report
-    it is made from: tools/gate.py rebuilds only that one, and the credit in the other is then out of date."""
-    folder = Path(checkout) / "build/G4SE01"
+    """The folder ninja writes the reports to."""
+    return Path(checkout) / "build/G4SE01"
+
+
+def _check_age(folder):
+    """Refuse a structural.json older than the honest report it is made from: tools/gate.py rebuilds only that
+    one, and the credit in the other is then out of date."""
     try:
         honest, structural = ((folder / name).stat().st_mtime_ns for name in REPORTS)
     except OSError as e:
         raise ReportError(f"{e.filename}: {e.strerror} (run ninja)")
     if structural < honest:
         raise ReportError(f"{folder}: structural.json is older than report_honest.json (run ninja)")
-    return folder
 
 
 def credit_map(folder):
     """{address: (credited bytes, match %, size, name)}, or (unit, name) as the key where the report has no
     address: a 100 % function's credit is its size, a structurally matched one's its partial credit
     (structural.json weighted_fns), else 0. For a checkout, pass built(checkout)."""
+    _check_age(Path(folder))
     rep, st = (_read(Path(folder) / name) for name in REPORTS)
     try:
         return _credits(rep, st)
