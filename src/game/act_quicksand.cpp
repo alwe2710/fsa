@@ -436,7 +436,7 @@ void Quicksand_804A6270::updateBehavior_0x9C(u8 mapHit) {
     }
 }
 
-// FIXME(shotgun): 99.65 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.45 %, missing/extra; behaviour near.
 void Quicksand_804A6270::fn_802110A8() {
     if ((mFlags & 0x8000) && mState != 0) {
         if (field_0x2bc != 0) {
@@ -479,7 +479,7 @@ void Quicksand_804A6270::fn_802110A8() {
                 mVel_0x3c.y = step.y;
             }
         }
-        if (field_0x38c >= 0 && mVel_0x3c.isZero() == false) {
+        if (field_0x38c >= 0 && !mVel_0x3c.isZero()) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x38c);
             if (actor != NULL) {
                 actor->mPos = actor->mPos + mVel_0x3c;

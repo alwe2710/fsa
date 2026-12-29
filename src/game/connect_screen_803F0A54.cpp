@@ -1222,11 +1222,10 @@ void ConnectScreen_804B0F10::fn_803F9EA8() {
     mEntryScreen_0x8->search('Ppllbk32')->move(mEntryPpllbkX_0xbc[3], mEntryPpllbkY_0xcc[3] + field_0xdc[3]);
 }
 
-// FIXME: 99.07 %, registers and one copy; behaviour clean.
+// FIXME(shotgun): 97.53 %, missing/extra; behaviour drift.
 void ConnectScreen_804B0F10::fn_803F943C() {
     field_0x240[0]++;
-    int frame = field_0x240[0];
-    if (frame > 0) {
+    if (field_0x240[0] > 0) {
         if (field_0x240[0] < 8) {
             field_0x9c = -300.0f * ((f32)(field_0x240[0] * field_0x240[0]) / 64.0f);
             field_0xa8 = -100.0f * ((f32)(field_0x240[0] * field_0x240[0]) / 64.0f);
@@ -1259,8 +1258,7 @@ void ConnectScreen_804B0F10::fn_803F943C() {
             }
         }
     }
-    frame = field_0x240[0];
-    if (frame > 0) {
+    if (field_0x240[0] > 0) {
         if (field_0x240[0] < 8) {
             field_0xb4 = -200.0f * ((f32)(field_0x240[0] * field_0x240[0]) / 64.0f);
             field_0xb8 = -200.0f * ((f32)(field_0x240[0] * field_0x240[0]) / 64.0f);
@@ -1285,8 +1283,8 @@ void ConnectScreen_804B0F10::fn_803F943C() {
         if (field_0x240[0] > i * 5) {
             if (field_0x240[0] < i * 5 + 8) {
                 s32 idx = 3 - i;
-                field_0xdc[idx] = 200.0f * ((f32)((field_0x240[0] - rowStart(i, 5)) * (field_0x240[0] - rowStart(i, 5))) / 64.0f);
-                f32 alpha = (f32)(8 - (field_0x240[0] - rowStart(i, 5))) / 8.0f;
+                field_0xdc[idx] = 200.0f * ((f32)((field_0x240[0] - i * 5) * (field_0x240[0] - i * 5)) / 64.0f);
+                f32 alpha = (f32)(8 - (field_0x240[0] - i * 5)) / 8.0f;
                 if (alpha < 0.0f) {
                     alpha = 0.0f;
                 } else if (alpha > 1.0f) {
