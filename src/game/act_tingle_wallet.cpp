@@ -2,6 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
 #include "game/act/act_tingle_wallet.h"
+#include "game/SimpleMtx.h"
 
 void TinglesWallet_804A3948::init() {
     mBox.i.x = -8.0f;
@@ -65,24 +66,13 @@ void TinglesWallet_804A3948::update() {
     }
 }
 
-// FIXME: 92%. Only scheduling differs: the target loads the 1.0f argument (lfs f1) and
-// stores params.field_0x10 earlier, before the string address and the mMtx pointer.
-// (The string is also a literal here, lbl_80469120 in the target: a data fix.)
 void TinglesWallet_804A3948::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    mtx[0][0] = field_0x258;
-    mtx[0][1] = 0.0f;
-    mtx[0][2] = 0.0f;
-    mtx[1][0] = 0.0f;
-    mtx[1][1] = field_0x25c;
-    mtx[1][2] = 0.0f;
-    mtx[2][0] = 0.0f;
-    mtx[2][1] = 0.0f;
-    mtx[2][2] = field_0x25c;
+    setScaleMtx(mtx, field_0x258, field_0x25c, field_0x25c);
     params.mMtx = mtx;
     params.field_0x1c = 1;
     params.field_0x1d = 1;

@@ -64,9 +64,8 @@ static inline void setFacingFrame(Player_804A6F38* player, u16 right, u16 left, 
 // The standing frame (0x3C-0x3F), or the carried pose (frames 0x1BF-0x1C3)
 // of player 4 of a group outside the leader's own slot (getGroupTurn_80240888 !=
 // getFollowerIndex_80248778). Inlined by the frame
-// functions below; fn_80265E88, defined before it, calls the out-of-line copy
-// MWCC emits at the end of the file (0x80268194).
-inline void Player_804A6F38::setStandingFrame_80268194() {
+// functions below; fn_80265E88 calls the out-of-line copy (0x80268194).
+void Player_804A6F38::setStandingFrame_80268194() {
     if (fn_802486A0() == 4 && getGroupTurn_80240888() != getFollowerIndex_80248778()) {
         setFacingFrame(this, 0x1BF, 0x1C1, 0x1C3, 0x1C3);
     } else {
@@ -772,7 +771,6 @@ void Player_804A6F38::fn_80265AE4() {
 // "player_sob.bin") with its tint and scale, the height shadow on the GBA
 // layers, and the floor overlays (frames mFloorCel_0x3c8 / mFloorCel_0x3ca of
 // "enemy_both2_sob.bin").
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
 void Player_804A6F38::fn_80264998() {
     if (!mActive) {
         return;
@@ -797,7 +795,8 @@ void Player_804A6F38::fn_80264998() {
         markParams.field_0x2d = 1;
         s32 counter = gGameRoot_8053AAF8->field_0x5c;
         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mLastTvPos_0xcb0, res, 0x73 + index * 3 + counter / 6 % 3,
+        s32 sprite = index * 3 + 0x73;
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mLastTvPos_0xcb0, res, sprite + counter / 6 % 3,
                                               &markParams, 1.0f, 1.0f);
     }
     SpriteParams_801F5AE0 shadowParams;
@@ -812,8 +811,10 @@ void Player_804A6F38::fn_80264998() {
         }
         if (mLayer_0x3b4 == 8) {
             GameView_804A9950* view = getGameView_802D6A9C();
-            pos += JGeometry::TVec3f(view->mVisibleBox.i.x, view->mVisibleBox.i.y, 0.0f);
-            pos += JGeometry::TVec3f(0.0f, -mPos.z, 0.0f);
+            f32 x = view->mVisibleBox.i.x;
+            f32 y = view->mVisibleBox.i.y;
+            pos.add(JGeometry::TVec3f(x, y, 0.0f));
+            pos.add(JGeometry::TVec3f(0.0f, -mPos.z, 0.0f));
         }
         if (mShadowAlpha_0xca1 < 0xFF) {
             shadowParams.field_0x2c = 0;
@@ -836,8 +837,8 @@ void Player_804A6F38::fn_80264998() {
         } else {
             PSMTXScale(scale, 0.9f, 0.5f, 0.5f);
         }
-        shadowParams.field_0x10.r = 0;
         shadowParams.mMtx = scale;
+        shadowParams.field_0x10.r = 0;
         shadowParams.field_0x10.g = 0;
         shadowParams.field_0x10.b = 0;
         shadowParams.field_0x14.r = 0x28;

@@ -41,9 +41,6 @@ void FlyingPieces_8021C2B4::fn_8021C468() {
     }
 }
 
-// FIXME: 99.7 %. Regalloc only in the vel.x / vel.y computation after
-// fn_8021CB18: the target does fsubs f3, f4, f3 / fmuls f2, f6, f2 / fmuls f3, f6, f3
-// (reusing the operand registers); ours puts the results in f4, f3, f2.
 void FlyingPieces_8021C2B4::fn_8021C2B4() {
     for (int i = 0; i < 4; i++) {
         FlyingPiece_8021C5B0* piece = &mPieces[i];
@@ -62,8 +59,10 @@ void FlyingPieces_8021C2B4::fn_8021C2B4() {
                     f32 dx = piece->mTarget.x - piece->mStart.x;
                     f32 dy = piece->mTarget.y - piece->mStart.y;
                     f32 scale = 1.0f / frames;
-                    piece->mVel.x = scale * dx;
-                    piece->mVel.y = scale * dy;
+                    f32 vx = scale * dx;
+                    f32 vy = scale * dy;
+                    piece->mVel.x = vx;
+                    piece->mVel.y = vy;
                     piece->mVel.z = 0.5f * (0.2f * frames);
                     break;
                 }

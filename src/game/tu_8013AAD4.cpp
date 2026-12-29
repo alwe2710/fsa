@@ -296,8 +296,6 @@ void fn_8013B004(const JGeometry::TBox2f* box, const JUtility::TColor* color) {
     GXPosition2f32(box->i.x, box->f.y);
 }
 
-// FIXME: 99.73. Regalloc only: the original keeps the position x, y, z in
-// f3, f4, f5 before adding them to the matrix translation; ours rotates them.
 void fn_8013AC90(f32 scale, const Vec* pos, const JUtility::TColor* color, s32 a, s32 b, const Mtx m) {
     Mtx rot;
     rot[0][0] = scale;
@@ -312,9 +310,7 @@ void fn_8013AC90(f32 scale, const Vec* pos, const JUtility::TColor* color, s32 a
     rot[2][1] = scale;
     rot[2][2] = 0.0f;
     rot[2][3] = 0.0f;
-    f32 x;
-    f32 y;
-    f32 z;
+    Vec p;
     if (m != NULL) {
         if (pos->z > 0.0f && a < 1) {
             a++;
@@ -326,19 +322,19 @@ void fn_8013AC90(f32 scale, const Vec* pos, const JUtility::TColor* color, s32 a
         tmp[1][3] += off;
         tmp[2][3] += off;
         PSMTXConcat(tmp, rot, rot);
-        x = pos->x;
-        y = pos->y;
-        z = pos->z;
+        p.x = pos->x;
+        p.y = pos->y;
+        p.z = pos->z;
     } else {
-        z = pos->z;
-        if (z > 0.0f && a < 1) {
+        p.z = pos->z;
+        if (p.z > 0.0f && a < 1) {
             a++;
             b--;
         }
         f32 off = (f32)((a << 10) + (b << 7));
-        x = pos->x;
-        y = pos->y + off;
-        z += off;
+        p.x = pos->x;
+        p.y = pos->y + off;
+        p.z += off;
     }
     rot[1][0] *= 0.70710677f;
     rot[1][1] *= 0.70710677f;
@@ -346,9 +342,9 @@ void fn_8013AC90(f32 scale, const Vec* pos, const JUtility::TColor* color, s32 a
     rot[2][0] *= 0.70710677f;
     rot[2][1] *= 0.70710677f;
     rot[2][2] *= 0.70710677f;
-    rot[0][3] += x;
-    rot[1][3] += y;
-    rot[2][3] += z;
+    rot[0][3] += p.x;
+    rot[1][3] += p.y;
+    rot[2][3] += p.z;
     gGameRoot2_8053AB10->field_0x24->loadGXState_8030DFE8(false);
     gGameRoot2_8053AB10->field_0x24->fn_8030DD20(rot);
     GXClearVtxDesc();
@@ -377,10 +373,8 @@ void fn_8013AC90(f32 scale, const Vec* pos, const JUtility::TColor* color, s32 a
     GXDrawSphere1(2);
 }
 
-// FIXME: 98.87. Only the two draw-buffer loads: the original loads field_0x8
-// into r0 then field_0xc into r5; ours loads field_0xc first into r6.
 void fn_8013AC54(Mtx view) {
-    J3DDrawBuffer* opa = gGameRoot2_8053AB10->field_0x8;
+    J3DDrawBuffer* opa = gGameRoot2_8053AB10->getField_0x8();
     J3DDrawBuffer* xlu = gGameRoot2_8053AB10->field_0xc;
     j3dSys.setDrawBuffer(opa, 0);
     j3dSys.setDrawBuffer(xlu, 1);
