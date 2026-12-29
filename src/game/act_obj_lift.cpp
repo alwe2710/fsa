@@ -98,7 +98,7 @@ static JGeometry::TBox2f lbl_8050AE38[5][2] = {
 };
 
 // 0x803513C0.
-// FIXME(shotgun): 99.91 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.94 %, regalloc: the layer of the inlined fn_803513C0 (case 12) is in r30, not r29.
 void OBJLift_804ACA00::init() {
     field_0x258 = (mSpawnParam_0x90 & 0xF) + ((mSpawnParam_0x90 >> 12) & 0xF0);
     field_0x260 = (mSpawnParam_0x90 >> 4) & 0xF;
@@ -186,9 +186,9 @@ void OBJLift_804ACA00::init() {
         free[1] = true;
         free[2] = true;
         free[3] = true;
-        s32 serial = -1;
+        s32 serial;
         s32 taken = 0;
-        for (;;) {
+        for (serial = -1;;) {
             if (taken >= 4) {
                 break;
             }
@@ -996,7 +996,7 @@ void OBJLift_804ACA00::draw() {
     } else if (field_0x258 == 5) {
         f32 angle = 2.0f * (3.14f * (1.0f - field_0x28c));
         JGeometry::TVec3f rot(0.0f, angle, 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x28c);
+        setRotScaleMtx(mtx, field_0x28c, rot);
     } else {
         mtx[0][0] = field_0x28c;
         mtx[0][1] = 0.0f;

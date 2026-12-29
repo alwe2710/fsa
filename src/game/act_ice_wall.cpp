@@ -77,12 +77,28 @@ void IceWall_8049DE18::init() {
     mSprite.setFrame_801D1F14(0.0f);
 }
 
-// FIXME: 99.90 %, regalloc-only; behaviour clean.
-// FIXME: regalloc-only: saved registers r29/r30 are swapped in cases 0 and 1.
+static inline void spawnItem(IceWall_8049DE18* self) {
+    s32 arg = lbl_80464C0C[self->field_0x23c];
+    u32 actorId = lbl_80464BE8[self->field_0x23c];
+    getActorManager_801F856C()->spawnActor_801F9484(actorId, self->mLayer_0x4, &self->mPos, arg, -1, -1);
+}
+
+static inline bool pushPlayer(IceWall_8049DE18* self) {
+    s32 player = self->findOverlappingPlayer_801F285C(NULL, NULL, true, -1);
+    if (player >= 0) {
+        self->startSound_801F0E34(0x400D1, 0);
+        JGeometry::TVec2f pos;
+        // fn_802379E4 reads only x / y; the original stores just those two (as act_snow_wall).
+        pos.set(self->mPos.x, self->mPos.y);
+        fn_802379E4(player, (const JGeometry::TVec3f*)&pos);
+        return true;
+    }
+    return false;
+}
+
 void IceWall_8049DE18::update() {
     ActorBase_804A5770::update();
     JGeometry::TBox2f box;
-    JGeometry::TVec2f pos;
 
     box.set(mBox);
     box.i.x += mPos.x;
@@ -93,18 +109,7 @@ void IceWall_8049DE18::update() {
     switch (field_0x234) {
     case 0: {
         fn_80239914(&box, mLayer_0x4, mSerial);
-        s32 player = findOverlappingPlayer_801F285C(NULL, NULL, true, -1);
-        bool hit; // the original tests the result of an inlined bool helper (li 1 / li 0, clrlwi.)
-        if (player >= 0) {
-            startSound_801F0E34(0x400D1, 0);
-            // fn_802379E4 reads only x / y; the original stores just those two (as act_snow_wall).
-            pos.set(mPos.x, mPos.y);
-            fn_802379E4(player, (const JGeometry::TVec3f*)&pos);
-            hit = true;
-        } else {
-            hit = false;
-        }
-        if (hit) {
+        if (pushPlayer(this)) {
             break;
         }
 
@@ -115,7 +120,8 @@ void IceWall_8049DE18::update() {
         if (hitByFire()) {
             startMelting();
         } else {
-            fn_8020D58C()->addBox(mSerial);
+            s32 serial = mSerial;
+            fn_8020D58C()->addBox(serial);
         }
         break;
     }
@@ -138,9 +144,7 @@ void IceWall_8049DE18::update() {
                 break;
             }
             if (field_0x23c != 0) {
-                s32 arg = lbl_80464C0C[field_0x23c];
-                u32 actorId = lbl_80464BE8[field_0x23c];
-                getActorManager_801F856C()->spawnActor_801F9484(actorId, mLayer_0x4, &mPos, arg, -1, -1);
+                spawnItem(this);
             }
             markDead_801F3668();
             field_0x234 = 2;

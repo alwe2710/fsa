@@ -6,6 +6,7 @@
 #include "game/Player.h"
 #include "game/GameView.h"
 #include "game/act/act_rock_dropped_into_the_river_11_80376FA0.h"
+#include "game/BoxTest.h"
 
 static const f32 lbl_80475148[4][3] = {
     {0.2f, 0.0f, 0.0f},
@@ -72,7 +73,7 @@ void RockDroppedIntoTheRiver11_804AE7D8::init() {
     }
 }
 
-// FIXME: 99.49 %, regalloc-only; behaviour clean.
+// FIXME: 99.71 %, regalloc-only; behaviour clean.
 // Float registers of the box sums differ (here and in
 // touchesPlayer, whose layer, counter and sums sit in r30/f27-f30 instead of
 // r28/f27-f30 in another order).
@@ -241,18 +242,15 @@ bool RockDroppedIntoTheRiver11_804AE7D8::touchesPlayer(s32 player) {
     if (playerLayer != layer) {
         return false;
     }
-    f32 left = mBox.i.x + mPos.x;
-    f32 right = mBox.f.x + mPos.x;
-    f32 top = mBox.i.y + mPos.y;
-    f32 bottom = mBox.f.y + mPos.y;
+    JGeometry::TBox2f box = mBox;
+    box.i.x += mPos.x;
+    box.i.y += mPos.y;
+    box.f.x += mPos.x;
+    box.f.y += mPos.y;
     for (s32 k = 0; k < 8; k++) {
         fn_8022E088(player, k, &point);
         point.z = 0.0f;
-        bool inside = false;
-        if (point.x >= left && point.y >= top && point.x < right && point.y < bottom) {
-            inside = true;
-        }
-        if (inside) {
+        if (containsPoint(box, point)) {
             return true;
         }
     }

@@ -10,15 +10,12 @@
 #include "game/cls_804AE9B0.h"
 #include "game/act/act_vaati_time_up.h"
 
-// FIXME: 99.52 %, scheduling+regalloc; behaviour clean.
-// mPos.y's sum takes f4/f5 where the original uses f5/f6, and the epilogue
-// reloads r0 and r31 in the other order.
 void VaatiTimeUp_804ACCC0::init() {
     cls_801EBA14 rec;
 
     mViewBox = getGameView_802D6A9C()->mVisibleBox;
     mPos.x = 64.0f + mViewBox.f.x;
-    mPos.y = (mViewBox.i.y + mViewBox.f.y) * 0.5f + 96.0f;
+    mPos.y = (mViewBox.i.y + mViewBox.f.y) / 2.0f + 96.0f;
     mPos.z = 100.0f;
     rec.field_0x0 = 1;
     rec.field_0x4 = 1;
@@ -46,7 +43,7 @@ void VaatiTimeUp_804ACCC0::init() {
     field_0x2f8 = 1;
 
     field_0x2d4 = getShadowColor_8018330C().toUInt32();
-    field_0x2d8 = (f32)(field_0x2d4 >> 24);
+    field_0x2d8 = (f32)((field_0x2d4 & 0xFF000000) >> 24);
     field_0x2dc = (f32)((field_0x2d4 >> 16) & 0xFF);
     field_0x2e0 = (f32)((field_0x2d4 >> 8) & 0xFF);
     field_0x2e4 = (f32)(field_0x2d4 & 0xFF);
@@ -57,7 +54,7 @@ void VaatiTimeUp_804ACCC0::init() {
     field_0x2b8 = 0;
 }
 
-// FIXME: 99.81 %, regalloc-only; behaviour clean.
+// FIXME: 99.84 %, regalloc-only; behaviour clean.
 void VaatiTimeUp_804ACCC0::update() {
     if (field_0x2b8 != 0) {
         cls_804A03A8* sub = gGameRoot2_8053AB10->field_0x30;
@@ -89,7 +86,7 @@ void VaatiTimeUp_804ACCC0::update() {
             mVel_0x3c.x = 0.0f;
             field_0x2c0 = 0;
             field_0x2b8 = 2;
-            field_0x2d8 = 0.6f * (f32)(field_0x2d4 >> 24);
+            field_0x2d8 = 0.6f * (f32)((field_0x2d4 & 0xFF000000) >> 24);
             field_0x2dc = 0.6f * (f32)((field_0x2d4 >> 16) & 0xFF);
             field_0x2e0 = 0.6f * (f32)((field_0x2d4 >> 8) & 0xFF);
         } else {
@@ -175,7 +172,7 @@ void VaatiTimeUp_804ACCC0::draw() {
 void VaatiTimeUp_804ACCC0::steer() {
     if (field_0x2c4 <= 0 || (field_0x2c0 <= 0 && mPos.x >= field_0x290 && mPos.y >= field_0x294)) {
         pickTarget();
-        field_0x2d0 = (u16)(s32)(10430.378f * JMath::atanTable_.atan2_(field_0x290 - mPos.x, field_0x294 - mPos.y));
+        field_0x2d0 = (u16)(s32)(JMath::atanTable_.atan2_(field_0x290 - mPos.x, field_0x294 - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         field_0x2c4 = 6;
     }
     addCalcAngle2_801F714C(&field_0x2cc, field_0x2d0, 20, 0x1000);

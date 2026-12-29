@@ -56,7 +56,7 @@ void IronPot_804A5418::vfunc_0x10() {
 // Per group: the rupee kind and how many.
 const s32 lbl_80469C40[4][2] = {{4, 3}, {3, 2}, {2, 8}, {0, 20}};
 
-// FIXME(shotgun): 98.90 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.97 %, missing/extra; behaviour near.
 void IronPot_804A5418::fn_801E728C(int state) {
     switch (state) {
     case 1:
@@ -102,8 +102,7 @@ void IronPot_804A5418::fn_801E728C(int state) {
             if (mFlags & 0x2000) {
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x262, 0, 0, NULL, NULL, true, 1.0f);
                 for (s32 g = 0; g < 4; g++) {
-                    s32 count = lbl_80469C40[g][1];
-                    for (s32 k = 0; k < count; k++) {
+                    for (s32 k = 0, count = lbl_80469C40[g][1]; k < count; k++) {
                         s32 serial = getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, mLayer_0x4, &mPos, lbl_80469C40[g][0]);
                         if (serial >= 0) {
                             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);

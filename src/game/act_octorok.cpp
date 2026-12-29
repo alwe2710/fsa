@@ -364,9 +364,8 @@ void Octorok_8049F208::update() {
     }
 }
 
-// FIXME: 97.44 %, scheduling+regalloc; behaviour clean.
-// FIXME: scheduling+regalloc in the mDir_0x98 * 4 + step and mDir_0x98 * 2 + ((field_0x234 >> 3) & 1)
-// index arithmetic (0x220-0x318).
+// FIXME: 98.07 %, scheduling+regalloc; behaviour clean.
+// step and offset swap registers; the last two sprite indices are added up in another order.
 void Octorok_8049F208::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -411,13 +410,13 @@ void Octorok_8049F208::draw() {
         if (field_0x230 == 2 || field_0x230 == 1) {
             frame = lbl_8049F1E0[field_0x258];
         } else {
-            frame = lbl_8049F1C0[mDir_0x98 * 2 + ((field_0x234 >> 3) & 1)];
+            frame = lbl_8049F1C0[(mDir_0x98 << 1) + ((field_0x234 >> 3) & 1)];
         }
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, frame + 0x158, 0, 2, -1, false, 0, 0);
     } else if (mSpawnParam_0x90 == 1) {
         drawSpriteScaled_801F02BC("enemy_gc_sob.bin", (mDir_0x98 * 4 + step) + 0x446, &params, 7, 0, false, 1.0f, 1.0f);
     } else {
-        drawSpriteScaled_801F02BC("enemy_gc_sob.bin", mDir_0x98 * 4 + step, &params, 7, 0, false, 1.0f, 1.0f);
+        drawSpriteScaled_801F02BC("enemy_gc_sob.bin", (mDir_0x98 << 2) + step, &params, 7, 0, false, 1.0f, 1.0f);
     }
 }
 
