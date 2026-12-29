@@ -13,8 +13,10 @@
 // Still differs: the original copies the loop counter's zero from the
 // best/numUsable zero (mr), widens the u8 `sel` and `player` a second time
 // (clrlwi) and copies `player` once more for the search loop; registers follow.
-// FIXME: 96.68 %, missing/extra; behaviour near.
+// FIXME: 97.08 %, missing/extra; behaviour near.
 void ShadowLink2_804A43E8::fn_801D3320() {
+    s32 layer;
+    bool ok;
     // Declared up front: the original's stack slots follow this order.
     u8 usable[0x30];
     JGeometry::TVec3f from;
@@ -36,8 +38,8 @@ void ShadowLink2_804A43E8::fn_801D3320() {
             if (field_0x358.fn_80214244()->fn_800FD5E8(entries[i])) {
                 getRailPointPos_800FE294(&tmpA, field_0x358.fn_80214244(), entries[i]);
                 pA.set(tmpA);
-                bool ok = true;
-                s32 layer = mLayer_0x4;
+                ok = true;
+                layer = mLayer_0x4;
                 if (fn_801CCBD0(&pA, layer) || fn_801CCB1C(&pA, layer)) {
                     ok = false;
                 }
@@ -57,11 +59,12 @@ void ShadowLink2_804A43E8::fn_801D3320() {
         u8 entries[0x30];
         u8* out = usable;
         u8 count = field_0x358.fn_80214244()->fn_800FD894(mLayer_0x4, entries, 0x30);
+        s32 i;
         u8 numUsable = 0;
-        for (s32 i = 0; i < count; i++) {
-            s32 layer = mLayer_0x4;
+        for (i = 0; i < count; i++) {
+            layer = mLayer_0x4;
             getRailPointPos_800FE294(&pB, field_0x358.fn_80214244(), entries[i]);
-            bool ok = true;
+            ok = true;
             if (fn_801CCBD0(&pB, layer) || fn_801CCB1C(&pB, layer)) {
                 ok = false;
             }
@@ -71,7 +74,7 @@ void ShadowLink2_804A43E8::fn_801D3320() {
             }
         }
         s32 num = numUsable;
-        u8 sel = usable[randInt_801CD664(num)];
+        const u8 sel = usable[randInt_801CD664(num)];
         field_0x358.fn_80214244()->setIndex(sel);
         getRailPointPos_800FE294(&railB, field_0x358.fn_80214244(), 0xFF);
         field_0x32c.set(railB);
@@ -79,7 +82,7 @@ void ShadowLink2_804A43E8::fn_801D3320() {
             return;
         }
         u32 player = fn_801C976C();
-        s32 layer = mLayer_0x4;
+        layer = mLayer_0x4;
         if (layer != field_0x358.fn_80214244()->fn_800FE25C(player)) {
             return;
         }
@@ -127,7 +130,7 @@ void ShadowLink2_804A43E8::fn_801D3320() {
             }
         }
         field_0x32c += step;
-        bool ok = true;
+        ok = true;
         layer = mLayer_0x4;
         if (fn_801CCBD0(&field_0x32c, layer) || fn_801CCB1C(&field_0x32c, layer)) {
             ok = false;

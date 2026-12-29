@@ -1241,11 +1241,7 @@ void SmallKey_804A8CD8::fn_802C1D30(const JGeometry::TVec3f& pos, s32 layer) {
 
 // The tile codes as act_bombchu's isBlocked_0x4C (a != chain, the 0x25 / 0x26 results narrowed as
 // bytes).
-// FIXME: 99.02 %, scheduling+regalloc; behaviour clean.
-// Scheduling and register allocation only: pos and layer take r30 / r28 the
-// other way round (the target copies pos to r30 in the prologue, layer to r28 after the
-// first argument move).
-bool SmallKey_804A8CD8::fn_802C1970(s32 layer, const JGeometry::TVec3f* pos) {
+bool SmallKey_804A8CD8::fn_802C1970(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 tileCode = getTileCollisionCode_8022461C(pos, layer);
     s32 rawCode = getRawTile_80226850(pos, layer);
     if (rawCode == 0x230 || rawCode == 0x231) {
@@ -1325,12 +1321,12 @@ bool SmallKey_804A8CD8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) 
 
 // The key's registration with the view (fn_802D6D70): the key's value packs its mode,
 // flag, state, id and layer.
-// FIXME(shotgun): 87.85 %, missing/extra; behaviour clean.
+// FIXME(shotgun): 87.98 %, missing/extra; behaviour clean.
 void SmallKey_804A8CD8::fn_802C1778() {
     if (mLayer_0x4 >= 8 && field_0x2a8 != 0xFFFF) {
-        if (fn_8022F478(field_0x23c) == true) {
+        if (fn_8022F478(getField_0x23c()) == true) {
             s32 serial = mSerial;
-            if (fn_8023EF50(field_0x23c) != serial) {
+            if (fn_8023EF50(getField_0x23c()) != serial) {
                 return;
             }
         } else if (fn_8022F478(field_0xd0) == true) {
@@ -1342,7 +1338,7 @@ void SmallKey_804A8CD8::fn_802C1778() {
         }
         JGeometry::TVec2f a(field_0x230.x, field_0x230.y);
         JGeometry::TVec2f b(mPos.x, mPos.y);
-        s32 value = (field_0x23c << 30) | (field_0x2b5 << 29) | ((field_0x280 << 24) & 0x1F000000) |
+        s32 value = (getField_0x23c() << 30) | (field_0x2b5 << 29) | ((field_0x280 << 24) & 0x1F000000) |
                     (field_0x2a8 << 8) | (mLayer_0x4 & 0xFF);
         s32 layer = field_0x238;
         getGameView_802D6A9C()->fn_802D6D70(b, a, value, layer);
@@ -1356,7 +1352,7 @@ void SmallKey_804A8CD8::fn_802C1674() {
         return;
     }
     if (field_0x2a8 != 0xFFFF) {
-        u32 value = (field_0x23c << 30) | (field_0x2b5 << 29) | ((field_0x280 & 0x1F) << 24) |
+        u32 value = (getField_0x23c() << 30) | (field_0x2b5 << 29) | ((field_0x280 & 0x1F) << 24) |
                     (field_0x2a8 << 8) | (mLayer_0x4 & 0xFF);
         JGeometry::TVec2f a(field_0x230.x, field_0x230.y);
         JGeometry::TVec2f b(mPos.x, mPos.y);

@@ -74,7 +74,6 @@ void ShadowLinkGiantBomb_804AC4D0::init() {
     }
 }
 
-// FIXME(shotgun): 98.8 %, scheduling+regalloc
 void ShadowLinkGiantBomb_804AC4D0::update() {
     mPos += mVel_0x3c;
     if (field_0x255 == 1 && mState > 1) {
@@ -84,13 +83,12 @@ void ShadowLinkGiantBomb_804AC4D0::update() {
             sub->field_0x28c = 0.05f;
         }
         Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
+        f32 x = mPos.x;
         f32 y = mPos.y - mPos.z;
         if (camera->mShowWholeArea_0x7f5 == 0) {
             camera->mFocusOverride_0x7f4 = 1;
             camera->mFocusMode_0x7f8 = 4;
-            camera->mFocusPos_0x7fc.x = mPos.x;
-            camera->mFocusPos_0x7fc.y = y;
-            camera->mFocusPos_0x7fc.z = 0.0f;
+            camera->mFocusPos_0x7fc.set(x, y, 0.0f);
             camera->mOverrideBlend_0x7f6 = 0;
         }
     }
@@ -155,9 +153,9 @@ void ShadowLinkGiantBomb_804AC4D0::update() {
             mState = 6;
             mStateTimer = 0x50;
             JGeometry::TVec3f pos = mPos;
-            pos.z = mPos.z + 24.0f;
+            pos.z += 24.0f;
             field_0x244 = getActorManager_801F856C()->spawnActor_801F9484(
-                ACTOR_BBMB, mLayer_0x4, &pos, ((mSpawnParam_0x90 >> 8) & 0x1000) | 0x50, -1, -1);
+                ACTOR_BBMB, mLayer_0x4, &pos, ((mSpawnParam_0x90 & 0x100000) >> 8) | 0x50, -1, -1);
             startSound_801F0E34(0x50085, 0);
         }
         break;
@@ -230,7 +228,7 @@ void ShadowLinkGiantBomb_804AC4D0::update() {
             mState = 6;
             mStateTimer = 0x50;
             JGeometry::TVec3f pos = mPos;
-            pos.z = mPos.z + 24.0f;
+            pos.z += 24.0f;
             field_0x244 = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BBMB, mLayer_0x4, &pos, 0x2050, -1, -1);
             startSound_801F0E34(0x50085, 0);
         } else {

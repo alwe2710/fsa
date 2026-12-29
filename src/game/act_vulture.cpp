@@ -63,11 +63,11 @@ void Vulture_804A4230::init() {
     mAnim.startAnim_801D22DC(0, 0, false);
 }
 
-// FIXME: 99.36 %, regalloc-only; behaviour clean.
+// FIXME: 99.62 %, regalloc-only; behaviour clean.
 void Vulture_804A4230::fn_801C0634() {
     JGeometry::TVec2f diff = field_0x2b8 - field_0x2c0;
     diff.normalize();
-    diff.scale(field_0x2ac);
+    diff.scale(getField_0x2ac());
 
     f32 targetX;
     f32 targetY;
@@ -98,7 +98,7 @@ void Vulture_804A4230::fn_801C0634() {
 
     s16 angle = field_0x2b0;
     if (dist > 0.001f) {
-        s16 a = (1.0f / dist) * (field_0x2ac * (f32)angle);
+        s16 a = (1.0f / dist) * (getField_0x2ac() * (f32)angle);
         if (a > angle) {
             a = angle;
         } else if (a < 0x100) {
@@ -119,7 +119,9 @@ void Vulture_804A4230::fn_801C0634() {
     f32 s = JMath::sincosTable_.sinShort(rot);
     f32 c = JMath::sincosTable_.cosShort(rot);
 
-    JGeometry::TVec2f rotated(diff2.x * c - diff2.y * s, diff2.x * s + diff2.y * c);
+    JGeometry::TVec2f rotated;
+    rotated.x = diff2.x * c - diff2.y * s;
+    rotated.y = diff2.x * s + diff2.y * c;
     field_0x2b8 = field_0x2c0 + rotated;
 }
 
@@ -185,8 +187,22 @@ void Vulture_804A4230::setState_801C0438(s32 state) {
     mState = state;
 }
 
-// FIXME: 97.68 %, scheduling+regalloc; behaviour drift.
-// Same instructions; registers (r29/r30) and the order of a few loads/stores differ.
+// getTileCollisionCodeAlt_802265FC reads only (x, y); the original passes an 8-byte TVec2f slot (EnemyBase.h, isPathBlocked_801CFA70).
+static inline u16 probeTileAt(f32 x, f32 y, s32 layer) {
+    JGeometry::TVec2f point(x, y);
+    return getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&point, layer);
+}
+
+inline bool Vulture_804A4230::isAboveTile2() {
+    bool hit = false;
+    if (viewLayerFlag(mLayer_0x4)) {
+        if (probeTileAt(mPos.x, 8.0f + (mPos.y - mPos.z), mLayer_0x4) == 2) {
+            hit = true;
+        }
+    }
+    return hit;
+}
+
 void Vulture_804A4230::updateState_0x90(u8 mapHit) {
     switch (mState) {
     case 0:
@@ -297,17 +313,7 @@ void Vulture_804A4230::updateState_0x90(u8 mapHit) {
     case 6:
         if (mPos.z <= 1.0f) {
             mPos.z = 1.0f;
-            bool hit = false;
-            if (viewLayerFlag(mLayer_0x4)) {
-                JGeometry::TVec2f point;
-                point.x = mPos.x;
-                point.y = 8.0f + (mPos.y - mPos.z);
-                // getTileCollisionCodeAlt_802265FC reads only (x, y); the original passes this 8-byte TVec2f slot (EnemyBase.h, isPathBlocked_801CFA70).
-                if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&point, mLayer_0x4) == 2) {
-                    hit = true;
-                }
-            }
-            if (hit) {
+            if (isAboveTile2()) {
                 field_0x2a8 = -1;
                 setState_801C0438(1);
             } else {

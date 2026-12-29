@@ -1237,9 +1237,6 @@ void Player_804A6F38::fn_80286E10() {
     }
 }
 
-// FIXME: 99.28 %, regalloc-only; behaviour clean.
-// Registers only: the normalization keeps sq / inv_sqrt in f31,
-// step.z in f29 and 4.0f in f30 (ours f30, f31, f29), and f3 / f4 swap.
 // Moves field_0x338 towards the player's position (in mode 0x7F, offset by
 // 16 in the direction mFacing_0x3dc) by 4 units while it is 4-65 units away,
 // else puts it there; only while field_0xb90 > 0.
@@ -1263,10 +1260,7 @@ void Player_804A6F38::fn_80286B74() {
     }
     JGeometry::TVec3f step = target - field_0x338;
     if (PSVECMag(&step) < 65.0f && PSVECMag(&step) > 4.0f) {
-        f32 sq = step.squared();
-        if (!(sq <= 32.0f * FLT_EPSILON)) {
-            step.scale(JGeometry::TUtil<f32>::inv_sqrt(sq));
-        }
+        step.normalize();
         step.scale(4.0f);
         field_0x338 += step;
     } else {

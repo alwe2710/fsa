@@ -92,7 +92,7 @@ void SwordHitBox_80217128::fn_80216A8C() {
     }
 }
 
-// FIXME: 90.9 %. Same instructions except the box copy and registers: the
+// FIXME: 94.29 %. Same instructions except the box copy and registers: the
 // target reloads the box's i.y, f.x and f.y (0x8, 0xc, 0x10) after the two
 // width/height tests, reusing only i.x, and loads the owner before the
 // copy's stores into r30 with the mask in r29; ours keeps the test's loads
@@ -105,17 +105,17 @@ u8 SwordHitBox_80217128::fn_8021693C(u8 mask) {
     }
     u8 result = 0;
     if (mBox.getWidth() > 0.0f && mBox.getHeight() > 0.0f) {
-        ShadowLink2_804A43E8* owner = mOwner;
+        ShadowLink2_804A43E8* owner = getOwner();
         JGeometry::TBox2f box(mBox);
         box.addPos(owner->mPos.x, owner->mPos.y - owner->mPos.z);
         for (s32 player = 0; player < 4; player++) {
             s32 layer = owner->mLayer_0x4;
             if (viewLayerFlag(layer) == 0 &&
-                __fabsf(mOwner->mPos.z - getPlayerPos_8023E724(player)->z) > 32.0f) {
+                __fabsf(getOwner()->getPos().z - getPlayerPos_8023E724(player)->z) > 32.0f) {
                 continue;
             }
             s32 bit = 1 << player;
-            if ((mask & bit) != 0 && fn_80239B64(player, &box, mOwner->mLayer_0x4, mType, true, true)) {
+            if ((mask & bit) != 0 && fn_80239B64(player, &box, getOwner()->mLayer_0x4, mType, true, true)) {
                 result |= bit;
             }
         }

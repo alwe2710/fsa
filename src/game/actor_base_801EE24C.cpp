@@ -210,8 +210,8 @@ void ActorBase_804A5770::savePrevPos() {
 
 void ActorBase_804A5770::draw() {}
 
-// FIXME: 99.39 %, regalloc-only + reloc-name; behaviour drift.
-// Register allocation only (r4-r11 in the switch prologue)
+// FIXME: 99.45 %, regalloc-only + reloc-name; behaviour drift.
+// Register allocation only (r4-r11 in the switch prologue, f28-f30 in the loop)
 // besides the data: the original's array initialisers are six separate
 // 4-byte objects (lbl_8053F728/72C 'NULL' at the very start of .sdata2,
 // lbl_80543F40-4C zero in .sbss2); MWCC makes one 8-byte @NNN per array here.
@@ -292,12 +292,11 @@ void ActorBase_804A5770::fn_801F52A4() {
             params[1] = 1;
             break;
         }
-        f32 x = mPos.x;
-        f32 y = mPos.y - mPos.z;
+        JGeometry::TVec2f base(mPos.x, mPos.y - mPos.z);
         for (int i = 0; i < 2 && ids[i] != 'NULL'; i++) {
             params[i] |= 0x261E00;
             for (u32 j = 0; j < counts[i]; j++) {
-                JGeometry::TVec3f pos(x, y, 0.0f);
+                JGeometry::TVec3f pos(base.x, base.y, 0.0f);
                 s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ids[i], mLayer_0x4, &pos,
                                                                              params[i], -1, -1);
                 if (serial >= 0 && counts[i] > 1) {
@@ -1177,13 +1176,10 @@ bool ActorBase_804A5770::fn_801F2A10(s32 skipPlayer, s32 type, bool a, bool b) {
 // or 0 when fn_80233DA4 holds for it), else by fn_8023B848 / fn_8023B768
 // (*outFlag 0); on a layer without the view's flag its z must be within 32
 // of mPos.z. *outXY gets the point the test reports. -1 when none.
-// FIXME: 99.82 %, regalloc-only; behaviour clean.
-// Register allocation only: before fn_8023B9CC the target moves
-// arg into r7 before player into r3, ours the other way round.
 // const: the screen box (the inlined getBoxAtPos_801F31C4) loads before the register
 // saves.
 s32 ActorBase_804A5770::findOverlappingPlayer_801F285C(JGeometry::TVec2f* outXY, s32* outFlag, bool arg,
-                                     s32 player) const {
+                                     const s32 player) const {
     JGeometry::TBox2f box;
     getBoxAtPos_801F31C4(&box);
     JGeometry::TVec2f xy;
@@ -2348,7 +2344,7 @@ void releaseEmitter_801EE434(JPABaseEmitter* emitter) {
             emitter->clearStatus(JPAEMIT_Immortal);
             emitter->becomeInvalidEmitter();
         } else {
-            getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(emitter);
+            getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(emitter);
         }
     }
 }

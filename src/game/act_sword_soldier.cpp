@@ -287,7 +287,7 @@ void SwordSoldier_8049FCA0::init() {
         field_0xb0 = 0;
         field_0xb8 = 0;
         mDir_0x98 = 2;
-        field_0x274 = lbl_8049FA78[mDir_0x98 * 8];
+        field_0x274 = lbl_8049FA78[mDir_0x98 << 3];
     }
     if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 3 || mSpawnParam_0x90 == 1) {
         mParamVoic_0x190 = 5;
@@ -365,9 +365,9 @@ void SwordSoldier_8049FCA0::init() {
             field_0xb0 = 0xA040004;
             mDir_0x98 = field_0x94 - 6;
             field_0x25c = mDir_0x98;
-            field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+            field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
             if (field_0x288 == 1 || field_0x288 == 3) {
-                field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+                field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
             }
             mMapBox_0x80.set(-6.0f, -6.0f, 6.0f, 6.0f);
             field_0xb8 = 0;
@@ -847,14 +847,14 @@ void SwordSoldier_8049FCA0::update() {
                 }
             }
         }
-        field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+        field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
         if (field_0x288 == 1 || field_0x288 == 3) {
-            field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+            field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
         }
         break;
 
     case 1:
-        if (moved && field_0x244 == 0 && (!fn_80154624(getLayer_8015461C()) || moveOut.x != 0.0f)) {
+        if (moved && field_0x244 == 0 && (!fn_80154624(getLayer_8015461C()) || moveOut.x)) {
             zeroVec_801546BC(&mVel_0x3c);
             zeroVec_801546BC(&field_0x2ac);
             field_0x238 = 8;
@@ -898,9 +898,9 @@ void SwordSoldier_8049FCA0::update() {
                 }
             }
         }
-        field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+        field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
         if (field_0x288 == 1 || field_0x288 == 3) {
-            field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+            field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
         }
         {
             f32 sightRange = 100.0f;
@@ -993,12 +993,12 @@ void SwordSoldier_8049FCA0::update() {
         }
         if (field_0x240 == 0 && dist <= 100.0f) {
             if (field_0x288 != 1 && field_0x288 != 3) {
-                if (dir == lbl_8049FB78[mDir_0x98 * 4 + field_0x258]) {
+                if (dir == lbl_8049FB78[(mDir_0x98 << 2) + field_0x258]) {
                     mState = 4;
                 }
-                field_0x274 = lbl_8049FB38[mDir_0x98 * 4 + field_0x258];
+                field_0x274 = lbl_8049FB38[(mDir_0x98 << 2) + field_0x258];
             } else {
-                field_0x274 = mDir_0x98 * 4;
+                field_0x274 = mDir_0x98 << 2;
             }
         }
         break;
@@ -1210,9 +1210,9 @@ void SwordSoldier_8049FCA0::update() {
             mDir_0x98 = lbl_8049FA30[field_0x258];
             field_0x258++;
             field_0x258 &= 3;
-            field_0x274 = lbl_8049FA78[mDir_0x98 * 8];
+            field_0x274 = lbl_8049FA78[mDir_0x98 << 3];
             if (field_0x288 == 1 || field_0x288 == 3) {
-                field_0x274 = mDir_0x98 * 4;
+                field_0x274 = mDir_0x98 << 2;
             }
         }
         if (field_0x23c == 0) {
@@ -1230,9 +1230,9 @@ void SwordSoldier_8049FCA0::update() {
             mDir_0x98 = lbl_8049FA30[field_0x258];
             field_0x258++;
             field_0x258 &= 3;
-            field_0x274 = lbl_8049FA78[mDir_0x98 * 8];
+            field_0x274 = lbl_8049FA78[mDir_0x98 << 3];
             if (field_0x288 == 1 || field_0x288 == 3) {
-                field_0x274 = mDir_0x98 * 4;
+                field_0x274 = mDir_0x98 << 2;
             }
         }
         if (field_0x23c == 0) {
@@ -1310,14 +1310,14 @@ void SwordSoldier_8049FCA0::update() {
             field_0x258++;
             field_0x258 &= 7;
             field_0x238 = lbl_8049FAF8[field_0x258];
-            field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+            field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
             if (field_0x288 == 1 || field_0x288 == 3) {
                 if ((field_0x258 & 1) == 0) {
                     field_0x238 = 4;
                 } else {
                     field_0x238 = 6;
                 }
-                field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+                field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
             }
         }
         break;
@@ -1379,14 +1379,14 @@ void SwordSoldier_8049FCA0::update() {
             field_0x258++;
             field_0x258 &= 7;
             field_0x238 = (s32)(0.5f * (f32)lbl_8049FAF8[field_0x258]);
-            field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+            field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
             if (field_0x288 == 1 || field_0x288 == 3) {
                 if ((field_0x258 & 1) == 0) {
                     field_0x238 = 4;
                 } else {
                     field_0x238 = 6;
                 }
-                field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+                field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
             }
         }
         break;
@@ -1448,9 +1448,9 @@ void SwordSoldier_8049FCA0::update() {
                 }
             }
         }
-        field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+        field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
         if (field_0x288 == 1 || field_0x288 == 3) {
-            field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+            field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
         }
         if (field_0x2a4 == -2 || field_0x27c == 2) {
             field_0x258 = 0;
@@ -1664,14 +1664,14 @@ void SwordSoldier_8049FCA0::update() {
             field_0x258++;
             field_0x258 &= 7;
             field_0x238 = (s32)(0.5f * (f32)lbl_8049FAF8[field_0x258]);
-            field_0x274 = lbl_8049FA78[mDir_0x98 * 8 + field_0x258];
+            field_0x274 = lbl_8049FA78[(mDir_0x98 << 3) + field_0x258];
             if (field_0x288 == 1 || field_0x288 == 3) {
                 if ((field_0x258 & 1) == 0) {
                     field_0x238 = 4;
                 } else {
                     field_0x238 = 6;
                 }
-                field_0x274 = mDir_0x98 * 4 + (field_0x258 & 3);
+                field_0x274 = (mDir_0x98 << 2) + (field_0x258 & 3);
             }
         }
     }
@@ -1698,7 +1698,7 @@ void SwordSoldier_8049FCA0::draw() {
         }
         if (mState == 0xE) {
             JGeometry::TVec3f rot(0.0f, field_0x294, 0.0f);
-            setRotScaleMtx(mtx, rot, field_0x298);
+            setRotScaleMtx(mtx, field_0x298, rot);
             params.mMtx = mtx;
             if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 3 || mSpawnParam_0x90 == 1) {
                 drawSpriteScaled_801F02BC("enemy_both2_sob.bin", field_0x274 + 0x1F4, &params, 0, 0, false, 1.0f, 1.0f);
