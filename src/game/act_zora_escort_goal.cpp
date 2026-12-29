@@ -88,8 +88,6 @@ void ZoraEscortGoal_8049E424::init() {
     }
 }
 
-// FIXME: 98.37 %, scheduling; behaviour drift.
-// ours has 1 fewer instruction (563 vs 564). The original loads the angle of the rail walk with lha + clrlwi (ours lhz), loads r5/r6 for openMessage_8038AD24 before the by-value position copy is stored, and orders a few box float stores differently.
 void ZoraEscortGoal_8049E424::update() {
     ActorBase_804A5770::update();
     field_0x260 = 1.0f;
@@ -356,7 +354,7 @@ s32 ZoraEscortGoal_8049E424::pool_8053CAB4(u32 msg) {
     }
     JGeometry::TVec3f msgPos(mPos);
     msgPos.y -= 64.0f;
-    if (openMessage_8038AD24(player, msg, mSerial, mLayer_0x4, msgPos, 0x28)) {
+    if (openMessage_8038AD24(player, msg, getSerial(), getField_0x4(), msgPos, 0x28)) {
         return player;
     }
     return -1;

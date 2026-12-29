@@ -535,6 +535,32 @@ void fn_80300A8C(GbaClient_803007D0* client, OSMessage msg) {
 // thread per port.
 // FIXME(shotgun): 96.14 %, regalloc-only; behaviour clean.
 // (the port loop's register use)
+static inline void initClient_803007D0(GbaClient_803007D0* client, s32 port, u8* program, u32 length) {
+    memset(client, 0, sizeof(GbaClient_803007D0));
+    client->mPort = port;
+    client->mCallback = fn_80300A8C;
+    client->mProgram = program;
+    client->mLength = length;
+    client->field_0xda = 0x1A;
+    client->field_0xdc = 1;
+    client->field_0xdd = 0;
+    client->field_0xde = 0;
+    OSInitMessageQueue(&client->mQueue, client->mMessage, 1);
+}
+
+static inline void patchHeader_803007D0(u8* bytes, DVDDiskID* diskID) {
+    bytes[0xAC] = diskID->gameName[0];
+    bytes[0xAD] = diskID->gameName[1];
+    bytes[0xAE] = diskID->gameName[2];
+    bytes[0xAF] = diskID->gameName[3];
+    s32 i;
+    u8 sum = 0xE7;
+    for (i = 0xA0; i < 0xBD; i++) {
+        sum -= bytes[i];
+    }
+    bytes[i] = sum;
+}
+
 void startGbaClients_803007D0() {
     lbl_8053ACC4 = DVDGetCurrentDiskID();
     GBAInit();
@@ -543,32 +569,10 @@ void startGbaClients_803007D0() {
     lbl_8053ACC0 = lbl_8053ACB8->getResSize(lbl_8053ACB8->getResource('????', "client_thread.bin"));
     lbl_8053ACC8 = OSGetTick();
     lbl_8053ACBC->field_0xc8 = lbl_8053ACC8;
-    DVDDiskID* diskID = lbl_8053ACC4;
-    u8* bytes = lbl_8053ACBC->mBytes;
-    bytes[0xAC] = diskID->gameName[0];
-    bytes[0xAD] = diskID->gameName[1];
-    bytes[0xAE] = diskID->gameName[2];
-    bytes[0xAF] = diskID->gameName[3];
-    u8 sum = 0xE7;
-    s32 i;
-    for (i = 0xA0; i < 0xBD; i++) {
-        sum -= bytes[i];
-    }
-    bytes[i] = sum;
+    patchHeader_803007D0(lbl_8053ACBC->mBytes, lbl_8053ACC4);
     for (s32 port = 0; port < 4; port++) {
         GbaClient_803007D0* client = &lbl_804DB798[port];
-        u32 length = lbl_8053ACC0;
-        u8* program = lbl_8053ACBC->mBytes;
-        memset(client, 0, sizeof(GbaClient_803007D0));
-        client->mPort = port;
-        client->mCallback = fn_80300A8C;
-        client->mProgram = program;
-        client->mLength = length;
-        client->field_0xda = 0x1A;
-        client->field_0xdc = 1;
-        client->field_0xdd = 0;
-        client->field_0xde = 0;
-        OSInitMessageQueue(&client->mQueue, client->mMessage, 1);
+        initClient_803007D0(client, port, lbl_8053ACBC->mBytes, lbl_8053ACC0);
         OSCreateThread(&lbl_804D6B38[port], fn_80300E1C, client, &lbl_804D7798[port * 0x1000 + 0x1000], 0x1000, 8, 0);
         OSResumeThread(&lbl_804D6B38[port]);
     }

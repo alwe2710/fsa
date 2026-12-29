@@ -11,10 +11,11 @@
 #include "game/act/act_unknown_bome_801688AC.h"
 #include "game/VecEpsilon.h"
 #include <float.h>
+#include "game/VectorArg.h"
 
 // The layer the warp's spawn parameter selects (0 stays 0, else 7 + n).
 static inline s32 warpLayer(u32 param) {
-    s32 raw = (param >> 24) & 7;
+    u8 raw = (param >> 24) & 7;
     s32 layer = raw + 7;
     if (raw == 0) {
         layer = raw;
@@ -62,7 +63,7 @@ static inline u32 pairParam(u32 param, s32 enc, s32 dx, s32 dy, u32 kind) {
 // 0x80228B60. Decodes the spawn parameter (mSpawnParam_0x90: kind in the low 7 bits, layer, a 6-bit cell
 // offset to the destination), sets the destination (field_0x238) and the trigger box, and for the
 // paired kinds 0x19-0x1C spawns the other warp and turns this one into the matching kind.
-// FIXME(shotgun): 99.27 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.59 %, scheduling+regalloc; behaviour clean.
 void Warp_804A6DC8::init() {
     field_0x256 = 0;
     field_0x278 = 0;
@@ -217,7 +218,7 @@ static void updateSandHole(Warp_804A6DC8* self);
 // 0x80227F50. Every frame: tracks whether a player is near (the sand shake), lets the kind-0x20 warp
 // swallow a player with a drawn box, then pushes the actors lying on the pad (per kind) to the
 // warp's destination (field_0x238) or nudges their velocity.
-// FIXME(shotgun): 95.94 %, missing/extra; behaviour clean.
+// FIXME(shotgun): 98.17 %, missing/extra; behaviour clean.
 void Warp_804A6DC8::update() {
     // 'NULL'-ended actor id lists, addressed off one base (0x8046ABE8, +0x38, +0x44): the pushed
     // actors, then two lists chosen by kind.
@@ -400,9 +401,9 @@ void Warp_804A6DC8::update() {
         if (((actor->mSpawnParam_0x90 >> 6) & 3) == 1) {
             return;
         }
-        if (actor->field_0xc4) {
-            return;
-        }
+    }
+    if (actor->field_0xc4) {
+        return;
     }
     actor->fn_801F349C(warpLayer(mSpawnParam_0x90), &field_0x238);
 }
@@ -447,12 +448,12 @@ static void updateSandHole(Warp_804A6DC8* self) {
         if (fn_802373EC(i) == 1 && fn_8023A51C(i)) {
             JGeometry::TVec3f pos = *fn_8023A478(i);
             if (__fabsf(self->mPos.x - pos.x) < 64.0f && __fabsf(self->mPos.y - pos.y) < 64.0f) {
-                gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(self->mPos.x - 8.0f, self->mPos.y - 8.0f, 0.0f), i, self->mLayer_0x4, 0xC);
-                gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(self->mPos.x + 8.0f, self->mPos.y - 8.0f, 0.0f), i, self->mLayer_0x4, 0xC);
-                gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(self->mPos.x - 8.0f, self->mPos.y + 8.0f, 0.0f), i, self->mLayer_0x4, 0xC);
-                gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(self->mPos.x + 8.0f, self->mPos.y + 8.0f, 0.0f), i, self->mLayer_0x4, 0xC);
+                gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(self->mPos.x - 8.0f, self->mPos.y - 8.0f, 0.0f)), i, self->getField_0x4(), 0xC);
+                gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(self->mPos.x + 8.0f, self->mPos.y - 8.0f, 0.0f)), i, self->getField_0x4(), 0xC);
+                gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(self->mPos.x - 8.0f, self->mPos.y + 8.0f, 0.0f)), i, self->getField_0x4(), 0xC);
+                gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(self->mPos.x + 8.0f, self->mPos.y + 8.0f, 0.0f)), i, self->getField_0x4(), 0xC);
                 if (self->field_0x255 == 0) {
-                    spawnEmitter_8013CC50(self->mLayer_0x4, &self->mPos, 0x3E3, 0, -2, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(self->getField_0x4(), &self->mPos, 0x3E3, 0, -2, NULL, NULL, true, 1.0f);
                     self->field_0x255 = 1;
                 }
                 break;
@@ -639,8 +640,6 @@ s32 Warp_804A6DC8::fn_80227290(f32 maxDz, const u32* ids, s32 excludeSerial) {
 
 // 0x80226FC8. Per player: finds the 'YASI' actor the player carries and, once it is moving and
 // inside the warp's box, drops it onto the pad (four tiles around the warp are rewritten).
-// Still differs: the original reads the actor's z again for the subtraction, ours reuses the compared value.
-// FIXME(shotgun): 98.90 %, missing/extra; behaviour near.
 void Warp_804A6DC8::fn_80226FC8(s32 player) {
     if (field_0x255 == 1) {
         return;
@@ -658,10 +657,10 @@ void Warp_804A6DC8::fn_80226FC8(s32 player) {
     if (field_0x27c[player]->mVel_0x3c.squared() <= 32.0f * FLT_EPSILON) {
         return;
     }
-    if (!(field_0x27c[player]->mPos.z < 4.0f)) {
+    if (!(field_0x27c[player]->getPos().z < 4.0f)) {
         return;
     }
-    JGeometry::TVec3f rel = field_0x27c[player]->mPos - mPos;
+    JGeometry::TVec3f rel = field_0x27c[player]->getPos() - mPos;
     bool inside = false;
     if (rel.x >= -20.0f && rel.y >= -20.0f && rel.x < 20.0f && rel.y < 20.0f) {
         inside = true;
@@ -669,10 +668,10 @@ void Warp_804A6DC8::fn_80226FC8(s32 player) {
     if (inside) {
         field_0x27c[player]->vfunc_0x48();
         field_0x27c[player] = NULL;
-        gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y - 8.0f, 0.0f), player, getField_0x4(), 0xC);
-        gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(mPos.x + 8.0f, mPos.y - 8.0f, 0.0f), player, getField_0x4(), 0xC);
-        gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y + 8.0f, 0.0f), player, getField_0x4(), 0xC);
-        gBgRewrite_8053AC98->fn_802A3948(&JGeometry::TVec3f(mPos.x + 8.0f, mPos.y + 8.0f, 0.0f), player, getField_0x4(), 0xC);
+        gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(mPos.x - 8.0f, mPos.y - 8.0f, 0.0f)), player, getField_0x4(), 0xC);
+        gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(mPos.x + 8.0f, mPos.y - 8.0f, 0.0f)), player, getField_0x4(), 0xC);
+        gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(mPos.x - 8.0f, mPos.y + 8.0f, 0.0f)), player, getField_0x4(), 0xC);
+        gBgRewrite_8053AC98->fn_802A3948(vectorArg(JGeometry::TVec3f(mPos.x + 8.0f, mPos.y + 8.0f, 0.0f)), player, getField_0x4(), 0xC);
         if (field_0x255 == 0) {
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3E3, 0, -2, NULL, NULL, true, 1.0f);
             field_0x255 = 1;

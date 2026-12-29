@@ -380,17 +380,20 @@ u8 VaatiBoss_804A4958::sweepMap_0x64() {
     return result;
 }
 
-// FIXME(shotgun): 99.53 %, regalloc-only; behaviour clean.
-u8 VaatiBoss_804A4958::fn_801E3618(s32 layer, const JGeometry::TVec2f* pos) {
-    bool outside = false;
-    JGeometry::TBox2f area;
-    bool onLayer = isUpperLayer_801CD2F8(layer);
+// Whether pos lies inside the area the boss may occupy on its layer.
+static inline bool isInsideArea(VaatiBoss_804A4958* self, const JGeometry::TVec2f* pos, bool region) {
     bool inside = true;
-    fn_801E4618(&area, onLayer);
+    JGeometry::TBox2f area;
+    self->fn_801E4618(&area, region);
     if (pos->x < area.i.x || pos->y < area.i.y || pos->x >= area.f.x || pos->y >= area.f.y) {
         inside = false;
     }
-    if (!inside) {
+    return inside;
+}
+
+u8 VaatiBoss_804A4958::fn_801E3618(s32 layer, const JGeometry::TVec2f* pos) {
+    bool outside = false;
+    if (!isInsideArea(this, pos, isUpperLayer_801CD2F8(layer))) {
         outside = true;
     }
     return outside;

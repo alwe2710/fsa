@@ -176,14 +176,13 @@ void VaatiBoss_804A4958::fn_801E5754() {
     }
 }
 
-// FIXME: 98.80 %, missing/extra; behaviour near.
-// The original materialises the isZero() result (mfcr, extrwi.) before testing it; ours branches on the compare.
+// FIXME: 99.24 %, missing/extra; behaviour near.
 // FIXME(shotgun): written from asm
 void VaatiBoss_804A4958::fn_801E4D88() {
     ActorBase_804A5770* actors[ACTOR_MANAGER_MAX_ACTORS];
     s32 count = getActorManager_801F856C()->collectActorsById_801F7818('HBMB', mLayer_0x4, actors, -1);
 
-    for (s32 i = 0; i < 0x10; i++) {
+    for (int i = 0; i < 0x10; i++) {
         if (field_0x308[i].field_0x4 != 0) {
             s32 serial = field_0x308[i].field_0x0;
             if (serial < 0) {
@@ -197,7 +196,7 @@ void VaatiBoss_804A4958::fn_801E4D88() {
                 } else {
                     s32 j;
                     for (j = 0; j < count; j++) {
-                        if (act->mSerial == actors[j]->mSerial) {
+                        if (act->getSerial() == actors[j]->mSerial) {
                             break;
                         }
                     }
@@ -217,7 +216,7 @@ void VaatiBoss_804A4958::fn_801E4D88() {
         if (hasBombEntry4(this, actor) && hasBombEntry5(this, actor)) {
             actor->mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 0.0f);
             for (s32 j = 0; j < 0x10; j++) {
-                if (field_0x308[j].field_0x0 == actor->mSerial && field_0x308[j].field_0x4 != 0 &&
+                if (field_0x308[j].field_0x0 == actor->getSerial() && field_0x308[j].field_0x4 != 0 &&
                     field_0x308[j].field_0x5 != 0) {
                     cls_801D6A58* entry = &field_0x308[j];
                     entry->fn_801D7830();
@@ -253,14 +252,14 @@ void VaatiBoss_804A4958::fn_801E4D88() {
             u32 pulling = mFlags & 0x4000;
             if (!pulling && hasBombEntry4(this, actor) && !hasBombEntry5(this, actor)) {
                 fn_801E5BA8(actor, &out, false);
-            } else if (pulling && !out.isZero()) {
+            } else if (pulling && out.isZero() == false) {
                 if (out.z > 0.0f) {
                     actor->mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 0.0f);
                     if (!hasBombEntry4(this, actor)) {
                         for (s32 j = 0; j < 0x10; j++) {
                             if (field_0x308[j].field_0x4 == 0) {
                                 cls_801D6A58* entry = &field_0x308[j];
-                                entry->field_0x0 = actor->mSerial;
+                                entry->field_0x0 = actor->getSerial();
                                 entry->field_0x4 = 1;
                                 break;
                             }

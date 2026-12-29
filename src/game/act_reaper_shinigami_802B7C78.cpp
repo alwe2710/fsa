@@ -5,6 +5,7 @@
 #include "game/GameGlobals.h"
 #include "game/GameView.h"
 #include "game/Player.h"
+#include "game/Vec2Ops.h"
 #include "JSystem/JMath/JMath.h"
 
 // Read as data by fn_802B7D1C (lbl_804A8858 in the original).
@@ -12,16 +13,6 @@ s32 lbl_804A8858[5] = {0, 1, 2, 3, 3};
 
 // Frame offsets into the "SOB " bank, picked by field_0x24c.
 const s32 lbl_8046CB60[4] = {0, 1, 0, 2};
-
-static inline void normalize(JGeometry::TVec2f& v) {
-    f32 sq = v.x * v.x + v.y * v.y;
-    if (sq <= 32.0f * FLT_EPSILON) {
-        return;
-    }
-    f32 norm = JGeometry::TUtil<f32>::inv_sqrt(sq);
-    v.x *= norm;
-    v.y *= norm;
-}
 
 void ReaperShinigami_804A886C::init() {
     mBox.i.x = -8.0f;
@@ -56,7 +47,6 @@ static inline bool playerInGame(s32 player) {
     return (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << player)) != 0;
 }
 
-// FIXME(shotgun): 97.31 %, missing/extra; behaviour drift.
 void ReaperShinigami_804A886C::update() {
     if (gGameRoot_8053AAF8->field_0xfe == 0) {
         die_0x24();
@@ -132,11 +122,8 @@ void ReaperShinigami_804A886C::update() {
         } else {
             JGeometry::TVec3f playerPos(*getPlayerPos_8023E724(field_0x298));
             playerPos.y -= 48.0f;
-            JGeometry::TVec2f dir(playerPos.x, playerPos.y);
-            dir.x -= mPos.x;
-            dir.y -= mPos.y;
-            field_0x284 = dir;
-            normalize(field_0x284);
+            field_0x284 = xy(playerPos) - xy(mPos);
+            field_0x284.normalize();
             field_0x254 = field_0x284.x * field_0x268[1];
             field_0x258 = field_0x284.y * field_0x268[1];
             addCalc2_801F71A4(&mVel_0x3c.x, field_0x254, 0.3f, field_0x260[1]);
@@ -290,7 +277,7 @@ void ReaperShinigami_804A886C::fn_802B8078() {
     }
 }
 
-// FIXME: 96.20 %, missing/extra; behaviour near.
+// FIXME: 96.85 %, missing/extra; behaviour near.
 // The original keeps four dead stack stores of the direction temp (frame 0x40,
 // ours 0x30), and reads field_0x260[idx] through this + idx * 4 both times
 // where ours keeps the element's address.
@@ -312,7 +299,7 @@ void ReaperShinigami_804A886C::fn_802B7D1C(s32 idx, s32 arg) {
         dir.x -= mPos.x;
         dir.y -= mPos.y;
         field_0x284 = dir;
-        normalize(field_0x284);
+        field_0x284.normalize();
 
         field_0x254 = field_0x284.x * field_0x268[idx];
         field_0x258 = field_0x284.y * field_0x268[idx];
@@ -323,7 +310,7 @@ void ReaperShinigami_804A886C::fn_802B7D1C(s32 idx, s32 arg) {
 
         s32 damage = mParamAtcp_0x114;
         s32 arg3 = 0x12;
-        if (gGameRoot_8053AAF8->field_0x7f == 0) {
+        if (gGameRoot_8053AAF8->getField_0x7f() == 0) {
             damage = getPlayerLife_80237774(field_0x298);
             if (damage > 1) {
                 damage--;
