@@ -35,18 +35,18 @@ static inline void setState(NaviAfterCrystalCutscene_8049ED30* self, s32 state) 
 static inline s32 checkTalk(NaviAfterCrystalCutscene_8049ED30* self, u32 msg) {
     JGeometry::TBox2f box(self->mBox);
     box.i.x += self->mPos.x;
-    box.f.x += self->mPos.x;
     box.i.y += self->mPos.y;
+    box.f.x += self->mPos.x;
     box.f.y += self->mPos.y;
-    fn_8022FEB8(&box, self->mLayer_0x4, self->mSerial, true, false);
-    s32 p = fn_8022FD8C(self->mSerial);
+    fn_8022FEB8(&box, self->getField_0x4(), self->getSerial(), true, false);
+    s32 p = fn_8022FD8C(self->getSerial());
     if (p < 0 || p >= 4) {
         return -1;
     }
     if (!fn_802300EC(p)) {
         return -1;
     }
-    if (openMessage_8038AD24(p, msg, self->mSerial, self->mLayer_0x4, self->mPos, 0x28)) {
+    if (openMessage_8038AD24(p, msg, self->getSerial(), self->getField_0x4(), self->mPos, 0x28)) {
         return p;
     }
     return -1;
@@ -72,13 +72,12 @@ void NaviAfterCrystalCutscene_8049ED30::init() {
 }
 
 // 0x80133DD0.
-// FIXME(shotgun): 93.55 %, scheduling+regalloc; behaviour clean.
 void NaviAfterCrystalCutscene_8049ED30::update() {
     ActorBase_804A5770::update();
     JGeometry::TBox2f box(mBox);
     box.i.x += mPos.x;
-    box.f.x += mPos.x;
     box.i.y += mPos.y;
+    box.f.x += mPos.x;
     box.f.y += mPos.y;
     switch (field_0x230) {
     case 0:
@@ -110,11 +109,10 @@ void NaviAfterCrystalCutscene_8049ED30::update() {
 }
 
 // 0x80133C6C.
-// FIXME(shotgun): 99.61 %, regalloc-only; behaviour clean.
 void NaviAfterCrystalCutscene_8049ED30::draw() {
     ActorBase_804A5770::draw();
     SpriteParams_801F5AE0 params;
-    drawSpriteScaled_801F02BC("enemy_both2_sob.bin", lbl_804652C0[field_0x234] + field_0x240.mCel, &params, 7, 0, false, 1.0f, 1.0f);
+    drawSpriteScaled_801F02BC("enemy_both2_sob.bin", lbl_804652C0[field_0x234] + getField_0x240().mCel, &params, 7, 0, false, 1.0f, 1.0f);
 }
 
 // 0x80133B58.

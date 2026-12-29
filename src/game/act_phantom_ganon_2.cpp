@@ -430,7 +430,7 @@ void PhantomGanon2_804A1A98::update() {
             return;
         }
         if (checkPlayerAttacks_801F2FAC()) {
-            if (mPos.z == 0.0f && field_0x254 != 0) {
+            if (!mPos.z && field_0x254 != 0) {
                 field_0x26c = 0;
                 field_0x254 = 0;
                 field_0x270 -= (10000 - mLife);
@@ -668,7 +668,7 @@ void PhantomGanon2_804A1A98::update() {
         field_0x280 = 2.0f;
         field_0x26c = 0;
         field_0x234 = lbl_804A19BC[field_0x26c];
-        if (field_0x28c == 0.0f) {
+        if (!field_0x28c) {
             field_0x28c = 3.0f;
         }
         field_0x278 = 2;
@@ -1099,7 +1099,7 @@ void PhantomGanon2_804A1A98::update() {
                 }
             }
         }
-        if (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) {
+        if (mVel_0x3c.x || mVel_0x3c.y) {
             for (s32 i = 0; i < 4; i++) {
                 if (mEmitters2f4[i] != NULL) {
                     setEmitterPos_8013CB44(mEmitters2f4[i], &mPos, 1, 2, true);

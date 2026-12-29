@@ -95,13 +95,13 @@ static inline void slotPos(StoneArrghus_8049C718* parent, u32 idx, JGeometry::TV
     f32 r = lbl_8049C634[ring];
     f32 s = JMASinShort(ang);
     f32 c = JMACosShort(ang);
-    out.x = parent->mRadius * (r * s) + parent->mPos.x;
-    out.y = parent->mRadius * (r * c) + parent->mPos.y;
-    out.z = (f32)(ring * 13) + (10.0f + parent->mPos.z);
+    out.x = parent->mRadius * (r * s) + parent->getPos().x;
+    out.y = parent->mRadius * (r * c) + parent->getPos().y;
+    out.z = (f32)(ring * 13) + (10.0f + parent->getPos().z);
     parent->mSlot++;
 }
 
-static inline JGeometry::TVec3f slotPosOf(StoneArrghus_8049C718* parent, u32 idx) {
+static inline JGeometry::TVec3f slotPosOf(StoneArrghus_8049C718* parent, const u32& idx) {
     JGeometry::TVec3f out;
     slotPos(parent, idx, out);
     return out;
@@ -518,7 +518,8 @@ void StoneArrghus_8049C718::fn_800FBD90() {
         mVel_0x3c.set(0.0f, 0.0f, 5.0f);
         mWobble = 0;
         field_0x264 = 0;
-        mBox.set(-26.0f * mScale, -50.0f * mScale, 26.0f * mScale, 0.0f);
+        f32 s = mScale;
+        mBox.set(-26.0f * s, -50.0f * s, 26.0f * s, 0.0f);
         startSound_801F0E34(0x40005, 0);
         if (mLife <= 10) {
             die_0x24();
@@ -557,10 +558,10 @@ void StoneArrghus_8049C718::fn_800FBD90() {
         startSound_801F0E34(0x4002E, 0);
         JGeometry::TVec3f n;
         if (sweepMapBox_801F2618(&n, false)) {
-            f32 k = 2.0f * (mVel_0x3c.x * n.x + mVel_0x3c.y * n.y + mVel_0x3c.z * n.z);
-            mVel_0x3c.x -= k * n.x;
-            mVel_0x3c.y -= k * n.y;
-            mVel_0x3c.z -= k * n.z;
+            f32 dot = mVel_0x3c.x * n.x + mVel_0x3c.y * n.y + mVel_0x3c.z * n.z;
+            mVel_0x3c.x -= 2.0f * dot * n.x;
+            mVel_0x3c.y -= 2.0f * dot * n.y;
+            mVel_0x3c.z -= 2.0f * dot * n.z;
             startSound_801F0E34(0x4002D, 0);
         }
     }
@@ -617,7 +618,7 @@ void StoneArrghus_8049C718::fn_800FBA14() {
     }
 }
 
-// FIXME(shotgun): 99.94 %, operands; behaviour clean.
+// FIXME: 99.94 %, the partner displacement vectors occupy different stack slots.
 void StoneArrghus_8049C718::fn_800FB6E0(s32 mode) {
     u16 angle = 0;
     f32 dist = 0.0f;
@@ -910,8 +911,7 @@ void StoneArrghus_8049C718::update() {
     fn_800FA6B0();
 }
 
-// FIXME(shotgun): 91.96 %, scheduling+regalloc; behaviour clean.
-bool StoneArrghus_8049C718::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool StoneArrghus_8049C718::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 kind = getTileCollisionCode_8022461C(pos, layer);
     if (kind == 3 || kind == 14 || kind == 2) {
         return false;
@@ -1174,7 +1174,7 @@ void StoneArrghusChildPuff_8049C678::init() {
     }
 }
 
-// FIXME(shotgun): 98.97 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.55 %, regalloc-only; behaviour clean.
 void StoneArrghusChildPuff_8049C678::fn_800F953C() {
     field_0xb0 = 0x80004;
     mParamDstr_0x1a8 = true;
@@ -1210,7 +1210,6 @@ void StoneArrghusChildPuff_8049C678::fn_800F953C() {
     }
 }
 
-// FIXME(shotgun): 95.14 %, scheduling+regalloc; behaviour clean.
 void StoneArrghusChildPuff_8049C678::fn_800F9170() {
     mFlag249 = 1;
     StoneArrghus_8049C718* parent = mParent;
@@ -1249,7 +1248,7 @@ void StoneArrghusChildPuff_8049C678::fn_800F9170() {
     }
 }
 
-// FIXME(shotgun): 88.45 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 90.94 %, missing/extra + reloc-name; behaviour drift.
 void StoneArrghusChildPuff_8049C678::fn_800F8BAC() {
     StoneArrghus_8049C718* parent = mParent;
     if (parent->mSlotUsed[mIndex] != 0) {
@@ -1271,7 +1270,9 @@ void StoneArrghusChildPuff_8049C678::fn_800F8BAC() {
                                    10.0f + parent->mPos.z);
         f32 speed = 0.36f - 0.032f * (f32)((parent->mSlot >> 1) + 1);
         mFlag249 = 1;
-        mVel_0x3c.set(mPos.x, mPos.y, mPos.z);
+        mVel_0x3c.x = mPos.x;
+        mVel_0x3c.y = mPos.y;
+        mVel_0x3c.z = mPos.z;
         moveToward(mPos, target, speed);
         mVel_0x3c.sub(mPos);
         mVel_0x3c.scale(-0.5f);
@@ -1290,15 +1291,15 @@ void StoneArrghusChildPuff_8049C678::fn_800F8BAC() {
             mVel_0x3c.x -= k * n.x;
             mVel_0x3c.y -= k * n.y;
             mVel_0x3c.z -= k * n.z;
-            if (mSoundTimer == 0) {
+            if (getSoundTimer() == 0) {
                 startSound_801F0E34(0x4002D, 0);
                 mSoundTimer = 1;
             }
         }
     }
-    if (mSoundTimer != 0) {
+    if (getSoundTimer() != 0) {
         mSoundTimer++;
-        if (mSoundTimer >= 0x1E) {
+        if (getSoundTimer() >= 0x1E) {
             mSoundTimer = 0;
         }
     }

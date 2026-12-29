@@ -39,9 +39,16 @@ void ShadowCircle_804A0160::fn_80159330() {
     field_0xd[1] = 0xFF;
 }
 
-// FIXME: 99.98 %. The tev colour's stack slot is 0xC where the original has
-// 0x10. The u16 sizes are
-// converted with the signed (xoris 0x8000) form: an explicit (s32).
+// `color` with its alpha replaced. Inferred from the stack layout of
+// fn_80158F70: the modified copy lies below the GXSetTevColor argument, as an
+// inlined call's by-value parameter does; a named local lies above it.
+static inline JUtility::TColor colorWithAlpha(JUtility::TColor color, u8 alpha) {
+    color.a = alpha;
+    return color;
+}
+
+// The u16 sizes are converted with the signed (xoris 0x8000) form: an explicit
+// (s32).
 void ShadowCircle_804A0160::fn_80158F70() {
     if (field_0x4.toUInt32() == 0xFFFFFF00 && field_0xc >= 0xFF) {
         return;
@@ -66,9 +73,7 @@ void ShadowCircle_804A0160::fn_80158F70() {
     GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_AND, GX_ALWAYS, 0);
     GXSetCullMode(GX_CULL_NONE);
     if (field_0xc < 0xFF) {
-        JUtility::TColor tev = lbl_80543F28;
-        tev.a = field_0xc;
-        GXSetTevColor(GX_TEVREG0, tev);
+        GXSetTevColor(GX_TEVREG0, colorWithAlpha(lbl_80543F28, field_0xc));
         GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
         GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
         GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_SET);

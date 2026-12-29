@@ -13,7 +13,7 @@ s32 lbl_80539FD8[2] = {8, 14};
 s32 lbl_80539FE0[2] = {3, 5};
 
 
-// FIXME(shotgun): 98.04 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 98.05 %, scheduling+regalloc; behaviour clean.
 // mVel_0x3c stores in the other order; the sin/cos part allocates f-registers differently.
 void BigMoldormTail_804A1FA0::init() {
     mMapBox_0x80.i.x = -6.0f;
@@ -52,7 +52,7 @@ void BigMoldormTail_804A1FA0::init() {
     field_0x27c.y = field_0x278 * JMath::sincosTable_.cosShort((s32)(4000.0f * (f32)mDir_0x98));
     field_0x27c.z = 0.0f;
     field_0x234[2] = 8;
-    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
+    mVel_0x3c.zero();
     field_0x268 = 0.3f;
     field_0x26c = 1.0f;
     field_0x270 = 1.0f;
@@ -195,7 +195,6 @@ void BigMoldormTail_804A1FA0::update() {
     }
 }
 
-// FIXME(shotgun): 98.14 %, regalloc-only; behaviour clean.
 void BigMoldormTail_804A1FA0::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -205,14 +204,14 @@ void BigMoldormTail_804A1FA0::draw() {
     }
     params.field_0x1d = 1;
     PSMTXIdentity(mtx);
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x270, 0.0f), 0.5f);
+    setRotScaleMtx(mtx, 0.5f, JGeometry::TVec3f(0.0f, field_0x270, 0.0f));
     params.mMtx = mtx;
     mPos = field_0x288[2];
     mPos.z = z0;
     drawSprite_801F06F0("enemy_gc_sob.bin", 0x29, &params, -1, 1.0f, 1.0f);
 
     PSMTXIdentity(mtx);
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x270, 0.0f), 0.5f);
+    setRotScaleMtx(mtx, 0.5f, JGeometry::TVec3f(0.0f, field_0x270, 0.0f));
     params.mMtx = mtx;
     mPos = field_0x288[1];
     mPos.z = z0;
@@ -220,7 +219,7 @@ void BigMoldormTail_804A1FA0::draw() {
     drawSprite_801F06F0("enemy_gc_sob.bin", 0x27, &params, -1, 1.0f, 1.0f);
 
     PSMTXIdentity(mtx);
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x270, 0.0f), 0.5f);
+    setRotScaleMtx(mtx, 0.5f, JGeometry::TVec3f(0.0f, field_0x270, 0.0f));
     params.mMtx = mtx;
     mPos = field_0x288[0];
     mPos.z = z0;
@@ -229,14 +228,14 @@ void BigMoldormTail_804A1FA0::draw() {
 
     params.field_0x1d = 4;
     PSMTXIdentity(mtx);
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x274, 0.0f), 0.5f);
+    setRotScaleMtx(mtx, 0.5f, JGeometry::TVec3f(0.0f, field_0x274, 0.0f));
     params.mMtx = mtx;
     mPos = field_0x288[3];
     mPos.z = z0;
     drawSprite_801F06F0("enemy_gc_sob.bin", 0x2A, &params, -1, 1.0f, 1.0f);
 
     PSMTXIdentity(mtx);
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, -field_0x274, 0.0f), 0.5f);
+    setRotScaleMtx(mtx, 0.5f, JGeometry::TVec3f(0.0f, -field_0x274, 0.0f));
     params.mMtx = mtx;
     mPos = field_0x288[4];
     mPos.z = z0;

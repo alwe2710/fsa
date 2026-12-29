@@ -36,7 +36,18 @@ void HardhatBeetle_804A06C0::init() {
     mState = 0;
 }
 
-// FIXME(shotgun): 99.58 %, missing/extra; behaviour clean.
+// Contact with a player: slides off backwards along angle, turned by up to 22.5 degrees either way,
+// and remembers the player and the direction. The name is ours.
+static inline void slideAway(HardhatBeetle_804A06C0* self, s32 player, u16& angle) {
+    angle += (s32)(getRandFX(4096.0f));
+    self->mVel_0x3c.x = -6.0f * JMath::sincosTable_.sinShort(angle);
+    self->mVel_0x3c.y = -6.0f * JMath::sincosTable_.cosShort(angle);
+    self->field_0x26c.set(0.0f, 0.0f, 0.0f);
+    self->field_0x248 = player + 1;
+    self->field_0x24c = angle;
+    self->mState = 1;
+}
+
 void HardhatBeetle_804A06C0::update() {
     u16 angle = 0;
     s32 outDir = 0;
@@ -57,8 +68,12 @@ void HardhatBeetle_804A06C0::update() {
                 }
                 mHitTimer_0xd8 = 0;
                 mHitTimerStart_0xdc = 0;
-                mVel_0x3c.set(0.0f, 0.0f, 0.0f);
-                field_0x26c.set(0.0f, 0.0f, 0.0f);
+                mVel_0x3c.z = 0.0f;
+                mVel_0x3c.y = 0.0f;
+                mVel_0x3c.x = 0.0f;
+                field_0x26c.z = 0.0f;
+                field_0x26c.y = 0.0f;
+                field_0x26c.x = 0.0f;
                 mAngle = 0.0f;
                 field_0x234[0] = 0;
                 field_0x234[1] = 30;
@@ -94,27 +109,30 @@ void HardhatBeetle_804A06C0::update() {
             field_0x26c.x = 0.5f * JMath::sincosTable_.sinShort(angle);
             field_0x26c.y = 0.5f * JMath::sincosTable_.cosShort(angle);
             if (outDir < 0) {
-                field_0x26c.set(0.0f, 0.0f, 0.0f);
+                field_0x26c.z = 0.0f;
+                field_0x26c.y = 0.0f;
+                field_0x26c.x = 0.0f;
             }
             field_0x234[1] = 30;
         }
         s32 target = field_0x9c;
-        ActorBase_804A5770* other = NULL;
         if (target >= 0) {
-            other = getActorManager_801F856C()->findActorBySerial_801F666C(target);
-        }
-        if (other != NULL) {
-            angle = (s32)(JMath::atanTable_.atan2_(other->mPos.x - mPos.x, other->mPos.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
-            mVel_0x3c.x = -2.0f * JMath::sincosTable_.sinShort(angle);
-            mVel_0x3c.y = -2.0f * JMath::sincosTable_.cosShort(angle);
-            field_0x26c.set(0.0f, 0.0f, 0.0f);
-            field_0x248 = 0;
-            if (field_0x234[3] == 0) {
-                startSound_801F0E34(0x400D4, 0);
-                field_0x234[3] = 8;
+            ActorBase_804A5770* other = getActorManager_801F856C()->findActorBySerial_801F666C(target);
+            if (other != NULL) {
+                angle = (s32)(JMath::atanTable_.atan2_(other->mPos.x - mPos.x, other->mPos.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+                mVel_0x3c.x = -2.0f * JMath::sincosTable_.sinShort(angle);
+                mVel_0x3c.y = -2.0f * JMath::sincosTable_.cosShort(angle);
+                field_0x26c.z = 0.0f;
+                field_0x26c.y = 0.0f;
+                field_0x26c.x = 0.0f;
+                field_0x248 = 0;
+                if (field_0x234[3] == 0) {
+                    startSound_801F0E34(0x400D4, 0);
+                    field_0x234[3] = 8;
+                }
+                mState = 1;
+                break;
             }
-            mState = 1;
-            break;
         }
         for (s32 i = 0; i < 4; i++) {
             s32 player = findOverlappingPlayer_801F285C(NULL, NULL, true, i);
@@ -122,24 +140,16 @@ void HardhatBeetle_804A06C0::update() {
                 continue;
             }
             JGeometry::TVec3f p = mPos;
-            f32 x0 = mBox.i.x + p.x;
-            f32 x1 = mBox.f.x + p.x;
-            f32 y0 = mBox.i.y + p.y;
-            f32 y1 = mBox.f.y + p.y;
-            JGeometry::TVec2f mid(0.5f * (x0 - x1) + x1, 0.5f * (y0 - y1) + y1);
+            JGeometry::TBox2f box(mBox);
+            box.addPos(p.x, p.y);
+            JGeometry::TVec2f mid(0.5f * (box.i.x - box.f.x) + box.f.x, 0.5f * (box.i.y - box.f.y) + box.f.y);
             if (fn_80237948(player, &mid) && field_0x234[3] == 0) {
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x118, 0, 1, NULL, NULL, true, 1.0f);
                 startSound_801F0E34(0x400D4, 0);
                 field_0x234[3] = 8;
             }
-            angle += (s32)(4096.0f - 8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-            mVel_0x3c.x = -6.0f * JMath::sincosTable_.sinShort(angle);
-            mVel_0x3c.y = -6.0f * JMath::sincosTable_.cosShort(angle);
-            field_0x26c.set(0.0f, 0.0f, 0.0f);
-            field_0x248 = player + 1;
-            field_0x24c = angle;
-            mState = 1;
+            slideAway(this, player, angle);
         }
         break;
     }
@@ -190,10 +200,6 @@ void HardhatBeetle_804A06C0::update() {
     }
 }
 
-// FIXME: 99.01 %, regalloc-only; behaviour clean.
-// regalloc-only: the original keeps mScale in f29 and cos x
-// in f31, ours the other way round, and sin x / sin z get f28 / f26 there,
-// f26 / f28 here.
 void HardhatBeetle_804A06C0::draw() {
     if (mState == 2) {
         SpriteParams_801F5AE0 params;
@@ -205,7 +211,7 @@ void HardhatBeetle_804A06C0::draw() {
         // and after the rotation (0x80167B44).
         params.mMtx = mtx;
         JGeometry::TVec3f rot(0.0f, mAngle, 0.0f);
-        setRotScaleMtx(mtx, rot, mScale);
+        setRotScaleMtx(mtx, mScale, rot);
         params.mMtx = mtx;
         s32 frame = mFrame + 0x92;
         if (mLayer_0x4 < 8) {

@@ -146,12 +146,10 @@ void BattleRoyaleEndCheck_804B0380::fn_803D69AC() {
     }
 }
 
-// FIXME: 99.78 %, regalloc-only; behaviour clean.
 void BattleRoyaleEndCheck_804B0380::fn_803D6730() {
-    // FIXME: 99.78 %. Regalloc only: the original loads mWinner into r4 and the
-    // camera into r5 before the move; this puts them the other way round.
     mTimer--;
-    startCameraMove(gGameRoot2_8053AB10->field_0x24, mWinner);
+    Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
+    startCameraMove(camera, mWinner);
     if (mTimer <= 0) {
         field_0x238++;
         mTimer = 2;

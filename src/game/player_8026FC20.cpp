@@ -524,9 +524,6 @@ void Player_804A6F38::fn_8027D320() {
 // 'PEFF' at the player; at frame 20 state 6. Every frame the emitter point 0x12A4 (mPos +
 // lbl_8046BB78[facing]) is handed to the callbacks 0x1278 / 0x1290 and the actor 0x12C0, the
 // boxes 0x4B0 (+-20) and 0x4A0 (+-12) and the point 0x30C are centred on the player.
-// FIXME: 99.37 %, scheduling; behaviour clean.
-// Scheduling only: the original computes &mPos for startHeightGridEffect_802F601C before the
-// layer < 8 test.
 void Player_804A6F38::fn_8027CC90() {
     if ((!mVel_0x344.isZero() || mPos.z > 0.0f) && mAnimTimer_0x3fa >= 11) {
         mVel_0x344.z -= 0.25f;
@@ -576,8 +573,9 @@ void Player_804A6F38::fn_8027CC90() {
                 field_0xbf4 = 10;
                 getGameView_802D6A9C()->fn_802D79E8(mLayer_0x3b4, 4.0f, 0.0f, false);
                 gGameRoot_8053AAF8->startRumble_80134DE4(1, 0);
+                const JGeometry::TVec3f* pos = &mPos;
                 if (mLayer_0x3b4 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->startHeightGridEffect_802F601C(&mPos, 1, NULL, 1.0f, 1.0f);
+                    gGameRoot2_8053AB10->field_0x20->startHeightGridEffect_802F601C(pos, 1, NULL, 1.0f, 1.0f);
                 }
                 playSound_8024F0E8(0x20024);
                 spawnEmitter_8013CC50(mLayer_0x3b4, &mPos, 0x23d, 0, 0, NULL, NULL, true, 1.0f);
@@ -1075,7 +1073,7 @@ void Player_804A6F38::fn_8027B304() {
 // 0x3E8. BgRewrite runs at 0x30C (twice) and the probe points; sound 0x20029; the emitter 0x12B8
 // follows the player and 0x12BC circles it at 20 by the angle 0x11C0 (depths by fn_8024EE0C,
 // heights by fn_8024EE14); the step emitters 0x1378 (tile 0x39) / 0x1374.
-// FIXME: 99.90 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.92 %, scheduling+regalloc; behaviour clean.
 // The frame shows the walk-to-spot and probe vectors as locals of this function (0xE0, 0xD4,
 // 0xC8, above the emitter's 0xBC) and the tile-test vectors as temporaries (0xB0 down to 0x2C).
 // Left: the direction step loads y before x.
@@ -1204,7 +1202,7 @@ void Player_804A6F38::fn_8027A908() {
 // sound 0x20010, a view shake, 0x344 = 2.5 against the facing, z 2) or, under fn_8022AF5C's
 // alternative, hands the facing on to the group (setPlayerFacing_80230BF4). Pose 2 falls with 0x344 until
 // it lands.
-// FIXME: 97.20 %, scheduling+regalloc; behaviour clean.
+// FIXME: 98.30 %, scheduling+regalloc; behaviour clean.
 // Scheduling and registers only: the original stores the three step floats to
 // the stack before scaling (ours scales z first), and keeps `this` in r30 / the old facing in
 // r31 (ours swaps them).
@@ -1217,7 +1215,10 @@ void Player_804A6F38::fn_8027A1E0() {
     if (mSubPose_0x3fd == 1) {
         f32 speed = field_0xbbc;
         const Vec& dirStep = lbl_8046BC38[mMoveDir_0x3e8];
-        JGeometry::TVec3f step(dirStep.x, dirStep.y, dirStep.z);
+        JGeometry::TVec3f step;
+        step.x = dirStep.x;
+        step.y = dirStep.y;
+        step.z = dirStep.z;
         step.scale(speed);
         if (mPos.z > 0.0f) {
             step.scale(0.7f);
@@ -1704,10 +1705,8 @@ void Player_804A6F38::fn_802790C0() {
 // up and returns to state 0 healed to 4 below the maximum; otherwise it slides by 0xD78 and can
 // grab a partner within the box (fn_8023B0F4) to be dragged along (0xD08). fn_8027057C then
 // handles the revive.
-// FIXME: 99.92 %, regalloc-only; behaviour clean.
-// Registers only: the serial 0x49C in r27 (r29 in the original), the view-corner
-// offset's float temporaries (as in player_8025EB18 fn_8025FDD0) and the operand order of the two
-// `-x * 0.5f` products.
+// FIXME: 99.95 %, regalloc-only; behaviour clean.
+// Registers only: the view-corner offset's float temporaries (as in player_8025EB18 fn_8025FDD0).
 void Player_804A6F38::fn_80277F98() {
     u16 tile = getTileCollisionCode_8022461C(&mPos, mLayer_0x3b4);
     if (gGameRoot_8053AAF8->field_0x4c != 11 && field_0xcfc == 1 && !isGrabbing_8025F448() &&
@@ -1762,6 +1761,7 @@ void Player_804A6F38::fn_80277F98() {
             }
         }
     } else {
+        s32 serial;
         if (isGrabbing_8025F448()) {
             field_0x494 = 0;
             field_0x498 = 0;
@@ -1811,7 +1811,7 @@ void Player_804A6F38::fn_80277F98() {
             }
             getActorManager_801F856C()->spawnActor_801F9484('PEFF', mLayer_0x3b4, &mPos, (mPlayerNo_0x4 & 3) | 0x38, -1, -1);
         }
-        s32 serial = field_0x49c;
+        serial = field_0x49c;
         if (serial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (actor != NULL && isGrabbing_8025F448()) {
@@ -1972,8 +1972,8 @@ void Player_804A6F38::fn_80277F98() {
             }
         }
         if (field_0xbf0->anyFlag48()) {
-            field_0xd78.x = -field_0xd78.x * 0.5f;
-            field_0xd78.y = -field_0xd78.y * 0.5f;
+            field_0xd78.x = -field_0xd78.x / 2.0f;
+            field_0xd78.y = -field_0xd78.y / 2.0f;
         }
     }
     fn_8027057C();
@@ -2816,7 +2816,7 @@ void Player_804A6F38::fn_80274CB8() {
     if (mChargeEmitter_0x1274 != NULL) {
         setEmitterPos_8013CB44(mChargeEmitter_0x1274, &mChargeEffectPos_0x12a4, 0, -1, true);
         if (mChargeEmitter_0x1274->isEnableDeleteEmitter()) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(mChargeEmitter_0x1274);
             mChargeEmitter_0x1274 = NULL;
         }
@@ -2824,7 +2824,7 @@ void Player_804A6F38::fn_80274CB8() {
     if (mChargeEmitter_0x128c != NULL) {
         setEmitterPos_8013CB44(mChargeEmitter_0x128c, &mChargeEffectPos_0x12a4, 0, -1, true);
         if (mChargeEmitter_0x128c->isEnableDeleteEmitter()) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(mChargeEmitter_0x128c);
             mChargeEmitter_0x128c = NULL;
         }
@@ -3392,8 +3392,7 @@ bool Player_804A6F38::fn_80272DCC(const JGeometry::TBox2f* box, s32 layer, s32 s
     return false;
 }
 
-// FIXME: 99.72 %, regalloc-only; behaviour clean.
-// Registers only: f0 / f1 swapped for p.x / p.y in the inlined containsPoint test. The point loop returns false from inside when all eight points are in the
+// The point loop returns false from inside when all eight points are in the
 // box and breaks out to the slot store (a `for` with a later `i >= 8` test adds a second compare).
 // fn_80272DCC's slot store (without its fn_80249068 test), unless one of the eight points fn_8024B298 gives is inside
 // `box` grown by 2.5 on every side.
@@ -3623,27 +3622,28 @@ u8 Player_804A6F38::hitOwnGroup_80272160(s32 damage, const JGeometry::TVec2f* po
     return hitPlayerGroup_80238548(mPlayerNo_0x4, damage, pos, arg);
 }
 
-// FIXME: 99.28 %, regalloc-only; behaviour clean.
+// FIXME: 99.72 %, regalloc-only; behaviour clean.
 // What differs is register allocation and stack slots
 // (damage r30 / kind r28 / pos r27 there, r27 / r29 / r28 here; the scale constants in f29,
 // here f31).
 bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVec2f* pos, s32 kind) {
+    s32 amount = damage;
     if (fn_80240B5C()) {
-        damage = 0;
+        amount = 0;
     }
     if (fn_80241498()) {
-        if (damage <= 0) {
-            damage = 0;
-        } else if (damage == 1) {
-            damage = 1;
+        if (amount <= 0) {
+            amount = 0;
+        } else if (amount == 1) {
+            amount = 1;
         } else {
-            damage = damage / 2;
+            amount = amount / 2;
         }
     }
     if (isDeadState_80270A8C()) {
         return false;
     }
-    if (damage >= 4 && !gGameRoot_8053AAF8->field_0x7f && saveRowFlag() == 1) {
+    if (amount >= 4 && !gGameRoot_8053AAF8->field_0x7f && saveRowFlag() == 1) {
         fn_8024E500();
     }
     if (kind == 0x1b && gGameRoot_8053AAF8->field_0x7f && lbl_80529DEC.mStage_0x118 == 0 && lbl_80529DEC.mLevel_0x11c == 2) {
@@ -3672,24 +3672,24 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
         mLife_0xbfc = 0;
     } else if (attacker == mPlayerNo_0x4) {
         if (hasLeader_80240808()) {
-            fn_80236468(getLeader_80240644(), damage);
+            fn_80236468(getLeader_80240644(), amount);
         } else {
-            fn_80236468(mPlayerNo_0x4, damage);
+            fn_80236468(mPlayerNo_0x4, amount);
         }
     }
     if (getLife_8024189C() <= 0) {
         requestState_80251AEC(0x33);
         return true;
     }
-    if (damage > 0) {
+    if (amount > 0) {
         field_0x488 = 4;
     }
-    if (isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4) && damage >= 4 && getLife_8024189C() > 0) {
+    if (isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4) && amount >= 4 && getLife_8024189C() > 0) {
         lbl_8053AED0->requestMessage_8043D67C(0x18f, mPlayerNo_0x4, 0);
     }
-    if (damage >= 4) {
+    if (amount >= 4) {
         gGameRoot_8053AAF8->startRumble_80134DE4(2, 0);
-    } else if (damage >= 1) {
+    } else if (amount >= 1) {
         gGameRoot_8053AAF8->startRumble_80134DE4(1, 0);
     }
     if (kind == 0x16) {
@@ -3707,7 +3707,7 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
             }
             return false;
         }
-        if (damage > 0) {
+        if (amount > 0) {
             field_0x464 = 2;
         }
         if (requestState_80251AEC(0x50)) {
@@ -3789,21 +3789,21 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
     JGeometry::TVec3f knockback(dir.x, dir.y, 0.0f);
     if (kind == 1 || kind == 0x19 || kind == 0x1c) {
         knockback.scale(1.5f);
-        if (damage > 4) {
+        if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 2 || kind == 0x17) {
         knockback.scale(3.0f);
-        if (damage > 4) {
+        if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 3) {
         knockback.scale(6.0f);
-        if (damage > 4) {
+        if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
