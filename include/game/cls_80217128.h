@@ -25,6 +25,7 @@ public:
     // the swing direction (0 right, 1 left, 2 down, 3 up).
     void fn_80216A8C();
 
+    ShadowLink2_804A43E8* getOwner() const { return mOwner; }
     /* 0x00 */ ShadowLink2_804A43E8* mOwner;
     /* 0x04 */ JGeometry::TBox2f mBox; // relative to the owner's position
     /* 0x14 */ s32 mType;

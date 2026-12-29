@@ -40,10 +40,6 @@ void cls_804A64A8::execute(JPABaseEmitter*, JPABaseParticle* particle) {
 cls_802150B8::cls_802150B8() : field_0x0(0), field_0x18(0), field_0x30(-1), mOwner(0) {}
 
 // The two callbacks at 0x04 and 0x1C are destroyed after this body, as members.
-// FIXME: 95.56 %, scheduling+regalloc; behaviour clean.
-// Register allocation only: the original keeps the delete flag
-// in r30 (copied before this), this in r29 and the serial in r31; ours takes
-// this into r31 first.
 cls_802150B8::~cls_802150B8() {
     deleteEmitter(&field_0x0);
     s32 serial = field_0x30;
@@ -204,8 +200,8 @@ void cls_802150B8::fn_802146A4() const {
     if (owner->field_0x524.field_0x0 & 0x400) {
         flag = 1;
     }
-    spawnEmitter_8013CC50(owner->getField_0x4(), owner->getPos(), 0x416, 0, flag - 1, NULL, NULL, true, 1.0f);
-    spawnEmitter_8013CC50(mOwner->getField_0x4(), mOwner->getPos(), 0x417, 0, flag, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(owner->getField_0x4(), &owner->getPos(), 0x416, 0, flag - 1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(mOwner->getField_0x4(), &mOwner->getPos(), 0x417, 0, flag, NULL, NULL, true, 1.0f);
 }
 
 void cls_802150B8::fn_80214578() {

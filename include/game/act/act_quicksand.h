@@ -31,6 +31,8 @@ public:
     // shared list fn_801902C0 returns; then, under the same test, plays
     // sound 0x30073 (startSound_801F0E34).
     // 0x8021148C (slot 0x90, symbol was fn_8021148C): the state machine; runs the push on the players and the state-leave check first.
+    // Inlined in updateState_0x90: whether what field_0x2ac selects (a near player, a view flag) has happened.
+    bool isTriggered();
     /* 0x90 */ virtual void updateState_0x90(u8 mapHit);
     /* 0x9C */ virtual void updateBehavior_0x9C(u8 mapHit);
     // 0x80211C94 (not virtual; called by fn_8021148C with this). Only while

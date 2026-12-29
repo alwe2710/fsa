@@ -87,7 +87,7 @@ void StrangeBlock_804AC2D8::init() {
 
 inline void StrangeBlock_804AC2D8::checkTalk() {
     JGeometry::TBox2f talkBox(mBox);
-    const JGeometry::TVec3f* pos = getPos();
+    const JGeometry::TVec3f* pos = &getPos();
     talkBox.i.x += pos->x;
     talkBox.i.y += pos->y;
     talkBox.f.x += pos->x;
@@ -336,11 +336,13 @@ bool StrangeBlock_804AC2D8::blockedAtFullReach(f32 reach) {
 }
 
 // 0x8033D264.
-// FIXME(shotgun): 97.05 %, scheduling+regalloc; behaviour clean.
 bool StrangeBlock_804AC2D8::fn_8033D264(u8 dir) {
     bool movable = false;
     JGeometry::TVec3f savedPos = mPos;
-    mVel_0x3c.set(lbl_80471E28[dir].x, lbl_80471E28[dir].y, lbl_80471E28[dir].z);
+    f32 x = lbl_80471E28[dir].x;
+    f32 y = lbl_80471E28[dir].y;
+    f32 z = lbl_80471E28[dir].z;
+    mVel_0x3c.set(x, y, z);
     mPos.add(mVel_0x3c);
     JGeometry::TVec3f out(0.0f, 0.0f, 0.0f);
     if (sweepMapBox_801F2618(&out, false)) {

@@ -32,6 +32,7 @@ public:
     void fn_80441444();
 
     /* 0x00 */ // vtable
+    s32 getField_0x4() const { return field_0x4; }
     /* 0x04 */ s32 field_0x4; // window index, -1 for none
     /* 0x08 */ s32 field_0x8; // frames without a player (up to 3)
     /* 0x0C */ u16 mTimer;

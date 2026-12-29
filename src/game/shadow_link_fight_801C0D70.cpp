@@ -62,10 +62,8 @@ void ShadowLinkFight_801C0D70::fn_801C1440(s32 serial) {
 }
 
 // 0x801C1374
-// FIXME: 99.41 %, regalloc-only; behaviour clean.
-// Only r3/r5 are swapped between hasGen and the field_0x8 reload.
 void ShadowLinkFight_801C0D70::fn_801C1374(bool flag) {
-    bool hasGen = (s32)field_0x50 >= 0;
+    bool hasGen = !((s32)field_0x50 < 0);
     field_0x8++;
     s32 count = field_0x8;
     if (field_0x8 == field_0x4 && (!hasGen || flag)) {
@@ -181,11 +179,23 @@ bool ShadowLinkFight_801C0D70::fn_801C0FEC(const JGeometry::TVec3f* pos, JGeomet
     return found;
 }
 
+// Number of the fight's actors with flag 0x8000 set.
+static inline u16 countFlagged(const ShadowLinkFight_801C0D70* fight) {
+    u16 count = 0;
+    for (s32 i = 0; i < fight->mCount; i++) {
+        ShadowLink2_804A43E8* actor =
+            static_cast<ShadowLink2_804A43E8*>(getActorManager_801F856C()->findActorBySerial_801F666C(fight->mSerials[i]));
+        if (actor != NULL && (actor->mFlags & 0x8000)) {
+            count++;
+        }
+    }
+    return count;
+}
+
 // 0x801C0DCC
-// FIXME: 94.93 %, different; behaviour clean.
-// Register allocation (this in r30 vs r31; walk pointer, counters and constant 1 in
-// r27/r29/r31 vs r29/r28/r30) and the counting loop's prologue (original copies 0 from count into
-// the loop index with mr r31, r29 after li r29, 0 / mr r27, r30; ours emits mr / li / li).
+// FIXME: 97.79 %, regalloc-only; behaviour clean.
+// Only the callee-saved registers differ: this is in r30 (ours r31), and the walk pointers,
+// counters, done and the constant 1 are permuted among r27-r31.
 void ShadowLinkFight_801C0D70::fn_801C0DCC() {
     if (field_0x0 & 0x100) {
         if (fn_8011921C()->fn_801186B0(0xF)) {
@@ -216,15 +226,7 @@ void ShadowLinkFight_801C0D70::fn_801C0DCC() {
         }
     }
     if (field_0x0 & 0x38) {
-        u16 count = 0;
-        for (s32 i = 0; i < mCount; i++) {
-            ShadowLink2_804A43E8* actor =
-                static_cast<ShadowLink2_804A43E8*>(getActorManager_801F856C()->findActorBySerial_801F666C(mSerials[i]));
-            if (actor != NULL && (actor->mFlags & 0x8000)) {
-                count++;
-            }
-        }
-        bool done = count >= field_0x2;
+        bool done = countFlagged(this) >= field_0x2;
         for (s32 i = 0; i < mCount; i++) {
             ShadowLink2_804A43E8* actor =
                 static_cast<ShadowLink2_804A43E8*>(getActorManager_801F856C()->findActorBySerial_801F666C(mSerials[i]));

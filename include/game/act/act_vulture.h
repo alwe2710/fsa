@@ -19,12 +19,15 @@ public:
     /* 0x60 */ virtual u8 checkHitByActor_0x60();
     /* 0x74 */ virtual void onHitReactionEnd_0x74();
     /* 0x88 */ virtual void calcVelocity_0x88();
+    // Inlined in updateState_0x90: on a layer with the view's flag, whether the tile below has code 2.
+    bool isAboveTile2();
     /* 0x90 */ virtual void updateState_0x90(u8 mapHit);
     /* 0x94 */ virtual void updateAnim_0x94();
 
     void setState_801C0438(s32 state);
     void fn_801C0634();
 
+    f32 getField_0x2ac() const { return field_0x2ac; }
     /* 0x2A8 */ s32 field_0x2a8;
     /* 0x2AC */ f32 field_0x2ac;
     /* 0x2B0 */ s16 field_0x2b0;

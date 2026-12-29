@@ -87,6 +87,9 @@ public:
     // 1 unit (file_select_803BC6F0). Clears mStage_0x118/mLevel_0x11c, then picks them
     // from the save files of lbl_8050EC80 (game/save_data_803B8C74.h).
     void fn_80403514();
+    u8 getField_0x246() const { return field_0x246; }
+    u8 getSoundMode() const { return mSoundMode_0x245; }
+    u8 getField_0x24f() const { return field_0x24f; }
 
     /* 0x000 */ // vtable
     // main (tu_801344C0, 0x80134778-0x8013478C): the 0x180000-byte
@@ -306,7 +309,16 @@ public:
     // from `from` to `to`; mode 1 eases in and out, any other mode goes up and back.
     bool pulseAlpha_8040245C(s16 frames, u8 from, u8 to, u8 mode);
 
+    // The pane's own position; defined in game/PaneCtrl.h (needs J2DPane).
+    inline f32 getPaneX() const;
+    inline f32 getPaneY() const;
+    f32 getX() const { return field_0x8; }
     f32 getY() const { return field_0xc; }
+    f32 getWidth() const { return field_0x18; }
+    f32 getHeight() const { return field_0x1c; }
+    f32 getCentreX() const { return field_0x10; }
+    f32 getCentreY() const { return field_0x14; }
+    u8 getAlpha() const { return field_0x28; }
     // Inlined setters (MapScreen_804B1288::fn_804049DC / fn_80404648: one 0 shared by
     // every store up to the end of the route-pane loop).
     void setField_0x20(s16 value) { field_0x20 = value; }

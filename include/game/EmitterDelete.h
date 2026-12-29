@@ -7,14 +7,12 @@
 // Deletes the emitter a member points to, at once, and clears the member:
 // inlined in 86 functions of 44 units (lwz field; cmplwi; beq; bl
 // getEffectSystem_8013C824; lwz 0xc; lwz field again; bl forceDeleteEmitter; stw 0).
-// The manager is fetched into a local first, then the emitter is read again
-// for the call; getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(e) in one
-// expression keeps the first load of e in a saved register instead.
+// The manager has to be read through its getter: a plain member read keeps the first load of
+// the emitter in a saved register instead of loading it again for the call.
 // Proven by act_eyeball_switch's EyeballSwitch_804AE678::die_0x24.
 inline void deleteEmitter(JPABaseEmitter** emitter) {
     if (*emitter != NULL) {
-        JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
-        manager->forceDeleteEmitter(*emitter);
+        getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(*emitter);
         *emitter = NULL;
     }
 }
@@ -24,8 +22,7 @@ inline void deleteEmitter(JPABaseEmitter** emitter) {
 // getEffectSystem; lwz 0xc; lwz; bl forceDeleteEmitter, no store of 0).
 inline void deleteEmitterKeep(JPABaseEmitter* const* emitter) {
     if (*emitter != NULL) {
-        JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
-        manager->forceDeleteEmitter(*emitter);
+        getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(*emitter);
     }
 }
 

@@ -20,6 +20,8 @@ public:
     /* 0x5C */ virtual u8 vfunc_0x5C();
 
     // Switch on the state (case 0..10), called by init with 0.
+    // Inlined in fn_80128728: spawns the two emitters at the middle of the view.
+    void spawnCenterEffects();
     void fn_80128728(int state);
 
     /* 0x230 */ s32 field_0x230;

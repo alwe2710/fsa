@@ -29,6 +29,8 @@ public:
     void fn_80331C24();
     void fn_80331B40();
     void fn_803319B8();
+    s32 getField_0x298() const { return field_0x298; }
+    s32 getField_0x25c() const { return field_0x25c; }
     /* 0x230 */ s32 field_0x230; // state
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ s32 field_0x238;

@@ -16,6 +16,8 @@ public:
     // One request per player (0x80207B2C is its constructor).
     struct Slot {
         Slot();
+        s32 getSerial() const { return mSerial; }
+
         /* 0x00 */ s32 mSerial;  // the actor fn_802075D8 looks up (findActorBySerial_801F666C)
         /* 0x04 */ u8 mUsed;     // set by fn_80207830
         /* 0x05 */ u8 pad_0x5[3];

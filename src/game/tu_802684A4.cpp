@@ -72,17 +72,6 @@ static inline bool contains(const JGeometry::TBox2f& box, const JGeometry::TVec3
     return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 
-// Scales v to unit length when it is longer than 32 * FLT_EPSILON.
-static inline void normalize2D(JGeometry::TVec2f& v) {
-    f32 sq = v.x * v.x + v.y * v.y;
-    if (sq <= 32.0f * FLT_EPSILON) {
-        return;
-    }
-    f32 norm = JGeometry::TUtil<f32>::inv_sqrt(sq);
-    v.x *= norm;
-    v.y *= norm;
-}
-
 // getTileCollisionCodeAlt_802265FC reads only the x and y of its position, so the 8-byte
 // TVec2f temporaries are passed as the TVec3f it declares.
 static inline u16 probeTile(const JGeometry::TVec2f& p, s32 layer) {
@@ -212,9 +201,9 @@ static inline void followLeader(cls_804A71A8* p) {
             return;
         }
     }
-    if (fn_8022BC38(p->field_0x4->getLeader_80240644(), p->field_0x4->mLayer_0x3b4, p->field_0x4->getPos())) {
+    if (fn_8022BC38(p->field_0x4->getLeader_80240644(), p->field_0x4->mLayer_0x3b4, &p->field_0x4->getPos())) {
         fn_802381B8(p->field_0x4->getLeader_80240644());
-        fn_802348C4(p->field_0x4->getLeader_80240644(), p->field_0x4->mLayer_0x3b4, p->field_0x4->getPos());
+        fn_802348C4(p->field_0x4->getLeader_80240644(), p->field_0x4->mLayer_0x3b4, &p->field_0x4->getPos());
     }
 }
 
@@ -340,7 +329,7 @@ static inline void askLeader(cls_804A71A8* p) {
             return;
         }
     }
-    fn_8022BC38(p->field_0x4->getLeader_80240644(), p->field_0x4->mLayer_0x3b4, p->field_0x4->getPos());
+    fn_8022BC38(p->field_0x4->getLeader_80240644(), p->field_0x4->mLayer_0x3b4, &p->field_0x4->getPos());
 }
 
 // A direction marked in field_0x60 (tile 0x60): unless one of its states
@@ -1426,7 +1415,7 @@ void cls_804A71A8::fn_8026B81C(u16 tile) {
     }
 }
 
-// FIXME: 99.30 %, missing/extra; behaviour clean.
+// FIXME: 99.33 %, missing/extra; behaviour clean.
 // Ours is 3 instructions shorter. The gotos at
 // blockMarked50, liftOn60, the counter and the near-'WARP' exit are
 // FAKEMATCH(crack-pass) (docs/CRACK_PASS.md). Left: the near-'WARP'
@@ -1457,7 +1446,7 @@ void cls_804A71A8::fn_80269574() {
         {
             field_0xbc = 0;
             goto align; // FAKEMATCH(crack-pass): unrolled test exits straight into a block the loop's normal exit skips (docs/CRACK_PASS.md)
-        } else if (viewLayerFlag(field_0x4->mLayer_0x3b4)) {
+        } else if (viewLayerFlag(field_0x4->getLayer())) {
             for (s32 i = 0; i < 8; i++) {
                 if (field_0x68[i] == 1 && field_0x38[i] == 0) {
                     field_0xbc = 3;
@@ -1477,7 +1466,7 @@ void cls_804A71A8::fn_80269574() {
         }
 warp: // the counter runs: look for a 'WARP' actor
         if (field_0x4->fn_802486A0() == 4 && field_0x4->getGroupTurn_80240888() != field_0x4->getFollowerIndex_80248778()) {
-            field_0x4->startTransition_80290070(field_0x4->mLayer_0x3b4, &field_0x4->mPos, &field_0x4->field_0xd1c, 9);
+            field_0x4->startTransition_80290070(field_0x4->getLayer(), &field_0x4->mPos, &field_0x4->field_0xd1c, 9);
             field_0xbc = 0;
             return;
         }
@@ -1493,10 +1482,10 @@ warp: // the counter runs: look for a 'WARP' actor
                 break;
             }
             ActorBase_804A5770* warp = getActorManager_801F856C()->findActorBySerial_801F666C(found);
-            if (warp == NULL || field_0x4->mLayer_0x3b4 != warp->mLayer_0x4) {
+            if (warp == NULL || field_0x4->getLayer() != warp->getField_0x4()) {
                 continue;
             }
-            u32 type = warp->mSpawnParam_0x90;
+            u32 type = warp->getField_0x90();
             if ((type & 0xFF) == 4) {
                 if (hasPlayerLeader_8022F514(field_0x4->mPlayerNo_0x4)) {
                     continue;
@@ -1506,7 +1495,9 @@ warp: // the counter runs: look for a 'WARP' actor
                 {
                     continue;
                 }
-                JGeometry::TVec2f d(field_0x4->mPos.x - warp->mPos.x, field_0x4->mPos.y - warp->mPos.y);
+                JGeometry::TVec2f d;
+                d.x = field_0x4->mPos.x - warp->mPos.x;
+                d.y = field_0x4->mPos.y - warp->mPos.y;
                 if (JGeometry::TUtil<f32>::sqrt(square(d.x) + square(d.y)) < 7.0f) {
                     field_0xbc = 0;
                     goto slowFloor; // FAKEMATCH(crack-pass): unrolled test exits straight into a block the loop's normal exit skips (docs/CRACK_PASS.md)
@@ -1545,8 +1536,8 @@ warp: // the counter runs: look for a 'WARP' actor
                 if (layer != 0) {
                     layer += 7;
                 }
-                pos.x -= layerBox(field_0x4->mLayer_0x3b4)->i.x;
-                pos.y -= layerBox(field_0x4->mLayer_0x3b4)->i.y;
+                pos.x -= layerBox(field_0x4->getLayer())->i.x;
+                pos.y -= layerBox(field_0x4->getLayer())->i.y;
                 pos.x += layerBox(layer)->i.x;
                 pos.y += layerBox(layer)->i.y;
                 if (layer >= 8 && gGameRoot_8053AAF8->field_0x7e && !field_0x4->fn_80247534()) {
@@ -1567,14 +1558,14 @@ warp: // the counter runs: look for a 'WARP' actor
             field_0x4->field_0x457 = 1;
         }
         if (field_0xbc >= 3) {
-            field_0x4->startTransition_80290070(field_0x4->mLayer_0x3b4, &field_0x4->mPos, &field_0x4->field_0xd1c, 9);
+            field_0x4->startTransition_80290070(field_0x4->getLayer(), &field_0x4->mPos, &field_0x4->field_0xd1c, 9);
             field_0xbc = 0;
             return;
         }
     }
 
 align: // the counter was reset or did not run
-    if (!field_0x4->fn_80240F28() && !viewLayerFlag(field_0x4->mLayer_0x3b4) &&
+    if (!field_0x4->fn_80240F28() && !viewLayerFlag(field_0x4->getLayer()) &&
         isField98Or99Set() != true && field_0x4->field_0x1216 != 1 && field_0x4->field_0x1228 <= 0 &&
         !(field_0x4->fn_802486A0() == 5 && field_0x4->fn_80240670() &&
           fn_80234950(fn_8022F340(field_0x4->mPlayerNo_0x4))))
@@ -1616,11 +1607,11 @@ slowFloor: // the owner stands near a 'WARP' actor, or the alignment is done
     checkSlowFloor(this);
     request4A(this);
     leaveBy88(this);
-    if (viewLayerFlag(field_0x4->mLayer_0x3b4) && !closedBy78()) {
+    if (viewLayerFlag(field_0x4->getLayer()) && !closedBy78()) {
         climbUp(this);
     }
     if (field_0xba == 1) {
-        field_0x4->startTransition_80290070(field_0x4->mLayer_0x3b4, &field_0x4->mPos, &field_0x4->mRespawnPos_0xcbc, 0xD);
+        field_0x4->startTransition_80290070(field_0x4->getLayer(), &field_0x4->mPos, &field_0x4->mRespawnPos_0xcbc, 0xD);
     }
     liftOn60(this);
     if (field_0x4->fn_8026FC20() <= 0) {
@@ -1646,7 +1637,7 @@ slowFloor: // the owner stands near a 'WARP' actor, or the alignment is done
         if ((field_0x4->fn_80241230() && countClosed() >= 7) ||
             (!field_0x4->fn_80241230() && allClosed()) || field_0xa8 >= 60)
         {
-            field_0x4->startTransition_80290070(field_0x4->mLayer_0x3b4, &field_0x4->mPos, &field_0x4->field_0xd1c, 0x22);
+            field_0x4->startTransition_80290070(field_0x4->getLayer(), &field_0x4->mPos, &field_0x4->field_0xd1c, 0x22);
         } else {
             for (s32 i = 0; i < 8; i++) {
                 if (field_0x38[i] != 0) {
@@ -1658,13 +1649,13 @@ slowFloor: // the owner stands near a 'WARP' actor, or the alignment is done
                     }
                     if (i >= 4) {
                         if (i == 4) {
-                            if (viewLayerFlag(field_0x4->mLayer_0x3b4) && field_0x38[2] == 1) {
+                            if (viewLayerFlag(field_0x4->getLayer()) && field_0x38[2] == 1) {
                                 push.x = 0.0f;
                             } else if (field_0x38[0] == 1 || field_0x38[2] == 1) {
                                 push.scale(0.25f);
                             }
                         } else if (i == 5) {
-                            if (viewLayerFlag(field_0x4->mLayer_0x3b4) && field_0x38[2] == 1) {
+                            if (viewLayerFlag(field_0x4->getLayer()) && field_0x38[2] == 1) {
                                 push.x = 0.0f;
                             } else if (field_0x38[1] == 1 || field_0x38[2] == 1) {
                                 push.scale(0.25f);
@@ -1686,20 +1677,20 @@ slowFloor: // the owner stands near a 'WARP' actor, or the alignment is done
     }
 
     if (!field_0x4->fn_80241230() || field_0x4->mPos.z <= 0.0f) {
-        if (allSet(field_0x20) && !fn_802265DC(&field_0x4->mPos, field_0x4->mLayer_0x3b4, true)) {
+        if (allSet(field_0x20) && !fn_802265DC(&field_0x4->mPos, field_0x4->getLayer(), true)) {
             field_0x4->field_0xd1c.set(field_0x4->mPos);
             field_0x4->field_0xd1c.z = 0.0f;
-        } else if (!viewLayerFlag(field_0x4->mLayer_0x3b4) && field_0x48[2] == 1 && field_0x48[3] != 1 &&
+        } else if (!viewLayerFlag(field_0x4->getLayer()) && field_0x48[2] == 1 && field_0x48[3] != 1 &&
                    !pushedAlongX() && !anySet(field_0x30))
         {
             // Pushed toward -y only, with passable tiles 8 below: remember the spot.
             JGeometry::TVec2f below;
-            if (probeTileXY(below, field_0x4->mPos.x, 8.0f + field_0x4->mPos.y, field_0x4->mLayer_0x3b4) == 1) {
+            if (probeTileXY(below, field_0x4->mPos.x, 8.0f + field_0x4->mPos.y, field_0x4->getLayer()) == 1) {
                 JGeometry::TVec2f left;
-                if (probeTileXY(left, field_0x4->mPos.x - 7.0f, 8.0f + field_0x4->mPos.y, field_0x4->mLayer_0x3b4) == 1) {
+                if (probeTileXY(left, field_0x4->mPos.x - 7.0f, 8.0f + field_0x4->mPos.y, field_0x4->getLayer()) == 1) {
                     JGeometry::TVec2f right;
                     if (probeTileXY(right, 7.0f + field_0x4->mPos.x, 8.0f + field_0x4->mPos.y,
-                                    field_0x4->mLayer_0x3b4) == 1)
+                                    field_0x4->getLayer()) == 1)
                     {
                         field_0x4->field_0xd1c.set(field_0x4->mPos);
                         field_0x4->field_0xd1c.z = 0.0f;
@@ -1731,7 +1722,7 @@ void cls_804A71A8::fn_80269420() {
     field_0x98 = 1;
 }
 
-// FIXME: 99.13 %, missing/extra; behaviour clean.
+// FIXME: 99.22 %, missing/extra; behaviour clean.
 // The end's TVec2f `moved` lives in registers; the original
 // also stores its x, y before and after the subtraction to a stack slot at
 // 0x8 (4 dead stores), as in fn_802685D4.
@@ -1748,15 +1739,15 @@ void cls_804A71A8::fn_80268BC4() {
                 field_0x8.set(lbl_8046BAE8[i][0], lbl_8046BAE8[i][1], lbl_8046BAE8[i][2]);
                 field_0x1c = i;
                 field_0x8 += field_0x4->mPos;
-                u16 tile = getTileCollisionCode_8022461C(&field_0x8, field_0x4->mLayer_0x3b4);
-                if (field_0x4->isLiftingPlayer_8025F590() && field_0x4->mLayer_0x3b4 == 8 &&
+                u16 tile = getTileCollisionCode_8022461C(&field_0x8, field_0x4->getLayer());
+                if (field_0x4->isLiftingPlayer_8025F590() && field_0x4->getLayer() == 8 &&
                     getPlayerLayer_8023DE58(field_0x4->mHeldPlayer_0xd70) < 8)
                 {
                     // Probe the same spot on the layer of the player getPlayerLayer_8023DE58
                     // names, moved from this layer's view box to that one's.
                     JGeometry::TVec3f saved = field_0x8;
-                    field_0x8.x -= layerBox(field_0x4->mLayer_0x3b4)->i.x;
-                    field_0x8.y -= layerBox(field_0x4->mLayer_0x3b4)->i.y;
+                    field_0x8.x -= layerBox(field_0x4->getLayer())->i.x;
+                    field_0x8.y -= layerBox(field_0x4->getLayer())->i.y;
                     field_0x8.x += layerBox(getPlayerLayer_8023DE58(field_0x4->mHeldPlayer_0xd70))->i.x;
                     field_0x8.y += layerBox(getPlayerLayer_8023DE58(field_0x4->mHeldPlayer_0xd70))->i.y;
                     if (field_0x4->fn_802684A4(&field_0x8, getPlayerLayer_8023DE58(field_0x4->mHeldPlayer_0xd70))) {
@@ -1766,10 +1757,10 @@ void cls_804A71A8::fn_80268BC4() {
                     }
                     field_0x8 = saved;
                 }
-                if (field_0x4->fn_802684A4(&field_0x8, field_0x4->mLayer_0x3b4)) {
+                if (field_0x4->fn_802684A4(&field_0x8, field_0x4->getLayer())) {
                     setDir(this, field_0x28);
                 } else if (field_0x4->fn_8026FC20() <= 0 && !getGameView_802D6A9C()->isInTransition_802DCD0C() &&
-                           !contains(*layerBox(field_0x4->mLayer_0x3b4), field_0x8))
+                           !contains(*layerBox(field_0x4->getLayer()), field_0x8))
                 {
                     setDir(this, field_0x38);
                 } else {
@@ -1834,7 +1825,7 @@ void Player_804A6F38::fn_802685D4() {
             JGeometry::TVec2f step1(mPos.x, mPos.y);
             step1.set(mPos.x - mPrevPos_0x2c.x, mPos.y - mPrevPos_0x2c.y);
             if (step1.squared() >= 25.0f) {
-                normalize2D(step1);
+                step1.normalize();
                 step1.x *= 5.0f;
                 step1.y *= 5.0f;
             }
@@ -1845,7 +1836,7 @@ void Player_804A6F38::fn_802685D4() {
                 JGeometry::TVec2f step2(mPos.x, mPos.y);
                 step2.set(mPos.x - mPrevPos_0x2c.x, mPos.y - mPrevPos_0x2c.y);
                 if (step2.squared() >= 25.0f) {
-                    normalize2D(step2);
+                    step2.normalize();
                     step2.x *= 5.0f;
                     step2.y *= 5.0f;
                 }
@@ -1856,7 +1847,7 @@ void Player_804A6F38::fn_802685D4() {
                 step3.set(mPos.x - mPrevPos_0x2c.x, mPos.y - mPrevPos_0x2c.y);
                 f32 lenSq = step3.squared();
                 if (lenSq >= 42.25f && lenSq <= 400.0f && !field_0xce8 && !fn_80240D64()) {
-                    normalize2D(step3);
+                    step3.normalize();
                     step3.x *= 6.5f;
                     step3.y *= 6.5f;
                     mPos.x = mPrevPos_0x2c.x + step3.x;

@@ -434,8 +434,15 @@ inline void AudioMgr_8045A080::startPendingMusic() {
     }
 }
 
+// The sound manager's part of the per-frame update. An inline because the original
+// keeps the manager in the register of an inlined parameter, not of a local (r30, not r29).
+static inline void updateSoundMgr(JAUSoundMgr* soundMgr) {
+    soundMgr->calc();
+    soundMgr->mixOut();
+}
+
 // 0x80459674
-// FIXME(shotgun): 99.93 %, regalloc-only + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.98 %, reloc-name (the 0.7f literal's place in .sdata2); behaviour drift.
 void AudioMgr_8045A080::fn_80459674() {
     if (field_0x6b != 0) {
         field_0x6b--;
@@ -447,9 +454,7 @@ void AudioMgr_8045A080::fn_80459674() {
     }
     updateMusicVolume();
     startPendingMusic();
-    JAUSoundMgr* soundMgr = field_0x30;
-    soundMgr->calc();
-    soundMgr->mixOut();
+    updateSoundMgr(field_0x30);
     field_0x0++;
     if (field_0x6c != 0) {
         field_0x6c--;
@@ -497,11 +502,14 @@ void AudioMgr_8045A080::fn_804595E4(bool flag) {
 }
 
 // 0x8045959C
-int AudioMgr_8045A080::fn_8045959C() {
+u8 AudioMgr_8045A080::fn_8045959C() {
     if (field_0x7c == 0) {
         return 0;
     }
-    return (field_0x2c->checkDone() != 0) + 1;
+    if (field_0x2c->checkDone()) {
+        return 2;
+    }
+    return 1;
 }
 
 // 0x80459508
