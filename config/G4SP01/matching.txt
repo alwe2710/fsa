@@ -30,6 +30,7 @@ JSystem/J3DGraphBase/J3DPacket.cpp
 JSystem/J3DGraphBase/J3DShape.cpp
 JSystem/J3DGraphBase/J3DShapeMtx.cpp
 JSystem/J3DGraphBase/J3DSys.cpp
+JSystem/J3DGraphBase/J3DTransform.cpp
 JSystem/J3DGraphBase/J3DVertex.cpp
 JSystem/J3DGraphLoader/J3DAnmLoader.cpp
 JSystem/J3DGraphLoader/J3DBinaryFormat.cpp
@@ -71,6 +72,7 @@ JSystem/JAudio/System/JASDrumSet.cpp
 JSystem/JAudio/System/JASDvdThread.cpp
 JSystem/JAudio/System/JASHeapCtrl.cpp
 JSystem/JAudio/System/JASInstSense.cpp
+JSystem/JAudio/System/JASLfo.cpp
 JSystem/JAudio/System/JASOscillator.cpp
 JSystem/JAudio/System/JASProbe.cpp
 JSystem/JAudio/System/JASRegisterParam.cpp
@@ -124,17 +126,21 @@ JSystem/JKernel/JKRFileLoader.cpp
 JSystem/JKernel/JKRHeap.cpp
 JSystem/JKernel/JKRMemArchive.cpp
 JSystem/JKernel/JKRSolidHeap.cpp
+JSystem/JMath/JMATrigonometric.cpp
 JSystem/JMath/JMath.cpp
 JSystem/JMath/random.cpp
 JSystem/JMessage/control.cpp
 JSystem/JMessage/processor.cpp
 JSystem/JMessage/resource.cpp
 JSystem/JParticle/JPAChildShape.cpp
+JSystem/JParticle/JPADynamicsBlock.cpp
 JSystem/JParticle/JPAEmitter.cpp
 JSystem/JParticle/JPAEmitterManager.cpp
 JSystem/JParticle/JPAExTexShape.cpp
+JSystem/JParticle/JPAExtraShape.cpp
 JSystem/JParticle/JPAFieldBlock.cpp
 JSystem/JParticle/JPAKeyBlock.cpp
+JSystem/JParticle/JPAParticle.cpp
 JSystem/JParticle/JPAResource.cpp
 JSystem/JParticle/JPAResourceLoader.cpp
 JSystem/JParticle/JPAResourceManager.cpp
