@@ -155,10 +155,11 @@ Goal_804A7EB0::~Goal_804A7EB0() {
 }
 
 // 0x802A4A4C.
-// FIXME(shotgun): 98.10 %, different; behaviour near.
+// FIXME(shotgun): 98.48 %, different; behaviour near.
 // (states 0-2 only), missing/extra + reloc-name
 void Goal_804A7EB0::update() {
     JGeometry::TVec3f pos;
+    s32 p;
     JGeometry::TBox2f box;
     s32 i;
     switch (field_0x230) {
@@ -234,7 +235,7 @@ void Goal_804A7EB0::update() {
                 box.set(mBox);
                 box.addPos(dx, dy);
                 field_0x254[i] = -1;
-                for (s32 p = 0; p < n; p++) {
+                for (p = 0; p < n; p++) {
                     if (fn_8023B0F4(getRepresentativePlayer_8022EA0C(p), &box, mLayer_0x4, false, 0.0f)) {
                         field_0x254[i] = getRepresentativePlayer_8022EA0C(p);
                         found[getRepresentativePlayer_8022EA0C(p)] = 1;
@@ -247,8 +248,8 @@ void Goal_804A7EB0::update() {
                 }
             }
             if (n == count && fn_8023077C()) {
-                s32 slot = 0;
-                for (i = 0; i < 4; i++) {
+                s32 slot;
+                for (i = 0, slot = 0; i < 4; i++) {
                     if (found[i] == 0) {
                         for (; slot < 4; slot++) {
                             if (field_0x254[slot] < 0) {
@@ -474,17 +475,16 @@ void Goal_804A7EB0::update() {
 }
 
 // 0x802A4780.
-// FIXME(shotgun): 92.17 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.13 %, scheduling+regalloc; behaviour clean.
 void Goal_804A7EB0::draw() {
+    s32 frame;
     if (field_0x230 >= 2 && field_0x230 < 9) {
         SpriteParams_801F5AE0 params;
         for (s32 i = 0; i < 4; i++) {
             params.field_0x1d = -1;
-            s32 frame = field_0x250 + 0x10D;
+            frame = field_0x250 + 0x10D;
             JGeometry::TVec3f pos;
-            pos.y = mPos.y + (f32)lbl_8046C6C8[field_0x234][i];
-            pos.x = mPos.x + (f32)lbl_8046C658[field_0x234][i];
-            pos.z = mPos.z;
+            pos.set(mPos.x + (f32)lbl_8046C658[field_0x234][i], mPos.y + (f32)lbl_8046C6C8[field_0x234][i], mPos.z);
             if (mLayer_0x4 < 8) {
                 void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
@@ -493,11 +493,8 @@ void Goal_804A7EB0::draw() {
         for (s32 i = 0; i < 4; i++) {
             if (field_0x254[i] >= 0) {
                 params.field_0x1d = -1;
-                s32 frame = field_0x250 + 0x10A;
-                JGeometry::TVec3f pos;
-                pos.x = field_0x264[i].x;
-                pos.y = field_0x264[i].y;
-                pos.z = field_0x264[i].z;
+                frame = field_0x250 + 0x10A;
+                JGeometry::TVec3f pos(field_0x264[i].x, field_0x264[i].y, field_0x264[i].z);
                 if (mLayer_0x4 < 8) {
                     void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
                     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);

@@ -230,14 +230,15 @@ inline void MovingHouse_804A7AE0::snapshotTiles() {
     field_0x2b5 = 1;
 }
 
-// FIXME(shotgun): 99.27 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.61 %, regalloc-only; behaviour clean.
 // initial position/box arithmetic is scheduled differently, 5 instructions
 void MovingHouse_804A7AE0::vfunc_0x10() {
     snapshotTiles();
-    f32 minX = mBox.i.x + mPos.x;
-    f32 minY = mBox.i.y + mPos.y;
-    f32 maxX = mBox.f.x + mPos.x;
-    f32 maxY = mBox.f.y + mPos.y;
+    JGeometry::TBox2f box = mBox;
+    box.i.x += mPos.x;
+    box.i.y += mPos.y;
+    box.f.x += mPos.x;
+    box.f.y += mPos.y;
     s32 serialWarp = -1;
     s32 serialFlme = -1;
     s32 serialDoor = -1;
@@ -315,11 +316,7 @@ void MovingHouse_804A7AE0::vfunc_0x10() {
         if (actor == NULL) {
             continue;
         }
-        bool inside = false;
-        if (actor->mPos.x >= minX && actor->mPos.y >= minY && actor->mPos.x < maxX && actor->mPos.y < maxY) {
-            inside = true;
-        }
-        if (!inside) {
+        if (!containsPoint(box, actor->mPos)) {
             continue;
         }
         if (mSerialCountD >= 4) {
@@ -828,8 +825,6 @@ void MovingHouse_804A7AE0::fn_80298C18() {
     }
 }
 
-// FIXME(shotgun): 95.45 %, scheduling+regalloc; behaviour clean.
-// still differs: order of the pos.x/pos.y stores against the mSpawnParam_0x90 load
 void MovingHouse_804A7AE0::fn_80298978() {
     for (s32 i = 0; i < mSerialCountA; i++) {
         Warp_804A6DC8* warp = (Warp_804A6DC8*)getActorManager_801F856C()->findActorBySerial_801F666C(mSerialsA[i]);
@@ -842,9 +837,9 @@ void MovingHouse_804A7AE0::fn_80298978() {
         } else {
             for (s32 k = 0; k < 4; k++) {
                 JGeometry::TVec3f pos = warp->field_0x238;
-                pos.x = 8.0f * ((k & 1) > 0) - 4.0f + pos.x;
-                pos.y = 8.0f * ((k & 2) > 0) - 4.0f + pos.y;
                 s32 kind = warp->mSpawnParam_0x90 & 0x7F;
+                pos.x += 8.0f * ((k & 1) > 0) - 4.0f;
+                pos.y += 8.0f * ((k & 2) > 0) - 4.0f;
                 if (kind == 0 || kind == 3) {
                     pos.y += -16.0f;
                 } else if (kind == 1 || kind == 2) {
@@ -960,16 +955,14 @@ inline void MovingHouse_804A7AE0::restoreTiles() {
 // True when no active player stands inside the house's box on its layer, nor on the
 // house's warp layer. No copy of its own: update inlines it.
 inline bool MovingHouse_804A7AE0::isClearOfPlayers() {
-    f32 minX = mBox.i.x + mPos.x;
-    f32 maxX = mBox.f.x + mPos.x;
-    f32 minY = mBox.i.y + mPos.y;
-    f32 maxY = mBox.f.y + mPos.y;
+    JGeometry::TBox2f box(mBox);
+    box.addPos(mPos.x, mPos.y);
     for (s32 i = 0; i < 4; i++) {
         if (fn_8022D75C(i) == 1) {
             if (mLayer_0x4 == getPlayerLayer_8023DE58(i)) {
                 const JGeometry::TVec3f* pPos = getPlayerPos_8023E724(i);
                 bool inside = false;
-                if (pPos->x >= minX && pPos->y >= minY && pPos->x < maxX && pPos->y < maxY) {
+                if (pPos->x >= box.i.x && pPos->y >= box.i.y && pPos->x < box.f.x && pPos->y < box.f.y) {
                     inside = true;
                 }
                 if (inside == 1) {
@@ -986,7 +979,7 @@ inline bool MovingHouse_804A7AE0::isClearOfPlayers() {
     return true;
 }
 
-// FIXME: 96.47 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 96.62 %, missing/extra + reloc-name; behaviour near.
 void MovingHouse_804A7AE0::update() {
     mPos.set(field_0x238);
     for (s32 i = 0; i < 4; i++) {
@@ -1162,7 +1155,7 @@ void MovingHouse_804A7AE0::update() {
                         } else {
                             u16 idsA[4] = {0x321, 0x322, 0x323, 0x324};
                             u16 idsB[4] = {0x31D, 0x31E, 0x31F, 0x320};
-                            u8 flag = getGameView_802D6A9C()->field_0x131f2;
+                            const u8 flag = getGameView_802D6A9C()->field_0x131f2;
                             for (s32 i = 0; i < 4; i++) {
                                 if (mEmitters2[i] == NULL) {
                                     u16 effId = idsA[i];

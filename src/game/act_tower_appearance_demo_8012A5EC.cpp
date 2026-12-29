@@ -12,6 +12,7 @@
 #include "JSystem/JUtility/JUTVideo.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "game/act/tu_801F9484.h"
+#include "game/VectorArg.h"
 
 static void (TowerAppearanceDemo_8049E770::*lbl_8049E6EC[11])() = {
     &TowerAppearanceDemo_8049E770::fn_8012C334,
@@ -390,9 +391,9 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
                 }
             }
             for (i = 0; i < 4; i++) {
-                field_0x388[0][i] = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x461 + i * 3, 1, 2, NULL, NULL, true, 1.0f);
-                field_0x388[1][i] = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x461 + i * 3 + 1, 1, 2, NULL, NULL, true, 1.0f);
-                field_0x388[2][i] = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x461 + i * 3 + 2, 1, 2, NULL, NULL, true, 1.0f);
+                field_0x388[0][i] = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3, 1, 2, NULL, NULL, true, 1.0f);
+                field_0x388[1][i] = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3 + 1, 1, 2, NULL, NULL, true, 1.0f);
+                field_0x388[2][i] = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3 + 2, 1, 2, NULL, NULL, true, 1.0f);
             }
         } else if (field_0x250 == 30) {
             field_0x2c0 = 10;
@@ -459,16 +460,39 @@ void TowerAppearanceDemo_8049E770::fn_8012B02C() {
     }
 }
 
-// FIXME(shotgun): 99.81 %, operands; behaviour clean.
+static inline void blendCameraToTower(TowerAppearanceDemo_8049E770* self) {
+    f32 posY = self->field_0x238.y;
+    f32 halfH = self->field_0x248;
+    f32 posX = self->field_0x238.x;
+    f32 y1 = posY + halfH;
+    f32 y0 = posY - halfH;
+    gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
+    Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
+    if (cam->mBlendBoxOn_0x840 == 0) {
+        cam->mBlendBoxOn_0x840 = 1;
+        cam->mBlendBox_0x844.i.x = posX;
+        cam->mBlendBox_0x844.i.y = y0;
+        cam->mBlendBox_0x844.f.x = posX;
+        cam->mBlendBox_0x844.f.y = y1;
+        cam->mBlendWeight_0x854 = 1.0f;
+        cam->mMargin_0x1d4 = -1.0f;
+        cam->mMinHalfWidth_0x1d8 = -1.0f;
+    }
+}
+
+static inline void spawnTowerEffects(TowerAppearanceDemo_8049E770* self) {
+    spawnEmitter_8013CC50(self->mLayer_0x4, vectorArg(JGeometry::TVec3f(self->field_0x3f8, self->field_0x3f4 + 192.0f, 0.0f)), 0x460, 0, -1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(self->mLayer_0x4, vectorArg(JGeometry::TVec3f(self->field_0x3f8, self->field_0x3f4 + 192.0f, 0.0f)), 0x46F, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(self->mLayer_0x4, vectorArg(JGeometry::TVec3f(self->field_0x3f8, self->field_0x3f4 + 192.0f, 0.0f)), 0x470, 0, 1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(self->mLayer_0x4, vectorArg(JGeometry::TVec3f(self->field_0x3f8, self->field_0x3f4 + 192.0f, 0.0f)), 0x46E, 0, 1, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x238, 0x471, 0, 0, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x238, 0x472, 0, 0, NULL, NULL, true, 1.0f);
+}
+
 void TowerAppearanceDemo_8049E770::fn_8012AA84() {
     if (field_0x250 >= 1300) {
         if (field_0x250 == 1300) {
-            spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x460, 0, -1, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x46F, 0, 0, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x470, 0, 1, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x46E, 0, 1, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(mLayer_0x4, &field_0x238, 0x471, 0, 0, NULL, NULL, true, 1.0f);
-            spawnEmitter_8013CC50(mLayer_0x4, &field_0x238, 0x472, 0, 0, NULL, NULL, true, 1.0f);
+            spawnTowerEffects(this);
             startSound_801F0E34(0x50063, 0);
             field_0x2c0 = 0;
         } else if (field_0x250 == 1309) {
@@ -545,30 +569,14 @@ void TowerAppearanceDemo_8049E770::fn_8012AA84() {
         msgPos.z = 0.0f;
         msgPos.y += -16.0f;
         fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (!talk(mLayer_0x4, msgPos)) {
+        if (!fn_8038BD08(0, lbl_804650C8[field_0x254], getField_0x4(), msgPos, 0x22)) {
             return;
         }
         field_0x254++;
         fn_8011921C()->fn_80118454();
         field_0x230++;
     }
-    f32 posY = field_0x238.y;
-    f32 halfH = field_0x248;
-    f32 posX = field_0x238.x;
-    f32 y1 = posY + halfH;
-    f32 y0 = posY - halfH;
-    gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
-    Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-    if (cam->mBlendBoxOn_0x840 == 0) {
-        cam->mBlendBoxOn_0x840 = 1;
-        cam->mBlendBox_0x844.i.x = posX;
-        cam->mBlendBox_0x844.i.y = y0;
-        cam->mBlendBox_0x844.f.x = posX;
-        cam->mBlendBox_0x844.f.y = y1;
-        cam->mBlendWeight_0x854 = 1.0f;
-        cam->mMargin_0x1d4 = -1.0f;
-        cam->mMinHalfWidth_0x1d8 = -1.0f;
-    }
+    blendCameraToTower(this);
 }
 
 void TowerAppearanceDemo_8049E770::fn_8012A9A0() {

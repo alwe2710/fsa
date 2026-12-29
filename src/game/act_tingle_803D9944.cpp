@@ -77,7 +77,7 @@ s32 lbl_804B0444[10] = {0x20, 2, 2, 2, 2, 2, 2, 2, 2, 0x20};
 u16 lbl_804B046C[6] = {0x3A7, 0x3A8, 0x3A9, 0x3AA, 0x3AB, 0};
 s32 lbl_8053A210[2] = {0, 1}; // state 5
 
-// FIXME(shotgun): 99.46 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 99.55 %, missing/extra; behaviour drift.
 void Tingle_804B0478::update() {
     s32 i;
     switch (mState) {
@@ -129,7 +129,7 @@ void Tingle_804B0478::update() {
             box.i.y += mPos.y;
             box.f.x += mPos.x;
             box.f.y += mPos.y;
-            fn_8022FEB8(&box, mLayer_0x4, mSerial, false, false);
+            fn_8022FEB8(&box, getField_0x4(), mSerial, false, false);
             field_0x244 = fn_8022FD8C(mSerial);
             if (field_0x244 >= 0) {
                 if (fn_8038BD08(field_0x244, 0x406, getField_0x4(), pos, 0x28)) {
@@ -286,12 +286,12 @@ void Tingle_804B0478::update() {
     }
 }
 
-// FIXME(shotgun): 94.03 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.55 %, regalloc: the field_0x260 pointer and id swap r30/r31; behaviour clean.
 void Tingle_804B0478::draw() {
-    int i;
     if (field_0x248 != 0) {
         return;
     }
+    s32 id;
     s32 base = 0x34c;
     if (fn_80237060(0) >= 2) {
         base = 0x364;
@@ -300,13 +300,14 @@ void Tingle_804B0478::draw() {
         f32 x = mPos.x;
         f32 y = mPos.y;
         f32 z = mPos.z;
-        for (i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             if (getPlayerLayer_8023DE58(i) >= 8) {
-                s32 id = base + field_0x24c;
                 mPos.x = field_0x260[i].x;
                 mPos.y = field_0x260[i].y;
                 mPos.z = field_0x260[i].z;
-                showGbaSprite_803075AC(i - 0x22b, getPlayerLayer_8023DE58(i), &mPos, id, false, 2, -1, true, 0, 1);
+                id = base + field_0x24c;
+                s32 layer = getPlayerLayer_8023DE58(i);
+                showGbaSprite_803075AC(i - 0x22b, layer, &mPos, id, false, 2, -1, true, 0, 1);
             }
         }
         mPos.x = x;

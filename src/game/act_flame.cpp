@@ -270,7 +270,7 @@ const Tables_80466110 lbl_80466110 = {
 static f32 lbl_804A0310[4][2] = {{3.0f, 0.0f}, {-3.0f, 0.0f}, {0.0f, 0.0f}, {0.0f, -3.0f}};
 
 // 0x8015DF7C.
-// FIXME(shotgun): 94.63 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 95.38 %, missing/extra; behaviour drift.
 void Flame_804A0330::fn_8015DF7C() {
     JGeometry::TBox2f box;
     box.set(mBox);
@@ -426,11 +426,12 @@ void Flame_804A0330::fn_8015DF7C() {
         }
         field_0x24c++;
         if (field_0x24c > 10) {
+            s32 i;
             s32 count = 5;
             if (field_0x260 < 0.1f) {
                 count = 1;
             }
-            for (s32 i = 0; i < count; i++) {
+            for (i = 0; i < count; i++) {
                 JGeometry::TVec3f spark;
                 spark.set(mPos);
                 spark.x += 16.0f * (f32)i * JMath::sincosTable_.sinShort(dirToAngle_801F6874(mDir_0x98));
@@ -450,8 +451,9 @@ void Flame_804A0330::fn_8015DF7C() {
     if (field_0x260 > 0.1f) {
         field_0x24c++;
         if (field_0x24c > 10) {
+            s32 i;
             u16 angle = 0;
-            for (s32 i = 0; i < 8; i++) {
+            for (i = 0; i < 8; i++) {
                 JGeometry::TVec3f spark;
                 spark.set(mPos);
                 f32 r;

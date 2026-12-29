@@ -20,11 +20,6 @@ static const f32 lbl_8046D3B0[16] = {
     -16.0f, 0.0f, 16.0f, -16.0f, 16.0f, -16.0f, 0.0f, 16.0f,
 };
 
-// The GameView bit that marks a 16-cell block: x and y coordinates packed.
-static inline s32 viewBitOf(s32 x, s32 y) {
-    return ((y & 0x100) << 1) | (x & 0x100) | (y & 0xF0) | ((x >> 4) & 0xF);
-}
-
 void SpreadingFire_804A8A50::init() {
     field_0x250 = (mSpawnParam_0x90 >> 6) & 0xF;
     mDir_0x98 = (mSpawnParam_0x90 >> 4) & 0x3;
@@ -133,7 +128,6 @@ SpreadingFire_804A8A50::~SpreadingFire_804A8A50() {
     getGameView_802D6A9C()->fn_802D73CC(mViewBit, false);
 }
 
-// FIXME: 99.94 %, regalloc-only; behaviour drift.
 // The original copies mPos to a stack TVec3f (psq_st 0x24(r1)) and never reads it: `pos`.
 void SpreadingFire_804A8A50::update() {
     JGeometry::TVec3f pos = mPos;
@@ -215,7 +209,8 @@ void SpreadingFire_804A8A50::update() {
                             field_0x274 = 0x1FF;
                         }
                         GameView_804A9950* view = getGameView_802D6A9C();
-                        if (!view->fn_802D7384(viewBitOf(field_0x270, field_0x274))) {
+                        if (!view->fn_802D7384(((field_0x274 & 0x100) << 1) | (field_0x270 & 0x100) |
+                                                (field_0x274 & 0xF0) | ((field_0x270 >> 4) & 0xF))) {
                             s32 owner = field_0x258;
                             if (owner == -1) {
                                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BLZE, mLayer_0x4, &next,

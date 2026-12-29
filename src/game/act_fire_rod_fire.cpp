@@ -1,3 +1,4 @@
+#include "game/BoxCenter.h"
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/ViewLayer.h"
@@ -9,6 +10,7 @@
 #include "game/DrawShadow.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "game/act/tu_801F9484.h"
+#include "game/VectorArg.h"
 
 // The emitters' y rotation by direction.
 const s32 lbl_8046D388[4] = {0x4000, 0xC000, 0x8000, 0};
@@ -594,8 +596,6 @@ void FireRodFire_804A89F0::die_0x24() {
     }
 }
 
-// FIXME: 98.51 %, regalloc-only; behaviour clean.
-// regalloc-only. Register allocation.
 bool FireRodFire_804A89F0::fn_802BACE4() {
     if (field_0x264 != 0) {
         return false;
@@ -620,7 +620,7 @@ bool FireRodFire_804A89F0::fn_802BACE4() {
         }
 
         JGeometry::TBox2f actorBox = actor->mBox;
-        actorBox.addPos(actor->mPos.x, actor->mPos.y);
+        offsetBox(&actorBox, actor->mPos.x, actor->mPos.y);
 
         if (actorBox.intersect(box)) {
             return true;
@@ -709,8 +709,8 @@ s32 FireRodFire_804A89F0::fn_802BA9F0() {
     return field_0x260;
 }
 
-// FIXME(shotgun): 96.44 %, scheduling+regalloc + reloc-name; behaviour clean.
-bool FireRodFire_804A89F0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+// FIXME: layer/serial and the second copy of cell are in other registers; the id table is lbl_8046D398 in the target.
+bool FireRodFire_804A89F0::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     u32 ignoreIds[5] = {'TOMI', 'IPOT', 'WDRY', 'ICEB', 'NULL'};
     if (field_0x264 != 1) {
         ignoreIds[3] = 'NULL';
@@ -729,8 +729,7 @@ bool FireRodFire_804A89F0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* po
                 cellToPos_80226CA8(cell, mLayer_0x4, &tmp);
                 tmp.x += 8.0f;
                 tmp.y += 8.0f;
-                JGeometry::TVec3f spawnPos(tmp);
-                vfunc_0x54(&spawnPos, false);
+                vfunc_0x54(vectorArg(JGeometry::TVec3f(tmp)), false);
                 field_0x254 = 5;
                 field_0x291 = 1;
                 return true;
@@ -749,8 +748,7 @@ bool FireRodFire_804A89F0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* po
                 cellToPos_80226CA8(cell, mLayer_0x4, &tmp);
                 tmp.x += 8.0f;
                 tmp.y += 8.0f;
-                JGeometry::TVec3f spawnPos(tmp);
-                vfunc_0x54(&spawnPos, true);
+                vfunc_0x54(vectorArg(JGeometry::TVec3f(tmp)), true);
                 return false;
             }
             field_0x27c = lbl_8046CB88[field_0x288];
