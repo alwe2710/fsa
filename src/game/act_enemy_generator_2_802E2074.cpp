@@ -48,9 +48,7 @@ const u16 lbl_8046E9D8[4][4] = {
     {0x38, 0x3A, 0x3C, 0x3E},
 };
 
-// FIXME: 95.42 %, missing/extra; behaviour near.
 // The original tests each collected actor for NULL twice (two beq in a row).
-// Still differs: the original masks x/y to 16 bits (clrlwi 16) before the float conversion; ours has no mask.
 void EnemyGenerator2_804A9BC8::update() {
     s32 serial;
     s32 layer = mLayer_0x4;
@@ -131,8 +129,11 @@ void EnemyGenerator2_804A9BC8::update() {
             entry = field_0x244 + offset;
             offset += 0xB;
             u8 layerNo = entry[4];
-            u16 x = entry[5];
-            u16 y = entry[6];
+            u8 x = entry[5];
+            u8 y = entry[6];
+            // The original masks both to 16 bits: tile coordinates are u16, like the table's.
+            u16 tileX = x;
+            u16 tileY = y;
             f32 originX;
             f32 originY;
             s32 spawnLayer;
@@ -149,13 +150,13 @@ void EnemyGenerator2_804A9BC8::update() {
             if (field_0x23c < 2) {
                 JGeometry::TVec3f pos;
                 pos.y = 8.0f * (f32)lbl_8046E9D8[field_0x23c][field_0x240] + originY;
-                pos.x = 8.0f * (f32)x + originX;
+                pos.x = 8.0f * tileX + originX;
                 pos.z = 0.0f;
                 lbl_804D4768[lbl_8053ACB0] = getActorManager_801F856C()->spawnActor_801F9484(tag, spawnLayer, &pos, arg, 0, -1);
             } else {
                 JGeometry::TVec3f pos;
                 pos.x = 8.0f * (f32)lbl_8046E9D8[field_0x23c][field_0x240] + originX;
-                pos.y = 8.0f * (f32)y + originY;
+                pos.y = 8.0f * tileY + originY;
                 pos.z = 0.0f;
                 lbl_804D4768[lbl_8053ACB0] = getActorManager_801F856C()->spawnActor_801F9484(tag, spawnLayer, &pos, arg, 0, -1);
             }
