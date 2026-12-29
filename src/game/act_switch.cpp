@@ -139,7 +139,20 @@ void Switch_804A7F38::vfunc_0x10() {
 }
 
 // Registers only: the target keeps the serial of the block found in r27 where ours uses r28.
-// FIXME: 99.73 %, regalloc-only; behaviour drift.
+static inline bool isOwnFlagSet(Switch_804A7F38* self) {
+    s32 switchBit = self->getScreenFlagBit_0x3C();
+    return getGameView_802D6A9C()->isScreenFlagSet_802D800C(switchBit);
+}
+
+static inline u32 actorIdOf(ActorBase_804A5770* actor) {
+    u32 id = actor->mActorId;
+    return id;
+}
+
+static inline u32 getSpawnParam(ActorBase_804A5770* actor) {
+    return actor->mSpawnParam_0x90;
+}
+
 void Switch_804A7F38::update() {
     JGeometry::TVec3f playerPos;
     // y is read before x only to keep the original's load order.
@@ -156,6 +169,7 @@ void Switch_804A7F38::update() {
     }
 
     s32 player = fn_8023AF14(&box, mLayer_0x4, true, 0.0f);
+    s32 bit;
     s32 blockKind = 0;
     s32 blockSerial = -1;
 
@@ -214,15 +228,14 @@ void Switch_804A7F38::update() {
                     fn_80233DA4(player) == true || fn_80235004(player) == true) {
                     break;
                 }
-                s32 switchBit = getScreenFlagBit_0x3C();
-                if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(switchBit) == false) {
+                if (isOwnFlagSet(this) == false) {
                     if (gGameRoot_8053AAF8->field_0x7e == 1) {
                         bool found = false;
                         s32 end = getActorManager_801F856C()->getActorEnd();
                         for (int i = 0; i < end; i++) {
-                            ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
+                            ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
                             if (actor && actor->mActorId == 'SWTH' && actor->mSerial != mSerial) {
-                                u32 param = actor->mSpawnParam_0x90;
+                                u32 param = getSpawnParam(actor);
                                 if (player == getGameView_802D6A9C()->fn_802D7E1C(param >> 27)) {
                                     u32 kind = param & 0x3F;
                                     if (kind == 0 || kind == 5) {
@@ -271,7 +284,7 @@ void Switch_804A7F38::update() {
             }
         } else if (blockSerial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(blockSerial);
-            if (actor && actor->mActorId == lbl_8046C838[blockKind]) {
+            if (actor && actorIdOf(actor) == lbl_8046C838[blockKind]) {
                 field_0x250 = -1;
                 field_0x254 = blockKind;
                 setScreenFlag_0x30(0xFF, true);
@@ -310,7 +323,7 @@ void Switch_804A7F38::update() {
                 break;
             }
             if ((u32)field_0x234 <= 1 || field_0x234 == 5) {
-                s32 bit = field_0x264;
+                bit = field_0x264;
                 if (bit >= 0) {
                     if (getGameView_802D6A9C()->isScreenFlagSet_802D800C(bit)) {
                         mAlive = false;

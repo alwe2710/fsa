@@ -63,7 +63,7 @@ void ForceGemSpawner_804AB660::init() {
     }
 }
 
-// FIXME(shotgun): 78.99 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 88.30 %, scheduling+regalloc + reloc-name; behaviour clean.
 // Drops a Force Gem ('RUPY') next to the actor with serial `serial` and throws it: along `angle`
 // (plus some random spread) when `flag` is set, otherwise in a random direction.
 void fn_8032A4FC(s32 serial, s32 angle, bool flag) {
@@ -72,9 +72,7 @@ void fn_8032A4FC(s32 serial, s32 angle, bool flag) {
         return;
     }
     JGeometry::TVec3f pos(src->mPos);
-    pos.x += 8.0f;
-    pos.y += 12.0f;
-    pos.z = 0.0f;
+    pos.set(pos.x + 8.0f, pos.y + 12.0f, 0.0f);
     u32 kind = (u32)(2.5 * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
     s32 idx = getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, src->mLayer_0x4, &pos, kind);
     if (idx < 0) {
@@ -86,17 +84,17 @@ void fn_8032A4FC(s32 serial, s32 angle, bool flag) {
     }
     if (flag) {
         angle += (s32)(1280.0f - 4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-        f32 vx = 2.0f * JMASSin(angle);
-        f32 vy = 2.0f * JMASCos(angle);
-        f32 vz = 3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-        JGeometry::TVec3f vel(vx, vy, vz);
-        gem->mVel_0x3c = vel;
+        gem->mVel_0x3c = JGeometry::TVec3f(
+            2.0f * JMath::sincosTable_.sinShort(angle),
+            2.0f * JMath::sincosTable_.cosShort(angle),
+            3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+        );
     } else {
+        // The random stream assigns the first draw to height, then Y, then X.
         f32 vz = 3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
         f32 vy = 2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
         f32 vx = 2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-        JGeometry::TVec3f vel(vx, vy, vz);
-        gem->mVel_0x3c = vel;
+        gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, vz);
     }
 }
 

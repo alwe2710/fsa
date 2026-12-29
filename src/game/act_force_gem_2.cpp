@@ -257,11 +257,6 @@ void ForceGem2_804AB850::update() {
     }
 }
 
-// FIXME: 99.29 %, regalloc-only; behaviour clean.
-// Register allocation only: the original keeps the scale (field_0x238)
-// in f29 and the cos of the zero angle in f31; ours swap them, so the products and the
-// sin / cos results shift registers. Loading the scale before or after the rotation
-// vector does not change it.
 void ForceGem2_804AB850::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -273,7 +268,7 @@ void ForceGem2_804AB850::draw() {
         mtx[2][3] = 0.0f;
         JGeometry::TVec3f rot(0.0f, field_0x23c, 0.0f);
         f32 scale = field_0x238;
-        setRotScaleMtx(mtx, rot, scale);
+        setRotScaleMtx(mtx, scale, rot);
         params.mMtx = mtx;
         s32 frame = field_0x24c + lbl_804AB810[field_0x264];
         if (mLayer_0x4 < 8) {
