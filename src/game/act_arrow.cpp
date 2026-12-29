@@ -219,14 +219,15 @@ ArrowPlayer_804A05E0::~ArrowPlayer_804A05E0() {
 }
 
 // 0x80165730. States: 0 flying, 1 spinning away after a hit, 2/3 burning up, 4 caught by a flame.
-// FIXME(shotgun): 99.32 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 99.40 %, scheduling+regalloc + reloc-name; behaviour clean.
 void ArrowPlayer_804A05E0::update() {
+    s32 i;
     JGeometry::TVec3f p;
     if (field_0x94 == 3) {
         JGeometry::TBox2f box;
         box.set(mBox);
         box.addPos(mPos.x, mPos.y);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i) && !arePlayersInSameGroup_8022E438(i, mSpawnParam_0x90) && fn_8023B190(i, &box, mLayer_0x4)) {
                 fn_8022E1A0(i, mSerial);
             }
@@ -348,8 +349,9 @@ void ArrowPlayer_804A05E0::update() {
             } else {
                 setEmitterPos_8013CB44(mEmitters[1], &mPos, 0, 1, true);
             }
-            s32 angle = (s16)dirToAngle_801F6874(mDir_0x98) + 0x2000;
-            for (s32 n = 0; n < 2; n++) {
+            s16 angle = dirToAngle_801F6874(mDir_0x98);
+            angle += 0x2000;
+            for (i = 0; i < 2; i++) {
                 p.x = mPos.x;
                 p.y = mPos.y;
                 p.z = mPos.z;

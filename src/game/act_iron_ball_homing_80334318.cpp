@@ -239,7 +239,6 @@ void IronBallHoming_804AB9C0::update() {
 }
 
 // 0x80334488.
-// FIXME(shotgun): 99.46 %, regalloc-only; behaviour clean.
 void IronBallHoming_804AB9C0::draw() {
     if (field_0x230 == 5) {
         return;
@@ -251,7 +250,7 @@ void IronBallHoming_804AB9C0::draw() {
     shadow.field_0x1d = -1;
     if (field_0x230 == 7) {
         JGeometry::TVec3f rot(0.0f, 0.0f, 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x240);
+        setRotScaleMtx(mtx, field_0x240, rot);
         params.mMtx = mtx;
     }
     if (field_0x250 == 0) {

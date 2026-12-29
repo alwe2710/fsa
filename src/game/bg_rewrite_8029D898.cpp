@@ -10,6 +10,7 @@
 #include "game/PlayerBit.h"
 #include "game/cls_804AE9B0.h"
 #include "game/act/act_grass.h"
+#include "game/VectorArg.h"
 
 BgRewrite_804A7C98::BgRewrite_804A7C98() {
     gBgRewrite_8053AC98 = this;
@@ -161,18 +162,15 @@ void BgRewrite_804A7C98::writeTileMarkView_802A3884(const JGeometry::TVec3f* pos
     writeTileMarkView(pos, layer, tile, false);
 }
 
-// FIXME: 97.69 %, different; behaviour near.
-// As fn_802A3948: only the clrlwi r6, r31, 16 on tile is missing.
-void BgRewrite_804A7C98::writeTile_802A381C(const JGeometry::TVec3f* pos, s32 layer, u16 tile) {
+void BgRewrite_804A7C98::writeTile_802A381C(const JGeometry::TVec3f* pos, const s32 layer, const u16 tile) {
     JGeometry::TVec2f p(pos->x, pos->y);
     s32 cell = getCellIndex_80226BC4(&p, layer & 0xFE);
     gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, tile);
 }
 
-// FIXME(shotgun): 99.40 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.42 %, regalloc-only (layer/result and the actor loop's count/offset swapped); behaviour clean.
 bool BgRewrite_804A7C98::fn_802A3164(const JGeometry::TVec3f* pos, s32 player, s32 layer) {
-    JGeometry::TVec2f p(pos->x, pos->y);
-    field_0x20 = getCellIndex_80226BC4(&p, layer);
+    field_0x20 = getCellIndex_80226BC4(vectorArg(JGeometry::TVec2f(pos->x, pos->y)), layer);
     field_0x24 = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(layer, field_0x20);
     bool result = true;
     s32 serial;
@@ -913,7 +911,7 @@ bool BgRewrite_804A7C98::fn_802A01F0(const JGeometry::TVec3f* pos, s32 player, s
 }
 
 // Register copies differ (the original keeps layer, cell and the spawned serial twice).
-// FIXME: 98.56 %, missing/extra; behaviour clean.
+// FIXME: 98.64 %, missing/extra; behaviour clean.
 u8 BgRewrite_804A7C98::fn_8029EDB8(const JGeometry::TVec3f* pos, s32 player, s32 layer, JGeometry::TVec3f* out) {
     u8 result = 0;
     if (pos->z < 19.0f) {
@@ -939,8 +937,8 @@ u8 BgRewrite_804A7C98::fn_8029EDB8(const JGeometry::TVec3f* pos, s32 player, s32
                 } else if (y >= 0x200) {
                     y = 0x1FF;
                 }
-                s32 cell = (x & 0x100) | ((y & 0x100) << 1) | (y & 0xF0) | ((x >> 4) & 0xF);
-                u32 tile = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(layer, cell);
+                const s32 cell = (x & 0x100) | ((y & 0x100) << 1) | (y & 0xF0) | ((x >> 4) & 0xF);
+                const u32 tile = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(layer, cell);
                 JGeometry::TVec3f cellPos;
                 cellToPos_80226CA8(cell, layer, &cellPos);
                 s32 serial;
@@ -1355,51 +1353,61 @@ void BgRewrite_804A7C98::writeTilePair_8029DEBC(s32 layer, s32 cell, s32 vertica
 }
 
 // Registers only: cell, the layer copies and b/c/d sit in other callee-saved registers.
-// FIXME: 97.09 %, regalloc-only; behaviour clean.
+// FIXME: 98.02 %, regalloc-only; behaviour clean.
 void BgRewrite_804A7C98::writeFourTiles_8029DD50(s32 layer, s32 cell, s32 vertical, s32 a, s32 b, s32 c, s32 d) {
+    s32 pos = cell;
     if (vertical == 0) {
-        writeCell(layer, cell, a);
-        cell++;
-        if ((cell & 0xF) == 0) {
-            cell += 0xF0;
+        writeCell(layer, pos, a);
+        pos++;
+        if ((pos & 0xF) == 0) {
+            pos += 0xF0;
         }
-        writeCell(layer, cell, b);
-        cell++;
-        if ((cell & 0xF) == 0) {
-            cell += 0xF0;
+        writeCell(layer, pos, b);
+        pos++;
+        if ((pos & 0xF) == 0) {
+            pos += 0xF0;
         }
-        writeCell(layer, cell, c);
-        cell++;
-        if ((cell & 0xF) == 0) {
-            cell += 0xF0;
+        writeCell(layer, pos, c);
+        pos++;
+        if ((pos & 0xF) == 0) {
+            pos += 0xF0;
         }
-        writeCell(layer, cell, d);
+        writeCell(layer, pos, d);
     } else {
-        writeCell(layer, cell, a);
-        s32 below0 = cell + 0x10;
-        if ((cell & 0x100) != (below0 & 0x100)) {
-            below0 = cell + 0x110;
+        writeCell(layer, pos, a);
+        s32 below0 = pos + 0x10;
+        if ((pos & 0x100) != (below0 & 0x100)) {
+            below0 = pos + 0x110;
         }
-        cell = below0;
-        writeCell(layer, cell, b);
-        s32 below1 = cell + 0x10;
-        if ((cell & 0x100) != (below1 & 0x100)) {
-            below1 = cell + 0x110;
+        pos = below0;
+        writeCell(layer, pos, b);
+        s32 below1 = pos + 0x10;
+        if ((pos & 0x100) != (below1 & 0x100)) {
+            below1 = pos + 0x110;
         }
-        cell = below1;
-        writeCell(layer, cell, c);
-        s32 below2 = cell + 0x10;
-        if ((cell & 0x100) != (below2 & 0x100)) {
-            below2 = cell + 0x110;
+        pos = below1;
+        writeCell(layer, pos, c);
+        s32 below2 = pos + 0x10;
+        if ((pos & 0x100) != (below2 & 0x100)) {
+            below2 = pos + 0x110;
         }
-        cell = below2;
-        writeCell(layer, cell, d);
+        pos = below2;
+        writeCell(layer, pos, d);
     }
 }
 
-// FIXME(shotgun): 92.26 %, missing/extra; behaviour drift.
-// (register copies of layer / cell)
-void BgRewrite_804A7C98::writeTileRun_8029DB2C(s32 layer, s32 cell, s32 vertical, u16 a, u16 b, u16 c, u16 d, u16 e, u16 f) {
+// The cell below `cell`, across the 16-row block boundary.
+static inline s32 cellBelow(s32 cell) {
+    s32 below = cell + 0x10;
+    if ((cell & 0x100) != (below & 0x100)) {
+        below = cell + 0x110;
+    }
+    return below;
+}
+
+// FIXME: 99.74 %, regalloc-only; behaviour clean.
+void BgRewrite_804A7C98::writeTileRun_8029DB2C(const s32 layer, s32 cell, const s32 vertical, const u16 a, const u16 b,
+                                               const u16 c, const u16 d, const u16 e, const u16 f) {
     if (vertical == 0) {
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, a);
         cell++;
@@ -1429,35 +1437,15 @@ void BgRewrite_804A7C98::writeTileRun_8029DB2C(s32 layer, s32 cell, s32 vertical
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, f);
     } else {
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, a);
-        s32 below0 = cell + 0x10;
-        if ((cell & 0x100) != (below0 & 0x100)) {
-            below0 = cell + 0x110;
-        }
-        cell = below0;
+        cell = cellBelow(cell);
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, b);
-        s32 below1 = cell + 0x10;
-        if ((cell & 0x100) != (below1 & 0x100)) {
-            below1 = cell + 0x110;
-        }
-        cell = below1;
+        cell = cellBelow(cell);
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, c);
-        s32 below2 = cell + 0x10;
-        if ((cell & 0x100) != (below2 & 0x100)) {
-            below2 = cell + 0x110;
-        }
-        cell = below2;
+        cell = cellBelow(cell);
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, d);
-        s32 below3 = cell + 0x10;
-        if ((cell & 0x100) != (below3 & 0x100)) {
-            below3 = cell + 0x110;
-        }
-        cell = below3;
+        cell = cellBelow(cell);
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, e);
-        s32 below4 = cell + 0x10;
-        if ((cell & 0x100) != (below4 & 0x100)) {
-            below4 = cell + 0x110;
-        }
-        cell = below4;
+        cell = cellBelow(cell);
         gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, f);
     }
 }
@@ -1467,7 +1455,7 @@ static inline void writeTileBlock(s32 layer, s32 row, const u16* tiles) {
         s32 cell = row;
         const u16* p = &tiles[r * 4];
         for (int i = 0; i < 4; i++) {
-            u16 tile = p[i];
+            const u16 tile = p[i];
             getGameView_802D6A9C()->fn_802D782C(1);
             gGameRoot2_8053AB10->field_0x20->setTile_802F9974(layer, cell, tile);
             cell++;
@@ -1483,7 +1471,7 @@ static inline void writeTileBlock(s32 layer, s32 row, const u16* tiles) {
     }
 }
 
-// FIXME(shotgun): 97.34 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 97.62 %, regalloc-only; behaviour clean.
 // regalloc (cell kept in other registers)
 void BgRewrite_804A7C98::fn_8029D8F0(const JGeometry::TVec3f* pos, s32 layer, s32 layerOffset, s32 pattern) {
     GameView_804A9950* view = getGameView_802D6A9C();

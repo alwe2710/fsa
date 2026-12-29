@@ -619,7 +619,7 @@ void BallAndChainSoldier_804A0810::draw() {
             } else {
                 params.field_0x20 = 0;
             }
-            setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x278, 0.0f), field_0x27c);
+            setRotScaleMtx(mtx, field_0x27c, JGeometry::TVec3f(0.0f, field_0x278, 0.0f));
             params.field_0x30 = 0x11;
             params.mMtx = mtx;
             if (field_0x94 == 4) {

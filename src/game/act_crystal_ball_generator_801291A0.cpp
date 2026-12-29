@@ -14,10 +14,18 @@ static const s32 lbl_80465058[11] = {10, 3, 4, 8, 6, 5, 7, 1, 9, 2, 11};
 // The bits of mSpawnParam_0x90 that add kind 0..3 to mKinds.
 static const s32 lbl_80465084[4] = {16, 17, 18, 19};
 
-// Whether the actor is NOT one of the item actors this one spawns (false for
-// CRTL, LSTI and NNJN).
-static inline bool isNotSpawnedItem(u32 id) {
-    switch (id) {
+// Whether the spawned item is gone: no serial, no actor, or an actor that is
+// not one of the items this one spawns (CRTL, LSTI and NNJN).
+inline bool CrystalBallGenerator_8049E5B8::isItemGone() {
+    s32 serial = mSpawned;
+    if (serial < 0) {
+        return true;
+    }
+    ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+    if (actor == NULL) {
+        return true;
+    }
+    switch (actor->mActorId) {
     case ACTOR_LSTI:
     case ACTOR_CRTL:
     case ACTOR_NNJN:
@@ -57,32 +65,16 @@ void CrystalBallGenerator_8049E5B8::init() {
     mTimer = 150;
 }
 
-// FIXME: 96.97 %, scheduling+regalloc; behaviour clean.
-// FIXME: try.py class: missing/extra. Ours keeps this in r31 and the serial
-// in r30; the original has this in r30 and the serial in r31.
 void CrystalBallGenerator_8049E5B8::update() {
     if (getScreenFlagBit_0x3C() > 0 && !isScreenFlagSet_0x34()) {
         return;
     }
     switch (mState) {
-    case 0: {
-        s32 serial = mSpawned;
-        bool gone;
-        if (serial < 0) {
-            gone = true;
-        } else {
-            ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-            if (actor == NULL) {
-                gone = true;
-            } else {
-                gone = isNotSpawnedItem(actor->mActorId);
-            }
-        }
-        if (gone) {
+    case 0:
+        if (isItemGone()) {
             fn_8012952C(1);
         }
         break;
-    }
     case 1: {
         mTimer++;
         s32 limit = 600;
@@ -119,7 +111,7 @@ void CrystalBallGenerator_8049E5B8::fn_8012952C(s32 state) {
     mState = state;
 }
 
-// FIXME: 99.38 %, regalloc-only + reloc-name; behaviour clean.
+// FIXME: 99.43 %, regalloc-only + reloc-name; behaviour clean.
 // try.py class: regalloc-only. In the CASE 2 spawn path the
 // original keeps the LCG state in r5 and the multiplier in r4 (ours r4 / r5),
 // loads mItemCount into r5, and recomputes the multiplier (lis/addi) for the
@@ -144,8 +136,8 @@ bool CrystalBallGenerator_8049E5B8::fn_80129200() {
         mSpawned = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_CRTL, mLayer_0x4, &pos, field_0x280, -1, -1);
         break;
     case 2: {
-        s32 item = mItems[(s32)(mItemCount * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
-        if (mItemCount == 0) {
+        s32 item = mItems[(s32)(getItemCount() * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+        if (getItemCount() == 0) {
             item = mItems[(s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
         }
         u32 arg;
