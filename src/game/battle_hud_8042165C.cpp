@@ -255,7 +255,10 @@ static const u8 lbl_8048F1D8[4][10] = {
     { 3, 2, 1, 0, 5, 9, 8, 4, 7, 6 },
 };
 
-// FIXME(shotgun): 99.97 %, operands; behaviour near.
+// Unreferenced by the surviving code, but present in the original .rodata
+// between the tables above and the functions' own strings.
+static const char lbl_8048F200[] = "player_sob.bin";
+
 BattleHud_804B146C::BattleHud_804B146C()
     : field_0x210(0xFFFFFFFF)
     , field_0x214(0xFFFFFFFF)
@@ -584,8 +587,9 @@ void BattleHud_804B146C::fn_80425F24() {
     mScreen->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
 }
 
-// FIXME(shotgun): 99.00 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.02 %, regalloc-only; behaviour clean.
 void BattleHud_804B146C::fn_804257E4() {
+    int i;
     for (int i = 0; i < 4; i++) {
         u8 bit = (u8)(1 << i);
         bool takesPart = checkBit(gGameRoot_8053AAF8->mPlayerMask, i);
@@ -641,7 +645,7 @@ void BattleHud_804B146C::fn_804257E4() {
                 if (val < 0) {
                     val = 0;
                 }
-                for (s32 j = 0; j < 4; j++) {
+                for (int j = 0; j < 4; j++) {
                     updateGaugeBar(i, j, val);
                 }
             }
@@ -650,7 +654,7 @@ void BattleHud_804B146C::fn_804257E4() {
         }
     }
     fn_80422824();
-    for (int i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         fn_80424148(i, false);
         if (gGameRoot2_8053AB10->field_0x20->field_0x148[i] != 0) {
             s32 x = field_0x4->search(lbl_8048EF80[i])->getBounds()->i.x;
@@ -685,7 +689,7 @@ void BattleHud_804B146C::fn_804257E4() {
             field_0xf8[i] += 3.0f;
         }
     }
-    for (s32 i = 0; i < 4; i++) {
+    for (int i = 0; i < 4; i++) {
         if (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << i)) {
             fn_8042215C(i);
             fn_80421D78(i);

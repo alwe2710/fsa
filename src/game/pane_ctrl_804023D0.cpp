@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
 #include "game/GameState.h"
+#include "game/PaneCtrl.h"
 #include "game/tu_80379F84.h"
 #include "game/StageFlag.h"
 #include "JSystem/J2D/J2DPane.h"
@@ -24,18 +25,6 @@ const GXRenderModeObj lbl_8048C1B8 = {
 };
 
 GameState_804B0FE0 lbl_80529DEC;
-
-// Moves the pane so that, after resizing it to (field_0x18 * sx, field_0x1c * sy),
-// its centre stays where it was.
-static inline void resizeKeepCentre(PaneCtrl_804AF86C* self, f32 sx, f32 sy) {
-    f32 w = self->mPane->getWidth();
-    f32 x = self->mPane->getBounds()->i.x;
-    f32 h = self->mPane->getHeight();
-    f32 y = self->mPane->getBounds()->i.y;
-    self->mPane->resize(self->field_0x18 * sx, self->field_0x1c * sy);
-    self->mPane->move(0.5f * w + x - 0.5f * self->mPane->getWidth(),
-                      0.5f * h + y - 0.5f * self->mPane->getHeight());
-}
 
 // Moves the pane along one axis, keeping the other coordinate.
 static inline void moveY(PaneCtrl_804AF86C* self, f32 centreY) {
@@ -352,11 +341,11 @@ s32 fn_8040305C(s32 index) {
     return lbl_8048C170[index];
 }
 
-// FIXME: 79.90 %, missing/extra; behaviour near.
 void fn_80402FBC(s32 player, JGeometry::TVec3f pos) {
     s32 i = fn_8022F340(player);
     lbl_80529DEC.setField_0x1c4(i, pos);
-    u8 bit = 1 << fn_8022F340(player);
+    s32 slot = fn_8022F340(player);
+    u8 bit = 1 << slot;
     lbl_80529DEC.field_0x236 |= bit;
 }
 
@@ -388,10 +377,15 @@ void PaneCtrl_804AF86C::moveFromCentre_80402E08(f32 x, f32 y) {
     mPane->move(field_0x10 + x - 0.5f * mPane->getWidth(), field_0x14 + y - 0.5f * mPane->getHeight());
 }
 
-// FIXME: 99.59 %, regalloc-only; behaviour clean.
-// Regalloc only: saved floats f29/f31/f28 are assigned in a different order.
+// Resizes the pane to (field_0x18 * x, field_0x1c * y), keeping its centre where it was.
 void PaneCtrl_804AF86C::scaleKeepCentre_80402CE0(f32 x, f32 y) {
-    resizeKeepCentre(this, x, y);
+    f32 w = mPane->getWidth();
+    f32 left = getPaneX();
+    f32 h = mPane->getHeight();
+    f32 top = getPaneY();
+    mPane->resize(field_0x18 * x, field_0x1c * y);
+    mPane->move(0.5f * w + left - 0.5f * mPane->getWidth(),
+                0.5f * h + top - 0.5f * mPane->getHeight());
 }
 
 u8 PaneCtrl_804AF86C::slideX_80402B10(s16 frames, u8 mode, f32 x, f32 y) {
@@ -442,18 +436,15 @@ u8 PaneCtrl_804AF86C::animateMoveY_80402940(s16 frames, u8 mode, f32 x, f32 y) {
     return 0;
 }
 
-// FIXME: 99.56 %, regalloc-only; behaviour clean.
-// Regalloc only: the original keeps the old width in f31 and the old y in f28, ours
-// gets the four saved floats in a different order.
 u8 PaneCtrl_804AF86C::animateScale_8040271C(s16 frames, f32 x, f32 y) {
     if (field_0x24 < frames - 1) {
         field_0x24++;
         f32 t = (f32)(field_0x24 * field_0x24) / (f32)(frames * frames);
         f32 scale = x + t * (y - x);
-        resizeKeepCentre(this, scale, scale);
+        scaleKeepCentre_80402CE0(scale, scale);
     } else {
         field_0x24 = frames;
-        resizeKeepCentre(this, y, y);
+        scaleKeepCentre_80402CE0(y, y);
         return 1;
     }
     return 0;

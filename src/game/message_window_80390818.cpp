@@ -127,55 +127,55 @@ void MessageWindow_804AF490::fn_80390EBC() {
     case 1: {
         field_0x43 = 0;
         field_0x2c = -1;
-        field_0x4c->field_0x1aa = 1;
-        field_0x4c->field_0x190 = field_0x3c;
-        field_0x4c->field_0x192 = field_0x3e;
-        field_0x4c->field_0x178 = field_0x34;
-        field_0x4c->field_0x17c = field_0x38;
-        cls_804AF5A0* proc = field_0x4c;
+        getField_0x4c()->field_0x1aa = 1;
+        getField_0x4c()->field_0x190 = field_0x3c;
+        getField_0x4c()->field_0x192 = field_0x3e;
+        getField_0x4c()->field_0x178 = field_0x34;
+        getField_0x4c()->field_0x17c = field_0x38;
+        cls_804AF5A0* proc = getField_0x4c();
         proc->field_0x8->reset();
         proc->field_0x8->resetResourceCache();
         proc->field_0x1a2 = 0;
         field_0x44 = 2;
-        field_0x4c->setMessage_inl_80390EBC(field_0x20, field_0x50, field_0x50);
+        getField_0x4c()->setMessage_inl_80390EBC(field_0x20, field_0x50, field_0x50);
         field_0x24 = 2;
         break;
     }
     case 2:
         if (field_0x25 == 5) {
-            field_0x4c->field_0x10->fn_803A2F74();
+            getField_0x4c()->field_0x10->fn_803A2F74();
         }
-        field_0x4c->fn_80396F94();
-        field_0x4c->fn_8039499C(false);
-        field_0x24 = field_0x4c->field_0x3ae;
+        getField_0x4c()->fn_80396F94();
+        getField_0x4c()->fn_8039499C(false);
+        field_0x24 = getField_0x4c()->field_0x3ae;
         field_0xc = (const u8*)&field_0x4c->field_0x1ab;
         break;
     case 3:
-        field_0x2c = field_0x4c->field_0x168;
+        field_0x2c = getField_0x4c()->field_0x168;
         break;
     case 4:
-        field_0x2c = field_0x4c->field_0x168;
+        field_0x2c = getField_0x4c()->field_0x168;
         if (lbl_8053AD04[mIndex] != 0) {
             field_0x43 = 0;
             field_0x24 = 5;
         }
         break;
     case 5:
-        field_0x4c->fn_80396884();
-        field_0x2c = field_0x4c->field_0x168;
+        getField_0x4c()->fn_80396884();
+        field_0x2c = getField_0x4c()->field_0x168;
         break;
     case 6: {
         if (field_0x28 & 0x40) {
-            field_0x48->fn_803944EC(lbl_8050DB0C.field_0x30[2]);
+            getField_0x48()->fn_803944EC(lbl_8050DB0C.field_0x30[2]);
         } else {
-            field_0x48->fn_803944EC(1.0f);
+            getField_0x48()->fn_803944EC(1.0f);
         }
         field_0x2c = -1;
-        field_0x48->field_0x1aa = 0;
-        field_0x48->field_0x190 = field_0x3c;
-        field_0x48->field_0x192 = field_0x3e;
-        field_0x48->field_0x178 = field_0x34;
-        field_0x48->field_0x17c = field_0x38;
+        getField_0x48()->field_0x1aa = 0;
+        getField_0x48()->field_0x190 = field_0x3c;
+        getField_0x48()->field_0x192 = field_0x3e;
+        getField_0x48()->field_0x178 = field_0x34;
+        getField_0x48()->field_0x17c = field_0x38;
         field_0x44 = 1;
         s32 kind = 0;
         u16 flags = field_0x28;
@@ -184,7 +184,7 @@ void MessageWindow_804AF490::fn_80390EBC() {
         } else if (flags & 0x400) {
             kind = 2;
         }
-        cls_804AF5A0* proc = field_0x48;
+        cls_804AF5A0* proc = getField_0x48();
         proc->field_0x8->reset();
         proc->field_0x8->resetResourceCache();
         proc->field_0x1a2 = kind;
@@ -198,35 +198,35 @@ void MessageWindow_804AF490::fn_80390EBC() {
                 pos.set(field_0x50);
             }
             // The box stays at the window's position; the speaker's goes second.
-            field_0x48->setMessage_inl_80390EBC(field_0x20, field_0x50, pos);
+            getField_0x48()->setMessage_inl_80390EBC(field_0x20, field_0x50, pos);
         } else {
-            field_0x48->setMessage_inl_80390EBC(field_0x20, field_0x50, field_0x50);
+            getField_0x48()->setMessage_inl_80390EBC(field_0x20, field_0x50, field_0x50);
         }
         field_0x24 = 7;
         break;
     }
     case 7:
-        field_0x48->field_0x3ae = 7;
-        field_0x48->fn_80396F94();
+        getField_0x48()->field_0x3ae = 7;
+        getField_0x48()->fn_80396F94();
         field_0x28 |= 2;
-        field_0x24 = field_0x48->field_0x3ae;
+        field_0x24 = getField_0x48()->field_0x3ae;
         if (field_0x24 == 8) {
-            field_0x40 = field_0x48->field_0x3af;
+            field_0x40 = getField_0x48()->field_0x3af;
         }
         break;
     case 8:
-        field_0x48->fn_80396F94();
+        getField_0x48()->fn_80396F94();
         field_0x28 |= 2;
-        field_0x40 = field_0x48->field_0x3af;
-        field_0x2c = field_0x48->field_0x168;
+        field_0x40 = getField_0x48()->field_0x3af;
+        field_0x2c = getField_0x48()->field_0x168;
         break;
     }
     if (lbl_8053AD78->field_0x44 == 0) {
-        cls_804AF5A0* proc = field_0x48;
-        if (proc->field_0x3b1 != 0 || field_0x4c->field_0x3b1 != 0) {
+        cls_804AF5A0* proc = getField_0x48();
+        if (proc->field_0x3b1 != 0 || getField_0x4c()->field_0x3b1 != 0) {
             if (field_0x24 == 0) {
                 proc->field_0x3b1 = 0;
-                field_0x4c->field_0x3b1 = 0;
+                getField_0x4c()->field_0x3b1 = 0;
                 lbl_8053AD78->field_0xe9 = 1;
             }
         }
