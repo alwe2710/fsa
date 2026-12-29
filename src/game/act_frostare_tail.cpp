@@ -100,11 +100,9 @@ void FrostareTail_804A4F90::onHitReactionEnd_0x74() {
     }
 }
 
-// FIXME: 97.14 %, scheduling+regalloc; behaviour clean.
-// Same instructions; the original keeps the layer flag in r27 and
-// the rupee serial in r28 (loading 'RUPY' into r28 before getActorManager_801F856C)
-// and puts the upper-layer velocity temporary at sp+0x20, the other at sp+0x2C;
-// ours swaps both pairs, and the random terms' scratch registers follow.
+// FIXME: 98.34 %, regalloc and stack slots; behaviour clean.
+// Same instructions; the original puts the upper-layer velocity temporary at sp+0x20
+// and the other at sp+0x2C; ours swaps them, and the random terms' scratch registers differ.
 u8 FrostareTail_804A4F90::checkHitByPlayer_0x5C() {
     u8 hit = 0;
     if (mBox.getWidth() > 0.0f && mBox.getHeight() > 0.0f) {
@@ -116,22 +114,25 @@ u8 FrostareTail_804A4F90::checkHitByPlayer_0x5C() {
                     hit = 1;
                     mHitCount++;
                     u8 upper = viewLayerFlag(mLayer_0x4);
-                    s32 serial =
-                        getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &mPos, 2);
-                    if (serial >= 0) {
-                        ActorBase_804A5770* rupee =
-                            getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-                        if (rupee != NULL) {
-                            if (upper) {
-                                rupee->mVel_0x3c = JGeometry::TVec3f(
-                                    1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                    -4.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    0.0f);
-                            } else {
-                                rupee->mVel_0x3c = JGeometry::TVec3f(
-                                    1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                    1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                    3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    // A count of one: the original hoists the 'RUPY' tag as out of a loop (compare act_snowball).
+                    for (s32 j = 0; j < 1; j++) {
+                        s32 serial =
+                            getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &mPos, 2);
+                        if (serial >= 0) {
+                            ActorBase_804A5770* rupee =
+                                getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+                            if (rupee != NULL) {
+                                if (upper) {
+                                    rupee->mVel_0x3c = JGeometry::TVec3f(
+                                        1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
+                                        -4.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
+                                        0.0f);
+                                } else {
+                                    rupee->mVel_0x3c = JGeometry::TVec3f(
+                                        1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
+                                        1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
+                                        3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                                }
                             }
                         }
                     }

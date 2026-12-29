@@ -52,7 +52,7 @@ SaveFileBody_803B950C lbl_80526020[3] ATTRIBUTE_ALIGN(32);
 
 static inline bool isCardStatusValid(CARDFileInfo* file) {
     CARDStat stat;
-    CARDGetStatus(lbl_8051C1A0.field_0x1ff4, file->fileNo, &stat);
+    CARDGetStatus(lbl_8051C1A0.getField_0x1ff4(), file->fileNo, &stat);
     if (stat.iconAddr != 0 || stat.commentAddr != 0x1C00 ||
     CARDGetBannerFormat(&stat) != CARD_STAT_BANNER_C8 ||
         CARDGetIconAnim(&stat) != CARD_STAT_ANIM_LOOP ||
@@ -182,7 +182,7 @@ s32 fn_803BBF08(CARDFileInfo* file, void* src, void* bodySrc, u32 size, u32 body
 // Reads both save images, repairs each file of the first from the second (or
 // clears it) when its checksum fails, writes the images back when it took a copy,
 // clamps every file's counters, and hands the save data and bodies out.
-// FIXME: 93.77 %, missing/extra; behaviour near.
+// FIXME: 94.15 %, missing/extra; behaviour near.
 s32 fn_803BAEF4(CARDFileInfo* file, void* dst, void* bodyDst, u32 size, u32 bodySize) {
     SaveSector_803BACF8* img1 = &lbl_8051E2C0;
     SaveSector_803BACF8* img2 = &lbl_805202C0;
@@ -398,7 +398,7 @@ s32 fn_803BAEF4(CARDFileInfo* file, void* dst, void* bodyDst, u32 size, u32 body
     lbl_8051C1A0.field_0x2000 = img1->mHeader;
 
     u64 serial;
-    CARDGetSerialNo(lbl_8051C1A0.field_0x1ff4, &serial);
+    CARDGetSerialNo(lbl_8051C1A0.getField_0x1ff4(), &serial);
     if (serial != lbl_8051C1A0.field_0x1ff8) {
         memcpy(lbl_805242C0, img1->mBodies, 0x1D4C);
         memcpy(lbl_80526020, img2->mBodies, 0x1D4C);
@@ -435,17 +435,22 @@ bool isSaveChecksumValid_803BADAC(SaveFile_803B950C* file) {
     return ((sum ^ file->field_0xc0) | (inverse ^ file->field_0xc4)) == 0;
 }
 
-// Writes the checksum words of files[file].
-// FIXME: 94.78 %, regalloc-only; behaviour clean.
-void writeSaveChecksum_803BACF8(SaveFile_803B950C* files, u8 file) {
-    SaveFile_803B950C* f = &files[file];
-    u32 inverse = 0;
-    u32 sum = 0;
-    const u8* bytes = (const u8*)f; // byte view for the checksum
+// Sums the bytes of a save file ahead of its checksum words, and their complements.
+static inline void calcSaveChecksum(const u8* bytes, u32* sum, u32* inverse) {
+    *inverse = 0;
+    *sum = 0;
     for (int i = 0; i < 0xC0; i++, bytes++) {
-        sum += *bytes;
-        inverse += ~*bytes;
+        *sum += *bytes;
+        *inverse += ~*bytes;
     }
+}
+
+// Writes the checksum words of files[file].
+void writeSaveChecksum_803BACF8(SaveFile_803B950C* files, u8 file) {
+    u32 inverse;
+    u32 sum;
+    SaveFile_803B950C* f = &files[file];
+    calcSaveChecksum((const u8*)f, &sum, &inverse);
     f->field_0xc4 = inverse;
     f->field_0xc0 = sum;
 }

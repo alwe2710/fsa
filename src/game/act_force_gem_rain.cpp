@@ -41,10 +41,12 @@ void ForceGemRain_804A8010::init() {
     }
 }
 
-// FIXME: 98.25 %, different + reloc-name; behaviour near.
+// FIXME: 98.48 %, different + reloc-name; behaviour near.
 // FIXME: the angle loop's setup (the original copies i's zero into a second register with mr) and
 // the order of the 32.0f circle's pos.set differ; also registers and literal names.
 void ForceGemRain_804A8010::update() {
+    f32 twoRange;
+    s32 i;
     s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
     JGeometry::TBox2f* box = (layer < 8) ? &view->mVisibleBox : &view->field_0xdc;
@@ -167,7 +169,7 @@ void ForceGemRain_804A8010::update() {
                         if (!range) {
                             range = 64.0f;
                         }
-                        f32 twoRange = 2.0f * range;
+                        twoRange = 2.0f * range;
                         pos.set(
                             mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
                             mPos.y + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
@@ -245,7 +247,7 @@ void ForceGemRain_804A8010::update() {
                     if (!range) {
                         range = 64.0f;
                     }
-                    f32 twoRange = 2.0f * range;
+                    twoRange = 2.0f * range;
                     pos.x = mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
                 } else {
                     pos.x = box->i.x + (box->f.x - box->i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
@@ -258,7 +260,7 @@ void ForceGemRain_804A8010::update() {
                     if (!range) {
                         range = 64.0f;
                     }
-                    f32 twoRange = 2.0f * range;
+                    twoRange = 2.0f * range;
                     pos.set(
                         mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
                         mPos.y + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
@@ -288,7 +290,7 @@ void ForceGemRain_804A8010::update() {
         if (field_0x23c < field_0x240) {
             break;
         }
-        for (s32 i = 0; i < field_0x234; i++) {
+        for (i = 0; i < field_0x234; i++) {
             pos.x = mPos.x;
             pos.y = mPos.y;
             pos.z = mPos.z;
@@ -301,7 +303,7 @@ void ForceGemRain_804A8010::update() {
                 if (!range) {
                     range = 64.0f;
                 }
-                f32 twoRange = 2.0f * range;
+                twoRange = 2.0f * range;
                 pos.set(
                     mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
                     mPos.y + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),

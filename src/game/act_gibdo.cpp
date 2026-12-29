@@ -191,11 +191,8 @@ void Gibdo_804A3BF8::fn_801B9DD4(s32 mode) {
     mState = mode;
 }
 
-// FIXME: 98.96 %, scheduling+regalloc; behaviour drift.
-// The original reloads mFlags before clearing 0x8000 (lwz after
-// the timer compare); ours reuses the first load. The two jump tables
-// (jumptable_804A3C9C, jumptable_804A3CE4) and the 120.0f / 0.1f literals are
-// @NNN here (reloc-name, a data split).
+// The two jump tables (jumptable_804A3C9C, jumptable_804A3CE4) and the float
+// literals are @NNN here (a data split).
 void Gibdo_804A3BF8::updateState_0x90(u8 mapHit) {
     switch (mState) {
     case 0:
@@ -252,34 +249,35 @@ void Gibdo_804A3BF8::updateState_0x90(u8 mapHit) {
         break;
     case 2:
         if (mStateTimer > 1 && mAnim.isStopped_801D21F0()) {
-            s32 dir = 0;
+            s32 dir = mDir_0x98;
+            s32 kind = 0;
             switch (mAnim.mAnim) {
             case 0:
             case 4:
             case 12:
             case 14:
-                dir = 0;
+                kind = 0;
                 break;
             case 1:
             case 5:
             case 13:
             case 15:
-                dir = 1;
+                kind = 1;
                 break;
             case 2:
             case 6:
             case 8:
             case 10:
-                dir = 2;
+                kind = 2;
                 break;
             case 3:
             case 7:
             case 9:
             case 11:
-                dir = 3;
+                kind = 3;
                 break;
             }
-            if (dir != mDir_0x98) {
+            if (dir != kind) {
                 fn_801B9DD4(2);
             } else {
                 fn_801B9DD4(0);

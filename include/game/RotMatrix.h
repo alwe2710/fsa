@@ -16,24 +16,6 @@ void makeAxisRotation_8010F668(Mtx m, const JGeometry::TVec3f* axis, f32 angle);
 // (bl sin; frsp), then the nine products, each multiplied by scale last.
 // The translation column is the caller's. The locals are declared in reverse
 // order of use, and `scale` comes before `rot`, to match the callers' registers.
-inline void setRotScaleMtx(Mtx m, const JGeometry::TVec3f& rot, f32 scale) {
-    f32 sx = sin(rot.x);
-    f32 sy = sin(rot.y);
-    f32 sz = sin(rot.z);
-    f32 cx = cos(rot.x);
-    f32 cy = cos(rot.y);
-    f32 cz = cos(rot.z);
-    m[0][0] = scale * (cy * cz);
-    m[1][0] = scale * (cy * sz);
-    m[2][0] = scale * -sy;
-    m[0][1] = scale * (sx * sy * cz - cx * sz);
-    m[1][1] = scale * (sx * sy * sz + cx * cz);
-    m[2][1] = scale * (sx * cy);
-    m[0][2] = scale * (cx * cz * sy + sx * sz);
-    m[1][2] = scale * (cx * sz * sy - sx * cz);
-    m[2][2] = scale * (cx * cy);
-}
-
 inline void setRotScaleMtx(Mtx m, f32 scale, const JGeometry::TVec3f& rot) {
     f32 cz, cy, cx, sz, sy, sx;
     sx = sin(rot.x);

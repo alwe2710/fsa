@@ -65,7 +65,7 @@ static inline void shuffle(s32 count, s32* order, s32* pool) {
     }
 }
 
-// FIXME: 99.55% (regalloc-only: target r29/r28/r31 vs ours r28/r29/r25 in case 7 and case 13 loops)
+// FIXME: 99.70 % (regalloc-only: target r29/r28/r31 vs ours r28/r29/r25 in case 7 and case 13 loops)
 void HorseRaceMan_804A5630::setState_801ECB08(s32 state) {
     s32 i;
     switch (state) {
@@ -87,7 +87,7 @@ void HorseRaceMan_804A5630::setState_801ECB08(s32 state) {
         if (viewId != 0) {
             getGameView_802D6A9C()->setSwitchBit_802D8050(viewId, true, 0xff);
         }
-        for (i = 0; i < field_0x2a8; i++) {
+        for (i = 0; i < getField_0x2a8(); i++) {
             if (isPlayerDead_80236B50(i)) {
                 fn_8023764C(i, 4);
             }
@@ -96,7 +96,7 @@ void HorseRaceMan_804A5630::setState_801ECB08(s32 state) {
         s32 layer = mLayer_0x4;
         GameView_804A9950* view = getGameView_802D6A9C();
         const JGeometry::TBox2f* box = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
-        s32 count = field_0x2a8;
+        s32 count = getField_0x2a8();
         JGeometry::TVec3f pos;
         s32 order[4];
         s32 pool[4];

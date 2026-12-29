@@ -63,10 +63,10 @@ void TreasureChest_804AA178::init() {
     field_0x24c[3] = -1;
 }
 
-// FIXME: 96.79 %, scheduling+regalloc; behaviour clean.
-// In state 2 the spawn code is built in other registers (the
-// original compares field_0x244 with i as `cmpw r29, r0` and reloads
-// field_0x234 off r28), and the literals are @NNN, not lbl_805413C0 onwards.
+// FIXME: 98.31 %, regalloc; behaviour clean.
+// The original keeps `this` in r28 (ours r31) and state 2's loop values in
+// r29-r31 (ours r28-r30), its second add for the spawn code has the
+// operands the other way round, and the literals are @NNN, not lbl_805413C0 onwards.
 void TreasureChest_804AA178::update() {
     JGeometry::TVec2f pos(mPos.x, mPos.y);
     s32 layer = mLayer_0x4;
@@ -142,14 +142,18 @@ void TreasureChest_804AA178::update() {
             at.z = from.z;
             if (hasPlayerLeader_8022F514(i) == true) {
                 if (i == field_0x244) {
-                    u32 code = (field_0x234 + (i << 24)) + ((field_0x244 << 26) + 0x80000000);
-                    s32 spawnLayer = getPlayerLayer_8023DE58(i);
+                    s32 spawnLayer;
+                    u32 code = (i << 24) + field_0x234;
+                    code += (field_0x244 << 26) + 0x80000000;
+                    spawnLayer = getPlayerLayer_8023DE58(i);
                     field_0x24c[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, spawnLayer, &at, code, -1, -1);
                 }
             } else {
                 if (i == field_0x244) {
-                    u32 code = (field_0x234 + (i << 24)) + ((field_0x244 << 26) + 0x80000000);
-                    s32 spawnLayer = getPlayerLayer_8023DE58(i);
+                    s32 spawnLayer;
+                    u32 code = (i << 24) + field_0x234;
+                    code += (field_0x244 << 26) + 0x80000000;
+                    spawnLayer = getPlayerLayer_8023DE58(i);
                     field_0x24c[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, spawnLayer, &at, code, -1, -1);
                 }
             }
@@ -179,8 +183,9 @@ void TreasureChest_804AA178::update() {
 void TreasureChest_804AA178::draw() {}
 
 // Differs only in register numbers.
-// FIXME: 99.40 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.42 %, scheduling+regalloc; behaviour clean.
 bool TreasureChest_804AA178::vfunc_0x54() {
+    s32 layer;
     bool ok = false;
     bool result = false;
     if (gGameRoot_8053AAF8->field_0x7e == 1) {
@@ -222,44 +227,46 @@ bool TreasureChest_804AA178::vfunc_0x54() {
                         if (field_0x248 == getPlayerLeader_8022F3DC(i)) {
                             if (i == field_0x240) {
                                 u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
-                                s32 layer = getPlayerLayer_8023DE58(i);
+                                layer = getPlayerLayer_8023DE58(i);
                                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                             } else {
                                 u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000;
-                                s32 layer = getPlayerLayer_8023DE58(i);
+                                layer = getPlayerLayer_8023DE58(i);
                                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                             }
                         }
                     } else if (i == field_0x248) {
                         if (i == field_0x240) {
                             u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
-                            s32 layer = getPlayerLayer_8023DE58(i);
+                            layer = getPlayerLayer_8023DE58(i);
                             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                         } else {
                             u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000;
-                            s32 layer = getPlayerLayer_8023DE58(i);
+                            layer = getPlayerLayer_8023DE58(i);
                             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                         }
                     }
                 } else {
                     if (i == field_0x240) {
                         u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
-                        s32 layer = getPlayerLayer_8023DE58(i);
+                        layer = getPlayerLayer_8023DE58(i);
                         getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                     } else {
                         u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000;
-                        s32 layer = getPlayerLayer_8023DE58(i);
+                        layer = getPlayerLayer_8023DE58(i);
                         getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                     }
                 }
             } else {
-                if (hasPlayerLeader_8022F514(i) == true && getPlayerLeader_8022F3DC(i) == field_0x248 && i == field_0x240) {
-                    u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000;
-                    s32 layer = getPlayerLayer_8023DE58(i);
-                    getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                if (hasPlayerLeader_8022F514(i) == true && getPlayerLeader_8022F3DC(i) == field_0x248) {
+                    if (i == field_0x240) {
+                        u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000;
+                        layer = getPlayerLayer_8023DE58(i);
+                        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                    }
                 } else if (i == field_0x248 && i == field_0x240) {
                     u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000;
-                    s32 layer = getPlayerLayer_8023DE58(i);
+                    layer = getPlayerLayer_8023DE58(i);
                     getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
                 }
             }

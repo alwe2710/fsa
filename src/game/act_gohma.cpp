@@ -405,7 +405,7 @@ void Gohma_804A307C::fn_801AB6A8() {
     }
 }
 
-// FIXME: 91.51 %, missing/extra + reloc-name; behaviour drift.
+// FIXME: 92.18 %, missing/extra + reloc-name; behaviour drift.
 // (missing/extra + reloc-name). Scheduling, ours has 2 fewer instructions: the 0.0f that zeroes
 // mVel_0x3c is loaded earlier in the original (before the case-8/9 speed and timer arithmetic), the `li` argument
 // setup of the findTargetPlayer_801EEC98 call and `li r30, 1` are ordered differently, and in case 11 the original stores
@@ -495,9 +495,9 @@ void Gohma_804A307C::fn_801AAF44() {
             mDir_0x98 = 2;
         }
         if (mTimers[1] == 0) {
-            f32 saveX = mPos.x;
-            f32 saveY = mPos.y;
-            f32 saveZ = mPos.z;
+            f32 saveX = getPos().x;
+            f32 saveY = getPos().y;
+            f32 saveZ = getPos().z;
             mPos.y += 8.0f;
             u16 angle = 0;
             s32 count = 1;

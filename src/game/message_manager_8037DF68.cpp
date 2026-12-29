@@ -772,8 +772,6 @@ static inline bool releasePlayers(s32 player) {
     return true;
 }
 
-// FIXME(shotgun): 99.99 %, scheduling+regalloc; behaviour clean.
-// (a bit test as rlwinm. not extrwi.)
 // Ends the player's message at once, whatever state the window is in: true when it is idle
 // or closed now (options 8 / 0x80), else the box is sent to its last page (state 5 / 8, with
 // field_0x42 set) and false.
@@ -790,7 +788,7 @@ bool fn_80387494(s32 player) {
         u16 opt = w->field_0x28;
         if (!(opt & 1)) {
             if (releasePlayers(player)) {
-                    u32 bit = lbl_8053AD78->mWindows[window]->field_0x20;
+                    u32 bit = lbl_8053AD78->mWindows[window]->getField_0x20();
                 getGameView_802D6A9C()->testOrSetBit_802D46D8(window, bit, true);
                 w = lbl_8053AD78->mWindows[window];
                 opt = w->field_0x28;
@@ -810,26 +808,27 @@ bool fn_80387494(s32 player) {
                 } else {
                     mappedWindow(window)->field_0x24 = 5;
                 }
+                return false;
+            }
+        } else {
+            if ((opt & 8) || (opt & 0x80)) {
+                if (mappedWindow(window)->field_0x24 == 8) {
+                    removeFromOrder(windowIndex(window));
+                    if (!(lbl_8053AD78->mWindows[window]->field_0x28 & 0x40)) {
+                        gAudioMgr_8053AF80->playSystemSound_80458880(0x29, -1);
+                    }
+                }
+                lbl_8053AD78->mWindows[window]->reset_80391678();
+                return true;
+            }
+            w->field_0x42 = 1;
+            if (mappedWindow(window)->field_0x24 == 6 || mappedWindow(window)->field_0x24 == 7) {
+                mappedWindow(window)->field_0x24 = 8;
+            } else {
+                mappedWindow(window)->field_0x24 = 5;
             }
             return false;
         }
-        if ((opt & 8) || (opt & 0x80)) {
-            if (mappedWindow(window)->field_0x24 == 8) {
-                removeFromOrder(windowIndex(window));
-                if (!(lbl_8053AD78->mWindows[window]->field_0x28 & 0x40)) {
-                    gAudioMgr_8053AF80->playSystemSound_80458880(0x29, -1);
-                }
-            }
-            lbl_8053AD78->mWindows[window]->reset_80391678();
-            return true;
-        }
-        w->field_0x42 = 1;
-        if (mappedWindow(window)->field_0x24 == 6 || mappedWindow(window)->field_0x24 == 7) {
-            mappedWindow(window)->field_0x24 = 8;
-        } else {
-            mappedWindow(window)->field_0x24 = 5;
-        }
-        return false;
     }
     return false;
 }
@@ -1083,7 +1082,7 @@ u32 fn_803846A4(s32 index) {
 }
 
 // The condition commands of a message are byte streams: their operands are unaligned words.
-// FIXME(shotgun): 98.40 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 98.46 %, missing/extra; behaviour drift.
 // Follows the conditional-message commands (0x1A size 2, the twelve commands fn_80383E2C finds)
 // from message msg for the player window `window`: each command picks one of its operands as the
 // next message id (by a key or other holdable the player carries, a random draw, the player
@@ -1283,8 +1282,8 @@ u32 fn_80383EB0(s32 window, u32 msg) {
         case 0x23: {
             u32 kind = (u8)p[5];
             s32 bit = be_read_u16(p + 6);
-            u32 yes = operand(p, 8);
-            u32 no = operand(p, 12);
+            s32 yes = operand(p, 8);
+            s32 no = operand(p, 12);
             u8 which;
             if (kind >= 1 && kind <= 4) {
                 which = kind - 1;

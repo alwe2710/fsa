@@ -12,6 +12,7 @@
 #include "game/Message.h"
 #include "game/save_data_803B8C74.h"
 #include "game/act/act_tennis_shop_801A0710.h"
+#include "game/SimpleMtx.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
 
@@ -167,7 +168,7 @@ static inline void setCameraScript(const JGeometry::TVec3f& pos) {
     }
 }
 
-static inline bool talk(s32 player, u32 msg, s32 serial, s32 layer, const JGeometry::TVec3f& pos, u32 flags) {
+static inline bool talk(const s32& player, u32 msg, s32 serial, s32 layer, const JGeometry::TVec3f& pos, u32 flags) {
     return openMessage_8038AD24(player, msg, serial, layer, pos, flags);
 }
 
@@ -189,9 +190,10 @@ static inline void startSwing(TennisShop_804A2BF4* self) {
     self->field_0x324[2] = 1.75f;
 }
 
-// FIXME(shotgun): 97.30 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 97.62 %, missing/extra + reloc-name; behaviour drift.
 void TennisShop_804A2BF4::fn_801A17B8() {
     JGeometry::TVec3f talkPos = mPos;
+    s32 i;
     JGeometry::TVec3f spawnPos;
     spawnPos.set(mPos);
     addCalc2_801F71A4(&field_0x33c, 0.0f, 0.3f, 1.0f);
@@ -512,6 +514,7 @@ void TennisShop_804A2BF4::fn_801A17B8() {
         field_0x230 = 9;
         break;
     case 9: {
+        s32 i;
         gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(focusPos);
         fn_8022FE80(0, getPlayerLayer_8023DE58(0), mSerial, false, false);
         if (!stepMessageWindow_803865B8(0) || !fn_80384C58(0, mSerial)) {
@@ -529,7 +532,7 @@ void TennisShop_804A2BF4::fn_801A17B8() {
         }
         s32 best = -1;
         s32 bestPlayer = -1;
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             s32 count = field_0x28c[i];
             if (count > 0) {
                 if (best < 0 && count != 0) {
@@ -611,7 +614,7 @@ void TennisShop_804A2BF4::fn_801A17B8() {
         if (budget > 9999) {
             budget = 9999;
         }
-        for (s32 i = 0; budget > 0 && i < 200; i++) {
+        for (i = 0; budget > 0 && i < 200; i++) {
             s32 kind = (s32)(4.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
             if (budget < lbl_804A2BD0[kind]) {
                 continue;
@@ -993,7 +996,7 @@ void TennisShop_804A2BF4::update() {
 
 // Not auto-inlined: draw calls fn_801A0910 / fn_801A0754 out of line in the original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-// FIXME(shotgun): 93.61 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 94.97 %, scheduling+regalloc; behaviour clean.
 void TennisShop_804A2BF4::fn_801A0910() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -1001,15 +1004,7 @@ void TennisShop_804A2BF4::fn_801A0910() {
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    mtx[0][0] = field_0x324[0];
-    mtx[0][1] = 0.0f;
-    mtx[0][2] = 0.0f;
-    mtx[1][0] = 0.0f;
-    mtx[1][1] = field_0x324[1];
-    mtx[1][2] = 0.0f;
-    mtx[2][0] = 0.0f;
-    mtx[2][1] = 0.0f;
-    mtx[2][2] = field_0x324[1];
+    setScaleMtx(mtx, field_0x324[0], field_0x324[1], field_0x324[1]);
     params.mMtx = mtx;
     mPos.y = savedY + (field_0x33c - 16.0f);
     drawSpriteRes_801EFD34(getBossArchiveResource_804032E8('TIMG', lbl_804A2BE4[field_0x264]), &params, 7, 0.0f, -2.0f, 0.0f);
@@ -1030,25 +1025,9 @@ void TennisShop_804A2BF4::fn_801A0754() {
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    mtx[0][0] = 1.2f;
-    mtx[0][1] = 0.0f;
-    mtx[0][2] = 0.0f;
-    mtx[1][0] = 0.0f;
-    mtx[1][1] = 1.2f;
-    mtx[1][2] = 0.0f;
-    mtx[2][0] = 0.0f;
-    mtx[2][1] = 0.0f;
-    mtx[2][2] = 1.2f;
+    setScaleMtx(mtx, 1.2f, 1.2f, 1.2f);
     if (field_0x274 == 2) {
-        mtx[0][1] = 0.0f;
-        mtx[0][0] = 2.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = 2.0f;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = 2.0f;
+        setScaleMtx(mtx, 2.0f, 2.0f, 2.0f);
     }
     params.mMtx = mtx;
     params.field_0x30 = 0x11;
