@@ -95,14 +95,10 @@ void Stalfos_804A0CD8::init() {
     field_0x230 = 0;
 }
 
-static inline s32 spawnRock(Stalfos_804A0CD8* self) {
-    s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_OKTM, self->mLayer_0x4, &self->mPos, 2, -1, -1);
-    return serial;
-}
-
 void Stalfos_804A0CD8::update() {
     u16 angle;
     s32 dir;
+    s32 serial;
     s32 playerIdx = -1;
     f32 dist = 0.0f;
     JGeometry::TVec3f push;
@@ -311,7 +307,8 @@ void Stalfos_804A0CD8::update() {
         }
         if ((!viewLayerFlag(mLayer_0x4) && mPos.z < 0.0f) || (viewLayerFlag(mLayer_0x4) && push.y < 0.0f)) {
             if (mSpawnParam_0x90 == 2) {
-                ActorBase_804A5770* rock = getActorManager_801F856C()->findActorBySerial_801F666C(spawnRock(this));
+                serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_OKTM, mLayer_0x4, &mPos, 2, -1, -1);
+                ActorBase_804A5770* rock = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (rock != NULL) {
                     JGeometry::TVec3f vel;
                     vel.x = 1.8f * JMASinShort(angle);

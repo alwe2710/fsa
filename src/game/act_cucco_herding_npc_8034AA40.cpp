@@ -91,7 +91,7 @@ void CuccoHerdingNPC_804AC8C0::vfunc_0x10() {
     markRandomCucco(serials, count);
 }
 
-// FIXME: 99.72 %, missing/extra; behaviour near.
+// FIXME: 99.50 %, missing/extra; behaviour near.
 // FIXME(shotgun): missing/extra.
 // The original reuses the loaded c->field_0x25c for the field_0x284 store; ours loads it again.
 // Stack slots and some registers differ too.
@@ -246,12 +246,12 @@ void CuccoHerdingNPC_804AC8C0::update() {
                     break;
                 }
                 Cucco_804AB8C0* c = static_cast<Cucco_804AB8C0*>(getActorManager_801F856C()->findActorBySerial_801F666C(cucco));
-                if (c != NULL && c->getField_0x25c() >= 0 && mLayer_0x4 == c->mLayer_0x4 && c->mPos.z < 8.0f &&
+                if (c != NULL && c->field_0x25c >= 0 && mLayer_0x4 == c->mLayer_0x4 && c->mPos.z < 8.0f &&
                     containsPoint(area, c->mPos) == true) {
                     if (c->field_0x2a3 == 1) {
-                        field_0x284[c->getField_0x25c()] = 1;
+                        field_0x284[c->field_0x25c] = 1;
                     }
-                    field_0x274[c->getField_0x25c()]++;
+                    field_0x274[c->field_0x25c]++;
                 }
             }
             for (s32 i = 0; i < 4; i++) {
@@ -409,7 +409,7 @@ void CuccoHerdingNPC_804AC8C0::update() {
                 if (fn_80388CAC(field_0x240, mSerial)) {
                     getActorManager_801F856C()->fn_801F6884();
                     if (fn_802308E0(field_0x254) == 1) {
-                        for (int i = 0; i < 4; i++) {
+                        for (s32 i = 0; i < 4; i++) {
                             if (field_0x254 == i) {
                                 getActorManager_801F856C()->spawnActor_801F9484(
                                     ACTOR_IMUP, mLayer_0x4, getPlayerPos_8023E724(field_0x254),

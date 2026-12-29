@@ -138,19 +138,10 @@ void Switch_804A7F38::vfunc_0x10() {
     }
 }
 
-// Registers only: the target keeps the serial of the block found in r27 where ours uses r28.
+// Whether the screen flag this switch sets is already set.
 static inline bool isOwnFlagSet(Switch_804A7F38* self) {
     s32 switchBit = self->getScreenFlagBit_0x3C();
     return getGameView_802D6A9C()->isScreenFlagSet_802D800C(switchBit);
-}
-
-static inline u32 actorIdOf(ActorBase_804A5770* actor) {
-    u32 id = actor->mActorId;
-    return id;
-}
-
-static inline u32 getSpawnParam(ActorBase_804A5770* actor) {
-    return actor->mSpawnParam_0x90;
 }
 
 void Switch_804A7F38::update() {
@@ -235,7 +226,7 @@ void Switch_804A7F38::update() {
                         for (int i = 0; i < end; i++) {
                             ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
                             if (actor && actor->mActorId == 'SWTH' && actor->mSerial != mSerial) {
-                                u32 param = getSpawnParam(actor);
+                                u32 param = actor->getSpawnParam();
                                 if (player == getGameView_802D6A9C()->fn_802D7E1C(param >> 27)) {
                                     u32 kind = param & 0x3F;
                                     if (kind == 0 || kind == 5) {
@@ -284,7 +275,7 @@ void Switch_804A7F38::update() {
             }
         } else if (blockSerial >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(blockSerial);
-            if (actor && actorIdOf(actor) == lbl_8046C838[blockKind]) {
+            if (actor && actor->getActorId() == lbl_8046C838[blockKind]) {
                 field_0x250 = -1;
                 field_0x254 = blockKind;
                 setScreenFlag_0x30(0xFF, true);

@@ -16,6 +16,9 @@ public:
     /* 0x10 */ virtual void vfunc_0x10();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
+
+    s32 getZeldaSerial() const { return mActors[0]; }
+
     // Counts the steps fn_8035B81C has finished once both moves arrived.
     /* 0x230 */ s32 field_0x230;
     // 0 until fn_8035B650's first call runs the setup, then 1.

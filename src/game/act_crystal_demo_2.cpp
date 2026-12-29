@@ -268,7 +268,7 @@ void CrystalCutscene5464_804AE088::vfunc_0x54() {
     vfunc_0x60(arg);
 }
 
-// FIXME: 98.72 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 96.03 %, missing/extra + reloc-name; behaviour near.
 // case 16 lacks the original's copy of fn_8023CBC0's result; fn_8038BD08's
 // by-value pos copy sits 12 bytes lower in our frame; regalloc differs.
 void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
@@ -286,10 +286,10 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         field_0x238 = 1;
         field_0x244 = 1;
         field_0x254 = lbl_80474C8C[1];
-        field_0x378[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[2] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x358 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x378[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[2] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x358 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x400D5, 0);
         s32 count = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < count; i++) {
@@ -314,7 +314,7 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         break;
     case 5: {
         field_0x25c = getActorManager_801F856C()->spawnActor_801F9484(
-            ACTOR_DNAV, getField_0x4(), vectorArg(mPos + JGeometry::TVec3f(0.0f, 160.0f, 20.0f)), 0, -1, -1);
+            ACTOR_DNAV, mLayer_0x4, &(mPos + JGeometry::TVec3f(0.0f, 160.0f, 20.0f)), 0, -1, -1);
         mNaviActor = static_cast<Navi54MaidenCrystalCutscene_804ADFE8*>(
             getActorManager_801F856C()->findActorBySerial_801F666C(field_0x25c));
         field_0x258 = 0x3C;
@@ -324,8 +324,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
         field_0x268++;
         mNaviActor->field_0x230 = 1;
         break;
@@ -334,8 +334,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, getField_0x4(), field_0x25c, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
+        fn_8022FE80(0, mLayer_0x4, field_0x25c, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
         field_0x268++;
         break;
     }
@@ -343,8 +343,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
         field_0x268++;
         break;
     }
@@ -352,8 +352,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
         field_0x268++;
         break;
     }
@@ -363,12 +363,12 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
     case 14:
         field_0x237 = 0;
         for (i = 0; i < 7; i++) {
-            field_0x35c[i] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
+            field_0x35c[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
         }
         field_0x2f0 = 300;
         startSound_801F0E34(0x30082, 0);
-        field_0x350 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x354 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x350 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x354 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         field_0x26c = 400;
         break;
     case 15:
@@ -387,7 +387,7 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         fn_8036A65C();
         playerPos.set(mSpawnPos);
         playerPos.z += 20.0f;
-        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_CRNV, getField_0x4(), &playerPos, field_0x23c, -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_CRNV, mLayer_0x4, &playerPos, field_0x23c, -1, -1);
         break;
     }
     case 17: {
@@ -411,10 +411,10 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         field_0x238 = 1;
         field_0x244 = 1;
         field_0x254 = lbl_80474C8C[1];
-        field_0x378[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[2] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x358 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x378[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[2] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x358 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x400D5, 0);
         s32 count = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < count; i++) {
@@ -439,14 +439,14 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         break;
     case 24: {
         if (field_0x398 == NULL) {
-            field_0x398 = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x54C, 0, 1, NULL, NULL, true, 1.0f);
+            field_0x398 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x54C, 0, 1, NULL, NULL, true, 1.0f);
         }
         JGeometry::TVec3f pos;
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
-        if (fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62)) {
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        if (fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62)) {
             field_0x268++;
             fn_8011921C()->fn_80118454();
         }
@@ -460,12 +460,12 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
     case 26:
         field_0x237 = 0;
         for (i = 0; i < 7; i++) {
-            field_0x35c[i] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
+            field_0x35c[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
         }
         field_0x2f0 = 300;
         startSound_801F0E34(0x30082, 0);
-        field_0x350 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x354 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x350 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x354 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         field_0x26c = 400;
         break;
     case 27:
@@ -494,11 +494,11 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         field_0x288 = 0.0f;
         field_0x28c = 0;
         for (i = 0; i < 6; i++) {
-            field_0x39c[i] = spawnEmitter_8013CC50(getField_0x4(), &pos, lbl_80474D60[i], 0, 1, NULL, NULL, true, 1.0f);
+            field_0x39c[i] = spawnEmitter_8013CC50(mLayer_0x4, &pos, lbl_80474D60[i], 0, 1, NULL, NULL, true, 1.0f);
             field_0x39c[i]->setGlobalAlpha(field_0x288);
         }
-        field_0x3b4[0] = spawnEmitter_8013CC50(getField_0x4(), &pos, 0x540, 0, 1, NULL, NULL, true, 1.0f);
-        field_0x3b4[1] = spawnEmitter_8013CC50(getField_0x4(), &pos, 0x541, 0, 1, NULL, NULL, true, 1.0f);
+        field_0x3b4[0] = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x540, 0, 1, NULL, NULL, true, 1.0f);
+        field_0x3b4[1] = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x541, 0, 1, NULL, NULL, true, 1.0f);
         field_0x258 = 0x96;
         gAudioMgr_8053AF80->fn_8045873C(1);
         break;
@@ -523,8 +523,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
+        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
         field_0x268++;
         break;
     }

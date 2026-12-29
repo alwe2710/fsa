@@ -509,6 +509,9 @@ public:
     s32 getSerial() const { return mSerial; }
     // mSpawnParam_0x90 read as a signed value (act_big_moldorm_80147B50 compares it with cmpwi).
     s32 getField_0x90() const { return mSpawnParam_0x90; }
+    // The same field unsigned, as act_switch and act_on_off_switch read it, and the actor type.
+    u32 getSpawnParam() const { return mSpawnParam_0x90; }
+    u32 getActorId() const { return mActorId; }
     // Out-of-line accessors in game/act_sword_soldier.cpp; act_ganon,
     // act_phantom_ganon_2, act_princess_zelda_ganon_battle_80197070, act_big_poe_2_8018A8D8 (and tu_803944C8 for
     // getSpawnParam_801544C8) call them with a bl on actors of other classes.

@@ -170,39 +170,7 @@ void ShadowLink2_804A43E8::fn_801C5EBC(s32 player, u8 flag) {
     stepAngle_801CD930(&field_0x33c, angle, 0xAAA);
 }
 
-inline bool ShadowLink2_804A43E8::isAtRailStop() {
-    bool found = false;
-    if (field_0x599 == 0) {
-        JGeometry::TVec3f railPos;
-        JGeometry::TVec3f pos;
-        u8 entry = field_0x358.fn_80214244()->field_0x3;
-        pos = mPos;
-        u8 index = field_0x358.fn_80214244()->fn_800FE2E4(&pos, mLayer_0x4);
-        field_0x358.fn_80214244()->setIndex(entry);
-        getRailPointPos_800FE294(&railPos, field_0x358.fn_80214244(), index);
-        JGeometry::TVec3f target = railPos;
-        f32 dx = target.x - mPos.x;
-        f32 dy = target.y - mPos.y;
-        f32 sq = square(dx) + square(dy);
-        if (sq <= 1024.0f) {
-            if (field_0x358.fn_80214244()->fn_800FD5E8(index)) {
-                found = true;
-            } else {
-                s16 angle = fn_801D02E0(&target);
-                s16 delta = field_0x33c - angle;
-                f32 d = JMAAbs((f32)delta) * (1.0f / 32768.0f);
-                if (d <= 0.3f) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.05f) {
-                        found = true;
-                    }
-                }
-            }
-        }
-    }
-    return found;
-}
-
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
+// FIXME: 99.58 %, regalloc-only; behaviour clean.
 // Register choice for the locals (the original holds the entry
 // index in r26 and the rail index in r27, the player in r30, ours differs),
 // and the literal labels (@NNN vs lbl_ for lbl_8053EE6C, EE70, EE74, EE80,
@@ -247,7 +215,35 @@ void ShadowLink2_804A43E8::fn_801C5B08(u8 flag) {
         field_0x59a = 0xB4;
         return;
     }
-    if (isAtRailStop()) {
+    bool found = false;
+    if (field_0x599 == 0) {
+        JGeometry::TVec3f railPos;
+        JGeometry::TVec3f pos;
+        u8 entry = field_0x358.fn_80214244()->field_0x3;
+        pos = mPos;
+        u8 index = field_0x358.fn_80214244()->fn_800FE2E4(&pos, mLayer_0x4);
+        field_0x358.fn_80214244()->setIndex(entry);
+        getRailPointPos_800FE294(&railPos, field_0x358.fn_80214244(), index);
+        JGeometry::TVec3f target = railPos;
+        f32 dx = target.x - mPos.x;
+        f32 dy = target.y - mPos.y;
+        f32 sq = square(dx) + square(dy);
+        if (sq <= 1024.0f) {
+            if (field_0x358.fn_80214244()->fn_800FD5E8(index)) {
+                found = true;
+            } else {
+                s16 angle = fn_801D02E0(&target);
+                s16 delta = field_0x33c - angle;
+                f32 d = JMAAbs((f32)delta) * (1.0f / 32768.0f);
+                if (d <= 0.3f) {
+                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.05f) {
+                        found = true;
+                    }
+                }
+            }
+        }
+    }
+    if (found) {
         mFlags |= 0x200000;
         setState_801C3B7C(0x11);
         mFlags &= ~0x200000;

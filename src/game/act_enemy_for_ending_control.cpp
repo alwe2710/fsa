@@ -154,10 +154,6 @@ static inline void setCameraRange(f32 x0, f32 y0, f32 x1, f32 y1) {
     }
 }
 
-static inline s32 getZelda(EnemyForEndingControl_804AD48C* self) {
-    return self->mActors[0];
-}
-
 void EnemyForEndingControl_804AD48C::fn_8035BE24() {
     gGameRoot_8053AAF8->fn_801365C8(0);
     gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
@@ -186,7 +182,7 @@ void EnemyForEndingControl_804AD48C::fn_8035BE24() {
         }
     }
 
-    s32 zeldaSerial = getZelda(this);
+    s32 zeldaSerial = getZeldaSerial();
     mActors[7] = getActorManager_801F856C()->spawnActor_801F9484(
         ACTOR_ELNK, mLayer_0x4, &(mPos + JGeometry::TVec3f(-48.0f, 200.0f, 0.0f)), zeldaSerial, -1, -1);
     link = mActors[7];

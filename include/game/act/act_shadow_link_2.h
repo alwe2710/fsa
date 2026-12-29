@@ -55,8 +55,6 @@ public:
     void fn_801C5EBC(s32 player, u8 flag);
     // game/act_shadow_link_2_801C5B08.cpp (0x801C5B08): the per-tick driver of the Shadow
     // Link 2 state machine (fn_801C2ED4 calls it).
-    // Inlined in fn_801C5B08: whether it is within 32 of its rail and at a point to stop at.
-    bool isAtRailStop();
     void fn_801C5B08(u8 flag);
     // game/act_shadow_link_2_801C5B08.cpp (0x801C6260, not written yet): called by fn_801C5B08
     // after field_0x338 is set to the nearest player.
