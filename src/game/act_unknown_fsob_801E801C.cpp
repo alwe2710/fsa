@@ -90,7 +90,7 @@ static inline void curvePoint(const UnknownFSOB_804A5568* self, u8 idx, u8 seg, 
 }
 
 // Moves the chain's head along its curve by the speed (0.5 per frame).
-// FIXME(shotgun): 98.71 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.85 %, missing/extra; behaviour near.
 void UnknownFSOB_804A5568::fn_801E9224() {
     if (!(mFlags & 0x4000)) {
         // The speed, never below zero (the MWCC fsel intrinsic). Ours rounds the result (frsp)
@@ -103,7 +103,7 @@ void UnknownFSOB_804A5568::fn_801E9224() {
             f32 curX;
             f32 curY;
             curvePoint(this, field_0x3b0, (u8)field_0x3b4, &curX, &curY);
-            u8 idx2 = field_0x3b0;
+            s32 idx2 = field_0x3b0;
             u8 seg2 = (s32)field_0x3b4 + 1;
             if (seg2 >= 16) {
                 if (idx2 >= mCount - 2) {

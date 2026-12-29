@@ -333,8 +333,6 @@ s32 ZoraEscort_8049DF78::findNearbyPlayer() {
     return player;
 }
 
-// FIXME: 99.75% (try.py: regalloc-only). f3<->f5 swap in the second
-// JGeometry::TUtilf::sqrt in case 13.
 s32 ZoraEscort_8049DF78::vfunc_0x6C(s32 state) {
     field_0x330 = 0;
     switch (state) {
@@ -402,8 +400,8 @@ s32 ZoraEscort_8049DF78::vfunc_0x6C(s32 state) {
                 pos2 = actor->mPos;
             }
         }
-        f32 dist1 = JGeometry::TUtilf::sqrt(square(mPos.x - pos1.x) + square(mPos.y - pos1.y));
-        f32 dist2 = JGeometry::TUtilf::sqrt(square(mPos.x - pos2.x) + square(mPos.y - pos2.y));
+        f32 dist1 = JGeometry::TUtilf::sqrt(planarDistSq(mPos, pos1));
+        f32 dist2 = JGeometry::TUtilf::sqrt(planarDistSq(mPos, pos2));
         if (dist1 > dist2) {
             if (field_0x3c4) {
                 getZoraEscortGoalList_801283E8()->fn_80127ED8(&pos2);

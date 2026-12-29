@@ -1,5 +1,6 @@
 // The actor manager (include/game/ActorManager.h) and its helpers.
 
+#include "game/BoxCenter.h"
 #include "game/GameAudio.h"
 #include "game/ActorId.h"
 #include <float.h>
@@ -116,7 +117,7 @@ void ActorManager_804A5800::fn_801F8E4C() {
     field_0x3041 = 0;
 }
 
-// FIXME(shotgun): 99.11 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.73 %, regalloc in the inlined fn_801F8448 (list pass); behaviour clean.
 // The per-frame update pass. Clears the per-frame serial list (mPushSerials_0x201c), steps the
 // collision box lists, then updates each live actor: with GameView's isInTransition_802DCD0C only those
 // flagged for it (0x11E / 0xC4 / 0xCC); otherwise all of them unless paused (0x11F keeps them
@@ -144,7 +145,8 @@ void ActorManager_804A5800::fn_801F871C() {
     }
     fn_8020D58C()->fn_8020D660();
     fn_8021F064()->fn_8021F130();
-    fn_80204638()->mCount = 0;
+    cls_80204638* positions = fn_80204638();
+    positions->mCount = 0;
     if (!paused) {
         getShadowLinkFight_801C0D70()->fn_801C0DCC();
     }
@@ -233,8 +235,8 @@ void ActorManager_804A5800::fn_801F871C() {
                        actor->mMapBox_0x80.f.x - actor->mMapBox_0x80.i.x > 0.0f &&
                        actor->mMapBox_0x80.f.y - actor->mMapBox_0x80.i.y > 0.0f && actor->mLife > 0)
             {
-                s32 serial = actor->mSerial;
-                s32 layer = actor->mLayer_0x4;
+                s32 serial = actor->getSerial();
+                s32 layer = actor->getField_0x4();
                 CollisionBoxes_8020D58C* boxes = fn_8020D58C();
                 if (boxes->mLists[boxes->field_0x1].containsPointOfOther_8020D6AC(layer, &actor->mPos, serial, NULL)) {
                     mActors[i]->die_0x24();
@@ -708,8 +710,6 @@ s32 ActorManager_804A5800::fn_801F7464(s32 layer, s32 excludeSerial) const {
 }
 
 // The 16.0f literal is lbl_8053F820 once the pool before it is complete.
-// FIXME: 99.62 %, regalloc-only; behaviour clean.
-// FIXME: regalloc-only (f2/f3 swapped for mPos.y and dy); behaviour clean.
 s32 ActorManager_804A5800::fn_801F732C(s32 layer, const JGeometry::TVec3f* center,
                                        const JGeometry::TVec3f* from, s32 excludeSerial,
                                        f32 radius) const {
@@ -718,14 +718,14 @@ s32 ActorManager_804A5800::fn_801F732C(s32 layer, const JGeometry::TVec3f* cente
     s32 serial = -1;
     for (s32 i = 0; i < mActorEnd; i++) {
         if (mActors[i] != NULL && mActors[i]->mAlive && layer == mActors[i]->mLayer_0x4 &&
-            excludeSerial != mActors[i]->mSerial && mActors[i]->mPos.z <= 16.0f &&
+            excludeSerial != mActors[i]->mSerial && mActors[i]->getPos().z <= 16.0f &&
             fn_801CC9B0(mActors[i]))
         {
-            if (square(mActors[i]->mPos.x - center->x) + square(mActors[i]->mPos.y - center->y) <=
+            if (square(mActors[i]->getPos().x - center->x) + square(mActors[i]->getPos().y - center->y) <=
                 radiusSq)
             {
                 f32 dist =
-                    square(mActors[i]->mPos.x - from->x) + square(mActors[i]->mPos.y - from->y);
+                    square(mActors[i]->getPos().x - from->x) + square(mActors[i]->getPos().y - from->y);
                 if (dist < best) {
                     best = dist;
                     serial = mActors[i]->mSerial;
@@ -794,7 +794,18 @@ void addCalcAngle2_801F714C(u16* value, u16 target, u16 step, u16 maxStep) {
     }
 }
 
-// FIXME(shotgun): 97.96 %, scheduling+regalloc; behaviour clean.
+inline void ActorManager_804A5800::throwOff(ActorBase_804A5770* a, ActorBase_804A5770* b, f32 dx, f32 dy) {
+    f32 z = a->mVel_0x3c.z;
+    f32 c = JMath::sincosTable_.cosShort(
+        (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
+    f32 s = JMath::sincosTable_.sinShort(
+        (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
+    JGeometry::TVec3f v(5.0f * s, 5.0f * c, z);
+    a->mVel_0x3c = v;
+    b->field_0x94 = 1;
+}
+
+// FIXME(shotgun): 99.33 %, scheduling+regalloc; behaviour clean.
 // The pairwise push pass over the actors fn_801F871C listed in mPushSerials_0x201c: each pair on the
 // same layer whose boxes overlap (and the second's 0xBC is not lower) records the other's
 // serial in field_0x9c. Kind 2 (0xB8) only records it; the others are pushed out of the overlap
@@ -802,6 +813,7 @@ void addCalcAngle2_801F714C(u16* value, u16 target, u16 step, u16 maxStep) {
 // also knocking the actor back at 5 and flagging the BOYO's 0x94.
 void ActorManager_804A5800::fn_801F6A4C() {
     JGeometry::TVec3f pos;
+    s32 j;
     JGeometry::TBox2f boxB;
     JGeometry::TBox2f boxA;
     for (s32 i = 0; i <= mPushSerialNum_0x301c; i++) {
@@ -813,9 +825,9 @@ void ActorManager_804A5800::fn_801F6A4C() {
             continue;
         }
         boxA = a->mBox;
-        boxA.addPos(a->mPos.x, a->mPos.y);
+        offsetBox(&boxA, a->mPos.x, a->mPos.y);
         a->field_0x9c = -1;
-        for (s32 j = 0; j < mPushSerialNum_0x301c; j++) {
+        for (j = 0; j < mPushSerialNum_0x301c; j++) {
             ActorBase_804A5770* b =
                 getActorManager_801F856C()->findActorBySerial_801F666C(mPushSerials_0x201c[j]);
             if (b == NULL || !b->mAlive) {
@@ -827,7 +839,7 @@ void ActorManager_804A5800::fn_801F6A4C() {
                 continue;
             }
             boxB = b->mBox;
-            boxB.addPos(b->mPos.x, b->mPos.y);
+            offsetBox(&boxB, b->mPos.x, b->mPos.y);
             if ((u8)a->field_0xb8 == 2) {
                 JGeometry::TBox2f overlap = boxA;
                 if (overlap.intersect(boxB)) {
@@ -848,19 +860,12 @@ void ActorManager_804A5800::fn_801F6A4C() {
                 pos.x += JMath::sincosTable_.sinShort(angle);
                 pos.y += JMath::sincosTable_.cosShort(angle);
                 if (b->mActorId == 'BOYO') {
-                    f32 z = a->mVel_0x3c.z;
-                    f32 c = JMath::sincosTable_.cosShort(
-                        (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
-                    f32 s = JMath::sincosTable_.sinShort(
-                        (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
-                    JGeometry::TVec3f v(5.0f * s, 5.0f * c, z);
-                    a->mVel_0x3c = v;
-                    b->field_0x94 = 1;
+                    throwOff(a, b, dx, dy);
                 }
                 if (!a->fn_801F23BC(a->mLayer_0x4, &pos, &a->mPos, &a->mMapBox_0x80, NULL, NULL, false)) {
                     tries++;
                     a->mPos = pos;
-                    boxA.addPos(a->mPos.x, a->mPos.y);
+                    offsetBox(&boxA, a->mPos.x, a->mPos.y);
                 } else {
                     tries = 100;
                 }

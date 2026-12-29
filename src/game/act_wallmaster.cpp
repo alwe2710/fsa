@@ -289,8 +289,7 @@ inline bool Wallmaster_804A3E44::checkPlayerHit() {
         if (field_0x2b8 >= 0 && !fn_8022DCD8(field_0x2b8)) {
             if (isUpperLayer_801CD2F8(mLayer_0x4) || !isUpperLayer_801CD2F8(field_0x2ac) || !fn_801CD1D0(field_0x2b8)) {
                 mBox.set(-8.0f, -9.0f, 8.0f, 6.0f);
-                u8 hit = getPlayersInBox_801F2740(-1);
-                if (hit & (1 << field_0x2b8)) {
+                if (getPlayersInBox_801F2740(-1) & (1 << field_0x2b8)) {
                     hitFlag = true;
                 }
                 mBox.set(-12.0f, -14.0f, 12.0f, 8.0f);
@@ -363,7 +362,7 @@ void Wallmaster_804A3E44::fn_801BC244() {
     }
 }
 
-// FIXME: 99.77 %, missing/extra; behaviour drift.
+// FIXME: 99.81 %, missing/extra; behaviour drift.
 // (missing/extra: 2 extra instrs, 528 vs 526; reloc-name)
 void Wallmaster_804A3E44::updateState_0x90(u8 mapHit) {
     fn_801BC244();

@@ -34,6 +34,7 @@ void FallingFloor_804A9078::init() {
 // falls away and is replaced by the pit tile; state 8 only restores the tile under a player.
 // FIXME(shotgun): 99.78 %, regalloc-only; behaviour drift.
 void FallingFloor_804A9078::update() {
+    s32 i;
     JGeometry::TVec2f pos2d;
     pos2d.set(mPos.x, mPos.y);
     JGeometry::TBox2f box = mBox;
@@ -51,7 +52,7 @@ void FallingFloor_804A9078::update() {
     mLife = 200;
     mHitTimer_0xd8 = 0;
     s32 on[4];
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         on[i] = -1;
         if (fn_8023A51C(i)) {
             on[i] = i;
@@ -59,7 +60,7 @@ void FallingFloor_804A9078::update() {
     }
     s32 near[4];
     JGeometry::TVec2f out;
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         near[i] = -1;
         if (fn_8023AAF8(i, &box, mLayer_0x4, &out)) {
             near[i] = i;
@@ -87,7 +88,7 @@ void FallingFloor_804A9078::update() {
                 startSound_801F0E34(0x50013, 0);
             }
         } else {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (on[i] >= 0) {
                     f32 dx = mPos.x - getPlayerPos_8023E724(i)->x;
                     f32 dy = mPos.y - getPlayerPos_8023E724(i)->y;
@@ -166,7 +167,7 @@ void FallingFloor_804A9078::update() {
         if (standing >= 0) {
             field_0x230 = 7;
         } else {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (on[i] >= 0) {
                     field_0x230 = 2;
                     f32 dx = mPos.x - getPlayerPos_8023E724(i)->x;

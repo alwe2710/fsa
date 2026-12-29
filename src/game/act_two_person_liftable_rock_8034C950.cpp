@@ -8,8 +8,9 @@
 #include "game/SpriteParams.h"
 #include "game/act/act_two_person_liftable_rock_8034C950.h"
 #include "game/BgRewrite.h"
-#include "game/GameMath.h"
 #include "dolphin/mtx.h"
+#include "game/BoxTest.h"
+#include "game/GameMath.h"
 
 // The point in front of a player, by its facing (getPlayerFacing_80230CFC): (x, y) offsets.
 static const f32 lbl_80472190[4][2] = {{16.0f, 0.0f}, {-16.0f, 0.0f}, {0.0f, 16.0f}, {0.0f, -16.0f}};
@@ -65,8 +66,6 @@ void TwoPersonLiftableRock_804AC950::init() {
     field_0x380[2] = 0;
 }
 
-// FIXME: 99.33 %, regalloc-only; behaviour clean.
-// FIXME(shotgun): float register assignment differs
 void TwoPersonLiftableRock_804AC950::vfunc_0x10() {
     s32 tile = getRawTile_80226850(&mPos, mLayer_0x4);
     if ((u32)(tile - 0x64) <= 3 || (u32)(tile - 0x2C2) <= 1 || tile == 0x2D2 || tile == 0x2D3) {
@@ -74,22 +73,18 @@ void TwoPersonLiftableRock_804AC950::vfunc_0x10() {
         field_0x380[5] = 1;
     }
     if (field_0x370 == 1) {
-        f32 x0 = mMapBox_0x80.i.x + mPos.x;
-        f32 y0 = mMapBox_0x80.i.y + mPos.y;
-        f32 x1 = mMapBox_0x80.f.x + mPos.x;
-        f32 y1 = mMapBox_0x80.f.y + mPos.y;
+        JGeometry::TBox2f box = mMapBox_0x80;
+        box.i.x += mPos.x;
+        box.i.y += mPos.y;
+        box.f.x += mPos.x;
+        box.f.y += mPos.y;
         s32 count = getActorManager_801F856C()->getActorEnd();
         for (s32 i = 0; i < count; i++) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
             if (actor == NULL || mSerial == actor->mSerial || actor->mAlive != 1 || mLayer_0x4 != actor->mLayer_0x4) {
                 continue;
             }
-            bool inside = false;
-            if (actor->mSpawnPos.x >= x0 && actor->mSpawnPos.y >= y0 && actor->mSpawnPos.x < x1 &&
-                actor->mSpawnPos.y < y1) {
-                inside = true;
-            }
-            if (inside != true) {
+            if (containsPoint(box, actor->mSpawnPos) != true) {
                 continue;
             }
             if (field_0x374 >= 8) {
@@ -112,7 +107,7 @@ void TwoPersonLiftableRock_804AC950::vfunc_0x10() {
     }
 }
 
-// FIXME(shotgun): 99.45 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.83 %, regalloc only; behaviour clean.
 void TwoPersonLiftableRock_804AC950::update() {
     JGeometry::TBox2f box(mMapBox_0x80);
     f32 x0 = -16.0f;
@@ -120,16 +115,16 @@ void TwoPersonLiftableRock_804AC950::update() {
     f32 x1 = 16.0f;
     f32 y1 = 16.0f;
     box.i.x += mPos.x;
-    box.f.x += mPos.x;
-    x0 += mPos.x;
-    x1 += mPos.x;
     box.i.y += mPos.y;
+    box.f.x += mPos.x;
     box.f.y += mPos.y;
+    x0 += mPos.x;
     y0 += mPos.y;
+    x1 += mPos.x;
     y1 += mPos.y;
     switch (field_0x230) {
     case 0: {
-        fn_80239914(&box, mLayer_0x4, mSerial);
+        fn_80239914(&box, getField_0x4(), mSerial);
         fn_8020D58C()->addBox(&box, getField_0x4(), mSerial);
         field_0x234[0] = -1;
         field_0x234[1] = -1;
@@ -251,9 +246,7 @@ void TwoPersonLiftableRock_804AC950::update() {
                 JGeometry::TVec3f pos(*getPlayerPos_8023E724(i));
                 JGeometry::TVec3f prev(field_0x320[i].field_0x4);
                 if (field_0x320[i].field_0x0 == 0) {
-                    f32 dx = pos.x - prev.x;
-                    f32 dy = pos.y - prev.y;
-                    if (JGeometry::TUtil<f32>::sqrt(square(dx) + square(dy)) > 2.0f) {
+                    if (JGeometry::TUtil<f32>::sqrt(planarDistSq(pos, prev)) > 2.0f) {
                         fn_8023DFF4(i, &(prev - pos));
                     }
                 }
@@ -279,10 +272,10 @@ void TwoPersonLiftableRock_804AC950::update() {
             mPos.add(mVel_0x3c);
             if (mPos.z < 0.0f || sweepMapBox_801F2618(NULL, false)) {
                 if (mPos.z < 0.0f) {
-                    if (getRawTile_80226850(&mPos, mLayer_0x4) == 0x90) {
-                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, mLayer_0x4, 0x91);
-                    } else if (getRawTile_80226850(&mPos, mLayer_0x4) == 0x91) {
-                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, mLayer_0x4, 0x92);
+                    if (getRawTile_80226850(&mPos, getField_0x4()) == 0x90) {
+                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, getField_0x4(), 0x91);
+                    } else if (getRawTile_80226850(&mPos, getField_0x4()) == 0x91) {
+                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, getField_0x4(), 0x92);
                     }
                 }
                 field_0x230 = 2;
@@ -315,7 +308,7 @@ void TwoPersonLiftableRock_804AC950::update() {
         // FIXME(shotgun): the original loads field_0x370 as a word (lwz) here; init stores a byte.
         if (field_0x37c <= 0 && field_0x380[4] == 1 && field_0x370 == 1) {
             for (s32 i = 0; i < field_0x374; i++) {
-                getActorManager_801F856C()->spawnActor_801F9484(field_0x260[i].field_0x0, mLayer_0x4,
+                getActorManager_801F856C()->spawnActor_801F9484(field_0x260[i].field_0x0, getField_0x4(),
                                                                 &field_0x260[i].field_0x4, field_0x260[i].field_0x10,
                                                                 field_0x260[i].field_0x14, -1);
             }

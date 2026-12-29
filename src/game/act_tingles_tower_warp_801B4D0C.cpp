@@ -86,14 +86,14 @@ void TinglesTowerWarp_804A38D4::init() {
 TinglesTowerWarp_804A38D4::~TinglesTowerWarp_804A38D4() {
     for (s32 i = 0; i < 3; i++) {
         if (mEmitters294[i] != NULL) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(mEmitters294[i]);
             mEmitters294[i] = NULL;
         }
     }
     for (s32 i = 0; i < 20; i++) {
         if (mEmitters2A0[i] != NULL) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(mEmitters2A0[i]);
             mEmitters2A0[i] = NULL;
         }
@@ -101,9 +101,10 @@ TinglesTowerWarp_804A38D4::~TinglesTowerWarp_804A38D4() {
 }
 
 // 0x801B56A0.
-// FIXME(shotgun): 89.37 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 90.63 %, missing/extra; behaviour drift.
 void TinglesTowerWarp_804A38D4::fn_801B56A0() {
     JGeometry::TVec3f target;
+    s32 i;
     JGeometry::TBox2f box = mBox;
     JGeometry::TVec3f pos = mPos;
     box.i.x += mPos.x;
@@ -135,7 +136,7 @@ void TinglesTowerWarp_804A38D4::fn_801B56A0() {
             break;
         }
         pos.y -= 64.0f;
-        if (!openMessage_8038AD24(field_0x244, lbl_804A3848[field_0x254], mSerial, mLayer_0x4, pos, 0x100)) {
+        if (!openMessage_8038AD24(field_0x244, lbl_804A3848[field_0x254], getSerial(), getField_0x4(), pos, 0x100)) {
             break;
         }
         field_0x230 = 2;
@@ -156,7 +157,7 @@ void TinglesTowerWarp_804A38D4::fn_801B56A0() {
         break;
     case 3: {
         s32 far = 0;
-        for (s32 i = 0; i < gGameRoot_8053AAF8->getPlayerCount_80138A30(); i++) {
+        for (i = 0; i < gGameRoot_8053AAF8->getPlayerCount_80138A30(); i++) {
             f32 dx = getPlayerPos_8023E724(i)->x - mPos.x;
             f32 dy = getPlayerPos_8023E724(i)->y - mPos.y;
             if (std::sqrtf(dx * dx + dy * dy) > 33.0f) {
@@ -194,7 +195,7 @@ void TinglesTowerWarp_804A38D4::fn_801B56A0() {
         target.y = mPos.y;
         target.z = mPos.z;
         s32 done = 0;
-        for (s32 i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i)) {
                 if (i != 0) {
                     target.y -= 0.2f;
@@ -207,7 +208,7 @@ void TinglesTowerWarp_804A38D4::fn_801B56A0() {
                     done++;
                     fn_80230498(i, &field_0x264[i], 0x3F, 0xFF, -0x80, -0x80, true);
                 } else {
-                    setPlayerFacing_80230BF4(i, angleToDir_801F681C((s32)(10430.378f * JMath::atanTable_.atan2_(-dx, -dy))));
+                    setPlayerFacing_80230BF4(i, angleToDir_801F681C((s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()))));
                     fn_802303FC(i, &field_0x264[i], 0xFF);
                 }
             } else {
@@ -268,7 +269,6 @@ void TinglesTowerWarp_804A38D4::fn_801B56A0() {
 }
 
 // 0x801B5228.
-// FIXME(shotgun): 99.44 %, regalloc-only; behaviour clean.
 void TinglesTowerWarp_804A38D4::fn_801B5228() {
     addCalc2_801F71A4(&mPos.z, field_0x258, 0.3f, field_0x25c);
     switch (field_0x230) {
@@ -304,8 +304,8 @@ void TinglesTowerWarp_804A38D4::fn_801B5228() {
         }
         addCalc2_801F71A4(&mPos.x, x, 0.3f, field_0x25c);
         mPos.y = y;
-        f32 dz = std::fabs(mPos.z - field_0x258);
         f32 dx = std::fabs(mPos.x - x);
+        f32 dz = std::fabs(mPos.z - field_0x258);
         if (std::sqrtf(dx * dx + dz * dz) < 1.0f) {
             if (--lbl_8053A118 == 0) {
                 for (s32 i = 0; i < 4; i++) {
@@ -340,8 +340,8 @@ void TinglesTowerWarp_804A38D4::fn_801B5228() {
         break;
     }
     if (mTimers[0] == 0) {
-        field_0x24c = lbl_804A3868[field_0x240 + mDir_0x98 * 4];
-        mTimers[0] = lbl_804A3898[field_0x240 + mDir_0x98 * 4];
+        field_0x24c = lbl_804A3868[(mDir_0x98 << 2) + field_0x240];
+        mTimers[0] = lbl_804A3898[(mDir_0x98 << 2) + field_0x240];
         field_0x240++;
         field_0x240 &= 3;
     }
@@ -367,7 +367,6 @@ void TinglesTowerWarp_804A38D4::update() {
 }
 
 // 0x801B4EC8.
-// FIXME(shotgun): 96.97 %, scheduling+regalloc; behaviour clean.
 void TinglesTowerWarp_804A38D4::fn_801B4EC8() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -385,7 +384,7 @@ void TinglesTowerWarp_804A38D4::fn_801B4EC8() {
         params.field_0x0[2] = 4;
         break;
     }
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, (f32)field_0x260 / -10430.228f, 0.0f), 1.0f);
+    setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, (f32)field_0x260 / -10430.228f, 0.0f));
     params.mMtx = mtx;
     drawSprite_801F06F0("enemy_both2_sob.bin", field_0x24c + 0xC0, &params, 7, 1.0f, 1.0f);
 }

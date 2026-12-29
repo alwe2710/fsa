@@ -169,7 +169,7 @@ bool FlyingTile_804AC100::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos
     return true;
 }
 
-// FIXME: 93.97 %, scheduling+regalloc; behaviour drift.
+// FIXME: 94.26 %, scheduling+regalloc; behaviour drift.
 void FlyingTile_804AC100::update() {
     u16 angle = 0;
     u8 hitWall = 0;
@@ -233,7 +233,10 @@ void FlyingTile_804AC100::update() {
                 gBgRewrite_8053AC98->writeTile_802A381C(&pos1, mLayer_0x4, 0x27C);
                 JGeometry::TVec3f pos2(mPos.x - 8.0f, 8.0f + mPos.y, 0.0f);
                 gBgRewrite_8053AC98->writeTile_802A381C(&pos2, mLayer_0x4, 0x274);
-                JGeometry::TVec3f pos3(8.0f + mPos.x, 8.0f + mPos.y, 0.0f);
+                JGeometry::TVec3f pos3;
+                pos3.x = 8.0f + mPos.x;
+                pos3.y = 8.0f + mPos.y;
+                pos3.z = 0.0f;
                 gBgRewrite_8053AC98->writeTile_802A381C(&pos3, mLayer_0x4, 0x27B);
                 break;
             }
@@ -530,7 +533,7 @@ static inline void rotY(Mtx mtx, s16 angle) {
     mtx[0][1] = 0.0f;
 }
 
-// FIXME: 98.50 %, scheduling+regalloc; behaviour drift.
+// FIXME: 98.60 %, scheduling+regalloc; behaviour drift.
 void FlyingTile_804AC100::draw() {
     SpriteParams_801F5AE0 params;
     Mtx rot;

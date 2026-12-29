@@ -29,7 +29,7 @@ void TalkingSign_804AF428::init() {
     }
 }
 
-// FIXME: 99.65 %, regalloc-only; behaviour clean.
+// FIXME: 99.88 %, regalloc-only; behaviour clean.
 // Registers only: the view helper's layer and flags land in other callee-saved registers.
 void TalkingSign_804AF428::update() {
     s32 tile = getRawTile_80226850(&mPos, mLayer_0x4);
@@ -50,9 +50,11 @@ void TalkingSign_804AF428::update() {
                 fn_8022FEB8(&area, mLayer_0x4, mSerial, true, true);
             }
             mPlayer = fn_8022FD8C(mSerial);
-            u16 flags = 0x400;
+            u16 flags;
             if (tile == 0x71) {
                 flags = 0x200;
+            } else {
+                flags = 0x400;
             }
             if (viewLayerFlag(mLayer_0x4)) {
                 if (mPlayer >= 0) {
