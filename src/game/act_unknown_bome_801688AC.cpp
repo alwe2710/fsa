@@ -112,7 +112,7 @@ static inline bool isOutsideBox(const JGeometry::TVec3f* pos, const JGeometry::T
 // The |dx|, |dy| <= 16 tests and the other fabs conditions were re-checked against the full asm.
 // 0x80169030. A chaser: it follows the trail of positions the player recorded, then the
 // player, and is caught by the player (state 1) or lost when it leaves the room.
-// FIXME(shotgun): 92.43 %, missing/extra; behaviour clean.
+// FIXME(shotgun): 99.46 %, missing/extra; behaviour clean.
 void UnknownBOME_804A0738::update() {
     s32 target = mSpawnParam_0x90;
     if (fn_8022F478(mSpawnParam_0x90) == 1 && hasPlayerLeader_8022F514(mSpawnParam_0x90) == 1) {
@@ -130,12 +130,12 @@ void UnknownBOME_804A0738::update() {
             field_0x364.y = mVel_0x3c.y;
         }
     }
-    if (isOutsideView_801F6758(300.0f, &mPos, mLayer_0x4)) {
+    if (isOutsideView_801F6758(300.0f, &mPos, getField_0x4())) {
         mAlive = false;
     }
     if (field_0x268 < 5) {
         JGeometry::TVec3f p;
-        p.set(0.0f, 0.0f, 0.0f);
+        p.zero();
         const JGeometry::TVec2f& p1 = field_0x2ec[field_0x268].p1;
         p.x = p1.x;
         p.y = p1.y;
@@ -163,7 +163,7 @@ void UnknownBOME_804A0738::update() {
                 field_0x26c = field_0x264;
                 field_0x230 = 1;
                 field_0x174 = 0;
-                if (mLayer_0x4 != getPlayerLayer_8023DE58(mSpawnParam_0x90)) {
+                if (getField_0x4() != getPlayerLayer_8023DE58(mSpawnParam_0x90)) {
                     JGeometry::TVec2f d;
                     if (field_0x264 > 0) {
                         d = field_0x274[field_0x264 - 1].p1 - xy(mPos);
@@ -190,18 +190,18 @@ void UnknownBOME_804A0738::update() {
             if (!field_0x17d) {
                 field_0x274[field_0x264].p0 = xy(mPos);
             } else {
-                field_0x274[field_0x264].layer1 = mLayer_0x4;
+                field_0x274[field_0x264].layer1 = getField_0x4();
                 field_0x274[field_0x264].p1 = xy(mPos);
                 field_0x264++;
                 if (field_0x264 < 5) {
-                    field_0x274[field_0x264].layer0 = mLayer_0x4;
+                    field_0x274[field_0x264].layer0 = getField_0x4();
                     field_0x274[field_0x264].p0 = xy(mPos);
                 }
-                fn_8016890C(&mPos, mLayer_0x4, (JGeometry::TBox2f*)field_0x370);
+                fn_8016890C(&mPos, getField_0x4(), (JGeometry::TBox2f*)field_0x370);
             }
         }
-        if ((mLayer_0x4 == 0 && isOutsideView_801F6758(-16.0f, &mPos, mLayer_0x4) == 1) ||
-            (mLayer_0x4 >= 8 && isOutsideBox(&mPos, (const JGeometry::TBox2f*)field_0x370, -9.0f) == 1)) {
+        if ((getField_0x4() == 0 && isOutsideView_801F6758(-16.0f, &mPos, getField_0x4()) == 1) ||
+            (getField_0x4() >= 8 && isOutsideBox(&mPos, (const JGeometry::TBox2f*)field_0x370, -9.0f) == 1)) {
             mVel_0x3c.zero();
             field_0x364.z = 0.0f;
             field_0x364.y = 0.0f;
@@ -210,7 +210,7 @@ void UnknownBOME_804A0738::update() {
         if (!fn_8022C274(target)) {
             field_0x244 = 1;
         }
-        if (!(field_0x8 == getPlayerLayer_8023DE58(mSpawnParam_0x90) && fn_802373EC(mSpawnParam_0x90) == 3)) {
+        if (!(getField_0x8() == getPlayerLayer_8023DE58(mSpawnParam_0x90) && fn_802373EC(mSpawnParam_0x90) == 3)) {
             field_0x244 = 1;
         }
         if (fn_8022CAF8(mSpawnParam_0x90) == 4 && fn_8022F478(mSpawnParam_0x90) == 1) {
@@ -221,7 +221,7 @@ void UnknownBOME_804A0738::update() {
             if (field_0x254 == 0) {
                 field_0x254 = 1;
             }
-            if (mLayer_0x4 != getPlayerLayer_8023DE58(mSpawnParam_0x90)) {
+            if (getField_0x4() != getPlayerLayer_8023DE58(mSpawnParam_0x90)) {
                 JGeometry::TVec2f d;
                 if (field_0x264 > 0) {
                     d = field_0x274[field_0x264 - 1].p1 - xy(mPos);
@@ -241,7 +241,7 @@ void UnknownBOME_804A0738::update() {
         }
         break;
     case 1:
-        if (fn_8022BC38(mSpawnParam_0x90, mLayer_0x4, &mPos) == 1 &&
+        if (fn_8022BC38(mSpawnParam_0x90, getField_0x4(), &mPos) == 1 &&
             (fn_8022D75C(target) != 1 || (fn_8022CAF8(mSpawnParam_0x90) == 4 && target != (s32)mSpawnParam_0x90))) {
             JGeometry::TVec2f d = xy(*getPlayerPos_8023E724(mSpawnParam_0x90)) - xy(mPos);
             if (field_0x260 == 1) {
@@ -261,7 +261,7 @@ void UnknownBOME_804A0738::update() {
             } else if (field_0x270 < field_0x268) {
                 d = field_0x2ec[field_0x270].p1 - xy(mPos);
             } else {
-                if (mLayer_0x4 != getPlayerLayer_8023DE58(target)) {
+                if (getField_0x4() != getPlayerLayer_8023DE58(target)) {
                     break;
                 }
                 d = xy(*getPlayerPos_8023E724(target)) - xy(mPos);
@@ -325,8 +325,8 @@ void UnknownBOME_804A0738::update() {
             startSound_801F0E34(0x3008D, 0);
         }
     }
-    if (!isOutsideView_801F6758(0.0f, &mPos, mLayer_0x4)) {
-        gBgRewrite_8053AC98->fn_802A20F0(&mPos, mSpawnParam_0x90, mLayer_0x4, 0, 0);
+    if (!isOutsideView_801F6758(0.0f, &mPos, getField_0x4())) {
+        gBgRewrite_8053AC98->fn_802A20F0(&mPos, mSpawnParam_0x90, getField_0x4(), 0, 0);
     }
 }
 

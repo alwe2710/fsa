@@ -81,7 +81,6 @@ inline void EscortedWomanArrivalPoint_8049E350::enterState() {
 }
 
 // 0x80125EFC.
-// FIXME: 98.45 %, scheduling; behaviour clean.
 void EscortedWomanArrivalPoint_8049E350::update() {
     ActorBase_804A5770::update();
     JGeometry::TBox2f box(mBox);
@@ -203,7 +202,7 @@ void EscortedWomanArrivalPoint_8049E350::fn_80125BF4() {
 bool EscortedWomanArrivalPoint_8049E350::talkTo(s32 player, u16 msg) {
     JGeometry::TVec3f pos(mPos);
     pos.y -= 64.0f;
-    return openMessage_8038AD24(player, msg, mSerial, mLayer_0x4, pos, 0x28);
+    return openMessage_8038AD24(player, msg, getSerial(), getField_0x4(), pos, 0x28);
 }
 
 // Offers the talk prompt in the actor's box and opens `msg` for the player who
@@ -224,7 +223,7 @@ inline s32 EscortedWomanArrivalPoint_8049E350::checkTalk(u16 msg) {
     }
     JGeometry::TVec3f pos(mPos);
     pos.y -= 64.0f;
-    if (openMessage_8038AD24(player, msg, mSerial, mLayer_0x4, pos, 0x28)) {
+    if (openMessage_8038AD24(player, msg, getSerial(), getField_0x4(), pos, 0x28)) {
         return player;
     }
     return -1;

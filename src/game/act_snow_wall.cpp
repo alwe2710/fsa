@@ -1,4 +1,5 @@
 #include "game/GameAudio.h"
+#include "game/DrawLayerImage.h"
 #include "game/act/tu_801F9484.h"
 #include "game/Effect.h"
 #include "game/GameState.h"
@@ -7,6 +8,7 @@
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
 #include "game/Map.h"
+#include "game/SimpleMtx.h"
 
 static const char* lbl_80539F40[] = {"yuki_l.bti", NULL};
 
@@ -105,8 +107,6 @@ void SnowWall_8049E8A0::update() {
     field_0x54.z = field_0x54.y = field_0x54.x = field_0x238;
 }
 
-// FIXME: 93.67%. scheduling+regalloc. Same instructions modulo registers,
-// different order; target loads y before x when filling the scale matrix.
 void SnowWall_8049E8A0::draw() {
     ActorBase_804A5770::draw();
     SpriteParams_801F5AE0 params;
@@ -116,23 +116,11 @@ void SnowWall_8049E8A0::draw() {
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
-        mtx[0][0] = field_0x54.x;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = field_0x54.y;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = field_0x54.z;
-        mtx[0][3] = 0.0f;
-        mtx[2][3] = 0.0f;
-        mtx[1][3] = (1.0f - field_0x238) * 32.0f;
+        setScaleMtx(mtx, field_0x54.x, field_0x54.y, field_0x54.z);
+        setTrans(mtx, 0.0f, (1.0f - field_0x238) * 32.0f, 0.0f);
         params.mMtx = mtx;
     }
-    if (mLayer_0x4 < 8) {
-        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, field_0x23c, &params);
-    }
+    drawLayerImage(mLayer_0x4, &getPos(), field_0x23c, &params);
 }
 
 // shrink and melt: dead-stripped in the original, update inlines both (cases 1

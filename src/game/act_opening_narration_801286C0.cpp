@@ -4,6 +4,7 @@
 #include "game/Message.h"
 #include "game/Player.h"
 #include "game/GameView.h"
+#include "game/BoxCenter.h"
 #include "game/act/act_opening_narration_801286C0.h"
 #include "game/act/prologue_overlay_8044C028.h"
 #include "game/ActorManager.h"
@@ -28,24 +29,23 @@ void OpeningNarration_8049E500::init() {
     fn_80128728(0);
 }
 
-// FIXME: 86.72 %, scheduling+regalloc; behaviour drift.
-// try.py class: scheduling+regalloc with reloc-name. The
-// original loads the 96.0f constant before the camera's byte at 0x179 is
-// stored (ours after), and the float pool (lbl_8053CAF8..CB18) and the state
-// jump table are @NNN in ours. Not yet pinned down; the .sdata2 order
-// probably depends on the unwritten fn_80128728, which uses the 0.5f, 0.0f,
-// 1.0f and 40.0f constants at lower addresses.
+// Limits the view to a box while no other camera request holds it. Same inline as in
+// act_princess_zelda_demo.cpp.
+static inline void camRange(f32 x0, f32 y0, f32 x1, f32 y1) {
+    Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
+    if (cam->mBlendBoxOn_0x840 == 0) {
+        cam->mBlendBoxOn_0x840 = 1;
+        cam->mBlendBox_0x844.set(x0, y0, x1, y1);
+        cam->mBlendWeight_0x854 = 1.0f;
+        cam->mMargin_0x1d4 = -1.0f;
+        cam->mMinHalfWidth_0x1d8 = -1.0f;
+    }
+}
+
 void OpeningNarration_8049E500::update() {
     DemoActorBase_8049D140::update();
     gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
-    Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-    if (camera->mBlendBoxOn_0x840 == 0) {
-        camera->mBlendBoxOn_0x840 = 1;
-        camera->mBlendBox_0x844.set(mPos.x, mPos.y - 96.0f, mPos.x, 96.0f + mPos.y);
-        camera->mBlendWeight_0x854 = 1.0f;
-        camera->mMargin_0x1d4 = -1.0f;
-        camera->mMinHalfWidth_0x1d8 = -1.0f;
-    }
+    camRange(mPos.x, mPos.y - 96.0f, mPos.x, 96.0f + mPos.y);
     if (field_0x230 <= 9) {
         cls_804A03A8* sub = gGameRoot2_8053AB10->field_0x30;
         if (sub->field_0x284 == 0) {
@@ -151,15 +151,14 @@ u8 OpeningNarration_8049E500::vfunc_0x5C() {
     return field_0x230 == 10;
 }
 
-// The visible box is passed by value: the original copies it to the stack
-// (lwz/stw) before reading it with lfs.
-static inline void setCenter(JGeometry::TVec3f& pos, JGeometry::TBox2f box) {
-    pos.x = box.f.x + 0.5f * (box.i.x - box.f.x);
-    pos.y = box.f.y + 0.5f * (box.i.y - box.f.y);
-    pos.z = 0.0f;
+inline void OpeningNarration_8049E500::spawnCenterEffects() {
+    JGeometry::TVec3f pos;
+    setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
+    spawnEmitter_8013CC50(getField_0x4(), &pos, 0x33C, 1, 2, NULL, NULL, true, 1.0f);
+    spawnEmitter_8013CC50(getField_0x4(), &pos, 0x33D, 1, 2, NULL, NULL, true, 1.0f);
 }
 
-// FIXME(shotgun): 99.81 %, operands; behaviour drift.
+// FIXME(shotgun): 99.95 %, different; behaviour drift.
 // case 4's locals sit lower in the frame in the original; cases 5 / 7 schedule the by-value copy of pos differently.
 void OpeningNarration_8049E500::fn_80128728(int state) {
     switch (state) {
@@ -179,10 +178,7 @@ void OpeningNarration_8049E500::fn_80128728(int state) {
     case 4: {
         gAudioMgr_8053AF80->stopBgm_80458F9C(0x3C);
         fn_80119DD0()->setField_0x1(0);
-        JGeometry::TVec3f pos;
-        setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
-        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33C, 1, 2, NULL, NULL, true, 1.0f);
-        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33D, 1, 2, NULL, NULL, true, 1.0f);
+        spawnCenterEffects();
         break;
     }
     case 5: {
@@ -190,7 +186,7 @@ void OpeningNarration_8049E500::fn_80128728(int state) {
         s32 height = video->getEfbHeight();
         s32 width = video->getFbWidth();
         JGeometry::TVec3f pos(width / 2.0f, height / 2.0f - 40.0f, 0.0f);
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
         if (fn_8038BD08(0, 0x231, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
@@ -198,14 +194,14 @@ void OpeningNarration_8049E500::fn_80128728(int state) {
     }
     case 6:
         gAudioMgr_8053AF80->startBgm_80458FF0(0x100001D, false, 0);
-        getActorManager_801F856C()->spawnActor_801F9484('SEV2', mLayer_0x4, &mPos, 0x2000, -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484('SEV2', getField_0x4(), &mPos, 0x2000, -1, -1);
         break;
     case 7: {
         JUTVideo* video = JUTVideo::getManager();
         s32 height = video->getEfbHeight();
         s32 width = video->getFbWidth();
         JGeometry::TVec3f pos(width / 2.0f, height / 2.0f - 40.0f, 0.0f);
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
         if (fn_8038BD08(0, 0x23C, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }

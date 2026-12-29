@@ -207,17 +207,17 @@ void BirdFormation_804A5E98::fn_8020B500() {
     }
 }
 
-// FIXME: 98.14 %, regalloc-only; behaviour clean.
-// Regalloc only: the -1.0f and 2.4f literals and the two products are in other
-// float registers (f2, f1 and f3, f1 in the target).
 void BirdFormation_804A5E98::fn_8020B434() {
     if (mState == 1) {
         startSound_801F0E34(0x400D8, 0);
         mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
         mBox2.set(mBox);
         s16 angle = (field_0x94 & 3) * 0x4000 - 0x6000;
-        mVel_0x3c.set(JMath::sincosTable_.sinShort(angle) * 2.4f,
-                       JMath::sincosTable_.cosShort(angle) * 2.4f, 0.0f);
+        JGeometry::TVec2f dir(JMath::sincosTable_.sinShort(angle), JMath::sincosTable_.cosShort(angle));
+        dir.scale(2.4f);
+        mVel_0x3c.x = dir.x;
+        mVel_0x3c.y = dir.y;
+        mVel_0x3c.z = 0.0f;
         mStateTimer = 0;
         mState = 2;
     }

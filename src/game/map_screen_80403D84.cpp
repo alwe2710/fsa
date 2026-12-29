@@ -393,7 +393,7 @@ MapScreen_804B1288::MapScreen_804B1288() {
         field_0x278[i] = new PaneCtrl_804AF86C;
         field_0x278[i]->setPane_80402F04(mMapAreaScreen_0x10->search(lbl_8048C718[i]));
         for (s32 j = 0; j < 20; j++) {
-            field_0x278[i]->animateAlpha_80402628(20, field_0x278[i]->field_0x28, 0);
+            field_0x278[i]->animateAlpha_80402628(20, field_0x278[i]->getAlpha(), 0);
         }
     }
     mTestMapPane_0xc8 = new PaneCtrl_804AF86C;
@@ -612,21 +612,21 @@ MapScreen_804B1288::MapScreen_804B1288() {
     }
     mTestMapPane_0xc8->moveFromCentre_80402E08(0.0f, 0.0f);
     mTestMapPane_0xc8->scaleKeepCentre_80402CE0(1.0f, 1.0f);
-    mTestMapPane_0xc8->mPane->setAlpha(mTestMapPane_0xc8->field_0x28);
+    mTestMapPane_0xc8->mPane->setAlpha(mTestMapPane_0xc8->getAlpha());
     mTestMapPane_0xc8->field_0x20 = 0;
     mTestMapPane_0xc8->field_0x22 = 0;
     mTestMapPane_0xc8->field_0x24 = 0;
     mTestMapPane_0xc8->field_0x26 = 0;
     mTowerPane_0xcc->moveFromCentre_80402E08(0.0f, 0.0f);
     mTowerPane_0xcc->scaleKeepCentre_80402CE0(1.0f, 1.0f);
-    mTowerPane_0xcc->mPane->setAlpha(mTowerPane_0xcc->field_0x28);
+    mTowerPane_0xcc->mPane->setAlpha(mTowerPane_0xcc->getAlpha());
     mTowerPane_0xcc->field_0x20 = 0;
     mTowerPane_0xcc->field_0x22 = 0;
     mTowerPane_0xcc->field_0x24 = 0;
     mTowerPane_0xcc->field_0x26 = 0;
     field_0xd0->moveFromCentre_80402E08(0.0f, 0.0f);
     field_0xd0->scaleKeepCentre_80402CE0(1.0f, 1.0f);
-    field_0xd0->mPane->setAlpha(field_0xd0->field_0x28);
+    field_0xd0->mPane->setAlpha(field_0xd0->getAlpha());
     field_0xd0->field_0x20 = 0;
     field_0xd0->field_0x22 = 0;
     field_0xd0->field_0x24 = 0;
@@ -634,7 +634,7 @@ MapScreen_804B1288::MapScreen_804B1288() {
     for (s32 i = 0; i < 18; i++) {
         mRoutePanes_0xd4[i]->moveFromCentre_80402E08(0.0f, 0.0f);
         mRoutePanes_0xd4[i]->scaleKeepCentre_80402CE0(1.0f, 1.0f);
-        mRoutePanes_0xd4[i]->mPane->setAlpha(mRoutePanes_0xd4[i]->field_0x28);
+        mRoutePanes_0xd4[i]->mPane->setAlpha(mRoutePanes_0xd4[i]->getAlpha());
         mRoutePanes_0xd4[i]->field_0x20 = 0;
         mRoutePanes_0xd4[i]->field_0x22 = 0;
         mRoutePanes_0xd4[i]->field_0x24 = 0;
@@ -674,7 +674,7 @@ MapScreen_804B1288::MapScreen_804B1288() {
     do {
         done = mPlanPanes_0x120[0]->animateMoveY_80402940(15, 0, 0.0f, -200.0f);
         for (s32 i = 0; i < 2; i++) {
-            mPlanPanes_0x120[i]->animateAlpha_80402628(15, mPlanPanes_0x120[i]->field_0x28, 0);
+            mPlanPanes_0x120[i]->animateAlpha_80402628(15, mPlanPanes_0x120[i]->getAlpha(), 0);
         }
     } while (!done);
     for (s32 i = 0; i < 8; i++) {
@@ -970,7 +970,7 @@ void MapScreen_804B1288::update_804108B4() {
         }
     } else {
         for (int i = 0; i < 15; i++) {
-            field_0x278[i]->animateAlpha_80402628(20, field_0x278[i]->field_0x28, 0);
+            field_0x278[i]->animateAlpha_80402628(20, field_0x278[i]->getAlpha(), 0);
         }
     }
     if (field_0x65e) {
@@ -981,7 +981,7 @@ void MapScreen_804B1288::update_804108B4() {
     } else {
         mPlanPanes_0x120[0]->animateMoveY_80402940(15, 0, 0.0f, -200.0f);
         for (int i = 0; i < 2; i++) {
-            mPlanPanes_0x120[i]->animateAlpha_80402628(15, mPlanPanes_0x120[i]->field_0x28, 0);
+            mPlanPanes_0x120[i]->animateAlpha_80402628(15, mPlanPanes_0x120[i]->getAlpha(), 0);
         }
     }
     if (mStage_0x340 < 8) {
@@ -1045,7 +1045,7 @@ void MapScreen_804B1288::update_804108B4() {
         } else {
             field_0x430 = frames;
             field_0x2b4->moveFromCentre_80402E08(0.0f, 0.0f);
-            field_0x2b4->mPane->setAlpha(field_0x2b4->field_0x28);
+            field_0x2b4->mPane->setAlpha(field_0x2b4->getAlpha());
             field_0x65f = 0;
         }
         break;
@@ -1079,9 +1079,11 @@ void MapScreen_804B1288::update_804108B4() {
     }
 }
 
-// FIXME(shotgun): 99.52 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.96 %, scheduling+regalloc; behaviour clean.
 // (mLevel_0x348 reloads) + pool literals
 void MapScreen_804B1288::fn_8040F480() {
+    f32 x;
+    f32 y;
     u8 mode = 0;
     field_0x668 = 6;
     lbl_8053AEC4->fn_8042EB24();
@@ -1169,8 +1171,8 @@ void MapScreen_804B1288::fn_8040F480() {
         }
     }
     if (mStage_0x340 < 8) {
-        f32 x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
-        f32 y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
+        x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
+        y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
         mCursorX_0x394 = x;
         mCursorY_0x398 = y;
     }
@@ -1273,8 +1275,8 @@ void MapScreen_804B1288::fn_8040F480() {
             fn_8040873C();
             if (mStage_0x340 == 7) {
                 if (mLevel_0x348 == 2) {
-                    f32 x = lbl_8048C95C[(mStage_0x340 << 2)][0];
-                    f32 y = lbl_8048C95C[(mStage_0x340 << 2)][1];
+                    x = lbl_8048C95C[mStage_0x340 * 4][0];
+                    y = lbl_8048C95C[mStage_0x340 * 4][1];
                     mCursorX_0x394 = x;
                     mCursorY_0x398 = y;
                     if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
@@ -1282,8 +1284,8 @@ void MapScreen_804B1288::fn_8040F480() {
                     }
                 } else {
                     s32 idx = mStage_0x340 * 4 + 2;
-                    f32 x = lbl_8048C95C[idx][0];
-                    f32 y = lbl_8048C95C[idx][1];
+                    x = lbl_8048C95C[idx][0];
+                    y = lbl_8048C95C[idx][1];
                     mCursorX_0x394 = x;
                     mCursorY_0x398 = y;
                     if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
@@ -1291,8 +1293,8 @@ void MapScreen_804B1288::fn_8040F480() {
                     }
                 }
             } else if (mLevel_0x348 == 1) {
-                f32 x = lbl_8048C95C[(mStage_0x340 << 2)][0];
-                f32 y = lbl_8048C95C[(mStage_0x340 << 2)][1];
+                x = lbl_8048C95C[mStage_0x340 * 4][0];
+                y = lbl_8048C95C[mStage_0x340 * 4][1];
                 mCursorX_0x394 = x;
                 mCursorY_0x398 = y;
                 if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
@@ -1300,8 +1302,8 @@ void MapScreen_804B1288::fn_8040F480() {
                 }
             } else {
                 s32 idx = mStage_0x340 * 4 + 1;
-                f32 x = lbl_8048C95C[idx][0];
-                f32 y = lbl_8048C95C[idx][1];
+                x = lbl_8048C95C[idx][0];
+                y = lbl_8048C95C[idx][1];
                 mCursorX_0x394 = x;
                 mCursorY_0x398 = y;
                 if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
@@ -1466,9 +1468,6 @@ void MapScreen_804B1288::fn_8040E838() {
     }
 }
 
-// FIXME: 92.84 %, scheduling+regalloc; behaviour clean.
-// scheduling+regalloc only: the original keeps `this` in r31 and the
-// counter in r29 (loaded in the prologue after the saves); ours swaps them.
 void MapScreen_804B1288::fn_8040E720() {
     int gone = 0;
     field_0x35c++;
@@ -1479,7 +1478,7 @@ void MapScreen_804B1288::fn_8040E720() {
         for (int i = 0; i < 3; i++) {
             if (field_0x2ec[i] != NULL) {
                 if (field_0x2ec[i]->isEnableDeleteEmitter()) {
-                    JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+                    JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
                     manager->forceDeleteEmitter(field_0x2ec[i]);
                     gone++;
                     field_0x2ec[i] = NULL;
@@ -1626,7 +1625,7 @@ void MapScreen_804B1288::fn_8040D3D0() {
             mLevelRowPanes_0x28[i][0]->moveFromCentre_80402E08(0.0f, 0.0f);
             mLevelRowPanes_0x28[i][0]->field_0x20 = 0;
             for (int j = 0; j < 3; j++) {
-                mLevelRowPanes_0x28[i][j]->mPane->setAlpha(mLevelRowPanes_0x28[i][j]->field_0x28);
+                mLevelRowPanes_0x28[i][j]->mPane->setAlpha(mLevelRowPanes_0x28[i][j]->getAlpha());
                 mLevelRowPanes_0x28[i][j]->field_0x26 = 0;
             }
         }
@@ -1725,7 +1724,7 @@ void MapScreen_804B1288::fn_8040C950() {
     }
 }
 
-// FIXME: 97.69 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.82 %, scheduling+regalloc; behaviour clean.
 // scheduling+regalloc (+ pool literals of unwritten functions); the
 // "cleared" test after the stage branch is in both branches, as in fn_804096E8.
 void MapScreen_804B1288::fn_8040BC1C() {
@@ -1762,24 +1761,24 @@ void MapScreen_804B1288::fn_8040BC1C() {
             if (field_0x41e >= 15) {
                 mTestMapPane_0xc8->slideX_80402B10(30, 0, 0.0f, lbl_8048C86C[mStage_0x340]);
                 mTestMapPane_0xc8->animateMoveY_80402940(30, 0, 0.0f, lbl_8048C87C[mStage_0x340]);
-                faded = mTestMapPane_0xc8->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
-                f32 scale = lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18 - 1.0f;
-                f32 dx = scale * (mTowerPane_0xcc->field_0x10 - mTestMapPane_0xc8->field_0x10);
-                f32 dy = scale * (mTowerPane_0xcc->field_0x14 - mTestMapPane_0xc8->field_0x14);
+                faded = mTestMapPane_0xc8->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
+                f32 scale = lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth() - 1.0f;
+                f32 dx = scale * (mTowerPane_0xcc->getCentreX() - mTestMapPane_0xc8->getCentreX());
+                f32 dy = scale * (mTowerPane_0xcc->getCentreY() - mTestMapPane_0xc8->getCentreY());
                 mTowerPane_0xcc->slideX_80402B10(30, 0, 0.0f, dx + lbl_8048C86C[mStage_0x340]);
                 mTowerPane_0xcc->animateMoveY_80402940(30, 0, 0.0f, dy + lbl_8048C87C[mStage_0x340]);
-                mTowerPane_0xcc->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
-                dx = scale * (field_0xd0->field_0x10 - mTestMapPane_0xc8->field_0x10);
-                dy = scale * (field_0xd0->field_0x14 - mTestMapPane_0xc8->field_0x14);
+                mTowerPane_0xcc->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
+                dx = scale * (field_0xd0->getCentreX() - mTestMapPane_0xc8->getCentreX());
+                dy = scale * (field_0xd0->getCentreY() - mTestMapPane_0xc8->getCentreY());
                 field_0xd0->slideX_80402B10(30, 0, 0.0f, dx + lbl_8048C86C[mStage_0x340]);
                 field_0xd0->animateMoveY_80402940(30, 0, 0.0f, dy + lbl_8048C87C[mStage_0x340]);
-                field_0xd0->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
+                field_0xd0->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
                 for (int i = 0; i < 18; i++) {
-                    dx = scale * mRoutePanes_0xd4[i]->field_0x10;
-                    dy = scale * mRoutePanes_0xd4[i]->field_0x14;
+                    dx = scale * mRoutePanes_0xd4[i]->getCentreX();
+                    dy = scale * mRoutePanes_0xd4[i]->getCentreY();
                     mRoutePanes_0xd4[i]->slideX_80402B10(30, 0, 0.0f, dx);
                     mRoutePanes_0xd4[i]->animateMoveY_80402940(30, 0, 0.0f, dy);
-                    mRoutePanes_0xd4[i]->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
+                    mRoutePanes_0xd4[i]->animateScale_8040271C(30, 1.0f, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
                 }
             }
         } else {
@@ -1821,7 +1820,7 @@ void MapScreen_804B1288::fn_8040BC1C() {
             if (field_0x41e >= i * 5) {
                 mLevelRowPanes_0x28[rows - i][0]->slideX_80402B10(20, 0, 0.0f, -150.0f);
                 for (int j = 0; j < 3; j++) {
-                    mLevelRowPanes_0x28[rows - i][j]->animateAlpha_80402628(20, mLevelRowPanes_0x28[rows - i][j]->field_0x28, 0);
+                    mLevelRowPanes_0x28[rows - i][j]->animateAlpha_80402628(20, mLevelRowPanes_0x28[rows - i][j]->getAlpha(), 0);
                 }
             }
         }
@@ -1877,7 +1876,7 @@ void MapScreen_804B1288::fn_8040B93C() {
         field_0x380 = 0;
         field_0x428 = 0;
         mTinkPanes_0x208[mStage_0x340]->mPane->show();
-        mTinkPanes_0x208[mStage_0x340]->mPane->setAlpha(mTinkPanes_0x208[mStage_0x340]->field_0x28);
+        mTinkPanes_0x208[mStage_0x340]->mPane->setAlpha(mTinkPanes_0x208[mStage_0x340]->getAlpha());
         field_0x3b8 = mTinkPanes_0x208[mStage_0x340]->field_0xc - 400.0f;
         f32 offset = field_0x3b8 - mTinkPanes_0x208[mStage_0x340]->getY();
         mTinkPanes_0x208[mStage_0x340]->moveFromCentre_80402E08(0.0f, offset);
@@ -2002,15 +2001,13 @@ void MapScreen_804B1288::fn_8040B388() {
 }
 
 
-// FIXME(shotgun): 99.87 %, scheduling+regalloc; behaviour clean.
-// pool literals + regalloc
 void MapScreen_804B1288::fn_80409FDC() {
     f32 x = 0.0f;
     f32 y = 0.0f;
     if (mStage_0x340 <= 7) {
+        x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
+        y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
         f32 speed = 3.4f + lbl_8050DB0C.field_0x4c[311] / 100.0f;
-        x = lbl_8048C95C[(mStage_0x340 << 2) + mLevel_0x348][0];
-        y = lbl_8048C95C[(mStage_0x340 << 2) + mLevel_0x348][1];
         f32 dx = x - mCursorX_0x394;
         f32 dy = y - mCursorY_0x398;
         f32 dist = std::sqrtf(dx * dx + dy * dy);
@@ -2081,7 +2078,7 @@ void MapScreen_804B1288::fn_80409FDC() {
             mCursorY_0x398 = y;
             mPlanPanes_0x120[0]->moveFromCentre_80402E08(0.0f, 0.0f);
             for (int i = 0; i < 2; i++) {
-                mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->field_0x28);
+                mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->getAlpha());
             }
             loadStageInfo();
             field_0x65e = 1;
@@ -2171,7 +2168,7 @@ void MapScreen_804B1288::fn_80409FDC() {
         mCursorY_0x398 = y;
         mPlanPanes_0x120[0]->moveFromCentre_80402E08(0.0f, 0.0f);
         for (int i = 0; i < 2; i++) {
-            mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->field_0x28);
+            mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->getAlpha());
         }
         loadStageInfo();
         field_0x65e = 1;
@@ -2202,11 +2199,7 @@ void MapScreen_804B1288::fn_80409FDC() {
     }
 }
 
-// FIXME: 96.86 %, scheduling+regalloc; behaviour clean.
-// Missing/extra (one instruction): in the mRoutePanes_0xd4 loop the original
-// multiplies scale * field_0x10 after animateScale_8040271C (keeping field_0x10 in f30), ours before
-// it (an extra fmr); the table / field_0x18 loads of each division are also swapped. The
-// "cleared" test after the stage branch is written in both branches: the original has
+// The "cleared" test after the stage branch is written in both branches: the original has
 // its own copy of it in the stage 7 branch.
 void MapScreen_804B1288::fn_804096E8() {
     u8 faded = false;
@@ -2238,22 +2231,22 @@ void MapScreen_804B1288::fn_804096E8() {
             if (field_0x41e >= 0) {
                 mTestMapPane_0xc8->slideX_80402B10(20, 0, lbl_8048C86C[mStage_0x340], 0.0f);
                 mTestMapPane_0xc8->animateMoveY_80402940(20, 0, lbl_8048C87C[mStage_0x340], 0.0f);
-                faded = mTestMapPane_0xc8->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18, 1.0f);
-                f32 scale = lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18 - 1.0f;
-                f32 dx = scale * (mTowerPane_0xcc->field_0x10 - mTestMapPane_0xc8->field_0x10);
-                f32 dy = scale * (mTowerPane_0xcc->field_0x14 - mTestMapPane_0xc8->field_0x14);
+                faded = mTestMapPane_0xc8->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(), 1.0f);
+                f32 scale = lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth() - 1.0f;
+                f32 dx = scale * (mTowerPane_0xcc->getCentreX() - mTestMapPane_0xc8->getCentreX());
+                f32 dy = scale * (mTowerPane_0xcc->getCentreY() - mTestMapPane_0xc8->getCentreY());
                 mTowerPane_0xcc->slideX_80402B10(20, 0, dx + lbl_8048C86C[mStage_0x340], 0.0f);
                 mTowerPane_0xcc->animateMoveY_80402940(20, 0, dy + lbl_8048C87C[mStage_0x340], 0.0f);
-                mTowerPane_0xcc->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18, 1.0f);
-                dx = scale * (field_0xd0->field_0x10 - mTestMapPane_0xc8->field_0x10);
-                dy = scale * (field_0xd0->field_0x14 - mTestMapPane_0xc8->field_0x14);
+                mTowerPane_0xcc->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(), 1.0f);
+                dx = scale * (field_0xd0->getCentreX() - mTestMapPane_0xc8->getCentreX());
+                dy = scale * (field_0xd0->getCentreY() - mTestMapPane_0xc8->getCentreY());
                 field_0xd0->slideX_80402B10(20, 0, dx + lbl_8048C86C[mStage_0x340], 0.0f);
                 field_0xd0->animateMoveY_80402940(20, 0, dy + lbl_8048C87C[mStage_0x340], 0.0f);
-                field_0xd0->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18, 1.0f);
+                field_0xd0->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(), 1.0f);
                 for (int i = 0; i < 18; i++) {
                     dx = mRoutePanes_0xd4[i]->field_0x10;
-                    dy = scale * mRoutePanes_0xd4[i]->field_0x14;
-                    mRoutePanes_0xd4[i]->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18, 1.0f);
+                    dy = scale * mRoutePanes_0xd4[i]->getCentreY();
+                    mRoutePanes_0xd4[i]->animateScale_8040271C(20, lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(), 1.0f);
                     mRoutePanes_0xd4[i]->slideX_80402B10(20, 0, scale * dx, 0.0f);
                     mRoutePanes_0xd4[i]->animateMoveY_80402940(20, 0, dy, 0.0f);
                 }
@@ -2276,7 +2269,7 @@ void MapScreen_804B1288::fn_804096E8() {
             if (field_0x41e >= i * 2) {
                 mLevelRowPanes_0x28[i][0]->slideX_80402B10(16, 0, -150.0f, 0.0f);
                 for (int j = 0; j < 3; j++) {
-                    mLevelRowPanes_0x28[i][j]->animateAlpha_80402628(16, 0, mLevelRowPanes_0x28[i][j]->field_0x28);
+                    mLevelRowPanes_0x28[i][j]->animateAlpha_80402628(16, 0, mLevelRowPanes_0x28[i][j]->getAlpha());
                 }
             }
         }
@@ -2380,9 +2373,6 @@ void MapScreen_804B1288::fn_80409330() {
     }
 }
 
-// FIXME: 99.26 %, scheduling+regalloc; behaviour clean.
-// scheduling+regalloc: for each rotate call the original loads field_0x1c
-// before field_0x18 and multiplies the height first; ours does the width first.
 void MapScreen_804B1288::fn_80409014() {
     field_0x422++;
     if (field_0x422 >= 15) {
@@ -2407,22 +2397,22 @@ void MapScreen_804B1288::fn_80409014() {
     if (mStickAnimTimer_0x420 < 45) {
         f32 t = (mStickAnimTimer_0x420 * mStickAnimTimer_0x420) / 2025.0f;
         picture->setBlendRatio(1.0f - t, t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        picture->rotate(field_0x23c->field_0x18 * 0.5f, field_0x23c->field_0x1c * 0.5f, J2DROTATE_Z, 90.0f);
+        picture->rotate(field_0x23c->getWidth() / 2.0f, field_0x23c->getHeight() / 2.0f, J2DROTATE_Z, 90.0f);
     } else if (mStickAnimTimer_0x420 < 90) {
         s32 n = mStickAnimTimer_0x420 - 45;
         f32 t = (n * n) / 2025.0f;
         picture->setBlendRatio(t, 1.0f - t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        picture->rotate(field_0x23c->field_0x18 * 0.5f, field_0x23c->field_0x1c * 0.5f, J2DROTATE_Z, 90.0f);
+        picture->rotate(field_0x23c->getWidth() / 2.0f, field_0x23c->getHeight() / 2.0f, J2DROTATE_Z, 90.0f);
     } else if (mStickAnimTimer_0x420 < 135) {
         s32 n = mStickAnimTimer_0x420 - 90;
         f32 t = (n * n) / 2025.0f;
         picture->setBlendRatio(1.0f - t, t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        picture->rotate(field_0x23c->field_0x18 * 0.5f, field_0x23c->field_0x1c * 0.5f, J2DROTATE_Z, 270.0f);
+        picture->rotate(field_0x23c->getWidth() / 2.0f, field_0x23c->getHeight() / 2.0f, J2DROTATE_Z, 270.0f);
     } else {
         s32 n = mStickAnimTimer_0x420 - 135;
         f32 t = (n * n) / 2025.0f;
         picture->setBlendRatio(t, 1.0f - t, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f);
-        picture->rotate(field_0x23c->field_0x18 * 0.5f, field_0x23c->field_0x1c * 0.5f, J2DROTATE_Z, 270.0f);
+        picture->rotate(field_0x23c->getWidth() / 2.0f, field_0x23c->getHeight() / 2.0f, J2DROTATE_Z, 270.0f);
     }
 }
 
@@ -2432,7 +2422,7 @@ void MapScreen_804B1288::fn_80408F38(f32 alpha) {
     }
 }
 
-// FIXME: 96.36 %, scheduling+regalloc; behaviour clean.
+// FIXME: 98.05 %, scheduling+regalloc; behaviour clean.
 // scheduling+regalloc: the zoom divisions load field_0x18 before the
 // lbl_8048C850 entry in the original, and registers differ around fn_80403184. The tail after the
 // stage branch is in both branches: the original has its own copy in the stage 7 branch.
@@ -2441,35 +2431,35 @@ void MapScreen_804B1288::fn_8040873C() {
         fn_80408F38(1.0f);
         mPlanPanes_0x120[0]->moveFromCentre_80402E08(0.0f, 0.0f);
         for (int i = 0; i < 2; i++) {
-            mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->field_0x28);
+            mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->getAlpha());
         }
         field_0x65e = 1;
     } else {
         if (mStage_0x340 < 7) {
             mTestMapPane_0xc8->moveFromCentre_80402E08(lbl_8048C86C[mStage_0x340], lbl_8048C87C[mStage_0x340]);
-            mTestMapPane_0xc8->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18,
-                                    lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
-            f32 scale = lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18 - 1.0f;
-            f32 dx = scale * (mTowerPane_0xcc->field_0x10 - mTestMapPane_0xc8->field_0x10);
+            mTestMapPane_0xc8->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(),
+                                    lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
+            f32 scale = lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth() - 1.0f;
+            f32 dx = scale * (mTowerPane_0xcc->getCentreX() - mTestMapPane_0xc8->getCentreX());
             f32 dy = scale * (mTowerPane_0xcc->field_0x14 - mTestMapPane_0xc8->field_0x14);
             mTowerPane_0xcc->moveFromCentre_80402E08(dx + lbl_8048C86C[mStage_0x340], dy + lbl_8048C87C[mStage_0x340]);
-            mTowerPane_0xcc->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18,
-                                    lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
-            dx = scale * (field_0xd0->field_0x10 - mTestMapPane_0xc8->field_0x10);
+            mTowerPane_0xcc->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(),
+                                    lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
+            dx = scale * (field_0xd0->getCentreX() - mTestMapPane_0xc8->getCentreX());
             dy = scale * (field_0xd0->field_0x14 - mTestMapPane_0xc8->field_0x14);
             field_0xd0->moveFromCentre_80402E08(dx + lbl_8048C86C[mStage_0x340], dy + lbl_8048C87C[mStage_0x340]);
-            field_0xd0->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18,
-                                    lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
+            field_0xd0->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(),
+                                    lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
             for (int i = 0; i < 18; i++) {
-                mRoutePanes_0xd4[i]->moveFromCentre_80402E08(scale * mRoutePanes_0xd4[i]->field_0x10,
+                mRoutePanes_0xd4[i]->moveFromCentre_80402E08(scale * mRoutePanes_0xd4[i]->getCentreX(),
                                                        scale * mRoutePanes_0xd4[i]->field_0x14);
-                mRoutePanes_0xd4[i]->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18,
-                                           lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->field_0x18);
+                mRoutePanes_0xd4[i]->scaleKeepCentre_80402CE0(lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth(),
+                                           lbl_8048C850[mStage_0x340] / mTestMapPane_0xc8->getWidth());
             }
         }
         mPlanPanes_0x120[0]->moveFromCentre_80402E08(0.0f, 0.0f);
         for (int i = 0; i < 2; i++) {
-            mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->field_0x28);
+            mPlanPanes_0x120[i]->mPane->setAlpha(mPlanPanes_0x120[i]->getAlpha());
         }
         field_0x65e = 1;
     }
@@ -2498,15 +2488,12 @@ void MapScreen_804B1288::fn_8040873C() {
         mCursorX_0x394 = mCursorY_0x398 = 0.0f;
     }
     if (fn_804045F8(mStage_0x340)) {
-        mTinkPanes_0x208[mStage_0x340]->mPane->setAlpha(mTinkPanes_0x208[mStage_0x340]->field_0x28);
+        mTinkPanes_0x208[mStage_0x340]->mPane->setAlpha(mTinkPanes_0x208[mStage_0x340]->getAlpha());
     }
     field_0x400 = 1.0f;
     loadStageInfo();
 }
 
-// FIXME: 99.94 %, scheduling; behaviour clean.
-// Scheduling: in the else branch the original loads the second float argument of
-// resize (f2) before the first (f1); ours loads f1 first.
 void MapScreen_804B1288::fn_804083D8() {
     f32 boundsY;
     f32 iconY;
@@ -2530,7 +2517,7 @@ void MapScreen_804B1288::fn_804083D8() {
             ((J2DTextBox*)mLevelRowPanes_0x28[i][2]->mPane)->setBlackWhite(mRowBlackColors_0x328[1][2], mRowWhiteColors_0x310[1][2]);
         } else {
             mLevelRowPanes_0x28[i][0]->scaleKeepCentre_80402CE0(1.0f, 1.0f);
-            mLevelRowPanes_0x28[i][1]->mPane->resize(mLevelRowPanes_0x28[i][1]->field_0x18, mLevelRowPanes_0x28[i][1]->field_0x1c);
+            mLevelRowPanes_0x28[i][1]->mPane->resize(mLevelRowPanes_0x28[i][1]->field_0x18, mLevelRowPanes_0x28[i][1]->getHeight());
             mLevelRowPanes_0x28[i][2]->mPane->move(mLevelRowPanes_0x28[i][2]->field_0x8, mLevelRowPanes_0x28[i][2]->getY());
             ((J2DPicture*)mLevelRowPanes_0x28[i][0]->mPane)->setBlackWhite(mRowBlackColors_0x328[0][0], mRowWhiteColors_0x310[0][0]);
             ((J2DPicture*)mLevelRowPanes_0x28[i][1]->mPane)->setBlackWhite(mRowBlackColors_0x328[0][1], mRowWhiteColors_0x310[0][1]);
@@ -2731,10 +2718,6 @@ void MapScreen_804B1288::fn_80406F68(f32 x, f32 y) {
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, celRight, &params, 1.0f, 1.0f);
 }
 
-// FIXME(shotgun): 96.50 %, scheduling+regalloc; behaviour clean.
-// setRotScaleMtx's six sin / cos results land in
-// other saved FPRs (target sx f28, sy f27, sz f26, cx f31, cy f30, scale f29) and its
-// products are scheduled differently (unproven inline, see game/RotMatrix.h).
 void MapScreen_804B1288::fn_804069E8() {
     SpriteParams_801F5AE0 params;
     s32 picked = -1;
@@ -2747,7 +2730,7 @@ void MapScreen_804B1288::fn_804069E8() {
     }
     Mtx mtx;
     JGeometry::TVec3f rot(0.0f, 0.0f, 0.0f);
-    setRotScaleMtx(mtx, rot, lbl_8050DB0C.field_0x8);
+    setRotScaleMtx(mtx, lbl_8050DB0C.field_0x8, rot);
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
@@ -3373,5 +3356,5 @@ void MapScreen_804B1288::fn_80403D84() {
 void MapScreen_804B1288::pool_80543898(s16 frame, s16 frames) {
     f32 t = (f32)(frame * frame) / (f32)(frames * frames);
     field_0x2b4->moveFromCentre_80402E08(0.0f, -200.0f + 200.0f * t);
-    field_0x2b4->mPane->setAlpha(t * field_0x2b4->field_0x28);
+    field_0x2b4->mPane->setAlpha(t * field_0x2b4->getAlpha());
 }

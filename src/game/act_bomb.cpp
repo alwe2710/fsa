@@ -37,11 +37,7 @@ static inline void checkWarp(Warp_804A6DC8* warp, const JGeometry::TVec3f* pos) 
     if (dist < 24.0f) {
         const JGeometry::TVec3f* spawnPos = &warp->field_0x238;
         s32 raw = (warp->mSpawnParam_0x90 >> 24) & 7;
-        // raw + 7 is computed before the zero test (addi, then mr under bne).
-        s32 layer = raw + 7;
-        if (raw == 0) {
-            layer = raw;
-        }
+        s32 layer = raw == 0 ? raw : raw + 7;
         getActorManager_801F856C()->spawnActor_801F9484('HBMB', layer, spawnPos, 0xC, -1, -1);
     }
 }
@@ -57,8 +53,6 @@ void Bomb_8049F784::vfunc_0x44() {
     }
 }
 
-// Only r27/r28 are swapped (count vs layer).
-// FIXME: 99.77 %, regalloc-only; behaviour clean.
 void Bomb_8049F784::fn_8014D868(const JGeometry::TVec3f* pos) {
     ActorBase_804A5770* warps[ACTOR_MANAGER_MAX_ACTORS];
     s32 count = getActorManager_801F856C()->collectActorsById_801F7818('WARP', mLayer_0x4, warps, -1);
@@ -881,8 +875,6 @@ void Bomb_8049F784::update() {
     }
 }
 
-// FIXME: 99.35 %, regalloc-only; behaviour clean.
-// FIXME: Only init order of i/count (r30/r31) and float register allocation (scale and setRotScaleMtx locals) differ.
 void Bomb_8049F784::draw() {
     if (field_0x230 == 9) {
         return;
@@ -894,8 +886,8 @@ void Bomb_8049F784::draw() {
     mtx[2][3] = 0.0f;
 
     s32 i;
-    s32 count = 0;
-    for (i = 0; i < 4; i++) {
+    s32 count;
+    for (i = 0, count = 0; i < 4; i++) {
         if (isPlayerDead_80236B50(i)) {
             count++;
         }
@@ -933,7 +925,7 @@ void Bomb_8049F784::draw() {
     }
 
     JGeometry::TVec3f rot(0.0f, field_0x278, 0.0f);
-    setRotScaleMtx(mtx, rot, scale);
+    setRotScaleMtx(mtx, scale, rot);
     params.mMtx = mtx;
     params.field_0x1d = 1;
     params.field_0x1c = 1;
@@ -975,9 +967,7 @@ void Bomb_8049F784::draw() {
     showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, frame, flag != 0, 2, -1, h, 0, 0);
 }
 
-// FIXME: 97.38 %, scheduling+regalloc; behaviour clean.
-// (scheduling+regalloc). Only register allocation differs (layer in r31/pos in r29/code in r30 in target).
-bool Bomb_8049F784::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool Bomb_8049F784::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 code = getTileCollisionCode_8022461C(pos, layer);
     s32 tile = getRawTile_80226850(pos, layer);
     if ((u32)(code - 0x10) <= 7 || (tile >= 0x140 && tile <= 0x15F)) {

@@ -59,7 +59,6 @@ void Antlion_804A6340::init() {
     mAnim.startAnim_801D22DC(1, 2, false);
 }
 
-// FIXME(shotgun): 98.54 %, regalloc-only; behaviour clean.
 void Antlion_804A6340::fn_80213774(int mode) {
     switch (mode) {
     case 0:
@@ -67,16 +66,10 @@ void Antlion_804A6340::fn_80213774(int mode) {
         if (mode == 0) {
             mFlags &= ~0x4000;
         }
-        mBox.i.x = 1.0f;
-        mBox.i.y = 1.0f;
-        mBox.f.x = -1.0f;
-        mBox.f.y = -1.0f;
+        mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
         break;
     case 2:
-        mBox.i.x = 1.0f;
-        mBox.i.y = 1.0f;
-        mBox.f.x = -1.0f;
-        mBox.f.y = -1.0f;
+        mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
         if (mState == 0 || mState == 1) {
             field_0x250 = randInt_801CD664(0x15) + 10;
         } else {
@@ -84,47 +77,23 @@ void Antlion_804A6340::fn_80213774(int mode) {
         }
         break;
     case 3:
-        mBox.i.x = 1.0f;
-        mBox.i.y = 1.0f;
-        mBox.f.x = -1.0f;
-        mBox.f.y = -1.0f;
+        mBox.set(1.0f, 1.0f, -1.0f, -1.0f);
         mAnim.startAnim_801D22DC(0, 0, false);
         spawnDust(this);
         startSound_801F0E34(0x50033, 0);
         break;
     case 4:
-        {
-            f32 vx = field_0x54.x;
-            f32 vy = field_0x54.y;
-            mBox.i.x = -8.0f * vx;
-            mBox.i.y = -8.0f * vy;
-            mBox.f.x = 8.0f * vx;
-            mBox.f.y = 8.0f * vy;
-        }
+        mBox.set(-8.0f * field_0x54.x, -8.0f * field_0x54.y, 8.0f * field_0x54.x, 8.0f * field_0x54.y);
         field_0x250 = randInt_801CD664(0x3D) + 0x1E;
         mAnim.startAnimIfChanged_801D22A0(1, 2);
         startSound_801F0E34(0x50035, 0);
         break;
     case 5:
-        {
-            f32 vx = field_0x54.x;
-            f32 vy = field_0x54.y;
-            mBox.i.x = -8.0f * vx;
-            mBox.i.y = -8.0f * vy;
-            mBox.f.x = 8.0f * vx;
-            mBox.f.y = 8.0f * vy;
-        }
+        mBox.set(-8.0f * field_0x54.x, -8.0f * field_0x54.y, 8.0f * field_0x54.x, 8.0f * field_0x54.y);
         mAnim.startAnim_801D22DC(2, 0, false);
         break;
     case 6:
-        {
-            f32 vx = field_0x54.x;
-            f32 vy = field_0x54.y;
-            mBox.i.x = -8.0f * vx;
-            mBox.i.y = -8.0f * vy;
-            mBox.f.x = 8.0f * vx;
-            mBox.f.y = 8.0f * vy;
-        }
+        mBox.set(-8.0f * field_0x54.x, -8.0f * field_0x54.y, 8.0f * field_0x54.x, 8.0f * field_0x54.y);
         mAnim.startAnim_801D22DC(3, 0, false);
         break;
     }
@@ -245,35 +214,32 @@ void Antlion_804A6340::updateAnim_0x94() {
     }
 }
 
-// FIXME(shotgun): 98.58 %, missing/extra; behaviour near.
 void Antlion_804A6340::draw() {
-    // The original materialises isZero()'s bool (mfcr; extrwi.) before testing it.
-    if (field_0x54.isZero()) {
-        return;
-    }
-    if (mState >= 3 || mState < 0) {
-        s32 frame = mAnim.mCel + 0x13D;
-        if (mFlags & 0x2000) {
-            frame += 4;
-        }
-        SpriteParams_801F5AE0 params;
-        Mtx mtx;
-        mtx[0][3] = 0.0f;
-        mtx[1][3] = 0.0f;
-        mtx[2][3] = 0.0f;
-        setScaleMtx(mtx, field_0x54);
-        params.mMtx = mtx;
-        if (mFlags & 0x2000) {
-            if (mLayer_0x4 < 8) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
+    if (field_0x54.isZero() == false) {
+        if (mState >= 3 || mState < 0) {
+            s32 frame = mAnim.mCel + 0x13D;
+            if (mFlags & 0x2000) {
+                frame += 4;
             }
-        } else {
-            s32 flags = -1;
-            if (mPos.z > 0.0f) {
-                flags = 7;
+            SpriteParams_801F5AE0 params;
+            Mtx mtx;
+            mtx[0][3] = 0.0f;
+            mtx[1][3] = 0.0f;
+            mtx[2][3] = 0.0f;
+            setScaleMtx(mtx, field_0x54);
+            params.mMtx = mtx;
+            if (mFlags & 0x2000) {
+                if (mLayer_0x4 < 8) {
+                    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
+                    gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
+                }
+            } else {
+                s32 flags = -1;
+                if (mPos.z > 0.0f) {
+                    flags = 7;
+                }
+                drawSprite_801F06F0("enemy_gc_sob.bin", frame, &params, flags, 1.0f, 1.0f);
             }
-            drawSprite_801F06F0("enemy_gc_sob.bin", frame, &params, flags, 1.0f, 1.0f);
         }
     }
 }

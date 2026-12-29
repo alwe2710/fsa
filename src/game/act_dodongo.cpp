@@ -260,20 +260,19 @@ void Dodongo_804A3334::init() {
 }
 
 
-// FIXME: 99.93 %, scheduling+regalloc; behaviour near.
+// FIXME: 99.99 %, scheduling+regalloc; behaviour near.
 void Dodongo_804A3334::fn_801ACFF4() {
     JGeometry::TVec3f pos;
-    f32 posX = mPos.x;
-    f32 posY = mPos.y;
+    JGeometry::TVec2f center(mPos.x, mPos.y);
     f32 boxIX = mBox.i.x;
     f32 boxIY = mBox.i.y;
     f32 boxFX = mBox.f.x;
     f32 boxFY = mBox.f.y;
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
-    boxIX += posX;
-    boxIY += posY;
-    boxFX += posX;
-    boxFY += posY;
+    boxIX += center.x;
+    boxIY += center.y;
+    boxFX += center.x;
+    boxFY += center.y;
 
     f32 scale = 1.0f;
     if (field_0x294 == 1) {
@@ -519,7 +518,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
                     pos.y += lbl_804A3108[mDir_0x98][1];
                 }
                 mTargetSerial = getActorManager_801F856C()->spawnActor_801F9484('DDGO', mLayer_0x4, &pos, (field_0x294 << 4) | 1, -1, -1);
-                s32 serial = mTargetSerial;
+                s32 serial = getTargetSerial();
                 if (serial >= 0) {
                     ActorBase_804A5770* child = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (child == NULL) {
@@ -538,7 +537,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
                 mBox.set(mouthScale * lbl_804A3188[mDir_0x98][0], mouthScale * lbl_804A3188[mDir_0x98][1],
                          mouthScale * lbl_804A3188[mDir_0x98][2], mouthScale * lbl_804A3188[mDir_0x98][3]);
                 field_0x264 = findOverlappingActor_801F2718('HBMB');
-                s32 serial = field_0x264;
+                s32 serial = getField_0x264();
                 if (serial >= 0) {
                     ActorBase_804A5770* bombBase = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (bombBase != NULL && bombBase->field_0x94 == 0) {
@@ -546,7 +545,8 @@ void Dodongo_804A3334::fn_801ACFF4() {
                             f32 dx = bombBase->mPos.x - mPos.x;
                             f32 dy = bombBase->mPos.y - mPos.y;
                             s16 angle = (s16)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
-                            if (angleToDir_801F681C((u16)angle) == mDir_0x98) {
+                            s32 dir = angleToDir_801F681C((u16)angle);
+                            if (dir == mDir_0x98) {
                                 Bomb_8049F784* bomb = static_cast<Bomb_8049F784*>(bombBase);
                                 bomb->field_0x280 = 1;
                                 field_0x230 = 6;
@@ -559,7 +559,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
             }
         } else {
             if (mTimers[2] == 10) {
-                s32 serial = mTargetSerial;
+                s32 serial = getTargetSerial();
                 if (serial >= 0) {
                     ActorBase_804A5770* child = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (child != NULL) {
@@ -577,7 +577,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
         break;
     case 6:
         setAnim(2);
-        s32 serial = field_0x264;
+        s32 serial = getField_0x264();
         if (serial >= 0) {
             ActorBase_804A5770* bombBase = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (bombBase != NULL && bombBase->field_0x94 == 0) {
@@ -605,7 +605,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
             }
         }
         if (field_0x298 != 0) {
-            s32 serial = field_0x264;
+            int serial = getField_0x264();
             if (serial >= 0) {
                 ActorBase_804A5770* bomb = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (bomb != NULL && bomb->field_0x94 == 0) {
@@ -702,8 +702,28 @@ void Dodongo_804A3334::fn_801ACFF4() {
     }
 }
 
-// FIXME: 99.27 %, regalloc-only; behaviour clean.
-// Register allocation (f30/f31, r29/r30).
+inline void Dodongo_804A3334::spawnFlames() {
+    JGeometry::TVec3f pos = mPos;
+    if (field_0x254 == 0) {
+        field_0x254 = 1;
+        f32 stepX = (mBox.f.x - mBox.i.x) / 8.0f;
+        f32 stepY = (mBox.f.y - mBox.i.y) / 8.0f;
+        pos.x = mPos.x + mBox.i.x;
+        for (s32 i = 0; i < 8; i++) {
+            pos.y = mPos.y + mBox.i.y;
+            for (s32 j = 0; j < 8; j++) {
+                if ((s32)getTileCollisionCode_8022461C(&pos, mLayer_0x4) == 0x21 || fn_8022517C(&pos, mLayer_0x4) == 1) {
+                    getActorManager_801F856C()->spawnActor_801F9484('BLZE', mLayer_0x4, &pos, 0xE0C0, -1, -1);
+                }
+                pos.y += stepY;
+            }
+            pos.x += stepX;
+        }
+    }
+}
+
+// FIXME: 99.95 %, regalloc-only; behaviour clean.
+// Base of lbl_804689C0 is built in r5 in the target, r3 here.
 void Dodongo_804A3334::fn_801ACCF0() {
     f32 scale = 1.0f;
     if (field_0x294 == 1) {
@@ -736,23 +756,7 @@ void Dodongo_804A3334::fn_801ACCF0() {
             damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 9);
             fn_801F2B20(5);
 
-            JGeometry::TVec3f pos = mPos;
-            if (field_0x254 == 0) {
-                field_0x254 = 1;
-                f32 stepX = (mBox.f.x - mBox.i.x) * 0.125f;
-                f32 stepY = (mBox.f.y - mBox.i.y) * 0.125f;
-                pos.x = mPos.x + mBox.i.x;
-                for (s32 i = 0; i < 8; i++) {
-                    pos.y = mPos.y + mBox.i.y;
-                    for (s32 j = 0; j < 8; j++) {
-                        if ((s32)getTileCollisionCode_8022461C(&pos, mLayer_0x4) == 0x21 || fn_8022517C(&pos, mLayer_0x4) == 1) {
-                            getActorManager_801F856C()->spawnActor_801F9484('BLZE', mLayer_0x4, &pos, 0xE0C0, -1, -1);
-                        }
-                        pos.y += stepY;
-                    }
-                    pos.x += stepX;
-                }
-            }
+            spawnFlames();
         }
 
         if (mLife <= 0) {
