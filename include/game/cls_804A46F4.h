@@ -56,6 +56,8 @@ public:
         /* 0x04 */ JGeometry::TVec2f mPoints[16]; // waypoints (x, y)
     };
 
+    s32 getField_0x338() const { return field_0x338; }
+    s16 getField_0x33c() const { return field_0x33c; }
     /* 0x2A8 */ Path mPath;
     /* 0x32C */ JGeometry::TVec3f field_0x32c;
     /* 0x338 */ s32 field_0x338; // a player index, or -1

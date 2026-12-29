@@ -19,10 +19,12 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
 
+    s32 getFlagBit() const { return mFlagBit; }
+    s16 getSpeed() const { return mSpeed; }
     // The signed turning speed: negated while the GameView bit mFlagBit is set.
-    s16 getSpeed() {
-        s32 bit = mFlagBit;
-        s16 speed = mSpeed;
+    s16 getSignedSpeed() {
+        s32 bit = getFlagBit();
+        s16 speed = getSpeed();
         if (bit != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(bit)) {
             return -speed;
         }

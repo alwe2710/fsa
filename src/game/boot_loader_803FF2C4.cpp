@@ -80,7 +80,6 @@ BootLoader_804B0F50::~BootLoader_804B0F50() {
     lbl_80529DEC.mSaveRegion.f.field_0xf = 0;
 }
 
-// FIXME(shotgun): 97.60 %, different; behaviour near.
 void BootLoader_804B0F50::fn_803FFAA8() {
     if (field_0x79 == 0) {
         DvdMountMemArchiveCommand_804B0FC0* cmd = field_0x44;

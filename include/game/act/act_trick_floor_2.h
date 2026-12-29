@@ -15,6 +15,7 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
+    u16 getField_0x250() const { return field_0x250; }
     /* 0x230 */ s32 field_0x230; // cleared by init
     /* 0x234 */ s32 mType; // mSpawnParam_0x90 & 0xF; picks the box and the tile-block counts
     /* 0x238 */ s32 field_0x238; // (mSpawnParam_0x90 >> 4) & 0xF

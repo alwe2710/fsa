@@ -95,6 +95,8 @@ public:
     /* 0x0008 */ JPAResourceManager* mResourceManager;
     // new JPAEmitterManager(0x1C00, 0x200, heap, 0xB, 8); 48 units use it
     // (e.g. forceDeleteEmitter in ActorBase_804A5770's destructor).
+    JPAEmitterManager* getEmitterManager() const { return mEmitterManager; }
+
     /* 0x000C */ JPAEmitterManager* mEmitterManager;
     /* 0x0010 */ Entry mEntries[0x400];
     // The emitters the callbacks track, with their effect ids and a word

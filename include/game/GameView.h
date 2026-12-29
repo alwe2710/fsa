@@ -322,6 +322,11 @@ public:
     void fn_802D79E8(s32 index, f32 a, f32 b, bool flag);
 
     /* 0x00000 vtable */
+    s32 getStage() const { return mStage_0x4; }
+    s32 getScreenX() const { return mScreenX_0x14; }
+    s32 getScreenY() const { return mScreenY_0x18; }
+    const JGeometry::TBox2f& getVisibleBox() const { return mVisibleBox; }
+    s32 getLevel() const { return mLevel_0x8; }
     /* 0x00004 */ s32 mStage_0x4; // stage (see the top comment); 21 units read it
     /* 0x00008 */ s32 mLevel_0x8; // level within the stage; 20 units read it
     /* 0x0000C */ s32 field_0xc;

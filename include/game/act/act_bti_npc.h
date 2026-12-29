@@ -15,6 +15,8 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
+    f32 getField_0x250() const { return field_0x250; }
+    u8 getField_0x259() const { return field_0x259; }
     /* 0x230 */ s32 field_0x230;
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ s32 field_0x238;

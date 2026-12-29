@@ -22,6 +22,8 @@ public:
     // 0x802C3AE4: the key lying on the floor (pick-up, pushes, pits; registers its place with
     // the view through fn_802D6D70).
     void fn_802C3AE4();
+    // Inlined by init, update and others: hands the key's state, position and home to the game view.
+    void saveState();
     void fn_802C2C30();
     // Not in the binary: plain functions that update and fn_802C2C30 inline.
     bool dropAtPlayer();
@@ -79,6 +81,10 @@ public:
     // ('KEY0', findActorBySerial_8015445C of fn_8023EF50's serial) and compares it with 0, 1,
     // 2 and 9.
     s32 fn_803A3220();
+    s32 getField_0x238() const { return field_0x238; }
+    s32 getField_0x280() const { return field_0x280; }
+    s32 getField_0x28c() const { return field_0x28c; }
+    u32 getField_0x23c() const { return field_0x23c; }
     /* 0x230 */ JGeometry::TVec2f field_0x230; // position (x, y)
     /* 0x238 */ s32 field_0x238; // layer
     /* 0x23C */ u32 field_0x23c; // GameView_804A9950::spawnScreenActors_802D8328 stores the key value's top 2 bits (stw)

@@ -192,7 +192,7 @@ struct AudioMgr_8045A080 {
     void fn_8045873C(u8 value);
     // game/audio_mgr_80457DFC.cpp (0x8045959C): 0 until fn_804595E4 ran, then
     // 1 / 2 by JASAudioReseter::checkDone of the object at 0x2C.
-    int fn_8045959C();
+    u8 fn_8045959C();
     // game/audio_mgr_80457DFC.cpp (0x804595E4): JASAudioReseter::start(5, flag) on the object at 0x2C.
     void fn_804595E4(bool flag);
     // game/audio_mgr_80457DFC.cpp (0x80459624): stores the position at 0x8/0xC/0x10 (x, z, y)

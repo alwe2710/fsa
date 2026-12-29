@@ -45,7 +45,11 @@ public:
     /* 0x250 */ s32 field_0x250;
     /* 0x254 */ JGeometry::TVec3f field_0x254;
     // game/act_boulder_800F46C0.cpp (not written yet): update()'s state 3 and states 0.
+    // Inlined in fn_800F555C: lets two or more players push it; the direction they push in.
+    s32 push(s32 pushers);
     void fn_800F555C();
+    // Inlined in fn_800F5E08: opens the floor when a corner is over a hole or water, and moves to the BTIN actor.
+    void breakFloor();
     void fn_800F5E08();
 }; // Size: 0x260
 

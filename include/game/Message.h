@@ -322,6 +322,9 @@ public:
     // field_0x1c = 1.
     MessageWindow_804AF490(s32 index);
     /* 0x08 */ virtual ~MessageWindow_804AF490(); // fn_80391974
+    s32 getField_0x20() const { return field_0x20; }
+    cls_804AF5A0* getField_0x48() const { return field_0x48; }
+    cls_804AF5A0* getField_0x4c() const { return field_0x4c; }
 
     /* 0x00 */ // vtable
     // fn_8038D870 stores the manager's mBmg here.

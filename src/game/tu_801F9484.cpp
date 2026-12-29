@@ -1445,7 +1445,7 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             return -1;
         }
         mSounds[i]->setField_0x31();
-        mSounds[i]->fn_80457840(mActors[i]->getPos());
+        mSounds[i]->fn_80457840(&mActors[i]->getPos());
         mActors[i]->setSerial(mSpawnCount);
         mActors[i]->setSlot(i);
         mActors[i]->setPos(*pos);
@@ -1471,9 +1471,9 @@ s32 ActorManager_804A5800::spawnActor_801F9484(u32 id, s32 arg_0x4, const JGeome
             mActorEnd = i + 1;
         }
         mActors[i]->init();
-        if (mActors[i]->getBox2()->i.x == 0.0f && mActors[i]->getBox2()->i.y == 0.0f && mActors[i]->getBox2()->f.x == 0.0f &&
-            mActors[i]->getBox2()->f.y == 0.0f) {
-            mActors[i]->setBox2(*mActors[i]->getBox());
+        if (mActors[i]->getBox2().i.x == 0.0f && mActors[i]->getBox2().i.y == 0.0f && mActors[i]->getBox2().f.x == 0.0f &&
+            mActors[i]->getBox2().f.y == 0.0f) {
+            mActors[i]->setBox2(mActors[i]->getBox());
         }
         break;
     }

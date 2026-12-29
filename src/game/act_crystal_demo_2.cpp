@@ -28,6 +28,7 @@
 #include "game/act/act_navi_maiden_crystal.h"
 #include "game/cls_804A8638.h"
 #include "game/cls_804AE9B0.h"
+#include "game/VectorArg.h"
 
 // FIXME(shotgun): not written, .rodata tables lbl_80474C38 (string),
 // lbl_80474C68 (0x1E0 table), lbl_80474E48 (two filenames) and the .sdata/.sdata2 anim tables are not
@@ -168,7 +169,7 @@ void CrystalCutscene5464_804AE088::init() {
         JGeometry::TVec3f(mSpawnPos.x + 80.0f, mSpawnPos.y + 48.0f, 0.0f),
     };
     for (s32 i = 0; i < 5; i++) {
-        field_0x384[i] = spawnEmitter_8013CC50(mLayer_0x4, &pts[i], sEmitterIds[i], 0, sEmitterDepths[i], NULL,
+        field_0x384[i] = spawnEmitter_8013CC50(getField_0x4(), &pts[i], sEmitterIds[i], 0, sEmitterDepths[i], NULL,
                                                NULL, true, 1.0f);
     }
     getGameView_802D6A9C()->fn_802D7440(0);
@@ -267,7 +268,7 @@ void CrystalCutscene5464_804AE088::vfunc_0x54() {
     vfunc_0x60(arg);
 }
 
-// FIXME: 96.03 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 98.72 %, missing/extra + reloc-name; behaviour near.
 // case 16 lacks the original's copy of fn_8023CBC0's result; fn_8038BD08's
 // by-value pos copy sits 12 bytes lower in our frame; regalloc differs.
 void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
@@ -285,10 +286,10 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         field_0x238 = 1;
         field_0x244 = 1;
         field_0x254 = lbl_80474C8C[1];
-        field_0x378[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[2] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x358 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x378[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[2] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x358 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x400D5, 0);
         s32 count = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < count; i++) {
@@ -313,7 +314,7 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         break;
     case 5: {
         field_0x25c = getActorManager_801F856C()->spawnActor_801F9484(
-            ACTOR_DNAV, mLayer_0x4, &(mPos + JGeometry::TVec3f(0.0f, 160.0f, 20.0f)), 0, -1, -1);
+            ACTOR_DNAV, getField_0x4(), vectorArg(mPos + JGeometry::TVec3f(0.0f, 160.0f, 20.0f)), 0, -1, -1);
         mNaviActor = static_cast<Navi54MaidenCrystalCutscene_804ADFE8*>(
             getActorManager_801F856C()->findActorBySerial_801F666C(field_0x25c));
         field_0x258 = 0x3C;
@@ -323,8 +324,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
         field_0x268++;
         mNaviActor->field_0x230 = 1;
         break;
@@ -333,8 +334,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, mLayer_0x4, field_0x25c, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
+        fn_8022FE80(0, getField_0x4(), field_0x25c, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
         field_0x268++;
         break;
     }
@@ -342,8 +343,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
         field_0x268++;
         break;
     }
@@ -351,8 +352,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
         field_0x268++;
         break;
     }
@@ -362,12 +363,12 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
     case 14:
         field_0x237 = 0;
         for (i = 0; i < 7; i++) {
-            field_0x35c[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
+            field_0x35c[i] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
         }
         field_0x2f0 = 300;
         startSound_801F0E34(0x30082, 0);
-        field_0x350 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x354 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x350 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x354 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         field_0x26c = 400;
         break;
     case 15:
@@ -386,7 +387,7 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         fn_8036A65C();
         playerPos.set(mSpawnPos);
         playerPos.z += 20.0f;
-        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_CRNV, mLayer_0x4, &playerPos, field_0x23c, -1, -1);
+        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_CRNV, getField_0x4(), &playerPos, field_0x23c, -1, -1);
         break;
     }
     case 17: {
@@ -410,10 +411,10 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         field_0x238 = 1;
         field_0x244 = 1;
         field_0x254 = lbl_80474C8C[1];
-        field_0x378[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x378[2] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x358 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x378[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x2AE, 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D30[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x378[2] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D40[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x358 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D50[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         startSound_801F0E34(0x400D5, 0);
         s32 count = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < count; i++) {
@@ -438,14 +439,14 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         break;
     case 24: {
         if (field_0x398 == NULL) {
-            field_0x398 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x54C, 0, 1, NULL, NULL, true, 1.0f);
+            field_0x398 = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x54C, 0, 1, NULL, NULL, true, 1.0f);
         }
         JGeometry::TVec3f pos;
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62)) {
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        if (fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62)) {
             field_0x268++;
             fn_8011921C()->fn_80118454();
         }
@@ -459,12 +460,12 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
     case 26:
         field_0x237 = 0;
         for (i = 0; i < 7; i++) {
-            field_0x35c[i] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
+            field_0x35c[i] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D00[i], 0, 1, NULL, NULL, true, 0.5f);
         }
         field_0x2f0 = 300;
         startSound_801F0E34(0x30082, 0);
-        field_0x350 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
-        field_0x354 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
+        field_0x350 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D10[field_0x23c], 0, 1, NULL, NULL, true, 0.5f);
+        field_0x354 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80474D20[field_0x23c], 0, 1, NULL, NULL, true, 1.0f);
         field_0x26c = 400;
         break;
     case 27:
@@ -493,11 +494,11 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         field_0x288 = 0.0f;
         field_0x28c = 0;
         for (i = 0; i < 6; i++) {
-            field_0x39c[i] = spawnEmitter_8013CC50(mLayer_0x4, &pos, lbl_80474D60[i], 0, 1, NULL, NULL, true, 1.0f);
+            field_0x39c[i] = spawnEmitter_8013CC50(getField_0x4(), &pos, lbl_80474D60[i], 0, 1, NULL, NULL, true, 1.0f);
             field_0x39c[i]->setGlobalAlpha(field_0x288);
         }
-        field_0x3b4[0] = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x540, 0, 1, NULL, NULL, true, 1.0f);
-        field_0x3b4[1] = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x541, 0, 1, NULL, NULL, true, 1.0f);
+        field_0x3b4[0] = spawnEmitter_8013CC50(getField_0x4(), &pos, 0x540, 0, 1, NULL, NULL, true, 1.0f);
+        field_0x3b4[1] = spawnEmitter_8013CC50(getField_0x4(), &pos, 0x541, 0, 1, NULL, NULL, true, 1.0f);
         field_0x258 = 0x96;
         gAudioMgr_8053AF80->fn_8045873C(1);
         break;
@@ -522,8 +523,8 @@ void CrystalCutscene5464_804AE088::vfunc_0x60(s32 arg) {
         pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                 (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
         pos.y += -16.0f;
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
         field_0x268++;
         break;
     }
@@ -558,8 +559,8 @@ u8 CrystalCutscene5464_804AE088::vfunc_0x5C() {
     return 0;
 }
 
-// differs: regalloc-only (pos and frame registers swapped) + reloc-name (unit literal pool order).
-// FIXME: 99.58 %, regalloc-only + reloc-name; behaviour clean.
+// differs: regalloc-only (pos and frame registers swapped).
+// FIXME: 99.83 %, regalloc-only; behaviour clean.
 void CrystalCutscene5464_804AE088::fn_8036AC58(s32 arg) {
     if (field_0x270 == 1 && field_0x274 < 0x80)
         return;
@@ -568,39 +569,39 @@ void CrystalCutscene5464_804AE088::fn_8036AC58(s32 arg) {
         if (field_0x240 == 0x1C || field_0x240 == 0x1D || field_0x240 == 0x1E || field_0x240 == 0x21 || field_0x240 == 0x22 || field_0x240 == 0x23) {
             s32 frame = field_0x264 + 0x1B3;
             if (mSpriteParams.mMtx == NULL) {
-                drawShadow_801EF830(mLayer_0x4, &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
+                drawShadow_801EF830(getField_0x4(), &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
             }
         } else {
             s32 frame = arg + field_0x318.mCel;
             if (mSpriteParams.mMtx == NULL) {
-                drawShadow_801EF830(mLayer_0x4, &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
+                drawShadow_801EF830(getField_0x4(), &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
             }
         }
     } else {
         if (field_0x24c < 0xC0) {
             s32 frame = arg + field_0x318.mCel;
             if (mSpriteParams.mMtx == NULL) {
-                drawShadow_801EF830(mLayer_0x4, &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
+                drawShadow_801EF830(getField_0x4(), &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
             }
         }
         params.field_0x10.set(0xFF, 0xFF, 0xFF, 0xFF - field_0x24c);
     }
     if (field_0x240 == 0x1C || field_0x240 == 0x1D || field_0x240 == 0x1E || field_0x240 == 0x21 || field_0x240 == 0x22 || field_0x240 == 0x23) {
-        JGeometry::TVec3f* pos = getPos();
+        const JGeometry::TVec3f* pos = &getPos();
         s32 frame = field_0x264 + 0x1B3;
         if (mLayer_0x4 < 8) {
             void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
         }
-        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x264 + 0x1B3, 0, 1, -1, false, 0, 0);
+        showGbaSprite_803075AC(mSerial, getField_0x4(), &mPos, field_0x264 + 0x1B3, 0, 1, -1, false, 0, 0);
     } else {
-        JGeometry::TVec3f* pos = getPos();
+        const JGeometry::TVec3f* pos = &getPos();
         s32 frame = arg + field_0x318.mCel;
         if (mLayer_0x4 < 8) {
             void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
         }
-        showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, arg + field_0x318.mCel, 0, 1, -1, false, 0, 0);
+        showGbaSprite_803075AC(mSerial, getField_0x4(), &mPos, arg + field_0x318.mCel, 0, 1, -1, false, 0, 0);
     }
 }
 
@@ -914,8 +915,9 @@ void CrystalCutscene5464_804AE088::fn_80369DDC() {
 
 void pool_80542C58(CrystalCutscene5464_804AE088* self);
 
-// FIXME: 96.85 %, different + reloc-name; behaviour near.
+// FIXME: 98.29 %, different + reloc-name; behaviour near.
 void CrystalCutscene5464_804AE088::fn_80368CD8() {
+    s32 i;
     if (field_0x258 != 0) {
         field_0x258--;
     }
@@ -936,7 +938,7 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             if (field_0x288 >= 255.0f) {
                 field_0x288 = 255.0f;
             }
-            for (s32 i = 0; i < 6; i++) {
+            for (i = 0; i < 6; i++) {
                 if (field_0x39c[i] != NULL) {
                     field_0x39c[i]->setGlobalAlpha(field_0x288);
                 }
@@ -969,8 +971,8 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
                 }
             }
         }
-        pos.set(mPos);
-        pos.y += 16.0f + ((mSpawnPos.y - mPos.y) - 32.0f);
+        pos.set(getPos());
+        pos.y += 16.0f + ((mSpawnPos.y - getPos().y) - 32.0f);
         if (field_0x240 >= 0x1C) {
             if (field_0x240 <= 0x20) {
                 pos.y += 16.0f;
@@ -998,7 +1000,7 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             vfunc_0x60(0x14);
             break;
         case 0x16:
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 JGeometry::TVec3f playerPos = *getPlayerPos_8023E724(i);
                 fn_80230498(i, &playerPos, fn_8023CBC0(i), 0, -128, -128, true);
             }
@@ -1010,7 +1012,7 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             moveToward_801CD950(&field_0x284, 0.02f, 0.0004f);
             moveToward_801CD950(&field_0x27c, 0.15f, 0.01f);
             mPos.y -= field_0x27c;
-            if (mPos.y <= mSpawnPos.y - 48.0f) {
+            if (getPos().y <= mSpawnPos.y - 48.0f) {
                 mPos.y = mSpawnPos.y - 48.0f;
             }
             field_0x24c += 2;
@@ -1023,7 +1025,7 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             if (fn_8011921C()->field_0x1 == 0) {
                 moveToward_801CD950(&field_0x284, 0.0f, -0.0002f);
             }
-            fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+            fn_8022FE80(0, getField_0x4(), mSerial, true, false);
             if (stepMessageWindow_803865B8(0)) {
                 fn_80388EEC(0);
                 vfunc_0x60(0x19);
@@ -1033,14 +1035,14 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             }
             break;
         case 0x19:
-            for (s32 i = 0; i < 5; i++) {
+            for (i = 0; i < 5; i++) {
                 if (field_0x294[i] != 0) {
                     field_0x294[i]--;
                     if (field_0x294[i] == 0) {
                         const JGeometry::TVec3f& p = field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f);
-                        field_0x3bc[i] = spawnEmitter_8013CC50(mLayer_0x4, &p, 0x32C, 0, -1, NULL, NULL, true, 1.0f);
+                        field_0x3bc[i] = spawnEmitter_8013CC50(getField_0x4(), &p, 0x32C, 0, -1, NULL, NULL, true, 1.0f);
                         const JGeometry::TVec3f& q = field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f);
-                        field_0x3d4[i] = spawnEmitter_8013CC50(mLayer_0x4, &q, 0x184, 0, -1, NULL, NULL, true, 1.0f);
+                        field_0x3d4[i] = spawnEmitter_8013CC50(getField_0x4(), &q, 0x184, 0, -1, NULL, NULL, true, 1.0f);
                         if (field_0x3bc[i] != NULL) {
                             field_0x3bc[i]->setGlobalEnvColor(lbl_80474D84[i][0], lbl_80474D84[i][1],
                                                               lbl_80474D84[i][2]);
@@ -1049,9 +1051,9 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
                 }
                 if (field_0x294[i] == 0x28) {
                     const JGeometry::TVec3f& p = field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f);
-                    field_0x3ec[i] = spawnEmitter_8013CC50(mLayer_0x4, &p, lbl_80474D6C[i], 1, 0, NULL, NULL, true, 1.0f);
+                    field_0x3ec[i] = spawnEmitter_8013CC50(getField_0x4(), &p, lbl_80474D6C[i], 1, 0, NULL, NULL, true, 1.0f);
                     const JGeometry::TVec3f& q = field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f);
-                    field_0x400[i] = spawnEmitter_8013CC50(mLayer_0x4, &q, lbl_80474D78[i], 1, 0, NULL, NULL, true, 1.0f);
+                    field_0x400[i] = spawnEmitter_8013CC50(getField_0x4(), &q, lbl_80474D78[i], 1, 0, NULL, NULL, true, 1.0f);
                     startSound_801F0E34(0x400D9, 0);
                 }
             }
@@ -1071,10 +1073,10 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
                 pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                         (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
                 pos.y += -16.0f;
-                fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-                fn_8038BD08(0, 0x848, mLayer_0x4, pos, 0x62);
+                fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+                fn_8038BD08(0, 0x848, getField_0x4(), pos, 0x62);
             } else if (field_0x258 == 49) {
-                fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+                fn_8022FE80(0, getField_0x4(), mSerial, true, false);
                 if (!stepMessageWindow_803865B8(0)) {
                     field_0x258++;
                 } else {
@@ -1103,12 +1105,12 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
                     pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                             (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
                     pos.y += -16.0f;
-                    fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-                    fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
+                    fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+                    fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
                     field_0x268++;
                 }
             } else {
-                fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+                fn_8022FE80(0, getField_0x4(), mSerial, true, false);
                 if (stepMessageWindow_803865B8(0)) {
                     fn_80388EEC(0);
                     vfunc_0x60(0x20);
@@ -1126,7 +1128,7 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             }
             break;
         case 0x22:
-            fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+            fn_8022FE80(0, getField_0x4(), mSerial, true, false);
             if (stepMessageWindow_803865B8(0)) {
                 fn_80388EEC(0);
                 vfunc_0x60(0x23);
@@ -1138,12 +1140,12 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
                     pos.set((s32)JUTVideo::getManager()->getFbWidth() / 2.0f,
                             (s32)JUTVideo::getManager()->getEfbHeight() / 2.0f, 0.0f);
                     pos.y += -16.0f;
-                    fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-                    fn_8038BD08(0, lbl_80474C68[field_0x268], mLayer_0x4, pos, 0x62);
+                    fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+                    fn_8038BD08(0, lbl_80474C68[field_0x268], getField_0x4(), pos, 0x62);
                     field_0x268++;
                 }
             } else {
-                fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+                fn_8022FE80(0, getField_0x4(), mSerial, true, false);
                 if (stepMessageWindow_803865B8(0)) {
                     fn_80388EEC(0);
                     vfunc_0x60(0x24);
@@ -1151,20 +1153,20 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             }
             break;
         case 0x24:
-            for (s32 i = 0; i < 6; i++) {
+            for (i = 0; i < 6; i++) {
                 if (field_0x258 == lbl_80474D94[i]) {
                     field_0x2f8[i] = 1;
                     JGeometry::TVec3f p = field_0x2a8[i];
                     p.z += 6.0f;
-                    spawnEmitter_8013CC50(mLayer_0x4, &p, lbl_80474E1C[i], 0, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(getField_0x4(), &p, lbl_80474E1C[i], 0, 0, NULL, NULL, true, 1.0f);
                     p.z += 7.0f;
-                    spawnEmitter_8013CC50(mLayer_0x4, &p, lbl_80474E28[i], 0, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(getField_0x4(), &p, lbl_80474E28[i], 0, 0, NULL, NULL, true, 1.0f);
                     startSound_801F0E34(0x400D9, 0);
                     field_0x2a8[i].z = 16.0f;
                 } else if (field_0x258 == lbl_80474D94[i] - 0x28) {
                     field_0x2f8[i] = 2;
-                    field_0x3bc[i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2a8[i], 0x32C, 0, -1, NULL, NULL, true, 1.0f);
-                    field_0x3d4[i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2a8[i], 0x184, 0, -1, NULL, NULL, true, 1.0f);
+                    field_0x3bc[i] = spawnEmitter_8013CC50(getField_0x4(), &field_0x2a8[i], 0x32C, 0, -1, NULL, NULL, true, 1.0f);
+                    field_0x3d4[i] = spawnEmitter_8013CC50(getField_0x4(), &field_0x2a8[i], 0x184, 0, -1, NULL, NULL, true, 1.0f);
                     if (field_0x3bc[i] != NULL) {
                         field_0x3bc[i]->setGlobalEnvColor(lbl_80474E34[i][0], lbl_80474E34[i][1],
                                                           lbl_80474E34[i][2]);
@@ -1177,7 +1179,7 @@ void CrystalCutscene5464_804AE088::fn_80368CD8() {
             break;
         case 0x25: {
             s32 count = 0;
-            for (s32 i = 0; i < 6; i++) {
+            for (i = 0; i < 6; i++) {
                 if (field_0x258 == lbl_80474DAC[i]) {
                     field_0x2f8[i] = 3;
                 }
@@ -1300,10 +1302,10 @@ void CrystalCutscene5464_804AE088::fn_80368660() {
                     mPos.z = 20.0f;
                     drawSprite_801F06F0("enemy_both2_sob.bin", field_0x264 + lbl_80474DD8[i], &params, 7, 1.0f, 1.0f);
                     if (field_0x3bc[i] != NULL) {
-                        setEmitterPos_8013CB44(field_0x3bc[i], &(field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f)), 0, -1, true);
+                        setEmitterPos_8013CB44(field_0x3bc[i], vectorArg(field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f)), 0, -1, true);
                     }
                     if (field_0x3d4[i] != NULL) {
-                        setEmitterPos_8013CB44(field_0x3d4[i], &(field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f)), 0, -1, true);
+                        setEmitterPos_8013CB44(field_0x3d4[i], vectorArg(field_0x2a8[i] + JGeometry::TVec3f(0.0f, 0.0f, 20.0f)), 0, -1, true);
                     }
                 }
             } else if (field_0x240 < 0x21) {
@@ -1312,17 +1314,17 @@ void CrystalCutscene5464_804AE088::fn_80368660() {
                     if (field_0x24c < 0xc0) {
                         s32 frame = field_0x264 + lbl_80474DC4[i];
                         if (mSpriteParams.mMtx == NULL) {
-                            drawShadow_801EF830(mLayer_0x4, &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
+                            drawShadow_801EF830(getField_0x4(), &mPos, &params, 7, "enemy_gc_sob.bin", frame, NULL);
                         }
                     }
                     params.field_0x10.set(255, 255, 255, 255 - field_0x24c);
-                    JGeometry::TVec3f* pos = getPos();
+                    const JGeometry::TVec3f* pos = &getPos();
                     s32 frame = field_0x264 + lbl_80474DC4[i];
                     if (mLayer_0x4 < 8) {
                         void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
                         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
                     }
-                    showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, field_0x264 + lbl_80474DC4[i], 0, 1, -1, false, 0, 0);
+                    showGbaSprite_803075AC(mSerial, getField_0x4(), &mPos, field_0x264 + lbl_80474DC4[i], 0, 1, -1, false, 0, 0);
                 } else {
                     drawSprite_801F06F0("enemy_gc_sob.bin", field_0x264 + lbl_80474DC4[i], &params, 7, 1.0f, 1.0f);
                 }
@@ -1367,7 +1369,7 @@ void CrystalCutscene5464_804AE088::fn_803683AC() {
             }
             s32 frame = field_0x264 + lbl_80474E04[i];
             if (mSpriteParams.mMtx == NULL) {
-                drawShadow_801EF830(mLayer_0x4, &mPos, &params, 0x407, "enemy_both2_sob.bin", frame, NULL);
+                drawShadow_801EF830(getField_0x4(), &mPos, &params, 0x407, "enemy_both2_sob.bin", frame, NULL);
             }
         }
     }

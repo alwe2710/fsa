@@ -332,6 +332,8 @@ public:
     // ShadowLink2's fn_801C9CB0 (0x801C9D4C) has this test as a materialised bool (mfcr; extrwi.).
     u8 isOnGround() const { return mPos.z <= 0.0f ? true : false; }
 
+    const SpriteAnim_801D267C& getAnim() const { return mAnim; }
+    u8 getPlayersHit() const { return mPlayersHit; }
     /* 0x230 */ u32 mFlags; // EnemyFlag_804A4808
     /* 0x234 */ JGeometry::TVec3f mPrevVel; // mVel_0x3c at the start of update()
     /* 0x240 */ u8 mPlayersHit;  // attackPlayers_0x68's bitmask, cleared each update()

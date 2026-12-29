@@ -481,8 +481,11 @@ public:
     // Inline accessors. The spawner calls them out of line (it is too large
     // for the inliner), so they exist as weak functions in its unit at
     // 0x801FF630-0x801FF738; the offset each one touches is in its name
-    // when the field is unnamed.
-    JGeometry::TVec3f* getPos() { return &mPos; }
+    // when the field is unnamed. getPos() and getBox() return const references: only then
+    // does MWCC read the member again after each use, as the original does (Warp fn_80226FC8,
+    // Player fn_80262BAC, SeesawLift fn_803584C0).
+    const JGeometry::TVec3f& getPos() { return mPos; }
+    s32 getLife() const { return mLife; }
     void setPos(const JGeometry::TVec3f& pos) {
         mPos = pos;
         mPrevPos = pos;
@@ -491,8 +494,8 @@ public:
     // 0x80182660, out of line in game/act_helmaroc_king_8017EF40.cpp: mPos = pos (a whole
     // TVec3f copy, psq + stfs). Called with the actor and a stack TVec3f.
     void fn_80182660(const JGeometry::TVec3f& pos);
-    JGeometry::TBox2f* getBox() { return &mBox; }
-    JGeometry::TBox2f* getBox2() { return &mBox2; }
+    const JGeometry::TBox2f& getBox() { return mBox; }
+    const JGeometry::TBox2f& getBox2() { return mBox2; }
     void setBox2(const JGeometry::TBox2f& box) { mBox2 = box; }
     void setActorId(u32 id) { mActorId = id; }
     void setSerial(s32 serial) { mSerial = serial; }
@@ -542,6 +545,11 @@ public:
     void setField_0x18C(s32 v) { mParamDasu_0x18c = v; }
     void setField_0x190(s32 v) { mParamVoic_0x190 = v; }
     void setField_0x1A8(bool v) { mParamDstr_0x1a8 = v; }
+
+    const JGeometry::TVec3f& getVel() const { return mVel_0x3c; }
+    const JGeometry::TVec3f& getField_0x54() const { return field_0x54; }
+    s32 getField_0xc8() const { return field_0xc8; }
+    s32 getDir() const { return mDir_0x98; }
 
     // The spawner's 3rd argument; spawned children usually get their
     // parent's. fn_801F5790 compares it with getPlayerLayer_8023DE58(player).

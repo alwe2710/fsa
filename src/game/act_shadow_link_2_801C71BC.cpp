@@ -13,8 +13,7 @@ static inline s32 spread(s32 range) {
     return randInt_801CD664(range + 1) - range / 2;
 }
 
-// FIXME(shotgun): 98.83 %, missing/extra; behaviour near.
-// The original zero-extends the saved index again before the second restore compare.
+// FIXME: 98.83 %, the original zero-extends the saved rail index again before the second restore.
 u8 ShadowLink2_804A43E8::fn_801C976C() {
     u8 prev;
     u8 next;
@@ -108,7 +107,54 @@ void ShadowLink2_804A43E8::fn_801C9234(JGeometry::TVec2f* out) {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 98.85 %, missing/extra; behaviour near.
+inline bool ShadowLink2_804A43E8::snapToRailPoint() {
+    bool moved = false;
+    u8 prev;
+    u8 cur;
+    u8 next;
+    getRailNeighbours(&next, &cur, &prev);
+    if (field_0x358.fn_80214244()->fn_800FD4C0(cur, prev) ||
+        field_0x358.fn_80214244()->fn_800FD4C0(cur, next)) {
+        JGeometry::TVec3f railPos;
+        mPath.mCount = 0;
+        mFlags &= ~(0x1000 | 0x20000);
+        mFlags |= 0x400000;
+        getRailPointPos_800FE294(&railPos, field_0x358.fn_80214244(), 0xFF);
+        field_0x32c.x = railPos.x;
+        field_0x32c.y = railPos.y;
+        field_0x32c.z = railPos.z;
+        moved = true;
+    }
+    return moved;
+}
+
+inline bool ShadowLink2_804A43E8::isAtRailEnd() {
+    bool skip = false;
+    if ((mFlags & 0x200000) ||
+        field_0x358.fn_80214244()->fn_800FD5E8(field_0x358.fn_80214244()->field_0x3)) {
+        skip = true;
+    } else if (field_0x524.field_0x0 & 0x100) {
+        u8 prev;
+        u8 next;
+        getRailNeighbours(&next, &prev);
+        if (field_0x358.fn_80214244()->fn_800FD5E8(prev) ||
+            field_0x358.fn_80214244()->fn_800FD5E8(next)) {
+            skip = true;
+        }
+    }
+    return skip;
+}
+
+inline bool ShadowLink2_804A43E8::canDetour() {
+    bool ok = true;
+    if (field_0x59b != 0 || viewLayerFlag(mLayer_0x4) ||
+        ((field_0x524.field_0x0 & 0x100) && field_0x358.fn_80214244()->fn_800FD5E8(0xFF))) {
+        ok = false;
+    }
+    return ok;
+}
+
+// FIXME(shotgun): 99.01 %, missing/extra; includes the second rail index extension.
 void ShadowLink2_804A43E8::fn_801C8C84(s32 arg1, s32 arg2) {
     if ((u8)arg1 == 0) {
         JGeometry::TVec3f railPos;
@@ -135,20 +181,7 @@ void ShadowLink2_804A43E8::fn_801C8C84(s32 arg1, s32 arg2) {
         if ((u8)arg2 != 0) {
             return;
         }
-        bool skip = false;
-        if ((mFlags & 0x200000) ||
-            field_0x358.fn_80214244()->fn_800FD5E8(field_0x358.fn_80214244()->field_0x3)) {
-            skip = true;
-        } else if (field_0x524.field_0x0 & 0x100) {
-            u8 next;
-            u8 prev;
-            getRailNeighbours(&next, &prev);
-            if (field_0x358.fn_80214244()->fn_800FD5E8(prev) ||
-                field_0x358.fn_80214244()->fn_800FD5E8(next)) {
-                skip = true;
-            }
-        }
-        if (!skip) {
+        if (!isAtRailEnd()) {
             JGeometry::TVec3f saved = field_0x32c;
             field_0x32c.x += 16.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
             field_0x32c.y += 16.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
@@ -159,36 +192,14 @@ void ShadowLink2_804A43E8::fn_801C8C84(s32 arg1, s32 arg2) {
             }
         }
     } else {
-        bool ok = true;
-        if (field_0x59b != 0 || viewLayerFlag(mLayer_0x4) ||
-            ((field_0x524.field_0x0 & 0x100) && field_0x358.fn_80214244()->fn_800FD5E8(0xFF))) {
-            ok = false;
-        }
-        if (!ok) {
+        if (!canDetour()) {
             return;
         }
         JGeometry::TVec2f detour;
         fn_801C9234(&detour);
         if ((field_0x524.field_0x0 & 0x800) && !(mFlags & 0x2000000) && !(mFlags & 0x100000) &&
             isWayBlocked_801CF888(&detour, &field_0x32c, mLayer_0x4)) {
-            bool moved = false;
-            u8 next;
-            u8 current;
-            u8 prev;
-            getRailNeighbours(&next, &current, &prev);
-            if (field_0x358.fn_80214244()->fn_800FD4C0(current, prev) ||
-                field_0x358.fn_80214244()->fn_800FD4C0(current, next)) {
-                JGeometry::TVec3f railPos;
-                mPath.mCount = 0;
-                mFlags &= ~(0x1000 | 0x20000);
-                mFlags |= 0x400000;
-                getRailPointPos_800FE294(&railPos, field_0x358.fn_80214244(), 0xFF);
-                field_0x32c.x = railPos.x;
-                field_0x32c.y = railPos.y;
-                field_0x32c.z = railPos.z;
-                moved = true;
-            }
-            if (moved) {
+            if (snapToRailPoint()) {
                 return;
             }
         }
@@ -247,7 +258,7 @@ void ShadowLink2_804A43E8::fn_801C8B50() {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 99.42 %, missing/extra; behaviour near.
+// FIXME: 99.42 %, the original zero-extends the saved rail index again before the second restore.
 void ShadowLink2_804A43E8::fn_801C887C() {
     JGeometry::TVec3f railPos;
     getRailPointPos_800FE294(&railPos, field_0x358.fn_80214244(), 0xFF);
@@ -281,10 +292,10 @@ void ShadowLink2_804A43E8::fn_801C887C() {
     }
 }
 
-// FIXME(shotgun): 98.94 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.94 %, missing/extra; includes the second rail index extension.
 void ShadowLink2_804A43E8::fn_801C844C() {
     JGeometry::TVec3f pos = mPos;
-    field_0x358.fn_80214244()->fn_800FE2E4(&pos, mLayer_0x4);
+    field_0x358.fn_80214244()->fn_800FE2E4(&pos, getField_0x4());
     if (mFlags & 0x2000000) {
         return;
     }
@@ -308,7 +319,7 @@ void ShadowLink2_804A43E8::fn_801C844C() {
                 JGeometry::TVec3f p1;
                 getRailPointPos_800FE294(&p1, field_0x358.fn_80214244(), prev);
                 JGeometry::TVec3f copy1 = p1;
-                if (!isWayBlocked_801CF888((const JGeometry::TVec2f*)&mPos, &copy1, mLayer_0x4)) {
+                if (!isWayBlocked_801CF888((const JGeometry::TVec2f*)&mPos, &copy1, getField_0x4())) {
                     field_0x358.fn_80214244()->setIndex(prev);
                 }
             }
@@ -317,7 +328,7 @@ void ShadowLink2_804A43E8::fn_801C844C() {
                 JGeometry::TVec3f p0;
                 getRailPointPos_800FE294(&p0, field_0x358.fn_80214244(), next);
                 JGeometry::TVec3f copy0 = p0;
-                if (!isWayBlocked_801CF888((const JGeometry::TVec2f*)&mPos, &copy0, mLayer_0x4)) {
+                if (!isWayBlocked_801CF888((const JGeometry::TVec2f*)&mPos, &copy0, getField_0x4())) {
                     field_0x358.fn_80214244()->setIndex(next);
                 }
             }
@@ -325,7 +336,7 @@ void ShadowLink2_804A43E8::fn_801C844C() {
     }
 }
 
-// FIXME(shotgun): 98.98 %, missing/extra; behaviour near.
+// FIXME: 99.30 %, the original zero-extends the saved rail index again before the second restore.
 void ShadowLink2_804A43E8::fn_801C7F98() {
     fn_801C844C();
     fn_801C8C84(0, 0);
@@ -359,13 +370,13 @@ void ShadowLink2_804A43E8::fn_801C7F98() {
         JGeometry::TVec3f p1;
         getRailPointPos_800FE294(&p1, field_0x358.fn_80214244(), prev);
         copy1 = p1;
-        f32 dx0 = copy0.x - field_0x32c.x;
-        f32 dy0 = copy0.y - field_0x32c.y;
-        f32 dx1 = copy1.x - field_0x32c.x;
-        f32 dy1 = copy1.y - field_0x32c.y;
-        s32 a1 = (s32)(10430.378f * JMath::atanTable_.atan2_(dx1, dy1));
+        JGeometry::TVec2f to0(copy0.x - field_0x32c.x, copy0.y - field_0x32c.y);
+        JGeometry::TVec2f to1(copy1.x - field_0x32c.x, copy1.y - field_0x32c.y);
+        s32 a1 = (s32)(JMath::atanTable_.atan2_(to1.x, to1.y) *
+                       (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         f32 d1 = __fabsf((f32)(s16)(angle - a1));
-        s32 a0 = (s32)(10430.378f * JMath::atanTable_.atan2_(dx0, dy0));
+        s32 a0 = (s32)(JMath::atanTable_.atan2_(to0.x, to0.y) *
+                       (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         f32 d0 = __fabsf((f32)(s16)(angle - a0));
         if (d0 * 0.000030517578f < d1 * 0.000030517578f) {
             if (getField_0x4() != field_0x358.fn_80214244()->fn_800FE25C(prev)) {
@@ -394,13 +405,14 @@ void ShadowLink2_804A43E8::fn_801C7EE4() {
     }
 }
 
-// FIXME(shotgun): 99.74 %, operands; behaviour clean.
+// FIXME(shotgun): 99.92 %, regalloc: dir is in r28, the original has it in r31.
 u8 ShadowLink2_804A43E8::fn_801C7BD0() {
+    f32 dy;
     u8 ret = 0;
     s32 count = mPath.mCount;
     if (count == 2) {
         f32 dx = field_0x32c.x - mPos.x;
-        f32 dy = field_0x32c.y - mPos.y;
+        dy = field_0x32c.y - mPos.y;
         f32 r = 0.001f + lbl_8053EDF0;
         if (square(dx) + square(dy) <= r * r) {
             s32 idx1 = 1;
@@ -426,9 +438,10 @@ u8 ShadowLink2_804A43E8::fn_801C7BD0() {
         f32 radius = 10.0f;
         if (viewLayerFlag(mLayer_0x4)) {
             radius = 0.001f + lbl_8053EDF0;
+            JGeometry::TVec3f copy1;
             JGeometry::TVec3f p1;
             getRailPointPos_800FE294(&p1, field_0x358.fn_80214244(), 0xFF);
-            JGeometry::TVec3f copy1 = p1;
+            copy1 = p1;
             if (!fn_801CCB1C(&copy1, mLayer_0x4)) {
                 gx = copy1.x;
                 gy = copy1.y;
@@ -450,7 +463,7 @@ u8 ShadowLink2_804A43E8::fn_801C7BD0() {
             }
         }
         f32 dx = gx - mPos.x;
-        f32 dy = gy - mPos.y;
+        dy = gy - mPos.y;
         if (square(dx) + square(dy) <= radius * radius) {
             if (blocked) {
                 fn_801C8B50();
@@ -516,7 +529,7 @@ void ShadowLink2_804A43E8::fn_801C79A0() {
     }
 }
 
-// FIXME(shotgun): 98.00 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.00 %, missing/extra; includes the second rail index extension.
 void ShadowLink2_804A43E8::fn_801C7370(u8 flag) {
     if (!(mFlags & 0x2000000)) {
         if (fn_801C5340()) {
@@ -639,28 +652,11 @@ void ShadowLink2_804A43E8::fn_801C7370(u8 flag) {
     }
 }
 
-// FIXME(shotgun): 98.49 %, missing/extra; behaviour near.
+// FIXME: 99.04 %, the original zero-extends the saved rail index again before the second restore.
 void ShadowLink2_804A43E8::fn_801C71BC() {
     mFlags &= ~0x100000;
     if (!(mFlags & 0x2000000)) {
-        bool moved = false;
-        u8 next;
-        u8 cur;
-        u8 prev;
-        getRailNeighbours(&next, &cur, &prev);
-        if (field_0x358.fn_80214244()->fn_800FD4C0(cur, prev) ||
-            field_0x358.fn_80214244()->fn_800FD4C0(cur, next)) {
-            JGeometry::TVec3f railPos;
-            mPath.mCount = 0;
-            mFlags &= ~(0x1000 | 0x20000);
-            mFlags |= 0x400000;
-            getRailPointPos_800FE294(&railPos, field_0x358.fn_80214244(), 0xFF);
-            field_0x32c.x = railPos.x;
-            field_0x32c.y = railPos.y;
-            field_0x32c.z = railPos.z;
-            moved = true;
-        }
-        if (moved) {
+        if (snapToRailPoint()) {
             return;
         }
     }

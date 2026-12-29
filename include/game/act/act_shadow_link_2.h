@@ -25,6 +25,8 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x74 */ virtual void onHitReactionEnd_0x74();
     /* 0x88 */ virtual void calcVelocity_0x88();
+    // Inlined in updateState_0x90: back to the last position, then 8 units toward field_0x32c.
+    void stepOutOfWall();
     /* 0x90 */ virtual void updateState_0x90(u8 mapHit);
     /* 0x98 */ virtual void move_0x98();
     /* 0x9C */ virtual void updateBehavior_0x9C(u8 mapHit);
@@ -50,10 +52,12 @@ public:
     void fn_801C6784();
     // game/act_shadow_link_2_801C5B08.cpp (0x801C5EBC): the turn toward player `player`,
     // called by fn_801C5B08 with its flag argument.
-    void fn_801C5EBC(s32 player, bool flag);
+    void fn_801C5EBC(s32 player, u8 flag);
     // game/act_shadow_link_2_801C5B08.cpp (0x801C5B08): the per-tick driver of the Shadow
     // Link 2 state machine (fn_801C2ED4 calls it).
-    void fn_801C5B08(bool flag);
+    // Inlined in fn_801C5B08: whether it is within 32 of its rail and at a point to stop at.
+    bool isAtRailStop();
+    void fn_801C5B08(u8 flag);
     // game/act_shadow_link_2_801C5B08.cpp (0x801C6260, not written yet): called by fn_801C5B08
     // after field_0x338 is set to the nearest player.
     void fn_801C6260();
@@ -121,6 +125,15 @@ public:
     // `player`, else 1.
     bool fn_801CAED4(int player);
     u8 fn_801C976C();
+    // Inlined in fn_801C8C84: whether fn_800FD5E8 holds for the current rail point (or
+    // mFlags has 0x200000) or, with field_0x524's 0x100, for one of its neighbours.
+    bool isAtRailEnd();
+    // Inlined in fn_801C8C84: false with field_0x59b set, on a layer with the view's flag, or
+    // where fn_800FD5E8 holds for the current rail point (with field_0x524's 0x100).
+    bool canDetour();
+    // Inlined in fn_801C71BC and fn_801C8C84: at a rail point whose neighbour fn_800FD4C0
+    // accepts, clears the path and makes that point the target (field_0x32c). Whether it did.
+    bool snapToRailPoint();
     // Inlined in fn_801C976C: the rail indices one step forward and one step
     // back from the current point; the current index is restored after each step.
     void getRailNeighbours(u8* next, u8* prev) {
@@ -157,10 +170,10 @@ public:
         }
     }
     bool fn_801CAEF4(const JGeometry::TVec3f* pos, s32 layer);
+    /* 0x5C */ virtual u8 checkHitByPlayer_0x5C();
     // game/act_shadow_link_2_801C9AF8.cpp (0x801CA0F8): hits the actor overlapping this one
     // (findOverlappingActor_801F82CC) with takeHit_801F37AC unless it is 'SWBM' or 'FLME'; true if it hit.
     bool fn_801CA0F8();
-    /* 0x5C */ virtual u8 checkHitByPlayer_0x5C();
     /* 0x68 */ virtual u8 attackPlayers_0x68();
     /* 0x58 */ virtual bool vfunc_0x58();
     /* 0x64 */ virtual u8 sweepMap_0x64();

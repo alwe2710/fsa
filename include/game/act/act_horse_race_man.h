@@ -26,6 +26,7 @@ public:
     void fn_801EC7B8();
     void setState_801ECB08(s32 state);
 
+    s32 getField_0x2a8() const { return field_0x2a8; }
     /* 0x2A8 */ s32 field_0x2a8;   // getPlayerCount_80138A30(): the number of players taking part
     /* 0x2AC */ s32 field_0x2ac;   // zeroed by the constructor
     /* 0x2B0 */ s32 field_0x2b0;   // -1 from the constructor

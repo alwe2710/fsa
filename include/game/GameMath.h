@@ -22,6 +22,13 @@
 // JGeometry squared()/dot() where it shows fmadds.
 inline f32 square(f32 x) { return x * x; }
 
+// The squared (x, y) distance between two positions. Provisional name (always inlined).
+inline f32 planarDistSq(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b) {
+    f32 dx = a.x - b.x;
+    f32 dy = a.y - b.y;
+    return square(dx) + square(dy);
+}
+
 // PSVECMag on a const vector; the original's operator- temporary is passed by
 // reference (shared by player_8027E5BC and player_80285E58).
 inline f32 magnitude(const JGeometry::TVec3f& v) { return PSVECMag(&v); }
