@@ -4,6 +4,10 @@ How to run the per-unit agent workflow, and every rake hit so far. Workers
 follow `docs/AGENT_BRIEF.md`, reviewers `docs/REVIEW_BRIEF.md`; this file is
 for whoever launches them and merges their work.
 
+Files are first come, first served (`CONTRIBUTING.md`, "Picking work"). A claim
+here is only the local lock between our own workers: before starting a unit,
+check that no open pull request already covers it.
+
 ## The loop (`tools/coord.py`)
 
 ```sh

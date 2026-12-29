@@ -8,7 +8,7 @@ from AI agents are held to the same rules.
 
 - [Before you start](#before-you-start)
 - [Setup and building](#setup-and-building)
-- [Picking and claiming work](#picking-and-claiming-work)
+- [Picking work](#picking-work)
 - [Code style](#code-style)
 - [Compiler notes](#compiler-notes)
 - [Verifying a match](#verifying-a-match)
@@ -80,16 +80,16 @@ be committed.
    [objdiff](https://github.com/encounter/objdiff/releases). It reads
    `objdiff.json` and rebuilds as you edit.
 
-## Picking and claiming work
+## Picking work
 
-Work is done one source file (unit) at a time, with one owner per file.
+Work is done one source file (unit) at a time.
 
 **Finding a file.** Look for `NonMatching` units in objdiff, on the
 [progress site](https://sh1ftmaker.github.io/fsa/) (the Files table can filter
 by status), or with:
 
 ```sh
-python3 tools/coord.py queue            # unclaimed units, most unmatched code first
+python3 tools/coord.py queue            # unfinished units, most unmatched code first
 python3 tools/coord.py queue --lib libs/jsystem/JSystem/JAudio
 ```
 
@@ -97,20 +97,17 @@ The [roadmap](README.md#roadmap) shows which areas are being worked on now.
 Most of the remaining work is the game's own code in `src/game/`; the
 libraries are nearly done.
 
-**Claiming.** Claims are kept in `progress/claims.json` by
-[`tools/claim.py`](tools/claim.py), which is not tracked in git. To claim a
-file from outside, open an issue titled `claim: <unit path>` (for example
-`claim: JSystem/JAudio/JASHeapCtrl.cpp`). A maintainer records it, and the
-file is yours until you submit or release it. Check open issues and pull
-requests first. If a claim has been idle for a long time, ask on the issue
-before taking it over.
+**First come, first served.** You don't claim or reserve a file: no issue, no
+waiting for an answer. Pick one, do the work and open a pull request.
 
-With a local checkout of the coordinator's setup, the same step is:
-
-```sh
-tools/unit_worktree.sh <unit path> <your name>   # claim + worktree + branch unit/<slug>
-python3 tools/coord.py start <unit path>         # the same, plus the worker prompt
-```
+- Look through the [open pull requests](https://github.com/sh1ftmaker/fsa/pulls)
+  first. If one already covers your file, pick another.
+- When two pull requests change the same file, the one that was ready for
+  review first is reviewed first. A draft doesn't reserve the file.
+- If someone else's work on your file is merged before yours, merge `matching`
+  into your branch and keep what still improves it. That is still welcome.
+- Small pull requests, sent early, are the best way not to do work twice.
+  Progress short of 100 % counts.
 
 **Scope of a branch.** A unit branch may change:
 

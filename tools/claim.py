@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Claim or release a unit (progress/claims.json, under a lock).
 
+Only a local lock between workers that share one checkout. Contributors don't
+claim files: CONTRIBUTING.md, "Picking work".
+
 Usage:
   python3 tools/claim.py list
   python3 tools/claim.py take <unit> <owner> [branch] [worktree]

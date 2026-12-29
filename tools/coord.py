@@ -56,6 +56,8 @@ def slug_of(unit):
 
 
 def with_claims(update=None):
+    if not CLAIMS.exists():  # not tracked, so a fresh clone has none
+        CLAIMS.write_text("{}\n")
     with open(CLAIMS, "r+") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         claims = json.load(f)

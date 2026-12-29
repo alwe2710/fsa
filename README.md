@@ -225,13 +225,13 @@ zeldaret/tp and KATAM.
 
 ## How it works
 
-Each source file is worked on by one owner in its own branch and worktree.
+Each source file is worked on in its own branch, first come, first served.
 Nothing reaches `matching` without passing the gate and an independent review,
 and every merge relinks `main.dol` and checks its SHA-1.
 
 ```mermaid
 flowchart LR
-    claim(Claim<br/>a file) --> work(Per-file<br/>work)
+    pick(Pick<br/>a file) --> work(Per-file<br/>work)
     work --> gate(Gate)
     gate -- ok --> review(Adversarial<br/>review)
     review -- ACCEPT --> merge(Merge)
@@ -348,14 +348,15 @@ rules. In short:
 
 1. Build the project and pick a `NonMatching` file in objdiff or on the
    progress site.
-2. Claim it by opening an issue, so no two people work on the same file.
+2. Check that no open pull request already covers it. Files are first come,
+   first served; there is nothing to claim.
 3. Match it in natural C or C++ with real names and types; split its data too.
    Progress short of 100 % counts, as long as it isn't
    [cheated](AGENTS.md#what-counts-as-a-cheated-match).
 4. Run `python3 tools/gate.py` until it prints `gate: ok`, then open a pull
    request. It is reviewed before it merges.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, claiming, code style,
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, picking work, code style,
 verification and submission in detail; [AGENTS.md](AGENTS.md) has the same
 rules as instructions for AI coding agents. Questions go to
 [GitHub issues](https://github.com/sh1ftmaker/fsa/issues).

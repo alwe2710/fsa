@@ -70,11 +70,12 @@ for any copy of MetroidPrimePort.
 1. Pick one `NonMatching` unit. Most of the remaining work is the game's own
    code (`src/game/`); the libraries are nearly done.
    `python3 tools/coord.py queue` lists the units, most unmatched code first.
-   It can't see claims made on GitHub, so do step 2 as well.
-2. Make sure nobody else owns it. Check open issues and pull requests for
-   `claim: <unit path>`, and, in a local coordinator setup,
-   `python3 tools/claim.py list`. Claim it before starting (an issue, or
-   `tools/unit_worktree.sh <unit> <owner>` locally).
+2. Files are first come, first served: don't open an issue to claim one. Check
+   that no open pull request already covers it, then start. The first pull
+   request ready for review is reviewed first
+   ([CONTRIBUTING.md](CONTRIBUTING.md#picking-work)). Only workers in a local
+   coordinator setup also take the local lock, with
+   `tools/unit_worktree.sh <unit> <owner>`.
 3. Work on a branch `unit/<unit path with / as __, no extension>`, based on
    `matching`.
 
