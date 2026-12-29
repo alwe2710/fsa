@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Would tools/grind.py publish refuse this change because a function got worse?
 
-    mkdir -p build/before && cp build/G4SE01/{report_honest,structural}.json build/before/   # on the parent, after ninja
+    python3 tools/regression_check.py --save build/before   # on the parent, after ninja
     python3 tools/regression_check.py build/before          # on your change, after ninja
 
     python3 tools/regression_check.py BEFORE [AFTER]        # each a checkout or a folder with the two reports
@@ -15,8 +15,12 @@ Exit status 0 when nothing would be refused, 1 when something would, 2 when the 
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
+
+
+REPORTS = ("report_honest.json", "structural.json")
 
 
 class ReportError(Exception):
@@ -32,20 +36,30 @@ def _read(path):
         raise ReportError(f"{path}: not valid JSON ({e})")
 
 
-def credit_map(wt):
+def built(checkout):
+    """The folder ninja writes the reports to, refused when structural.json is older than the honest report
+    it is made from: tools/gate.py rebuilds only that one, and the credit in the other is then out of date."""
+    folder = Path(checkout) / "build/G4SE01"
+    try:
+        honest, structural = ((folder / name).stat().st_mtime_ns for name in REPORTS)
+    except OSError as e:
+        raise ReportError(f"{e.filename}: {e.strerror} (run ninja)")
+    if structural < honest:
+        raise ReportError(f"{folder}: structural.json is older than report_honest.json (run ninja)")
+    return folder
+
+
+def credit_map(folder):
     """{address: (credited bytes, match %, size, name)}, or (unit, name) as the key where the report has no
     address: a 100 % function's credit is its size, a structurally matched one's its partial credit
-    (structural.json weighted_fns), else 0. `wt` is a checkout or a folder holding the two reports."""
-    out_dir = Path(wt) / "build/G4SE01"
-    if not out_dir.is_dir():
-        out_dir = Path(wt)
-    rep, st = _read(out_dir / "report_honest.json"), _read(out_dir / "structural.json")
+    (structural.json weighted_fns), else 0. For a checkout, pass built(checkout)."""
+    rep, st = (_read(Path(folder) / name) for name in REPORTS)
     try:
         return _credits(rep, st)
     except ReportError as e:
-        raise ReportError(f"{out_dir}: {e}")
-    except (AttributeError, KeyError, TypeError, ValueError) as e:
-        raise ReportError(f"{out_dir}: unexpected report format ({type(e).__name__}: {e})")
+        raise ReportError(f"{folder}: {e}")
+    except (AttributeError, KeyError, OverflowError, TypeError, ValueError) as e:
+        raise ReportError(f"{folder}: unexpected report format ({type(e).__name__}: {e})")
 
 
 def _credits(rep, st):
@@ -57,10 +71,12 @@ def _credits(rep, st):
     for u in rep["units"]:
         for f in u.get("functions", []):
             pct, size = float(f.get("fuzzy_match_percent") or 0), int(f.get("size") or 0)
+            if not 0 <= pct <= 100 or size < 0:  # NaN too
+                raise ReportError(f"{f['name']}: impossible numbers ({pct} %, {size} bytes)")
             partial = wf.get(u["name"], {}).get(f["name"])
             if partial is not None:
                 credited += 1
-                if abs(partial - size * pct / 100) > 0.002:  # structural.py: size * fuzzy %, rounded to 3 places
+                if not abs(partial - size * pct / 100) <= 0.002:  # structural.py: size * fuzzy %, rounded to 3 places
                     raise ReportError(f"report_honest.json and structural.json are from different builds ({f['name']}; run ninja)")
             va = (f.get("metadata") or {}).get("virtual_address")
             key = hex(int(va)) if va else (u["name"], f["name"])  # by address alone: function and unit renames are not losses
@@ -113,13 +129,29 @@ def loss_problem(before, after, accept_loss=()):
     return f"{len(bad)} function(s) regressed" if bad else None, bad, accepted
 
 
+def located(path):
+    """The report folder of a checkout, or `path` itself: a folder with the two reports."""
+    return built(path) if (path / "configure.py").is_file() else path
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("before", type=Path)
+    ap.add_argument("before", type=Path, nargs="?")
     ap.add_argument("after", type=Path, nargs="?", default=Path("."))
+    ap.add_argument("--save", type=Path, metavar="FOLDER", help="check this checkout's reports and copy them there")
     args = ap.parse_args()
+    if bool(args.save) == bool(args.before):
+        ap.error("give either BEFORE or --save FOLDER")
     try:
-        before, after = credit_map(args.before), credit_map(args.after)
+        if args.save:
+            folder = built(".")
+            credit_map(folder)
+            args.save.mkdir(parents=True, exist_ok=True)
+            for name in REPORTS:
+                shutil.copy2(folder / name, args.save)
+            print(f"regression check: saved the reports to {args.save}")
+            return 0
+        before, after = credit_map(located(args.before)), credit_map(located(args.after))
     except ReportError as e:
         print(f"regression check: can't compare: {e}", file=sys.stderr)
         return 2

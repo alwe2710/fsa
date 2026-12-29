@@ -220,8 +220,8 @@ percentage went up but it is no longer structurally matched. Run the same check
 before you submit:
 
 ```sh
-mkdir -p build/before && cp build/G4SE01/{report_honest,structural}.json build/before/   # before your change, after ninja
-python3 tools/regression_check.py build/before                                           # with your change, after ninja
+python3 tools/regression_check.py --save build/before   # before your change, after ninja
+python3 tools/regression_check.py build/before          # with your change, after ninja
 ```
 
 `tools/gate.py` must print `gate: ok`. It checks:

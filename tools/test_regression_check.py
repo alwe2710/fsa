@@ -7,6 +7,7 @@
 import contextlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -90,7 +91,8 @@ class RegressionCheck(unittest.TestCase):
 
     def test_credit_threshold(self):
         # 32 bytes and 2 % of the size: a function has to lose more than both
-        self.ok(fn(pct=99, size=32), fn(pct=99, size=32, credited=False))
+        self.ok(fn(pct=80, size=40), fn(pct=80, size=40, credited=False))  # exactly 32 bytes
+        self.refused(fn(pct=80, size=41), fn(pct=80, size=41, credited=False), "credit 33 -> 0 B")
         self.ok(fn(pct=99.0, size=10000), fn(pct=97.0, size=10000))
         self.refused(fn(pct=99.0, size=10000), fn(pct=96.99, size=10000), "credit")
 
@@ -121,6 +123,32 @@ class RegressionCheck(unittest.TestCase):
         write(self.a)
         self.cannot_compare("no functions")
 
+    def test_impossible_numbers(self):
+        for pct in (float("nan"), float("inf"), 101, -1):
+            write(self.a, fn(pct=pct, credited=False))
+            self.cannot_compare("impossible numbers|unexpected report format|different builds")
+        write(self.a, fn())
+        path = self.a / "report_honest.json"
+        path.write_text(path.read_text().replace('"total_code": "1000"', '"total_code": Infinity'))
+        self.cannot_compare("unexpected report format")
+
+    def test_a_structural_report_older_than_the_honest_one(self):
+        # The same percentages, so only the times tell that the credit is out of date.
+        reports = self.a / "build/G4SE01"
+        write(reports, fn())
+        self.assertEqual(RC.built(self.a), reports)
+        os.utime(reports / "structural.json", ns=(0, 0))
+        with self.assertRaisesRegex(RC.ReportError, "older than report_honest.json"):
+            RC.built(self.a)
+
+    def test_a_checkout_never_uses_reports_in_its_root(self):
+        write(self.a, fn())
+        with self.assertRaises(RC.ReportError):
+            RC.built(self.a)
+        (self.a / "configure.py").touch()
+        with self.assertRaises(RC.ReportError):
+            RC.located(self.a)
+
     def test_reports_from_different_builds(self):
         for other in ([fn(pct=100)], [fn(pct=98.0)], [fn("g")]):
             write(self.b, *other)
@@ -141,12 +169,23 @@ class RegressionCheck(unittest.TestCase):
         write(self.a, fn())
         self.assertEqual(self.run_main(self.a, self.b)[0], 2)  # no AFTER reports
         write(self.b / "build/G4SE01", fn(credited=False))     # a checkout
+        (self.b / "configure.py").touch()
         code, out = self.run_main(self.a, self.b)
         self.assertEqual(code, 1)
         self.assertIn("publish would refuse this: 1 function(s) regressed", out)
         code, out = self.run_main(self.a, self.a)
         self.assertEqual(code, 0)
         self.assertIn("was the change built?", out)
+
+    def test_save(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        write(self.a / "build/G4SE01", fn())
+        os.chdir(self.a)
+        self.assertEqual(self.run_main("--save", self.b)[0], 0)
+        self.assertEqual(RC.credit_map(self.b), RC.credit_map(RC.built(self.a)))
+        os.utime("build/G4SE01/structural.json", ns=(0, 0))
+        self.assertEqual(self.run_main("--save", self.b / "stale")[0], 2)
+        self.assertFalse((self.b / "stale").exists())
 
 
 if __name__ == "__main__":

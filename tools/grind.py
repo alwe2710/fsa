@@ -87,7 +87,8 @@ import check_python  # noqa: F401  (stops on a wrong Python)
 import fingerprint as FP  # noqa: E402
 import grind_broker as BR  # noqa: E402
 import grind_style as ST  # noqa: E402
-from regression_check import PCT_DROP, ReportError, credit_map, loss_problem, regressions  # noqa: E402
+import regression_check  # noqa: E402
+from regression_check import PCT_DROP, ReportError, built, credit_map, loss_problem, regressions  # noqa: E402
 
 sh = ST.sh
 MAIN = Path(sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], REPO).stdout.strip()).parent
@@ -1343,11 +1344,11 @@ def integrate(wt, branch, unit):
             pre = head(INTEG)
             build = "python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1"
             try:
-                cbefore = credit_map(INTEG)
+                cbefore = credit_map(built(INTEG))
             except ReportError:  # a fresh or cleaned grind2 tree: build it, or no merge could ever start
                 sh(build, INTEG)
                 try:
-                    cbefore = credit_map(INTEG)
+                    cbefore = credit_map(built(INTEG))
                 except ReportError as e:  # nothing to compare the merge with
                     return f"not merged: {e}"
             before = report_map(INTEG) or {}
@@ -1363,7 +1364,7 @@ def integrate(wt, branch, unit):
                     why = f"matched functions {n0} -> {n1}"
                 if not why:
                     try:
-                        bad = regressions(cbefore, credit_map(INTEG))
+                        bad = regressions(cbefore, credit_map(built(INTEG)))
                         if bad:
                             why = f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3])
                     except ReportError as e:
@@ -1636,9 +1637,10 @@ def cmd_worker(args):
         (LOGS / "pids" / f"{owner}.pid").write_text(str(os.getpid()))
     more = lambda: (args.ignore_stop or not HALT.exists()) and (not args.sessions or done < args.sessions)
     in_unit = lambda: more() and not (tier in GEMINI and HALT_GEMINI.exists())  # quota: no dead sessions on the rest of the unit
-    loaded = Path(__file__).stat().st_mtime
+    code = lambda: [Path(f).stat().st_mtime for f in (__file__, regression_check.__file__)]
+    loaded = code()
     while more():
-        if Path(__file__).stat().st_mtime != loaded and not args.sessions:
+        if code() != loaded and not args.sessions:
             with open(LOGS / "merge.lock", "a") as lock:  # tools changed: run the new code from this unit on
                 fcntl.flock(lock, fcntl.LOCK_SH)
                 os.execv(sys.executable, [sys.executable] + sys.argv)
@@ -1837,7 +1839,7 @@ def publish_once(accept_loss=()):
         if sh(["git", "status", "--porcelain", "--untracked-files=no"], MAIN).stdout.strip():
             return "main checkout has local changes"
         try:
-            before = credit_map(MAIN)
+            before = credit_map(built(MAIN))
         except ReportError as e:  # nothing to compare the new build with
             return f"FAILED: {e}"
         n0 = progress_numbers(MAIN)
@@ -1853,7 +1855,7 @@ def publish_once(accept_loss=()):
         if sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", MAIN).returncode:
             return undo("build or SHA-1")
         try:  # --accept-loss: the owner named these functions; any other loss still fails the publish.
-            why, bad, accepted = loss_problem(before, credit_map(MAIN), accept_loss)
+            why, bad, accepted = loss_problem(before, credit_map(built(MAIN)), accept_loss)
         except ReportError as e:
             return undo(str(e))
         if why:
