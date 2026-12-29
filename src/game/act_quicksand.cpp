@@ -436,22 +436,24 @@ void Quicksand_804A6270::updateBehavior_0x9C(u8 mapHit) {
     }
 }
 
-// FIXME(shotgun): 98.45 %, missing/extra; behaviour near.
+inline bool Quicksand_804A6270::isPlayerInside() {
+    bool inside = false;
+    for (s32 i = 0; i < 4; i++) {
+        if (canTargetPlayer_801D0B44(i) && fn_80211000(getPlayerPos_8023E724(i))) {
+            inside = true;
+            break;
+        }
+    }
+    return inside;
+}
+
 void Quicksand_804A6270::fn_802110A8() {
     if ((mFlags & 0x8000) && mState != 0) {
         if (field_0x2bc != 0) {
             JGeometry::TVec3f pos(mPos);
             field_0x2c0.stepAlongRail_800FDEA0(&pos, 1.0f, &mVel_0x3c, NULL, NULL, 0x200);
         } else {
-            s32 i;
-            bool inside = false;
-            for (i = 0; i < 4; i++) {
-                if (canTargetPlayer_801D0B44(i) && fn_80211000(getPlayerPos_8023E724(i))) {
-                    inside = true;
-                    break;
-                }
-            }
-            if (inside) {
+            if (isPlayerInside()) {
                 field_0x3ac = -1;
                 field_0x3b0 = 0;
                 return;
@@ -479,7 +481,7 @@ void Quicksand_804A6270::fn_802110A8() {
                 mVel_0x3c.y = step.y;
             }
         }
-        if (field_0x38c >= 0 && !mVel_0x3c.isZero()) {
+        if (field_0x38c >= 0 && mVel_0x3c.isZero() == false) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x38c);
             if (actor != NULL) {
                 actor->mPos = actor->mPos + mVel_0x3c;

@@ -1912,9 +1912,6 @@ void FileSelect_804AFF60::fn_803C9F14() {
     }
 }
 
-// FIXME: 99.93 %, regalloc-only; behaviour clean.
-// Scheduling and registers only, the timing sums as in
-// fn_803C5190.
 // State 22 (copy, after the copy prompt's yes): as fn_803C5190, the board (or
 // the copy board) slides out while row field_0xa4 fades back (fadeFileRow_803BC6F0);
 // at its end the copy board sits at the second row's height and messages

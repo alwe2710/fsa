@@ -1326,8 +1326,7 @@ void ShadowLink2_804A43E8::vfunc_0xA0() {
         break;
     }
     }
-    JGeometry::TVec3f pos = mPos;
-    lbl_8053AED0->fn_8043E7CC(pos);
+    call_8043E7CC(mPos);
 }
 
 void ShadowLink2_804A43E8::die_0x24() {

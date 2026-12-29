@@ -32,7 +32,7 @@ void CollisionBoxList_8020D60C::fn_8020D8C0(const JGeometry::TBox2f* box, s32 la
     }
 }
 
-// Adds the box of the actor `serial` (box by its position) if the actor is
+// Adds the box of the actor `serial` (moved by its position) if the actor is
 // alive, the box is not empty and fewer than 0x50 boxes are listed.
 void CollisionBoxList_8020D60C::fn_8020D7D0(s32 serial) {
     ActorBase_804A5770* actor = actorBySerial(serial);

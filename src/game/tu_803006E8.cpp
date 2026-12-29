@@ -530,11 +530,6 @@ void fn_80300A8C(GbaClient_803007D0* client, OSMessage msg) {
     }
 }
 
-// Loads the client program, patches its header (the tick at 0xC8, the disc's
-// game code at 0xAC and the header checksum at 0xBD) and starts one client
-// thread per port.
-// FIXME(shotgun): 96.14 %, regalloc-only; behaviour clean.
-// (the port loop's register use)
 static inline void initClient_803007D0(GbaClient_803007D0* client, s32 port, u8* program, u32 length) {
     memset(client, 0, sizeof(GbaClient_803007D0));
     client->mPort = port;
@@ -561,6 +556,9 @@ static inline void patchHeader_803007D0(u8* bytes, DVDDiskID* diskID) {
     bytes[i] = sum;
 }
 
+// Loads the client program, patches its header (the tick at 0xC8, the disc's
+// game code at 0xAC and the header checksum at 0xBD) and starts one client
+// thread per port.
 void startGbaClients_803007D0() {
     lbl_8053ACC4 = DVDGetCurrentDiskID();
     GBAInit();

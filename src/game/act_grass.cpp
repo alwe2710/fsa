@@ -1,3 +1,4 @@
+#include "game/BoxCenter.h"
 #include "game/GameAudio.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
@@ -83,17 +84,12 @@ void Grass_804A92D0::update() {
 }
 
 bool Grass_804A92D0::fn_802CF598() {
-    // FIXME: 98.73 %. The original copies the search result into the
-    // previous-serial register (`mr r29, r30`) before the sign test; ours
-    // coalesces the two into one register, so that copy is missing.
     s32 found;
     s32 prev = -1;
     JGeometry::TBox2f box(mBox);
-    box.addPos(mPos.x, mPos.y);
-    s32 layer = mLayer_0x4;
-    GameView_804A9950* view = getGameView_802D6A9C();
-    const JGeometry::TBox2f* screen = (layer < 8) ? &view->mVisibleBox : &view->field_0xdc;
-    box.addPos(-screen->i.x, -screen->i.y);
+    offsetBox(&box, mPos.x, mPos.y);
+    const JGeometry::TBox2f* screen = layerBox(mLayer_0x4);
+    offsetBox(&box, -screen->i.x, -screen->i.y);
 
     for (;;) {
         found = getActorManager_801F856C()->findNextActorById_801F78F4(ACTOR_BLZ2, prev);
@@ -109,11 +105,9 @@ bool Grass_804A92D0::fn_802CF598() {
             continue;
         }
         JGeometry::TBox2f otherBox(other->mBox);
-        otherBox.addPos(other->mPos.x, other->mPos.y);
-        s32 otherLayer = other->mLayer_0x4;
-        view = getGameView_802D6A9C();
-        screen = (otherLayer < 8) ? &view->mVisibleBox : &view->field_0xdc;
-        otherBox.addPos(-screen->i.x, -screen->i.y);
+        offsetBox(&otherBox, other->mPos.x, other->mPos.y);
+        screen = layerBox(other->mLayer_0x4);
+        offsetBox(&otherBox, -screen->i.x, -screen->i.y);
         if (otherBox.intersect(box)) {
             startSound_801F0E34(0x3002F, 0);
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1A2, 1, 0, NULL, NULL, true, 1.0f);

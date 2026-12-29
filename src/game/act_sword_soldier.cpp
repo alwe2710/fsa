@@ -1677,7 +1677,6 @@ void SwordSoldier_8049FCA0::update() {
     }
 }
 
-// FIXME(shotgun): 99.35 %, scheduling+regalloc; behaviour clean.
 void SwordSoldier_8049FCA0::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;

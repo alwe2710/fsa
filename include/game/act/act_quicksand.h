@@ -33,6 +33,8 @@ public:
     // 0x8021148C (slot 0x90, symbol was fn_8021148C): the state machine; runs the push on the players and the state-leave check first.
     // Inlined in updateState_0x90: whether what field_0x2ac selects (a near player, a view flag) has happened.
     bool isTriggered();
+    // Inlined in fn_802110A8: whether a player it can target stands inside (fn_80211000).
+    bool isPlayerInside();
     /* 0x90 */ virtual void updateState_0x90(u8 mapHit);
     /* 0x9C */ virtual void updateBehavior_0x9C(u8 mapHit);
     // 0x80211C94 (not virtual; called by fn_8021148C with this). Only while

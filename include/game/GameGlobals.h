@@ -1223,6 +1223,12 @@ public:
 };
 extern HudMgr_804B1920* lbl_8053AED0;
 
+// Hands a position to fn_8043E7CC. The original's callers hold two copies of it: this parameter
+// and the call's own argument. The name is ours.
+inline void call_8043E7CC(JGeometry::TVec3f pos) {
+    lbl_8053AED0->fn_8043E7CC(pos);
+}
+
 // The 0x60-byte object fn_80439C78 builds (game/game_over_screen_80438C68.cpp, not written
 // yet), stored at GameRootSub04_801F856C::field_0x18. Named after its vtable,
 // 0x804B17A0; it keeps a J2DScreen at 0x4 and its layout is not known beyond

@@ -204,7 +204,6 @@ void Lift_804A6F6C::update() {
     }
 }
 
-// Float regalloc in setRotScaleMtxS16 (f8-f12) still differs.
 void Lift_804A6F6C::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;

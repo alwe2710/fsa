@@ -95,9 +95,7 @@ void ArrowMarker_804A8470::update() {
         case 1:
             field_0x254 = field_0x254 + lbl_80540968[field_0x258];
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
-            // The original copies mPos into a named local before the by-value call.
-            JGeometry::TVec3f pos = mPos;
-            lbl_8053AED0->fn_8043E7CC(pos);
+            call_8043E7CC(mPos);
             if (isScreenFlagSet_0x34()) {
                 if (field_0x258 == 0) {
                     if (field_0x254 >= 0xC8) {
@@ -158,8 +156,7 @@ void ArrowMarker_804A8470::update() {
         case 1:
             field_0x254 = field_0x254 + lbl_80540968[field_0x258];
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
-            JGeometry::TVec3f pos = mPos;
-            lbl_8053AED0->fn_8043E7CC(pos);
+            call_8043E7CC(mPos);
             if (isScreenFlagSet_0x34()) {
                 if (field_0x258 == 0) {
                     if (field_0x254 >= 0xC8) {

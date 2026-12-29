@@ -36,8 +36,6 @@ RainbowBridge_8049E610::RainbowBridge_8049E610()
     }
 }
 
-// FIXME: 87.42 %, different; behaviour clean.
-// (try.py class different, but instruction count and order are identical: only the register assignment differs. The original keeps the loop index in r30, the field pointer in r29 and the NULL in r31; ours has index r29, pointer r30).
 RainbowBridge_8049E610::~RainbowBridge_8049E610() {
     releaseEmitters(this);
 }

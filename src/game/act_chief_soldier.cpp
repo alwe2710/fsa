@@ -564,8 +564,7 @@ void ChiefSoldier_804A0B90::update() {
         return;
     }
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
-    JGeometry::TVec3f focus = mPos;
-    lbl_8053AED0->fn_8043E7CC(focus);
+    call_8043E7CC(mPos);
     if (getType() == 7 || getType() == 8) {
         fn_80174220();
         return;

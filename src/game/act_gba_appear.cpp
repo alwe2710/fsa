@@ -36,12 +36,6 @@ void GBAAppear_804B16E0::init() {
     mUpdateWhilePaused_0x11f = 1;
 }
 
-// Takes the position by value and passes it on by value: the original makes both copies, and the
-// first sits below setField_0x1c4's argument on the stack, where an inlined parameter goes.
-static inline void call_8043E7CC(JGeometry::TVec3f pos) {
-    lbl_8053AED0->fn_8043E7CC(pos);
-}
-
 void GBAAppear_804B16E0::update() {
     JGeometry::TVec3f* player = getPlayerPos_8023E724(0);
     mPos.x = player->x;
