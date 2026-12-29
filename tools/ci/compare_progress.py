@@ -121,9 +121,9 @@ def compare(base, head):
 
 
 LABELS = {
-    "matched_functions": "Matched functions (honest)",
-    "matched_code": "Matched code bytes (honest)",
-    "matched_data": "Matched data bytes (honest)",
+    "matched_functions": "Matched functions",
+    "matched_code": "Matched code bytes",
+    "matched_data": "Matched data bytes",
     "matching_units": "Matching units",
     "structural_functions": "Matched + structurally matched functions",
     "structural_code": "Matched + structurally matched code bytes",

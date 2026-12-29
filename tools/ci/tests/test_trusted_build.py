@@ -117,13 +117,26 @@ class TrustedBuild(unittest.TestCase):
 
         def build(script, workspace):
             if "gate.py" in script:
-                seen.append((self.builder.work / "trusted/gate.py").read_text())
+                seen.append((self.builder.work / "trusted/tools/gate.py").read_text())
             return self.build(script, workspace)
 
         self.engine.build = build
         self.builder.run(self.sha, 7, False)
         self.assertEqual(seen, ["base gate"])
+        self.assertFalse((self.builder.work / "trusted/pyproject.toml").exists())  # this base has none
         self.assertIn("changes 1 file(s) in tools/", (self.builder.out / "result.md").read_text())
+
+    def test_the_gate_gets_the_files_it_reads(self):
+        git(self.public, "checkout", "-q", "matching")
+        self.commit("tools/check_python.py", "base check")
+        self.commit("pyproject.toml", "base pins")
+        git(self.public, "checkout", "-q", "-b", "later")
+        self.sha = self.commit("pyproject.toml", "head pins")
+        git(self.public, "update-ref", "refs/pull/7/head", "later")
+        self.builder.run(self.sha, 7, False)
+        trusted = self.builder.work / "trusted"
+        self.assertEqual((trusted / "tools/check_python.py").read_text(), "base check")
+        self.assertEqual((trusted / "pyproject.toml").read_text(), "base pins")
 
     def test_a_moved_pull_request_is_refused(self):
         self.commit("a.c", "pushed after the review")
@@ -145,7 +158,7 @@ class TrustedBuild(unittest.TestCase):
         self.assertNotIn(tb.BUILD_HEAD, [c[0] for c in self.engine.calls])
 
     def test_failures(self):
-        for failing, regressions in ((tb.BUILD_HEAD, []), ("/trusted/gate.py", []), (None, ["lost"])):
+        for failing, regressions in ((tb.BUILD_HEAD, []), ("/trusted/tools/gate.py", []), (None, ["lost"])):
             with self.subTest(failing=failing):
                 self.failing, self.regressions = {failing} if failing else set(), regressions
                 self.assertFalse(self.builder.run(self.sha, 7, False))

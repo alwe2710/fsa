@@ -60,6 +60,8 @@ PREPARE = "python3 configure.py && cp build.ninja /tmp/tools.ninja && ninja -f /
 # The structural report isn't part of what gate.py builds. `ninja` alone ends in the SHA-1 check.
 BUILD_BASE = "python3 configure.py && ninja && ninja build/G4SE01/structural.json"
 BUILD_HEAD = "python3 configure.py && ninja build/G4SE01/report_honest.json build/G4SE01/structural.json"
+# The base's gate.py and what it reads from its own checkout (tools/check_python.py since #100).
+GATE = ("tools/gate.py", "tools/check_python.py", "pyproject.toml")
 # Results of the base's build that must not be mistaken for the head's if its build stops early.
 RESULTS = ("objdiff.json", "build/G4SE01/config.json", "build/G4SE01/report_honest.json",
            "build/G4SE01/structural.json", "build/G4SE01/fsa_game_code.dol", "build/G4SE01/ok")
@@ -253,12 +255,13 @@ class Builder:
             notes.append(f"The pull request changes {len(measuring)} file(s) in tools/: its own numbers may not be "
                          "comparable with the base's. Read those changes before trusting this result.")
         trusted = self.work / "trusted"
-        trusted.mkdir()
-        (trusted / "gate.py").write_text(git(workspace, "show", f"{base_sha}:tools/gate.py"))
+        (trusted / "tools").mkdir(parents=True)
+        for name in git(workspace, "ls-tree", "--name-only", base_sha, "--", *GATE).split():
+            (trusted / name).write_text(git(workspace, "show", f"{base_sha}:{name}"))
         image = self.engine.image(workspace)
         built = self.engine.run(image, workspace, BUILD_HEAD, self.out / "head.log", self.timeout,
                                 mounts=self.private()) == 0
-        gated = self.engine.run(image, workspace, f"python3 /trusted/gate.py --base {base_sha}", self.out / "gate.log",
+        gated = self.engine.run(image, workspace, f"python3 /trusted/tools/gate.py --base {base_sha}", self.out / "gate.log",
                                 self.timeout, mounts=[*self.private(), (trusted, "/trusted")]) == 0
         return workspace, built, gated, notes
 

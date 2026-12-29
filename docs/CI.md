@@ -45,7 +45,7 @@ python3 tools/ci/trusted_build.py --pr 123 --sha <the 40-digit commit you review
 
 It builds the commit where the pull request left `matching`, builds the pull
 request, runs the base's `gate.py --base` on it (link and SHA-1 included), and
-compares the two honest and structural reports. The result fails when:
+compares the objdiff and structural reports of the two. The result fails when:
 
 - it doesn't compile, or the gate fails;
 - a function that was at 100 % no longer is, even if the total went up;
