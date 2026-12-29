@@ -242,6 +242,11 @@ It can't see every trick, so read your own diff as a reviewer would.
    - functions that still differ, with what differs, and for each one you
      improved, its percentage and `try.py` class before and after;
    - anything outside your scope that needs changing.
+
+   CI then checks what it can without the game: the configuration, the
+   sources and the generated files. It can't build or measure anything, so
+   the gate you ran is what counts. [`docs/CI.md`](docs/CI.md) lists the
+   checks, and the full build a maintainer can start after reading your diff.
 4. A reviewer who has not seen your reasoning reads every changed function
    against the target assembly and the donor file. It checks the data splits
    and the names, and returns ACCEPT, CHANGES or REJECT

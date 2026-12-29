@@ -1,0 +1,11 @@
+# The build environment of tools/ci/trusted_build.py. The build context holds
+# only this file, install_python_env.sh and, once the repository has one, the
+# checked revision's pyproject.toml. Never game data.
+FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git ninja-build \
+ && rm -rf /var/lib/apt/lists/*
+COPY . /env/
+RUN cd /env && sh install_python_env.sh
+ENV HOME=/tmp PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0
+WORKDIR /work/fsa
