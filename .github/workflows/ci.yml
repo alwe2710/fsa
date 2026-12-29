@@ -1,0 +1,57 @@
+# Checks for every pull request that need no game data: docs/CI.md.
+# This runs unreviewed code, so it gets a read-only token, no secrets and a
+# GitHub-hosted runner. Keep it that way: never pull_request_target, never a
+# self-hosted runner. The full build is tools/ci/trusted_build.py.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [matching]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks without game data
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A pull request is checked out as its merge commit, whose first parent is the base.
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the Python environment
+        run: |
+          sh tools/ci/install_python_env.sh
+          python3 -m pip install ninja==1.13.0
+      - name: Lint the workflows
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" .github/workflows/*.yml tools/ci/private-repo/*.yml
+      - name: Compile the Python tools and parse the shell scripts
+        run: |
+          python3 -m compileall -q configure.py tools
+          git ls-files -z '*.sh' | xargs -0 -n 1 bash -n
+      - name: Test the CI tools
+        run: python3 -m unittest discover -s tools/ci/tests
+      - name: Check configuration, sources and generated files
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: python3 tools/ci/public_checks.py ${BASE:+--base "$BASE"}

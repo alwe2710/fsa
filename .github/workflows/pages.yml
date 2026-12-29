@@ -33,7 +33,7 @@ jobs:
     permissions:
       contents: write
     outputs:
-      sha: ${{ steps.commit.outputs.sha }}
+      artifact: ${{ steps.name.outputs.artifact }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -41,36 +41,57 @@ jobs:
           python-version-file: pyproject.toml
       - run: pip install --group dev
       - run: python3 tools/readme_refresh.py
-      - id: commit
-        # Pushes made with GITHUB_TOKEN don't start new workflow runs, so this can't loop.
-        run: |
+      # Pushes made with GITHUB_TOKEN don't start new workflow runs, so this can't loop.
+      - run: |
           git add site/badges site/data README.md
-          if git diff --cached --quiet; then
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          else
+          if ! git diff --cached --quiet; then
             git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "README: redraw generated visuals from committed data"
             git push origin HEAD:matching
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           fi
+      # deploy-pages refuses a run with two artifacts of one name, so each attempt
+      # has its own. The deploy job takes the name from here: when only that job
+      # is re-run, the artifact is still the earlier attempt's.
+      - id: name
+        run: echo "artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: ${{ steps.name.outputs.artifact }}
+          path: site
 
+  # An artifact can be missing from the run's list for a moment after its upload,
+  # and deploy-pages looks once. That failed 30 of 100 runs while upload and
+  # deploy were consecutive steps. Hence a separate job, and up to three tries,
+  # which also cover "Deployment failed, try again later".
   deploy:
     needs: refresh
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url || steps.third.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
-          ref: ${{ needs.refresh.outputs.sha }}
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+          artifact_name: ${{ needs.refresh.outputs.artifact }}
+      - if: steps.first.outcome == 'failure'
+        run: sleep 20
+      - id: second
+        if: steps.first.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         with:
-          path: site
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          artifact_name: ${{ needs.refresh.outputs.artifact }}
+      - if: steps.second.outcome == 'failure'
+        run: sleep 60
+      - id: third
+        if: steps.second.outcome == 'failure'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.refresh.outputs.artifact }}
