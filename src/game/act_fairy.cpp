@@ -114,7 +114,7 @@ void Fairy_804A03B8::init() {
 }
 
 // 0x8016088C.
-// FIXME(shotgun): 99.16 %, missing/extra; behaviour clean.
+// FIXME(shotgun): 99.34 %, missing/extra; behaviour clean.
 void Fairy_804A03B8::update() {
     if (field_0x268 == 0 && (mSpawnParam_0x90 >> 27) != 0) {
         if (!isScreenFlagSet_0x34()) {
@@ -173,7 +173,7 @@ void Fairy_804A03B8::update() {
                 field_0x24c = 0;
             }
             JGeometry::TBox2f box(mBox);
-            JGeometry::TVec2f center(mPos.x, mPos.y);
+            JGeometry::TVec2f center(getPos().x, getPos().y);
             box.addPos(center);
             bool strict = true;
             if (gGameRoot_8053AAF8->field_0x7f != 0) {
@@ -238,8 +238,8 @@ void Fairy_804A03B8::update() {
         mCounters[0] = 500;
         field_0x248++;
         s32 serial = field_0x254;
-        f32 targetX = mPos.x;
-        f32 targetY = mPos.y;
+        f32 targetX = getPos().x;
+        f32 targetY = getPos().y;
         if (serial < 0) {
             if (field_0x264 == getPlayerLayer_8023DE58(field_0x244)) {
                 const JGeometry::TVec3f* playerPos = getPlayerPos_8023E724(field_0x244);
@@ -256,9 +256,9 @@ void Fairy_804A03B8::update() {
             ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (target != NULL) {
                 if (field_0x264 == target->mLayer_0x4) {
-                    targetX = target->mPos.x;
-                    targetY = target->mPos.y;
-                    field_0x284.set(target->mPos);
+                    targetX = target->getPos().x;
+                    targetY = target->getPos().y;
+                    field_0x284.set(target->getPos());
                 } else {
                     field_0x248 = 200;
                     targetX = field_0x284.x;
@@ -268,7 +268,7 @@ void Fairy_804A03B8::update() {
         }
         field_0x26c = 5.0f;
         if (mCounters[2] == 0) {
-            field_0x274 = (s16)(10430.378f * JMath::atanTable_.atan2_(targetX - mPos.x, targetY - mPos.y));
+            field_0x274 = (s16)(JMath::atanTable_.atan2_(targetX - getPos().x, targetY - getPos().y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             mCounters[2] = 4;
         }
         field_0x278 = field_0x26c * JMath::sincosTable_.sinShort(field_0x274);
@@ -293,7 +293,7 @@ void Fairy_804A03B8::update() {
                 if (field_0x25c >= 0) {
                     f32 targetY = getPlayerPos_8023E724(field_0x25c)->y;
                     addCalc2_801F71A4(&mPos.y, targetY, 0.3f, 2.0f);
-                    if (std::fabsf(mPos.y - targetY) < 1.0f) {
+                    if (std::fabsf(getPos().y - targetY) < 1.0f) {
                         field_0x250 = 0;
                         field_0x248 = 1;
                     }

@@ -62,14 +62,14 @@ static inline void scrollTo(JGeometry::TVec2f pos) {
 // The signed 7-bit offsets of mSpawnParam_0x90 (bits 16-22 with sign bit 23, bits 8-14 with sign
 // bit 15), in tiles.
 static inline s32 offsetX(u32 f) {
-    s32 v = (f >> 16) & 0x7F;
+    s32 v = (f & 0x7F0000) >> 16;
     if (f & 0x800000) {
         v = -v;
     }
     return v;
 }
 static inline s32 offsetY(u32 f) {
-    s32 v = (f >> 8) & 0x7F;
+    s32 v = (f & 0x7F00) >> 8;
     if (f & 0x8000) {
         v = -v;
     }
@@ -85,7 +85,7 @@ static inline s32 kind(u32 f) {
     return f & 0xF;
 }
 
-// FIXME(shotgun): 98.45 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 99.09 %, missing/extra; behaviour drift.
 // Still differs: the original loads 16.0f once for both scrollTo coordinates (kinds 4-7) and keeps
 // mSpawnParam_0x90 & 0x80 for all three field4 tests; r30 / r31 swapped in scrollTo.
 // The four-player gate sequence: 0 waits until every player stands in mBox (on this layer),
@@ -94,16 +94,15 @@ static inline s32 kind(u32 f) {
 // tile offset in mSpawnParam_0x90 (kinds 4-7), scrolls the view and sets the music; 3 fades back in
 // and walks them on; 4 hands control back.
 void SpiralStaircase_804A7A68::update() {
+    s32 i;
     switch (field_0x230) {
     case 0: {
         if (getScreenFlagBit_0x3C() != 0 && !isScreenFlagSet_0x34()) {
             break;
         }
-        f32 x0 = mBox.i.x + mPos.x;
-        f32 x1 = mBox.f.x + mPos.x;
-        f32 y0 = mBox.i.y + mPos.y;
-        f32 y1 = mBox.f.y + mPos.y;
-        for (s32 i = 0; i < 4; i++) {
+        JGeometry::TBox2f box(mBox);
+        box.addPos(mPos.x, mPos.y);
+        for (i = 0; i < 4; i++) {
             if (getPlayerPos_8023E724(i)->z > 0.0f && !fn_8023EA28(i)) {
                 return;
             }
@@ -112,7 +111,7 @@ void SpiralStaircase_804A7A68::update() {
             }
             JGeometry::TVec3f* p = getPlayerPos_8023E724(i);
             bool in = false;
-            if (p->x >= x0 && p->y >= y0 && p->x < x1 && p->y < y1) {
+            if (p->x >= box.i.x && p->y >= box.i.y && p->x < box.f.x && p->y < box.f.y) {
                 in = true;
             }
             if (in) {
@@ -120,7 +119,7 @@ void SpiralStaircase_804A7A68::update() {
             }
         }
         s32 inside = 0;
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i)) {
                 if (!fn_802300EC(i)) {
                     return;
@@ -139,7 +138,7 @@ void SpiralStaircase_804A7A68::update() {
                 }
                 JGeometry::TVec3f* p = getPlayerPos_8023E724(i);
                 bool in = false;
-                if (p->x >= x0 && p->y >= y0 && p->x < x1 && p->y < y1) {
+                if (p->x >= box.i.x && p->y >= box.i.y && p->x < box.f.x && p->y < box.f.y) {
                     in = true;
                 }
                 if (in && !fn_8022F478(i)) {
@@ -150,19 +149,19 @@ void SpiralStaircase_804A7A68::update() {
         if (gGameRoot_8053AAF8->getPlayerCount_80138A30() > inside) {
             return;
         }
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (fn_8023ED8C(i)) {
                 fn_80230C6C(i);
             }
         }
         s32 order[4];
         fn_8028DDD8(order);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(order[i])) {
                 lbl_8053AD70->fn_8037AE00();
                 fn_80230AD4(order[i]);
                 JGeometry::TVec3f p;
-                switch (kind(mSpawnParam_0x90)) {
+                switch (kind(getField_0x90())) {
                 case 0:
                 case 1:
                 case 4:
@@ -204,18 +203,18 @@ void SpiralStaircase_804A7A68::update() {
         break;
     }
     case 1:
-        if (!(mSpawnParam_0x90 & 0x1000000)) {
+        if (!(getField_0x90() & 0x1000000)) {
             field_0x268 -= 7;
             if (field_0x268 < 0) {
                 field_0x268 = 0;
             }
         }
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i)) {
                 JGeometry::TVec3f start = *getPlayerPos_8023E724(i);
                 JGeometry::TVec3f pos = start;
                 JGeometry::TVec3f ahead;
-                switch (kind(mSpawnParam_0x90)) {
+                switch (kind(getField_0x90())) {
                 case 0:
                 case 1:
                     pos.y -= 0.5f;
@@ -241,14 +240,14 @@ void SpiralStaircase_804A7A68::update() {
                     fn_8022E088(i, 1, &ahead);
                     break;
                 }
-                if (kind(mSpawnParam_0x90) >= 4 && fn_802265DC(&ahead, getPlayerLayer_8023DE58(i), true)) {
+                if (kind(getField_0x90()) >= 4 && fn_802265DC(&ahead, getPlayerLayer_8023DE58(i), true)) {
                     pos.set(start);
                 }
                 fn_802303FC(i, &pos, field_0x268);
             }
         }
         field_0x234++;
-        if (kind(mSpawnParam_0x90) >= 4) {
+        if (kind(getField_0x90()) >= 4) {
             if (field_0x234 >= 0x28) {
                 field_0x234 = 0;
                 field_0x230 = 2;
@@ -259,9 +258,9 @@ void SpiralStaircase_804A7A68::update() {
         }
         break;
     case 2:
-        switch (kind(mSpawnParam_0x90)) {
+        switch (kind(getField_0x90())) {
         case 0:
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3f p = *getPlayerPos_8023E724(i);
                     p.y -= 384.0f;
@@ -272,7 +271,7 @@ void SpiralStaircase_804A7A68::update() {
             scrollTo(JGeometry::TVec2f(field_0x238[0].x, field_0x238[0].y - 384.0f));
             break;
         case 1:
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3f p = *getPlayerPos_8023E724(i);
                     p.y += 384.0f;
@@ -283,59 +282,59 @@ void SpiralStaircase_804A7A68::update() {
             scrollTo(JGeometry::TVec2f(field_0x238[0].x, 384.0f + field_0x238[0].y));
             break;
         case 4:
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3f p = *getPlayerPos_8023E724(i);
-                    p.x = 16.0f * offsetX(mSpawnParam_0x90) + field_0x238[i].x;
-                    p.y = 16.0f + (16.0f * offsetY(mSpawnParam_0x90) + field_0x238[i].y);
+                    p.x = 16.0f * offsetX(getField_0x90()) + field_0x238[i].x;
+                    p.y = 16.0f + (16.0f * offsetY(getField_0x90()) + field_0x238[i].y);
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -0x80, -0x80, true);
                     setPlayerFacing_80230BF4(i, 3);
                 }
             }
-            scrollTo(JGeometry::TVec2f(16.0f * offsetX(mSpawnParam_0x90) + field_0x238[0].x,
-                                       16.0f * offsetY(mSpawnParam_0x90) + field_0x238[0].y));
+            scrollTo(JGeometry::TVec2f(16.0f * offsetX(getField_0x90()) + field_0x238[0].x,
+                                       16.0f * offsetY(getField_0x90()) + field_0x238[0].y));
             break;
         case 5:
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3f p = *getPlayerPos_8023E724(i);
-                    p.x = 16.0f * offsetX(mSpawnParam_0x90) + field_0x238[i].x;
-                    p.y = (16.0f * offsetY(mSpawnParam_0x90) + field_0x238[i].y) - 16.0f;
+                    p.x = 16.0f * offsetX(getField_0x90()) + field_0x238[i].x;
+                    p.y = (16.0f * offsetY(getField_0x90()) + field_0x238[i].y) - 16.0f;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -0x80, -0x80, true);
                     setPlayerFacing_80230BF4(i, 2);
                 }
             }
-            scrollTo(JGeometry::TVec2f(16.0f * offsetX(mSpawnParam_0x90) + field_0x238[0].x,
-                                       16.0f * offsetY(mSpawnParam_0x90) + field_0x238[0].y));
+            scrollTo(JGeometry::TVec2f(16.0f * offsetX(getField_0x90()) + field_0x238[0].x,
+                                       16.0f * offsetY(getField_0x90()) + field_0x238[0].y));
             break;
         case 6:
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3f p = *getPlayerPos_8023E724(i);
-                    p.x = (16.0f * offsetX(mSpawnParam_0x90) + field_0x238[i].x) - 16.0f;
-                    p.y = 16.0f * offsetY(mSpawnParam_0x90) + field_0x238[i].y;
+                    p.x = (16.0f * offsetX(getField_0x90()) + field_0x238[i].x) - 16.0f;
+                    p.y = 16.0f * offsetY(getField_0x90()) + field_0x238[i].y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -0x80, -0x80, true);
                     setPlayerFacing_80230BF4(i, 0);
                 }
             }
-            scrollTo(JGeometry::TVec2f(16.0f * offsetX(mSpawnParam_0x90) + field_0x238[0].x,
-                                       16.0f * offsetY(mSpawnParam_0x90) + field_0x238[0].y));
+            scrollTo(JGeometry::TVec2f(16.0f * offsetX(getField_0x90()) + field_0x238[0].x,
+                                       16.0f * offsetY(getField_0x90()) + field_0x238[0].y));
             break;
         case 7:
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (fn_80230188(i)) {
                     JGeometry::TVec3f p = *getPlayerPos_8023E724(i);
-                    p.x = 16.0f + (16.0f * offsetX(mSpawnParam_0x90) + field_0x238[i].x);
-                    p.y = 16.0f * offsetY(mSpawnParam_0x90) + field_0x238[i].y;
+                    p.x = 16.0f + (16.0f * offsetX(getField_0x90()) + field_0x238[i].x);
+                    p.y = 16.0f * offsetY(getField_0x90()) + field_0x238[i].y;
                     fn_80230498(i, &p, fn_8023CBC0(i), 0, -0x80, -0x80, true);
                     setPlayerFacing_80230BF4(i, 1);
                 }
             }
-            scrollTo(JGeometry::TVec2f(16.0f * offsetX(mSpawnParam_0x90) + field_0x238[0].x,
-                                       16.0f * offsetY(mSpawnParam_0x90) + field_0x238[0].y));
+            scrollTo(JGeometry::TVec2f(16.0f * offsetX(getField_0x90()) + field_0x238[0].x,
+                                       16.0f * offsetY(getField_0x90()) + field_0x238[0].y));
             break;
         }
-        u32 param = mSpawnParam_0x90;
+        const u32 param = getField_0x90();
         if (field4(param) == -8) {
             lbl_8053AED0->fn_8043A608();
         } else if (field4(param) != 0) {
@@ -345,16 +344,16 @@ void SpiralStaircase_804A7A68::update() {
         field_0x230 = 3;
         break;
     case 3:
-        if (!(mSpawnParam_0x90 & 0x1000000)) {
+        if (!(getField_0x90() & 0x1000000)) {
             field_0x268 += 7;
             if (field_0x268 > 0xFF) {
                 field_0x268 = 0xFF;
             }
         }
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i)) {
                 JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
-                switch (mSpawnParam_0x90 & 0xF) {
+                switch (getField_0x90() & 0xF) {
                 case 0:
                 case 1:
                     if (viewLayerFlag(mLayer_0x4) != 0) {
@@ -394,7 +393,7 @@ void SpiralStaircase_804A7A68::update() {
             }
         }
         field_0x234++;
-        if (kind(mSpawnParam_0x90) >= 4) {
+        if (kind(getField_0x90()) >= 4) {
             if (field_0x234 >= 0x28) {
                 field_0x234 = 0;
                 field_0x230 = 4;
@@ -406,9 +405,9 @@ void SpiralStaircase_804A7A68::update() {
         break;
     case 4:
         fn_80231368();
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i)) {
-                switch (mSpawnParam_0x90 & 0xF) {
+                switch (getField_0x90() & 0xF) {
                 case 0:
                 case 1:
                 case 4:

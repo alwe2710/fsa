@@ -103,13 +103,12 @@ u8 AfterGoalOpening_8049DD68::vfunc_0x5C() {
 // Not auto-inlined: update and vfunc_0x54 call setState_8011D1B8 / fn_8011CF48 out of line in the
 // original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-// FIXME(shotgun): 99.82 %, regalloc-only; behaviour drift.
-// jump table is not yet a named jumptable_8049DDF0; stack layout still differs
 void AfterGoalOpening_8049DD68::setState_8011D1B8(s32 state) {
+    s32 i;
     switch (state) {
     case 1:
         fn_8011921C()->fn_801186B0(0x11);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             setPlayerFacing_80230BF4(i, 3);
             fn_80230498(i, getPlayerPos_8023E724(i), 0x3F, 0, -0x80, -0x80, true);
         }
@@ -160,7 +159,7 @@ void AfterGoalOpening_8049DD68::setState_8011D1B8(s32 state) {
         break;
     }
     case 7:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             setPlayerFacing_80230BF4(i, 3);
             fn_80230498(i, getPlayerPos_8023E724(i), 0x3F, 0xFF, -0x80, -0x80, true);
         }

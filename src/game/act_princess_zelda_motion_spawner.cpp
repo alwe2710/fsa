@@ -65,9 +65,10 @@ static inline void setViewBit(s32 bit) {
 // Message ids by the spawner's bits 8-11 (field_0x258).
 static u32 lbl_804A3740[] = {0x2D6, 0x2F0, 0x2F1, 0x2F3, 0x2F7, 0x2F8, 0x2F9};
 
-// FIXME(shotgun): 94.58 %, scheduling+regalloc + reloc-name; behaviour drift.
-// Registers and instruction order still differ.
+// FIXME: 99.71 %, registers only: the switch bit in cases 0 and 2 (r28 in the
+// original, r30 here) and the floats of case 6's message box and position.
 void PrincessZeldaMotionObjectSpawner_804A375C::update() {
+    s32 i;
     s32 dir = -1;
     f32 dist = 0.0f;
     JGeometry::TVec3f pos;
@@ -75,21 +76,21 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
     case 0:
         if (field_0x25c != 0) {
             if (isScreenFlagSet_0x34()) {
-                setViewBit(field_0x254);
+                setViewBit(getField_0x254());
                 field_0x94 = 1;
             } else {
                 field_0x94 = 0;
-                JGeometry::TBox2f box = mBox2;
+                JGeometry::TBox2f box(mBox2);
                 box.i.x += mHomePos.x;
-                box.f.x += mHomePos.x;
                 box.i.y += mHomePos.y;
+                box.f.x += mHomePos.x;
                 box.f.y += mHomePos.y;
                 fn_8022FEB8(&box, mLayer_0x4, mSerial, false, false);
                 field_0x248 = fn_8022FD8C(mSerial);
                 if (field_0x248 >= 0 && fn_802300EC(field_0x248)) {
                     JGeometry::TVec3f msgPos = mPos;
                     msgPos.y -= 50.0f;
-                    if (openMessage_8038AD24(field_0x248, lbl_804A3740[field_0x258], mSerial, mLayer_0x4, msgPos, 0)) {
+                    if (openMessage_8038AD24(field_0x248, lbl_804A3740[field_0x258], getSerial(), getField_0x4(), msgPos, 0)) {
                         mState = 3;
                     }
                 }
@@ -105,7 +106,7 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
     case 2:
         if (field_0x25c != 0) {
             if (!isScreenFlagSet_0x34()) {
-                setViewBit(field_0x254);
+                setViewBit(getField_0x254());
                 field_0x94 = 1;
             } else {
                 field_0x94 = 0;
@@ -130,8 +131,8 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
                 break;
             }
         } else {
-            s32 count = 0;
-            for (s32 i = 0; i < 4; i++) {
+            s32 count;
+            for (i = 0, count = 0; i < 4; i++) {
                 if (isPlayerActive_8023F264(i) && i == getRepresentativePlayer_8022EA0C(i) && getField_0x4() == getPlayerLayer_8023DE58(i) &&
                     !fn_80230188(i) && !fn_8022DCD8(i) && !isPlayerDead_80236B50(i) && !fn_8022D534(i)) {
                     f32 dx = getPlayerPos_8023E724(i)->x - mPos.x;
@@ -146,7 +147,7 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
             }
         }
         if (field_0x258 == 0) {
-            setViewBit(field_0x254);
+            setViewBit(getField_0x254());
             mAlive = false;
             break;
         }
@@ -157,15 +158,17 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         if (getActorManager_801F856C()->fn_801F68E0() == 0) {
             break;
         }
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             fn_80230C6C(i);
         }
         mState = 6;
         // fall through
     case 6: {
-        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-        pos.set(mPos.x, mPos.y, mPos.z);
+        pos.x = mPos.x;
+        pos.y = mPos.y;
+        pos.z = mPos.z;
         pos.y -= 8.0f;
+        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
         if (cam->mBlendBoxOn_0x840 == 0) {
             cam->mBlendBoxOn_0x840 = 1;
             cam->mBlendBox_0x844.i.x = cam->mBlendBox_0x844.f.x = pos.x;
@@ -182,25 +185,27 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         JGeometry::TBox2f box;
         box.set(-64.0f, -64.0f, 64.0f, 64.0f);
         box.i.x += mHomePos.x;
-        box.f.x += mHomePos.x;
         box.i.y += mHomePos.y;
+        box.f.x += mHomePos.x;
         box.f.y += mHomePos.y;
-        pos.set(0.0f, 0.0f, 0.0f);
+        pos.zero();
         pos.y = -10.0f;
         fn_8022FEB8(&box, mLayer_0x4, mSerial, false, false);
         field_0x248 = fn_8022FD8C(mSerial);
         if (field_0x248 < 0) {
             field_0x248 = 0;
         }
-        if (openMessage_8038AD24(field_0x248, lbl_804A3740[field_0x258], mSerial, mLayer_0x4, pos, 0x4102)) {
+        if (openMessage_8038AD24(field_0x248, lbl_804A3740[field_0x258], getSerial(), getField_0x4(), pos, 0x4102)) {
             mState = 7;
         }
         break;
     }
     case 7: {
-        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-        pos.set(mPos.x, mPos.y, mPos.z);
+        pos.x = mPos.x;
+        pos.y = mPos.y;
+        pos.z = mPos.z;
         pos.y -= 8.0f;
+        Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
         if (cam->mBlendBoxOn_0x840 == 0) {
             cam->mBlendBoxOn_0x840 = 1;
             cam->mBlendBox_0x844.i.x = cam->mBlendBox_0x844.f.x = pos.x;
@@ -218,7 +223,7 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         if (fn_80388CAC(field_0x248, mSerial)) {
             if (mKind == 3) {
                 getActorManager_801F856C()->fn_801F6884();
-                setViewBit(field_0x254);
+                setViewBit(getField_0x254());
                 mAlive = false;
             } else {
                 field_0x234 = 90;
@@ -228,20 +233,20 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         break;
     }
     case 8:
-        if (field_0x234 != 0) {
+        if (getField_0x234() != 0) {
             getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
             playSe_801F0D20(0x50);
-            if (field_0x234 == 1) {
+            if (getField_0x234() == 1) {
                 setScreenFlag_0x30(0xFF, true);
             }
         } else if (!isScreenFlagSet_0x34()) {
             getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
             playSe_801F0D20(0x50);
             getActorManager_801F856C()->fn_801F6884();
-            setViewBit(field_0x254);
+            setViewBit(getField_0x254());
             fn_80119DD0()->startFade_80119998(200, 0, 2, 0, 0, 100, 0);
             startSound_801F0E34(0x400B7, 0);
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 fn_80230FD0(i, 0x10003);
             }
             field_0x234 = 200;
@@ -250,7 +255,9 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         break;
     case 9: {
         Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
-        pos.set(mPos.x, mPos.y, mPos.z);
+        pos.x = mPos.x;
+        pos.y = mPos.y;
+        pos.z = mPos.z;
         if (cam->mShowWholeArea_0x7f5 == 0) {
             cam->mFocusOverride_0x7f4 = 1;
             cam->mFocusMode_0x7f8 = 4;
@@ -264,8 +271,8 @@ void PrincessZeldaMotionObjectSpawner_804A375C::update() {
         }
         getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
         playSe_801F0D20(0x50);
-        if (field_0x234 == 0) {
-            for (s32 i = 0; i < 4; i++) {
+        if (getField_0x234() == 0) {
+            for (i = 0; i < 4; i++) {
                 if (isPlayerActive_8023F264(i) && getField_0x4() == getPlayerLayer_8023DE58(i)) {
                     healPlayerGroup_80236554(i, 0x20, false);
                 }

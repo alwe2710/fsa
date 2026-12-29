@@ -87,7 +87,6 @@ void MaidenCutscene_8049D740::vfunc_0x10() {
     }
 }
 
-// FIXME: 97.98 %, scheduling; behaviour drift.
 void MaidenCutscene_8049D740::update() {
     DemoActorBase_8049D140::update();
     JGeometry::TBox2f box = mBox;
@@ -108,7 +107,7 @@ void MaidenCutscene_8049D740::update() {
         if (player >= 0 && player < 4 && isPlayerBitSet(gGameRoot_8053AAF8, player)) {
             JGeometry::TVec3f pos = mPos;
             pos.y += -32.0f;
-            if (openMessage_8038AD24(player, 0x23E, mSerial, mLayer_0x4, pos, 0x20)) {
+            if (openMessage_8038AD24(player, 0x23E, getSerial(), getField_0x4(), pos, 0x20)) {
                 field_0x240 = player;
                 fn_80112654(1);
             }
@@ -161,9 +160,8 @@ void MaidenCutscene_8049D740::draw() {
     }
 }
 
-// FIXME: 98.43 %, regalloc-only; behaviour clean.
 void MaidenCutscene_8049D740::vfunc_0x54() {
-    s32 id = fn_8011921C()->field_0x8;
+    s32 id = fn_8011921C()->getField_0x8();
     switch (field_0x23c) {
     case 0:
         if (id == lbl_8046471C[2]) {

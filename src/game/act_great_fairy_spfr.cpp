@@ -103,8 +103,7 @@ void GreatFairy_8049EB8C::init() {
     }
 }
 
-// FIXME: 98.52 %, scheduling+regalloc; behaviour drift.
-// missing/extra + reloc-name: ours has 1 fewer instr (346 vs 347); the TBox2f offset adds are scheduled differently (stfs order).
+// FIXME: 99.84 %, regalloc-only.
 void GreatFairy_8049EB8C::update() {
     DemoActorBase_8049D140::update();
     JGeometry::TBox2f box = mBox;
@@ -520,7 +519,7 @@ s32 GreatFairy_8049EB8C::talkTo() {
     }
     JGeometry::TVec3f pos = mPos;
     pos.y -= 64.0f;
-    if (openMessage_8038AD24(player, 0x2B6, mSerial, mLayer_0x4, pos, 0x28)) {
+    if (openMessage_8038AD24(player, 0x2B6, getSerial(), getField_0x4(), pos, 0x28)) {
         return player;
     }
     return -1;

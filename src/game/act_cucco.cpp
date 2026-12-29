@@ -11,12 +11,12 @@
 #include "game/SpriteParams.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
-#include "game/GameMath.h"
 #include "game/ViewLayer.h"
 #include "game/act/act_cucco.h"
 #include "game/act/act_magic_circle.h"
 #include "game/act/act_warp.h"
 #include "game/act/act_wizzrobe.h"
+#include "game/GameMath.h"
 
 // Cucco's Vec members are plain (see act_cucco.h).
 static inline void setVec(Vec& dst, const JGeometry::TVec3f& src) {
@@ -110,9 +110,7 @@ void Cucco_804AB8C0::init() {
     field_0x2b8.y = 0.0f;
     field_0x2b8.z = 0.0f;
     mVel_0x3c.set(0.0f, 0.0f, 0.0f);
-    field_0x2c4.x = 0.0f;
-    field_0x2c4.y = 0.0f;
-    field_0x2c4.z = 0.0f;
+    field_0x2c4.x = field_0x2c4.y = field_0x2c4.z = 0.0f;
     field_0x184 = 20.0f;
     field_0x284 = 0;
     field_0x2e8 = mPos;
@@ -212,10 +210,12 @@ void Cucco_804AB8C0::vfunc_0x10() {
 
 // Not in the binary: fn_80332A60 inlines it.
 inline bool Cucco_804AB8C0::checkActorHit() {
+    ActorBase_804A5770* other;
+    s32 serial;
     bool hit = false;
-    s32 serial = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
+    serial = getActorManager_801F856C()->findOverlappingActor_801F82CC(this, field_0x195, 32.0f);
     if (serial >= 0 && serial != mSerial) {
-        ActorBase_804A5770* other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+        other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
         bool isFlame = false;
         if (other == NULL) {
             return false;
@@ -224,7 +224,8 @@ inline bool Cucco_804AB8C0::checkActorHit() {
             isFlame = true;
         }
         if (isFlame) {
-            JGeometry::TVec3f from(0.0f, 0.0f, 0.0f);
+            JGeometry::TVec3f from;
+            from.zero();
             other->getBoxCenter_801F3128((JGeometry::TVec2f*)&from);
             from -= other->mVel_0x3c;
             hit = takeHit_801F37AC(other->mParamAtcn_0x118, &from, 0, other->field_0x168, other->field_0x110);
@@ -236,8 +237,6 @@ inline bool Cucco_804AB8C0::checkActorHit() {
     return hit;
 }
 
-// Differs only in the registers of checkActorHit's hit (r29) and serial/other (r28), swapped in ours.
-// FIXME: 99.79 %, scheduling+regalloc; behaviour clean.
 void Cucco_804AB8C0::fn_80332A60() {
     if (updateHitReaction_801F3D94(true) == 0 && field_0x284 <= 0 && !field_0xc4) {
         field_0xb0 = 0x41302;
@@ -414,8 +413,9 @@ u8 Cucco_804AB8C0::fn_80332378() {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 99.30 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.91 %, scheduling+regalloc; behaviour clean.
 void Cucco_804AB8C0::fn_80331E6C() {
+    s32 hi;
     if (field_0x2a4[0] == 1) {
     s32 count;
     ActorBase_804A5770* other;
@@ -428,11 +428,9 @@ void Cucco_804AB8C0::fn_80331E6C() {
     for (s32 i = 0; i < count; i++) {
         other = getActorManager_801F856C()->getActor(i);
         if (other != NULL && (other->mActorId == ACTOR_WARP || other->mActorId == ACTOR_CIRC) &&
-            mLayer_0x4 == other->mLayer_0x4)
+            getField_0x4() == other->getField_0x4())
         {
-            f32 dx = other->mPos.x - mPos.x;
-            f32 dy = other->mPos.y - mPos.y;
-            if (JGeometry::TUtil<f32>::sqrt(square(dx) + square(dy)) < 12.0f) {
+            if (JGeometry::TUtil<f32>::sqrt(planarDistSq(other->mPos, mPos)) < 12.0f) {
                 if (other->mActorId == ACTOR_WARP) {
                     if (other->getScreenFlagBit_0x3C() == 0 || other->isScreenFlagSet_0x34() == true) {
                         warpSerial = other->mSerial;
@@ -448,7 +446,8 @@ void Cucco_804AB8C0::fn_80331E6C() {
     if (warpSerial < 0 && circleSerial < 0) {
         return;
     }
-    JGeometry::TVec3f target(0.0f, 0.0f, 0.0f);
+    JGeometry::TVec3f target;
+    target.zero();
     s32 newLayer = 0;
     s32 code = 0;
     if (warpSerial >= 0) {
@@ -457,12 +456,11 @@ void Cucco_804AB8C0::fn_80331E6C() {
             return;
         }
         target = warp->field_0x238;
-        s32 layer = mLayer_0x4;
-        if (!getGameView_802D6A9C()->field_0x131df[layer]) {
+        if (!viewLayerFlag(getField_0x4())) {
             target.z = mPos.z;
         }
         u32 arg = warp->mSpawnParam_0x90;
-        s32 hi = (arg >> 24) & 7;
+        hi = (arg >> 24) & 7;
         newLayer = hi == 0 ? hi : hi + 7;
         code = arg & 0x7F;
     } else if (circleSerial > 0) {
@@ -471,11 +469,10 @@ void Cucco_804AB8C0::fn_80331E6C() {
             return;
         }
         target = circle->field_0x268;
-        s32 layer = mLayer_0x4;
-        if (!getGameView_802D6A9C()->field_0x131df[layer]) {
+        if (!viewLayerFlag(getField_0x4())) {
             target.z = mPos.z;
         }
-        s32 hi = (circle->mSpawnParam_0x90 >> 24) & 7;
+        hi = (circle->mSpawnParam_0x90 >> 24) & 7;
         newLayer = hi == 0 ? hi : hi + 7;
         code = 6;
     }
@@ -483,18 +480,20 @@ void Cucco_804AB8C0::fn_80331E6C() {
         if (mPos.z >= 8.0f) {
             return;
         }
-    } else if (code == 0 || code == 3 || code == 0x15 || code == 0x23) {
-        if (mVel_0x3c.y >= 0.0f) {
+    } else {
+        if (code == 0 || code == 3 || code == 0x15 || code == 0x23) {
+            if (mVel_0x3c.y >= 0.0f) {
+                return;
+            }
+        }
+        if (code == 1 || code == 2) {
+            if (mVel_0x3c.y <= 0.0f) {
+                return;
+            }
+        }
+        if ((code == 0x17 && mVel_0x3c.x <= 0.0f) || (code == 0x18 && mVel_0x3c.x >= 0.0f)) {
             return;
         }
-    }
-    if (code == 1 || code == 2) {
-        if (mVel_0x3c.y <= 0.0f) {
-            return;
-        }
-    }
-    if ((code == 0x17 && mVel_0x3c.x <= 0.0f) || (code == 0x18 && mVel_0x3c.x >= 0.0f)) {
-        return;
     }
     mPos = target;
     mLayer_0x4 = newLayer;
@@ -542,9 +541,7 @@ void Cucco_804AB8C0::fn_80331E6C() {
     } else {
         field_0x284--;
         if (field_0x284 <= 0) {
-            f32 dx = field_0x2e8.x - mPos.x;
-            f32 dy = field_0x2e8.y - mPos.y;
-            if (JGeometry::TUtil<f32>::sqrt(square(dx) + square(dy)) > 12.0f) {
+            if (JGeometry::TUtil<f32>::sqrt(planarDistSq(field_0x2e8, mPos)) > 12.0f) {
                 field_0x2a4[0] = 1;
             }
         }
@@ -656,7 +653,27 @@ void Cucco_804AB8C0::fn_803319B8() {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 96.97 %, missing/extra; behaviour near.
+// Whether the tile stops the Cucco; the edge codes block only the outer part of the tile.
+static inline bool isTileBlocked(s32 code, s32 tile, const JGeometry::TVec3f* pos) {
+    bool blocked = false;
+    if (code == 3 && tile != 0xC) {
+        blocked = false;
+    } else if (code == 0x27 || code == 2 || code == 0x39) {
+    } else if (code == 0x28 && (s32)pos->y % 16 > 4) {
+    } else if (code == 0x29 && (s32)pos->y % 16 < 12) {
+    } else if (code == 0x2C && (s32)pos->y % 16 > 4) {
+    } else if (code == 0x2D && (s32)pos->y % 16 < 12) {
+    } else if (code == 0x2A && (s32)pos->x % 16 > 4) {
+    } else if (code == 0x2B && (s32)pos->x % 16 < 12) {
+    } else if (code == 0x2E && (s32)pos->x % 16 > 4) {
+    } else if (code == 0x2F && (s32)pos->x % 16 < 12) {
+    } else {
+        blocked = true;
+    }
+    return blocked;
+}
+
+// FIXME(shotgun): 99.53 %, missing/extra; behaviour near.
 bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     s32 serial = mSerial;
     CollisionBoxes_8020D58C* boxes = fn_8020D58C();
@@ -685,21 +702,7 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
         field_0x2b4 = 0.0f;
         return false;
     }
-    bool blocked = false;
-    if (code == 3 && tile != 0xC) {
-        blocked = false;
-    } else if (code == 0x27 || code == 2 || code == 0x39) {
-    } else if (code == 0x28 && (s32)pos->y % 16 > 4) {
-    } else if (code == 0x29 && (s32)pos->y % 16 < 12) {
-    } else if (code == 0x2C && (s32)pos->y % 16 > 4) {
-    } else if (code == 0x2D && (s32)pos->y % 16 < 12) {
-    } else if (code == 0x2A && (s32)pos->x % 16 > 4) {
-    } else if (code == 0x2B && (s32)pos->x % 16 < 12) {
-    } else if (code == 0x2E && (s32)pos->x % 16 > 4) {
-    } else if (code == 0x2F && (s32)pos->x % 16 < 12) {
-    } else {
-        blocked = true;
-    }
+    const bool blocked = isTileBlocked(code, tile, pos);
     if (field_0x270 > 0) {
         if (blocked == 1) {
             field_0x270--;
@@ -709,7 +712,7 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     return blocked;
 }
 
-// FIXME(shotgun): 99.64 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.67 %, missing/extra + reloc-name; behaviour drift.
 void Cucco_804AB8C0::update() {
     if (field_0x230 == 2) {
         if (fn_8022F9E4(field_0x25c, mSerial, false, false) == 1) {
@@ -1016,8 +1019,9 @@ void Cucco_804AB8C0::update() {
                     field_0x230 = 5;
                 } else {
                     field_0x94 = 0xFFFF;
-                    s32 shift = 0;
-                    for (s32 i = 0; i < 4; i++, shift += 0x10) {
+                    s32 shift;
+                    s32 i;
+                    for (i = 0, shift = 0; i < 4; i++, shift += 0x10) {
                         if (i != field_0x25c && isPlayerActive_8023F264(i)) {
                             if (field_0x94 == 0xFFFF) {
                                 field_0x94 = i;
@@ -1032,12 +1036,12 @@ void Cucco_804AB8C0::update() {
             }
         } else {
             if (field_0x2a8 == 0) {
-                field_0x25c = field_0xc8;
+                field_0x25c = getField_0xc8();
             }
-            mDir_0x98 = getPlayerFacing_80230CFC(field_0xc8);
-            mPos.set(*fn_8023E7B0(field_0xc8));
-            mLayer_0x4 = getPlayerLayer_8023DE58(field_0xc8);
-            field_0x288 = fn_8023BCD4(field_0xc8);
+            mDir_0x98 = getPlayerFacing_80230CFC(getField_0xc8());
+            mPos.set(*fn_8023E7B0(getField_0xc8()));
+            mLayer_0x4 = getPlayerLayer_8023DE58(getField_0xc8());
+            field_0x288 = fn_8023BCD4(getField_0xc8());
         }
         break;
     case 4:
@@ -1170,8 +1174,8 @@ void Cucco_804AB8C0::update() {
                 if (hitPlayer >= 0) {
                     if (gGameRoot_8053AAF8->field_0x7f == 1) {
                         s32 v = fn_80236228(hitPlayer);
-                        if (v > field_0x298) {
-                            fn_802362C4(hitPlayer, -field_0x298);
+                        if (v > getField_0x298()) {
+                            fn_802362C4(hitPlayer, -getField_0x298());
                         } else {
                             fn_802362C4(hitPlayer, -v);
                             field_0x298 = v;
@@ -1179,11 +1183,11 @@ void Cucco_804AB8C0::update() {
                     } else {
                         field_0x298 = getPlayerLife_80237774(hitPlayer);
                         if (field_0x290 == 2) {
-                            if (field_0x298 >= 4) {
+                            if (getField_0x298() >= 4) {
                                 field_0x298 = 4;
                             }
                         } else {
-                            if (field_0x298 >= 2) {
+                            if (getField_0x298() >= 2) {
                                 field_0x298 = 2;
                             }
                         }
@@ -1201,7 +1205,7 @@ void Cucco_804AB8C0::update() {
                 }
             }
         }
-        if (hit && field_0x298 != 0) {
+        if (hit && getField_0x298() != 0) {
             field_0x244 = 0x32;
             field_0x230 = 9;
             field_0x238 = 1;
@@ -1282,14 +1286,14 @@ void Cucco_804AB8C0::update() {
         }
         if (outDir >= 0 && outDist <= 16.0f) {
             if (gGameRoot_8053AAF8->field_0x7f == 1) {
-                s32 v = field_0x298;
+                s32 v = getField_0x298();
                 if (v < 100) {
                     fn_802362C4(fn_8022F340(field_0x25c), v);
                 } else {
                     lbl_8053AED0->fn_8043D874(fn_8022F340(field_0x25c), v, 0);
                 }
             } else {
-                healPlayerGroup_80236554(field_0x25c, field_0x298, false);
+                healPlayerGroup_80236554(field_0x25c, getField_0x298(), false);
                 fn_80230EB8(field_0x25c, 9);
             }
             hit = 1;
@@ -1334,13 +1338,13 @@ void Cucco_804AB8C0::update() {
         if (!field_0xc4) {
             emit = true;
         } else {
-            s32 p = field_0xc8;
+            s32 p = getField_0xc8();
             if (hasPlayerLeader_8022F514(p) == 1) {
-                p = getPlayerLeader_8022F3DC(field_0xc8);
+                p = getPlayerLeader_8022F3DC(getField_0xc8());
             }
             if (!fn_8022D75C(p)) {
                 emit = true;
-            } else if (fn_8022CAF8(field_0xc8) == 4 && fn_8022F478(field_0xc8) == 1) {
+            } else if (fn_8022CAF8(getField_0xc8()) == 4 && fn_8022F478(getField_0xc8()) == 1) {
                 emit = true;
             }
         }

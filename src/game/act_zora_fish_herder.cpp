@@ -147,7 +147,7 @@ inline void ZoraFishHerding_804A2E30::faceTalkingPlayer_801A68DC() {
     }
 }
 
-// FIXME(shotgun): 99.92 %, regalloc-only; behaviour near.
+// FIXME(shotgun): 99.93 %, regalloc-only; behaviour near.
 void ZoraFishHerding_804A2E30::fn_801A68DC() {
     JGeometry::TVec3f msgPos = mPos;
     f32 nearDist;
@@ -159,10 +159,10 @@ void ZoraFishHerding_804A2E30::fn_801A68DC() {
     JGeometry::TVec3f dropPos;
     dropPos.set(mPos);
     JGeometry::TVec3f camPos = mPos;
-    JGeometry::TBox2f box = mBox;
+    JGeometry::TBox2f box(mBox);
     box.i.x += dropPos.x;
-    box.i.y += dropPos.y;
     box.f.x += dropPos.x;
+    box.i.y += dropPos.y;
     box.f.y += dropPos.y;
     if (field_0x250 != 1) {
         fn_80239914(&box, mLayer_0x4, mSerial);

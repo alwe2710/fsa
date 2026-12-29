@@ -457,7 +457,7 @@ void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
         if (!isPlayerActive_8023F264(i)) {
             continue;
         }
-        if (mLayer_0x4 != getPlayerLayer_8023DE58(i)) {
+        if (getField_0x4() != getPlayerLayer_8023DE58(i)) {
             continue;
         }
         if (fn_80230188(i)) {
@@ -467,7 +467,8 @@ void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
             continue;
         }
         f32 px = mPos.x;
-        f32 py = mPos.y - 32.0f;
+        f32 py = mPos.y;
+        py -= 32.0f;
         f32 dx = getPlayerPos_8023E724(i)->x - px;
         f32 dy = getPlayerPos_8023E724(i)->y - py;
         u32 angle = pool_8053E1B0(dx, dy);
@@ -493,7 +494,7 @@ void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
         }
         if (mode == 0 || mode == 1) {
             ActorBase_804A5770* fires[ACTOR_MANAGER_MAX_ACTORS];
-            s32 count = getActorManager_801F856C()->collectActorsById_801F7818('FIRE', mLayer_0x4, fires, -1);
+            s32 count = getActorManager_801F856C()->collectActorsById_801F7818('FIRE', getField_0x4(), fires, -1);
             for (s32 j = 0; j < count; j++) {
                 ActorBase_804A5770* fire = fires[j];
                 if (fire != NULL && ((fire->mSpawnParam_0x90 >> 6) & 3) == 0) {
@@ -562,7 +563,7 @@ BOOL BigPoe2_804A1E50::fn_8018DA6C() {
 // generated here (tools/pool.py). The 16-bit angle of the direction (x, y).
 // R2 pool helper (one-statement body); was angleOf.
 u16 pool_8053E1B0(f32 x, f32 y) {
-    return JMath::atanTable_.atan2_(x, y) * 10430.378f;
+    return JMath::atanTable_.atan2_(x, y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
 }
 
 BigPoe2_804A1E50::~BigPoe2_804A1E50() {
@@ -873,7 +874,7 @@ void BigPoe2_804A1E50::update() {
             field_0x2ac.x = 1.2f * sinShort_801544FC(atan2Short_8015465C(dx, dy));
             field_0x2ac.y = 1.2f * cosShort_801544E4(atan2Short_8015465C(dx, dy));
         } else if (field_0x238 == 0) {
-            if (randFloat_80154744() < 0.6f || (field_0x2ac.x == 0.0f && field_0x2ac.y == 0.0f)) {
+            if (randFloat_80154744() < 0.6f || (!field_0x2ac.x && !field_0x2ac.y)) {
                 s16 ang = 65536.0f * randFloat_80154744();
                 field_0x238 = (s32)(300.0f * randFloat_80154744() + 300.0f);
                 field_0x2ac.x = 1.2f * sinShort_801544FC(ang);
@@ -913,7 +914,7 @@ void BigPoe2_804A1E50::update() {
         copyVec_8018E8C0(&pos44, &mPos);
         mPos.y -= mPos.z;
         mPos.z = 0.0f;
-        if (field_0x27a == 1 && field_0x2ac.x == 0.0f && field_0x2ac.y == 0.0f) {
+        if (field_0x27a == 1 && !field_0x2ac.x && !field_0x2ac.y) {
             field_0x2ac.x = 1.2f * sinShort_801544FC((s16)field_0x25c);
             field_0x2ac.y = 1.2f * cosShort_801544E4((s16)field_0x25c);
         }
@@ -1022,7 +1023,7 @@ void BigPoe2_804A1E50::update() {
                 field_0x29c = 0;
             }
             field_0x258++;
-            if (field_0x2ac.x == 0.0f && field_0x2ac.y == 0.0f) {
+            if (!field_0x2ac.x && !field_0x2ac.y) {
                 field_0x2ac.x = 1.5f * sinShort_801544FC((s16)field_0x25c);
                 field_0x2ac.y = 1.5f * cosShort_801544E4((s16)field_0x25c);
             }
@@ -1588,7 +1589,7 @@ void BigPoe2_804A1E50::draw() {
         }
         params.field_0x1f = 0;
         void* res = getBossArchiveResource_804032E8('BIGP', "boss_p_rantan.bti");
-        setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x28c, 0.0f), 1.0f);
+        setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, field_0x28c, 0.0f));
         params.field_0x1d = 2;
         params.field_0x1c = 1;
         params.mMtx = mtx;
@@ -1631,7 +1632,7 @@ void BigPoe2_804A1E50::draw() {
         }
         drawShadow(mLayer_0x4, &pos, JUtility::TColor(0, 0, 0, (u8)(s32)(0.5f * field_0x280)), 120.0f);
 
-        setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), field_0x294);
+        setRotScaleMtx(mtx, field_0x294, JGeometry::TVec3f(0.0f, 0.0f, 0.0f));
         params.mMtx = mtx;
         res = getBossArchiveResource_804032E8('BIGP', lbl_804A1D24[field_0x270 + field_0x264]);
         drawSpriteRes_801EFD34(res, &params, -1, 0.0f, -8.0f, 0.0f);

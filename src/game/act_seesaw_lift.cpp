@@ -583,7 +583,6 @@ void SeesawLift_804AD348::fn_80358F98() {
     }
 }
 
-// FIXME(shotgun): 98.51 %, missing/extra; behaviour near.
 void SeesawLift_804AD348::fn_803584C0() {
     if (field_0x250 > 0) {
         field_0x250--;
@@ -617,10 +616,10 @@ void SeesawLift_804AD348::fn_803584C0() {
                 field_0x25c[p] = NULL;
             } else if (field_0x230 == 0) {
                 if (!field_0x25c[p]->mVel_0x3c.isZero() &&
-                    field_0x25c[p]->mPos.z + field_0x25c[p]->mVel_0x3c.z < 1.0f) {
-                    JGeometry::TBox2f box = mBox;
-                    JGeometry::TVec3f diff = field_0x25c[p]->mPos;
+                    field_0x25c[p]->getPos().z + field_0x25c[p]->getVel().z < 1.0f) {
+                    JGeometry::TVec3f diff = field_0x25c[p]->getPos();
                     diff.sub(mPos);
+                    JGeometry::TBox2f box = mBox;
                     if (contains(box, diff)) {
                         field_0x25c[p]->vfunc_0x48();
                         field_0x25c[p] = NULL;

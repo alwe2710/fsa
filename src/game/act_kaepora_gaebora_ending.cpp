@@ -564,7 +564,6 @@ static const KaeporaStep* lbl_804ADA98[12] = {
     lbl_80474150, lbl_804741A0, lbl_804741F0, lbl_80474240,
 };
 
-// FIXME(shotgun): 99.58 %, regalloc-only; behaviour drift.
 void KaeporaGaeboraEnding_804ADAC8::init() {
     mVel_0x3c.zero();
     field_0x230 = 0;
@@ -847,7 +846,7 @@ inline void KaeporaGaeboraEnding_804ADAC8::resetStep(s32 idx) {
 
 // The facing (0-3) of the velocity mVel_0x3c (nextCommand_80360914, fn_8036003C).
 inline void KaeporaGaeboraEnding_804ADAC8::updateFacing() {
-    u16 a = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * 10430.378f);
+    u16 a = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
     if (a >= 0x2000 && a < 0x6000) {
         field_0x274 = 3;
     } else if (a >= 0x6000 && a < 0xa000) {
@@ -910,7 +909,7 @@ void KaeporaGaeboraEnding_804ADAC8::nextCommand_80360914() {
             field_0x288.y = mPos.y;
         }
         field_0x288.z = *field_0x284++;
-        field_0x254 = (s32)(JMath::atanTable_.atan2_(field_0x288.y - mPos.y, field_0x288.x - mPos.x) * 10430.378f);
+        field_0x254 = (s32)(JMath::atanTable_.atan2_(field_0x288.y - mPos.y, field_0x288.x - mPos.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         break;
     case 1:
         mPtmfIndex = 0;

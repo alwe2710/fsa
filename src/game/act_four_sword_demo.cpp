@@ -7,6 +7,7 @@
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/Message.h"
+#include "game/BoxCenter.h"
 #include "game/act/act_four_sword_demo.h"
 
 static const s16 lbl_8053C738[] = {
@@ -65,14 +66,6 @@ static const s16* lbl_8049DA00[3] = {
     lbl_80464A38,
 };
 
-// The visible box is passed by value: that is what makes the original copy it to
-// the stack (lwz/stw) before reading it with lfs.
-static inline void setCenter(JGeometry::TVec3f& pos, JGeometry::TBox2f box) {
-    pos.x = box.f.x + 0.5f * (box.i.x - box.f.x);
-    pos.y = box.f.y + 0.5f * (box.i.y - box.f.y);
-    pos.z = 0.0f;
-}
-
 FourSwordCutscene_8049DA0C::FourSwordCutscene_8049DA0C()
     : field_0x230(0),
       field_0x231(0),
@@ -98,8 +91,6 @@ FourSwordCutscene_8049DA0C::~FourSwordCutscene_8049DA0C() {
     }
 }
 
-// FIXME: 99.65 %, regalloc-only; behaviour clean.
-// (regalloc-only). Minor register allocation differences in visibleBox center computation.
 void FourSwordCutscene_8049DA0C::init() {
     DemoActorBase_8049D140::init();
     mAnim250.setKeyTables_801D2608(lbl_8049DA00, 3);
@@ -110,7 +101,7 @@ void FourSwordCutscene_8049DA0C::init() {
     mEmitter2a8 = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33e, 0, 0, NULL, NULL, true, 1.0f);
 }
 
-// FIXME: 98.70 %, missing/extra; behaviour drift.
+// FIXME: 98.79 %, missing/extra; behaviour drift.
 // Same length. Differences: fn_8038BD08's result is converted from a byte in the original
 // (clrlwi / neg / or / srwi.; the shared declaration returns bool); the box corner adds store in another
 // order; case 2's camera setup reloads mPos.x / mPos.y where the original reuses registers; the loop
@@ -169,7 +160,7 @@ void FourSwordCutscene_8049DA0C::update() {
         }
         break;
     case 2:
-        if (fn_8011921C()->field_0x8 == 60) {
+        if (fn_8011921C()->getField_0x8() == 60) {
             mDrawEnabled = false;
             field_0x244.x = mPos.x;
             field_0x244.y = mPos.y;
@@ -183,7 +174,7 @@ void FourSwordCutscene_8049DA0C::update() {
             mAnim250.setFrame_801D1F14(0.0f);
             mAnim250.mFrameCtrl.setRate(0.0f);
         }
-        if (fn_8011921C()->field_0x8 > 60) {
+        if (fn_8011921C()->getField_0x8() > 60) {
             Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
             if (camera->mBlendBoxOn_0x840 == 0) {
                 camera->mBlendBoxOn_0x840 = 1;
@@ -195,7 +186,7 @@ void FourSwordCutscene_8049DA0C::update() {
             }
             gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
         }
-        if (fn_8011921C()->field_0x8 >= 50) {
+        if (fn_8011921C()->getField_0x8() >= 50) {
             fn_8011921C()->field_0x2 = 1;
         }
         break;
@@ -212,7 +203,7 @@ void FourSwordCutscene_8049DA0C::update() {
                 fn_80230FD0(i, 0x10001);
             }
         }
-        if (fn_8011921C()->field_0x8 == lbl_80464A7C[9] - 30) {
+        if (fn_8011921C()->getField_0x8() == lbl_80464A7C[9] - 30) {
             JGeometry::TVec3f pos;
             setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
             spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x102, 0, 0, NULL, NULL, true, 1.0f);
