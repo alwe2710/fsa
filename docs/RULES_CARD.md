@@ -50,7 +50,7 @@ python3 tools/flagsweep.py <unit> --fn <function>        # which compiler settin
 python3 tools/scratch.py <unit> [--sym] [--src FILE] [--fn NAME]
 python3 tools/clones.py [--fn <unit> <function>]     # shared blocks / inlined helper copies
 python3 tools/hidden_diffs.py <unit> [<function>] [--src FILE]   # wrong types and wrong branch targets a good score hides
-python3 tools/report_delta.py <before.json>          # what got better or worse since a saved honest report
+python3 tools/report_delta.py <before.json>          # what got better or worse since a saved report
 python3 tools/dol_diff.py build/link_check/<name>.elf   # where a trial link differs from the original
 python3 tools/pool.py <unit> [--fix]                 # the literal pool: why loads read `lbl_` vs `@N` (reloc-name)
 build/tools/fnscore A.o B.o SYMBOL             # score 0: the function's code is the same in both
@@ -136,7 +136,7 @@ build/tools/fnscore A.o B.o SYMBOL             # score 0: the function's code is
   branches that go to another place than the original's: objdiff charges those 1-2 points, so
   "regalloc-only, behaviour clean" can hide a wrong if / else. Read the FIXME above a function before
   trying a form: it may say the form was rejected.
-- `report_delta.py`: keep a copy of the honest report before you start and compare after every `ninja`.
+- `report_delta.py`: keep a copy of `report_honest.json` before you start and compare after every `ninja`.
   A form can score better in a scratch build and lose matched data or a match elsewhere.
 - Under load the compiler fails at random (wibo: `missing import FormatMessageA`). `scratch.py` and its
   `farm` try again; a script that runs the compiler itself must too, or it counts a crash as "no gain".

@@ -614,7 +614,7 @@ To list them, run `check_byte_arrays` over every tracked file.
 A clean trial link is not enough for `Matching`: `gate.py` decides. One bad flip breaks the link and makes
 about 200 unrelated units fail; look for the "doesn't link" line first.
 
-Still counted by the honest report although the linker drops them, so these units link identical and stay
+Still counted by the report although the linker drops them, so these units link identical and stay
 NonMatching until the owner decides: `extab` entries of non-weak helpers (act_tower_collapse_effect,
 act_old_man) and a constant only a discarded weak copy uses (J3DAnmLoader, `J3DAnmCluster::getWeight`).
 

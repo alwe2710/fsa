@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""What changed between two honest reports, function by function, and in matched data.
+"""What changed between two reports, function by function, and in matched data.
 
     cp build/G4SE01/report_honest.json build/report_before.json    # before you start
     python3 tools/report_delta.py build/report_before.json [AFTER.json]
 
 Exit status 1 if a function or a unit's matched data got worse. A better score in a scratch build can
-still lower the honest report or lose matched data, so compare after every ninja.
+still lower the report or lose matched data, so compare after every ninja.
 """
 
 import json
