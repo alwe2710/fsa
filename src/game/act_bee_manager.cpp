@@ -29,8 +29,7 @@ void BeeManager_804AC810::init() {
     }
 }
 
-// The `== true` tests on bool locals/results are the form that matches (plain truth tests: 94.06 %, 8 instructions short).
-// FIXME: 95.79% (scheduling+regalloc): same 538 instructions as target; register allocation in the 14-bee loops shifts by one GPR (r27/r28/r29 vs r25/r27/r28), and the 0.85f velocity scale and ACTOR_RUPY spawn argument setup schedule a few instructions in a different order.
+// The `== true` tests on bool locals/results are the form that matches.
 void BeeManager_804AC810::update() {
     if (field_0x230 != 0 && field_0x230 != 4) {
         field_0x280 += 0x222;
@@ -78,9 +77,9 @@ void BeeManager_804AC810::update() {
         for (int i = 0; i < 14; i++) {
             BeeFormation_804AC7B8* bee = (BeeFormation_804AC7B8*)getActorManager_801F856C()->findActorBySerial_801F666C(field_0x240[i]);
             if (bee != NULL) {
-                bee->field_0x230 = 4;
                 // Explicit copy+scale matches the original single stack temporary at 0x2c(r1) (without operator*'s second return temporary).
                 JGeometry::TVec3f vel = bee->mVel_0x3c;
+                bee->field_0x230 = 4;
                 vel.scale(0.85f);
                 bee->mVel_0x3c = vel;
                 if (bee->field_0x264 == 0) {
@@ -229,9 +228,9 @@ void BeeManager_804AC810::update() {
             JGeometry::TVec3f pos;
             pos.zero();
             fn_80349914(&pos);
-            s16 baseAngle = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            s16 baseAngle = 65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
             for (int i = 0; i < 14; i++) {
-                u32 arg = (i & 1) + 1;
+                u32 arg = (i & 1) ? 2 : 1;
                 s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, mLayer_0x4, &pos, arg | 0x1000000, -1, -1);
                 ActorBase_804A5770* rupy = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (rupy != NULL) {

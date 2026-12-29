@@ -65,7 +65,7 @@ void PrincessZeldaSpawnerEscape_804A3698::init() {
 }
 
 // 0x801B29EC.
-// FIXME(shotgun): 99.80 %, operands; behaviour near.
+// FIXME(shotgun): 99.89 %, different; behaviour near.
 // Still differs: the actor loop's second zero is a register copy (mr) in the original, and registers and stack slots.
 void PrincessZeldaSpawnerEscape_804A3698::update() {
     s32 i;
@@ -81,6 +81,9 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
     JGeometry::TBox2f box;
     box = *src;
     JGeometry::TVec3f step(0.0f, 0.0f, 0.0f);
+    JGeometry::TVec3f wall;
+    s32 dir;
+    f32 dist;
     s32 railLayer = mLayer_0x4;
     getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 1.0f, 0.0f, false);
     for (i = 0; i < 4; i++) {
@@ -97,10 +100,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
     addCalc2_801F71A4(&mVel_0x3c.x, field_0x334, 0.3f, 1.0f);
     addCalc2_801F71A4(&mVel_0x3c.y, field_0x338, 0.3f, 1.0f);
     mPos += mVel_0x3c;
-    s32 dir;
-    f32 dist;
     findTargetPlayer_801EEC98(mSerial, NULL, &dir, &dist, NULL, 0, 0);
-    JGeometry::TVec3f wall;
     wall.x = wall.y = wall.z = 0.0f;
     if (field_0x2f8 != 9) {
         sweepMapBox_801F2618(&wall, false);
@@ -191,7 +191,9 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
             if (obj != NULL && obj->field_0x94 == 0) {
                 obj->field_0x25c = 1;
                 JGeometry::TVec3f pos = mPos;
-                obj->mHomePos.set(pos.x, pos.y, pos.z);
+                obj->mHomePos.x = pos.x;
+                obj->mHomePos.y = pos.y;
+                obj->mHomePos.z = pos.z;
                 field_0x310 = serial;
                 switch (obj->mKind) {
                 case 4:
@@ -354,8 +356,8 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
             mDir_0x98 = dir;
             field_0x320 = mDir_0x98 << 3;
         }
-        s32 near = 0;
-        for (i = 0; i < 4; i++) {
+        s32 near;
+        for (i = 0, near = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i) && getField_0x4() == getPlayerLayer_8023DE58(i) &&
                 getRepresentativePlayer_8022EA0C(i) == i && !fn_80230188(i) && !fn_8022DCD8(i) &&
                 !isPlayerDead_80236B50(i) && !fn_8022D534(i)) {
@@ -553,8 +555,7 @@ void PrincessZeldaSpawnerEscape_804A3698::draw() {
 }
 
 // 0x801B27DC.
-// FIXME(shotgun): 94.59 %, scheduling+regalloc; behaviour clean.
-bool PrincessZeldaSpawnerEscape_804A3698::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool PrincessZeldaSpawnerEscape_804A3698::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 code = getTileCollisionCode_8022461C(pos, layer);
     s32 tile = getRawTile_80226850(pos, layer);
     if (tile == 0x230 || tile == 0x231 || tile == 0x234) {

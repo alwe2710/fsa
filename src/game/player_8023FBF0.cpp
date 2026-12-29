@@ -207,26 +207,19 @@ Player_804A6F38::~Player_804A6F38() {
     delete mSoundObj_0x1250;
 }
 
-// FIXME: 98.95 %, scheduling+regalloc; behaviour clean.
-// The original keeps the view's stage in a saved register and tests
-// isStageFlagSet's result as an int (cmpwi), ours reloads it and tests the bool
-// (clrlwi.). Besides the unit's float literals (@NNN vs lbl_, not yet in
-// pool order), only scheduling and register numbers differ: at two of the
-// seven isPlayerBitSet sites (the 2-player and the else branch) the original
-// loads field_0x4 before gGameRoot_8053AAF8 (the registers after them shift by one),
-// and the first 0x31-entry loop's setup makes the index 0 first and copies it
-// for the byte 0 (li r5,0 / mr r3,r5), ours loads li r6,0 / li r3,0 after
-// li r4,1.
+// FIXME: 99.96 %, regalloc only; behaviour clean.
+// The stage passed to the two isStageFlagSet calls sits in r29 (first call) and
+// r28 (second call) in the original, in r30 and r29 in ours.
 // The per-slot reset, run for every slot on scene enter and stage change
 // (fn_8023F78C). Picks the slot's part (field_0xcac, the partner mLeader_0xd60,
 // the pad owner mPadPlayer_0x11ec and the start state 0 or 1) from the game mode,
 // places the player and clears nearly every per-player field.
 void Player_804A6F38::resetSlot_80254744() {
-    if (field_0xd00 >= 2 && isStageFlagSet(getGameView_802D6A9C()->mStage_0x4, getGameView_802D6A9C()->mLevel_0x8)) {
+    if (field_0xd00 >= 2 && isStageFlagSet(getGameView_802D6A9C()->getStage(), getGameView_802D6A9C()->mLevel_0x8)) {
         field_0xd00 = 0;
         field_0xcfe = false;
     }
-    if (!gGameRoot_8053AAF8->field_0x7f && !isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4)) {
+    if (!gGameRoot_8053AAF8->field_0x7f && !isPlayerBitSet(gGameRoot_8053AAF8, getIndex())) {
         mActive = false;
         mLeader_0xd60 = -1;
         mPadPlayer_0x11ec = -1;
@@ -234,7 +227,7 @@ void Player_804A6F38::resetSlot_80254744() {
         mState_0x1240 = 1;
         mPrevState_0x1248 = 1;
     } else if (gGameRoot_8053AAF8->field_0x7f && fn_802DE814() &&
-               !isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4)) {
+               !isPlayerBitSet(gGameRoot_8053AAF8, getIndex())) {
         mActive = false;
         mLeader_0xd60 = -1;
         mPadPlayer_0x11ec = -1;
@@ -244,7 +237,7 @@ void Player_804A6F38::resetSlot_80254744() {
     } else if (fn_802DEBF8() || !gGameRoot_8053AAF8->field_0x7e) {
         mActive = true;
         mPadPlayer_0x11ec = 0;
-        if (mPlayerNo_0x4 == 0) {
+        if (getIndex() == 0) {
             mLeader_0xd60 = -1;
         } else {
             mLeader_0xd60 = 0;
@@ -254,11 +247,11 @@ void Player_804A6F38::resetSlot_80254744() {
         mPrevState_0x1248 = 0;
     } else if (gGameRoot_8053AAF8->getPlayerCount_80138A30() == 2) {
         mActive = true;
-        if (isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4)) {
+        if (isPlayerBitSet(gGameRoot_8053AAF8, getIndex())) {
             mLeader_0xd60 = -1;
-            mPadPlayer_0x11ec = mPlayerNo_0x4;
+            mPadPlayer_0x11ec = getIndex();
         } else {
-            mLeader_0xd60 = mPlayerNo_0x4 - 2;
+            mLeader_0xd60 = getIndex() - 2;
             mPadPlayer_0x11ec = mLeader_0xd60;
         }
         mRequestedState_0x1244 = 0;
@@ -266,9 +259,9 @@ void Player_804A6F38::resetSlot_80254744() {
         mPrevState_0x1248 = 0;
     } else if (gGameRoot_8053AAF8->getPlayerCount_80138A30() == 3) {
         mActive = true;
-        if (isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4)) {
+        if (isPlayerBitSet(gGameRoot_8053AAF8, getIndex())) {
             mLeader_0xd60 = -1;
-            mPadPlayer_0x11ec = mPlayerNo_0x4;
+            mPadPlayer_0x11ec = getIndex();
         } else {
             s32 partner = lbl_80529DEC.field_0x64;
             if (partner < 0 || partner >= 3) {
@@ -284,8 +277,8 @@ void Player_804A6F38::resetSlot_80254744() {
     } else {
         mActive = true;
         mLeader_0xd60 = -1;
-        if (isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4)) {
-            mPadPlayer_0x11ec = mPlayerNo_0x4;
+        if (isPlayerBitSet(gGameRoot_8053AAF8, getIndex())) {
+            mPadPlayer_0x11ec = getIndex();
             mRequestedState_0x1244 = 0;
             mState_0x1240 = 0;
             mPrevState_0x1248 = 0;
@@ -307,14 +300,8 @@ void Player_804A6F38::resetSlot_80254744() {
         }
     }
     field_0x11ea = 1;
-    mPos = mReturnPos_0x2c4;
-    mHeldPos_0x2f4 = mPos;
-    mRespawnPos_0xcbc = mHeldPos_0x2f4;
-    mLastTvPos_0xcb0 = mRespawnPos_0xcbc;
-    mDestPos_0xcd4 = mLastTvPos_0xcb0;
-    mDepartPos_0xcc8 = mDestPos_0xcd4;
-    field_0x32c = mDepartPos_0xcc8;
-    field_0xd1c = field_0x32c;
+    field_0xd1c = field_0x32c = mDepartPos_0xcc8 = mDestPos_0xcd4 = mLastTvPos_0xcb0 = mRespawnPos_0xcbc =
+        mHeldPos_0x2f4 = mPos = mReturnPos_0x2c4;
     if (field_0xd00 == 2) {
         mPos.z = 1.0f;
         field_0x32c.z = 1.0f;
@@ -572,9 +559,9 @@ void Player_804A6F38::resetSlot_80254744() {
     field_0x138c = NULL;
     field_0x1390 = NULL;
     field_0x1394 = NULL;
-    field_0x1398.field_0x4 = mPlayerNo_0x4;
+    field_0x1398.field_0x4 = getIndex();
     field_0x1398.field_0x8 = 0;
-    field_0x13a8.field_0x4 = mPlayerNo_0x4;
+    field_0x13a8.field_0x4 = getIndex();
     field_0x13a8.field_0x8 = 1;
     field_0xd74 = 0;
     field_0x11e0 = 0;
@@ -700,9 +687,9 @@ void Player_804A6F38::resetSlot_80254744() {
         field_0x338.y = mPos.y;
         field_0x338.z = mPos.z;
     }
-    mViewBox_0xbec->fn_8030BD3C(mPlayerNo_0x4);
+    mViewBox_0xbec->fn_8030BD3C(getIndex());
     if (field_0xcfe == true) {
-        if (!isStageFlagSet(getGameView_802D6A9C()->mStage_0x4, getGameView_802D6A9C()->mLevel_0x8)) {
+        if (!isStageFlagSet(getGameView_802D6A9C()->getStage(), getGameView_802D6A9C()->mLevel_0x8)) {
             fn_8024DCD0();
             field_0x32c = mPos;
             field_0x450 = 0xc3;
@@ -900,7 +887,7 @@ void Player_804A6F38::update_80253E6C() {
     }
 }
 
-// FIXME: 99.89 %, regalloc-only; behaviour clean.
+// FIXME: 99.94 %, regalloc-only; behaviour clean.
 // Register allocation only: the group loops' count / index
 // (r29 / r30 vs r28 / r29), plus three literal names (@NNN until the unit's
 // literals are in pool order).
@@ -1036,7 +1023,7 @@ void Player_804A6F38::fn_80252FC0() {
     if (isPushing_80250D30()) {
         return;
     }
-    if (viewLayerFlag(mLayer_0x3b4)) {
+    if (viewLayerFlag(getLayer())) {
         return;
     }
     if (!fn_802341D0(mPlayerNo_0x4)) {
@@ -1578,7 +1565,7 @@ bool Player_804A6F38::fn_80250ACC() {
 // +-1 at mPos + lbl_8046AE08[facing] while the stick points along the facing
 // (fn_80247330 / fn_8024712C), and takes it as 0xD9C with its grabbed actor
 // (fn_8024FF84) in 0xD94 for 3 frames (0xD98).
-// FIXME: 99.96 %, regalloc-only; behaviour clean.
+// FIXME: 99.98 %, regalloc-only; behaviour clean.
 // Scheduling and registers only (the inlined group loop's
 // count / index temporaries).
 bool Player_804A6F38::fn_80250090() {
@@ -1716,7 +1703,7 @@ bool Player_804A6F38::fn_8024FE78() {
 // same way and held by nobody; from states 0 / 2 / 3 (0x11 unless
 // fn_8025F500 / isLiftingPlayer_8025F590) it requests the push 0x1A, else takes that
 // player as 0xDAC with its pushed actor in 0xDA4 for 3 frames (0xDA8).
-// FIXME: 99.95 %, regalloc-only; behaviour clean.
+// FIXME: 99.98 %, regalloc-only; behaviour clean.
 // Scheduling and registers only (the inlined group loops'
 // index / leader temporaries).
 bool Player_804A6F38::fn_8024F63C() {
@@ -2735,7 +2722,7 @@ bool Player_804A6F38::fn_8024C35C() {
 // view's top-left corner, layer 0; above it at 0xCB0, layer 0); a fresh
 // press (fn_80246D1C) adds the pad rumble (fn_8030381C, as joinCue) and
 // sound 0x1E. Not in 0x454 mode.
-// FIXME: 99.82 %, regalloc-only; behaviour clean.
+// FIXME: 99.86 %, regalloc-only; behaviour clean.
 // Registers only (the inlined group loop's count / index
 // temporaries).
 void Player_804A6F38::fn_8024BDBC() {
@@ -2967,7 +2954,7 @@ bool Player_804A6F38::fn_8024B108(s32 frames) {
         }
         setGroupMode_80248004(4, false);
         if (mGroupSpotEmitter_0x1388 != NULL) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(mGroupSpotEmitter_0x1388);
             mGroupSpotEmitter_0x1388 = NULL;
         }
@@ -2988,7 +2975,7 @@ bool Player_804A6F38::fn_8024AFF8() {
     return false;
 }
 
-// FIXME: 99.87 %, regalloc-only; behaviour clean.
+// FIXME: 99.92 %, regalloc-only; behaviour clean.
 // Register allocation only (the group loops' temporaries; the
 // acting-player copy of field_0x4 is r26 vs r30), plus the literal pool
 // (@NNN vs lbl_80540044) until the unit's literals are in order.
@@ -3292,27 +3279,18 @@ bool Player_804A6F38::fn_80248A24() {
 // The size of this player's group: itself, its leader (mLeader_0xd60) and
 // every active follower (hasPlayerLeader_8022F514) whose leader (getPlayerLeader_8022F3DC) is that
 // leader, or this player when it leads.
-// `leader` is declared first so that it gets the highest register (r30) as in
-// the original (declared in its branch it takes r28). fn_802487FC (unwritten)
-// inlines this function after fn_802486A0; its direct copy zeroes count and
-// index li / li in the original, li / mr in ours ("different" 94.9 %, six
-// shapes).
 s32 Player_804A6F38::getGroupSize_80248970() const {
-    s32 self;
-    s32 leader;
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
         if (i == mPlayerNo_0x4) {
             count++;
         } else if (hasPlayerLeader_8022F514(i)) {
-            leader = groupLeader(this);
-            if (leader >= 0) {
-                if (leader == getPlayerLeader_8022F3DC(i)) {
+            if (groupLeader(this) >= 0) {
+                if (groupLeader(this) == getPlayerLeader_8022F3DC(i)) {
                     count++;
                 }
             } else {
-                self = selfOf(this);
-                if (self == getPlayerLeader_8022F3DC(i)) {
+                if (selfOf(this) == getPlayerLeader_8022F3DC(i)) {
                     count++;
                 }
             }
@@ -4129,8 +4107,6 @@ void Player_804A6F38::fn_80242560() {
 // on layer 0. Then the saved positions 0x2C4 / 0xCB0 / 0xD1C, 0x344 / 0x368
 // cleared, field_0xd54 = 10, the trail reset (fn_80248604), the held key or
 // the 'KEY0' at field_0xd88 moved along (fn_802C1D30), field_0x122c = 5.
-// Registers only: the box test's x / y (f2 / f1 in the original, f1 / f2 here).
-// FIXME: 99.82 %, regalloc-only; behaviour clean.
 void Player_804A6F38::fn_802422D0() {
     if (isDeadState_80270A8C() && !isGrabbing_8025F448()) {
         fn_80270948(getPlayerPos_8023E724(lbl_8053A190));

@@ -33,7 +33,11 @@ GreatFairy_804AF338::~GreatFairy_804AF338() {
     }
 }
 
-// FIXME(shotgun): 98.63 %, scheduling+regalloc; behaviour drift.
+// Two-bit mode of player slot `index`.
+static inline u32 getPlayerMode(s32 index) {
+    return (gGameRoot_8053AAF8->field_0x83 >> (index * 2)) & 3;
+}
+
 void GreatFairy_804AF338::init() {
     mBox.i.x = -8.0f;
     mBox.i.y = -8.0f;
@@ -76,6 +80,7 @@ void GreatFairy_804AF338::init() {
             field_0x264 = 0x78;
             mState = 7;
         }
+        s32 player = field_0x234;
         switch (field_0x29c) {
         case 0:
             break;
@@ -104,7 +109,7 @@ void GreatFairy_804AF338::init() {
             field_0x260 = 0x26A;
             break;
         case 9:
-            u32 mode = (gGameRoot_8053AAF8->field_0x83 >> (fn_8022F340(field_0x234) * 2)) & 3;
+            u32 mode = getPlayerMode(fn_8022F340(player));
             if (mode == 2) {
                 field_0x260 = 0x27F;
             } else {
