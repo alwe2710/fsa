@@ -32,11 +32,8 @@ void CollisionBoxList_8020D60C::fn_8020D8C0(const JGeometry::TBox2f* box, s32 la
     }
 }
 
-// Adds the box of the actor `serial` (moved by its position) if the actor is
+// Adds the box of the actor `serial` (box by its position) if the actor is
 // alive, the box is not empty and fewer than 0x50 boxes are listed.
-// FIXME: 98.00 %, regalloc-only; behaviour clean.
-// Register allocation only: the corner loads and adds land in
-// other fp registers than the original's.
 void CollisionBoxList_8020D60C::fn_8020D7D0(s32 serial) {
     ActorBase_804A5770* actor = actorBySerial(serial);
     if (actor == NULL) {
@@ -45,20 +42,18 @@ void CollisionBoxList_8020D60C::fn_8020D7D0(s32 serial) {
     if (!actor->mAlive) {
         return;
     }
-    f32 x0 = actor->mMapBox_0x80.i.x + actor->mPos.x;
-    f32 x1 = actor->mMapBox_0x80.f.x + actor->mPos.x;
-    f32 y0 = actor->mMapBox_0x80.i.y + actor->mPos.y;
-    f32 y1 = actor->mMapBox_0x80.f.y + actor->mPos.y;
+    JGeometry::TBox2f box(actor->mMapBox_0x80);
+    box.addPos(actor->mPos.x, actor->mPos.y);
     s32 layer = actor->mLayer_0x4;
     if (mCount >= 0x50) {
         return;
     }
-    if (x1 - x0 > 0.0f && y1 - y0 > 0.0f) {
+    if (box.getWidth() > 0.0f && box.getHeight() > 0.0f) {
         CollisionBox_8020D65C& entry = mBoxes[mCount];
-        entry.mBox.i.x = x0;
-        entry.mBox.i.y = y0;
-        entry.mBox.f.x = x1;
-        entry.mBox.f.y = y1;
+        entry.mBox.i.x = box.i.x;
+        entry.mBox.i.y = box.i.y;
+        entry.mBox.f.x = box.f.x;
+        entry.mBox.f.y = box.f.y;
         mBoxes[mCount].mLayer = layer;
         mBoxes[mCount].mSerial = serial;
         mCount++;

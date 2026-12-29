@@ -1279,9 +1279,6 @@ void Player_804A6F38::fn_8028286C() {
     field_0xcea = 0;
 }
 
-// FIXME: 99.33 %, scheduling+regalloc; behaviour clean.
-// Scheduling only: before the ground mark (startHeightGridEffect_802F601C) the original computes &mPos
-// (addi r4) ahead of the layer compare, ours after loading gGameRoot2_8053AB10.
 // Update of state 0x4D (fired from a cannon): sound 0x10003 at frame 72 (0x394); while the landing
 // wait 0x3FC runs (and the GBA link fn_80301CD0 is free), a pending switch 0xCEA moves the player
 // to layer 0xCE4 at 0xCD4 (keeping the return point 0xCB0 when leaving layers 0-7; speed y
@@ -1327,8 +1324,9 @@ void Player_804A6F38::fn_80282178() {
             mStateTimer_0x3fc--;
             if (mStateTimer_0x3fc == 0) {
                 fn_80290D58();
+                const JGeometry::TVec3f* pos = &mPos;
                 if (mLayer_0x3b4 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->startHeightGridEffect_802F601C(&mPos, 1, NULL, 1.0f, -2.0f);
+                    gGameRoot2_8053AB10->field_0x20->startHeightGridEffect_802F601C(pos, 1, NULL, 1.0f, -2.0f);
                 }
                 spawnEmitter_8013CC50(mLayer_0x3b4, &mPos, 0x17d, 1, 0, NULL, NULL, true, 1.0f);
                 mStateLocked_0x124d = 0;
@@ -2466,10 +2464,6 @@ void Player_804A6F38::fn_8027F16C() {
     }
 }
 
-// FIXME: 99.94 %, regalloc-only; behaviour clean.
-// regalloc only: in the epsilon compare the original loads __float_epsilon into f0 before the
-// 32.0f constant (f2) and keeps the difference in f0 / -epsilon in f3; ours uses f1-f4. In the 0.0f test the
-// fcmpu operands are swapped (f1, f0 in the original).
 void Player_804A6F38::fn_8027EEB4() {
     if ((!hasLeader_80240808() || !fn_80234ECC(getLeader_80240644())) && isPushing_80250D30()) {
         requestState_80251AEC(13);
@@ -2477,7 +2471,7 @@ void Player_804A6F38::fn_8027EEB4() {
                field_0xbf0->field_0xa0 == 0) {
         requestState_80251AEC(0);
         mWalkAnimCounter_0x3f8 = 0;
-    } else if (field_0xbf0->field_0xb7 != 0 && fn_8022C6AC(mPlayerNo_0x4) == 0.0f && field_0xbf0->field_0xa0 == 0) {
+    } else if (field_0xbf0->field_0xb7 != 0 && !fn_8022C6AC(mPlayerNo_0x4) && field_0xbf0->field_0xa0 == 0) {
         mWalkAnimCounter_0x3f8 = 0;
     } else if (field_0xbf0->field_0xb7 == 0 &&
                epsilonEquals(mPos, mLastPos_0x14, JGeometry::TUtilf::epsilon()) &&

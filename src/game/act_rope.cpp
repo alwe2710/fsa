@@ -140,18 +140,20 @@ void Rope_804A3A68::updateState_0x90(u8 mapHit) {
     }
 }
 
-// FIXME: 99.12 %, regalloc-only; behaviour clean.
-// Regalloc only: the original loads mSpeed into f2 and the
-// 0.9090909f constant into f1 (ours the reverse).
+static inline f32 lerp(f32 a, f32 b, f32 t) {
+    return a + (b - a) * t;
+}
+
 void Rope_804A3A68::updateAnim_0x94() {
     mAnim.fn_801D2264(mDir_0x98, 2);
-    f32 t = (mSpeed - 0.4f) * 0.9090909f;
+    f32 t = mSpeed - 0.4f;
+    t *= 0.9090909f;
     if (t > 1.0f) {
         t = 1.0f;
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    mAnim.mFrameCtrl.setRate(t * 2.0f + 1.0f);
+    mAnim.mFrameCtrl.setRate(lerp(1.0f, 3.0f, t));
     EnemyBase_804A4808::updateAnim_0x94();
 }
 

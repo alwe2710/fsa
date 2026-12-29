@@ -488,9 +488,6 @@ void Player_804A6F38::fn_802632A8() {
 
 void Player_804A6F38::fn_802632A4() {}
 
-// FIXME: 99.78 %, regalloc-only; behaviour clean.
-// Registers only: the view-box test keeps pos.x in f2 and pos.y in f1 (ours
-// f1 / f2); with the byte compared directly (cmplwi, not the original's cmpwi) they match.
 // Enter of state 0x13 (player_80285E58's dispatch; update fn_80262BAC, the cucco glide): with
 // a held cucco ('NIWA') whose field_0x2a1 is 1, probe 16-steps along mVel_0x344.x inside the view box for the second tile 0x10-0x17; found,
 // mGlideTarget_0x324 becomes the point one step further on (fn_80262BAC glides toward its x);
@@ -549,9 +546,6 @@ void Player_804A6F38::fn_80263078() {
     }
 }
 
-// FIXME: 99.23 %, missing/extra; behaviour near.
-// Two lfs missing: the original reloads mPos.x for the 0.5 steps after
-// computing mGlideTarget_0x324.x - mPos.x; ours reuses the register.
 // Update of state 0x13 (the fall while carrying, mVel_0x344 the speed): a cucco ('NIWA') is
 // carried gliding: the player moves 0.5 a frame toward mGlideTarget_0x324.x, bobbing with the
 // distance, else falls and lands back in 0x12; anything else falls at 0.25 (0.17 down to
@@ -559,7 +553,7 @@ void Player_804A6F38::fn_80263078() {
 // at lbl_8046B790 / lbl_8046B7B0 (updateCarryWalk_8026152C's) and sounds 0x1000D / 0x2003E when 0x440.
 void Player_804A6F38::fn_80262BAC() {
     if (mHeldActorId_0xd6c == ACTOR_NIWA && !field_0x441) {
-        f32 dx = mGlideTarget_0x324.x - mPos.x;
+        f32 dx = mGlideTarget_0x324.x - getPos().x;
         if (dx >= 0.5f) {
             mPos.x += 0.5f;
         } else if (dx <= -0.5f) {
@@ -580,7 +574,7 @@ void Player_804A6F38::fn_80262BAC() {
                 mVel_0x344.z = -4.0f;
             }
             mPos.z += mVel_0x344.z;
-            if (mPos.z <= 0.0f) {
+            if (getPos().z <= 0.0f) {
                 mPos.z = 0.0f;
                 if (requestState_80251AEC(0x12)) {
                     field_0xce8 = false;
@@ -588,9 +582,9 @@ void Player_804A6F38::fn_80262BAC() {
             }
         }
         mHeldPos_0x2f4.set(0.0f, 0.0f, 18.0f);
-        mHeldPos_0x2f4 += mPos;
+        mHeldPos_0x2f4 += getPos();
     } else {
-        if (mPos.z >= 0.0f) {
+        if (getPos().z >= 0.0f) {
             mPos += mVel_0x344;
         }
         if (field_0x43f || field_0x441) {
@@ -603,8 +597,8 @@ void Player_804A6F38::fn_80262BAC() {
         } else {
             mVel_0x344.z -= 0.25f;
         }
-        if (mPos.z <= 0.0f) {
-            if ((field_0x43f || field_0x441) && mPos.y < mGlideTarget_0x324.y) {
+        if (getPos().z <= 0.0f) {
+            if ((field_0x43f || field_0x441) && getPos().y < mGlideTarget_0x324.y) {
                 mPos.z = 8.0f;
             } else {
                 mPos.z = 0.0f;
@@ -826,9 +820,8 @@ void Player_804A6F38::fn_80262188() {
     }
 }
 
-// FIXME: 99.80 %, regalloc-only; behaviour clean.
 // heldPlayer: the original passes the mHeldPlayer_0xd70 loaded at the function's entry
-// to fn_8023EFEC without reloading it (every later use reloads the field). Registers differ.
+// to fn_8023EFEC without reloading it (every later use reloads the field).
 // Update of state 0x19. Grabbing a player: follow it (its position moved to this
 // layer's view corner, raised 2; effect 0x28F once at height 10), let go when it
 // stops lifting; grabbing an actor: stay at field_0x300. Otherwise the player flies
@@ -859,9 +852,10 @@ void Player_804A6F38::fn_80261750() {
                 f32 x = box->i.x;
                 f32 y = box->i.y;
                 box = layerBox(mLayer_0x3b4);
-                JGeometry::TVec2f offset(box->i.x - x, box->i.y - y);
-                mPos.x += offset.x;
-                mPos.y += offset.y;
+                f32 x2 = box->i.x;
+                f32 y2 = box->i.y;
+                mPos.x += x2 - x;
+                mPos.y += y2 - y;
                 mPos.y += 2.0f;
                 mPos.z += 2.0f;
                 if (field_0x121c == 0 && !isPlayerBitSet(gGameRoot_8053AAF8, mPlayerNo_0x4) && !fn_80234BC0(mHeldPlayer_0xd70)
@@ -883,9 +877,7 @@ void Player_804A6F38::fn_80261750() {
                         }
                     }
                     if (!fn_8022BC38(mHeldPlayer_0xd70, fn_8023E190(mHeldPlayer_0xd70), fn_8023E2A0(mHeldPlayer_0xd70))) {
-                        mDestPos_0xcd4 = mPos;
-                        mRespawnPos_0xcbc = mDestPos_0xcd4;
-                        field_0xd1c = mRespawnPos_0xcbc;
+                        field_0xd1c = mRespawnPos_0xcbc = mDestPos_0xcd4 = mPos;
                         mDestPos_0xcd4.z = 0.0f;
                         mRespawnPos_0xcbc.z = 0.0f;
                         field_0xd1c.z = 0.0f;
@@ -974,11 +966,11 @@ void Player_804A6F38::fn_80261750() {
         fn_802685D4();
         if (viewLayerFlag(mLayer_0x3b4)) {
             if (field_0xbf0->pushedAlongX()) {
-                field_0xd78.x = -field_0xd78.x * 0.5f;
+                field_0xd78.x = -field_0xd78.x / 2.0f;
             }
         } else if (field_0xbf0->anyFlag48()) {
-            field_0xd78.x = -field_0xd78.x * 0.5f;
-            field_0xd78.y = -field_0xd78.y * 0.5f;
+            field_0xd78.x = -field_0xd78.x / 2.0f;
+            field_0xd78.y = -field_0xd78.y / 2.0f;
         }
     }
     if (mStateTimer_0x3fc >= 36) {
@@ -1249,7 +1241,7 @@ bool Player_804A6F38::fn_80260C08() {
     return false;
 }
 
-// FIXME: 94.64 %, missing/extra; behaviour clean.
+// FIXME: 99.27 %, missing/extra; behaviour clean.
 // FIXME: missing/extra (16 fewer): TVec2f operator+ temporaries are elided into pos in ours
 // but kept on the stack in the original (sp+0x38, sp+0x28, sp+0x20).
 // Lift another player standing in front (16 along the facing, state 0x11, 'PLAY'): it
@@ -1271,7 +1263,10 @@ bool Player_804A6F38::fn_802604CC() {
     }
     if (fn_8022C0A0(mPlayerNo_0x4)) {
         const Vec& a = lbl_8046B86C[mFacing_0x3dc];
-        JGeometry::TVec3f ahead(a.x, a.y, a.z);
+        JGeometry::TVec3f ahead;
+        ahead.x = a.x;
+        ahead.y = a.y;
+        ahead.z = a.z;
         ahead += mPos;
         ahead.z = 0.0f;
         for (int i = 0; i < 4; i++) {

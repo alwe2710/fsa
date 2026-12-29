@@ -262,9 +262,9 @@ void ShadowLinkThwompMinor_804A6D00::onHitByPlayer_0x6C() {
     field_0x2c0 = NULL;
 }
 
-// FIXME(shotgun): 97.95 %, scheduling+regalloc; behaviour clean.
-// (the li r3, 0 of the return sits before the state test)
+// Returns the mask of players hit, 0 when the box is empty.
 u8 ShadowLinkThwompMinor_804A6D00::attackPlayers_0x68() {
+    u8 hit = 0;
     f32 x0, y0, x1, y1;
     attackBox(this, x0, y0, x1, y1);
     if (x1 - x0 > 0.0f && y1 - y0 > 0.0f) {
@@ -276,11 +276,11 @@ u8 ShadowLinkThwompMinor_804A6D00::attackPlayers_0x68() {
         mBox.i.y = y0;
         mBox.f.x = x1;
         mBox.f.y = y1;
-        damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 1);
+        hit = damagePlayersInBox_801F2B7C(mParamAtcp_0x114, -1, 1);
         mBox.i.x = s0;
         mBox.i.y = s1;
         mBox.f.x = s2;
         mBox.f.y = s3;
     }
-    return 0;
+    return hit;
 }
