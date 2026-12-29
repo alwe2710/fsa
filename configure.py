@@ -1233,7 +1233,7 @@ config.libs = [
         Object(NonMatching, "game/act_shadow_link_2_801C9AF8.cpp"),
         Object(NonMatching, "game/tu_801CB270.cpp"),
         Object(NonMatching, "game/enemy_base_801CDC8C.cpp"),
-        Object(NonMatching, "game/tu_801D11FC.cpp"),
+        Object(Matching, "game/tu_801D11FC.cpp"),
         Object(NonMatching, "game/sprite_anim_801D1C18.cpp"),
         Object(Matching, "game/tu_801D2918.cpp"),
         Object(Matching, "game/tu_801D2C60.cpp"),
