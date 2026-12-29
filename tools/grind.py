@@ -87,6 +87,7 @@ import check_python  # noqa: F401  (stops on a wrong Python)
 import fingerprint as FP  # noqa: E402
 import grind_broker as BR  # noqa: E402
 import grind_style as ST  # noqa: E402
+from regression_check import PCT_DROP, ReportError, credit_map, loss_problem, regressions  # noqa: E402
 
 sh = ST.sh
 MAIN = Path(sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], REPO).stdout.strip()).parent
@@ -962,54 +963,6 @@ def report_map(wt):
             float(f.get("fuzzy_match_percent") or 0) for u in rep["units"] for f in u.get("functions", [])}
 
 
-def name_map(wt):
-    """report_map's function key (address, or name where there is none) -> the function's name."""
-    try:
-        rep = json.loads((wt / "build/G4SE01/report_honest.json").read_text())
-    except (OSError, ValueError):
-        return {}
-    return {(hex(int(f["metadata"]["virtual_address"])) if (f.get("metadata") or {}).get("virtual_address") else f["name"]): f["name"]
-            for u in rep["units"] for f in u.get("functions", [])}
-
-
-def credit_map(wt):
-    """{(unit, address): (credited bytes, match %, size, name)}: a 100 % function's credit is its size, a
-    structurally matched one's its partial credit (structural.json weighted_fns), else 0."""
-    try:
-        rep = json.loads((wt / "build/G4SE01/report_honest.json").read_text())
-        wf = json.loads((wt / "build/G4SE01/structural.json").read_text()).get("weighted_fns", {})
-    except (OSError, ValueError):
-        return None
-    out = {}
-    for u in rep["units"]:
-        for f in u.get("functions", []):
-            pct, size = float(f.get("fuzzy_match_percent") or 0), int(f.get("size") or 0)
-            va = (f.get("metadata") or {}).get("virtual_address")
-            key = hex(int(va)) if va else (u["name"], f["name"])  # by address alone: function and unit renames are not losses
-            out[key] = (size if pct >= 100 else float(wf.get(u["name"], {}).get(f["name"], 0)), pct, size, f["name"])
-    return out
-
-
-# A merge or publish is refused when a function loses this much: its structural credit (the weighted
-# metric; 2026-11-22 ten merges raised fuzzy % but lost credit, weighted fell 0.08) or its match % (an open
-# function fell 98.55 -> 61.65 % through the 100 %-only gate on 2026-11-15).
-CREDIT_DROP = (32, 0.02)   # bytes and fraction of the function's size: both exceeded = regression
-PCT_DROP = 2.0             # points of match %, for a function of 64 bytes or more
-
-
-def regressions(before, after, allow=()):
-    bad = []
-    for k, (c0, p0, size, name) in before.items():
-        c1, p1 = after.get(k, (0.0, 0.0))[:2]
-        if name in allow or (k[1] if isinstance(k, tuple) else k) in allow:
-            continue
-        if c0 - c1 > CREDIT_DROP[0] and c0 - c1 > CREDIT_DROP[1] * size:
-            bad.append(f"{name} credit {c0:.0f} -> {c1:.0f} B")
-        elif size >= 64 and p0 - p1 > PCT_DROP:
-            bad.append(f"{name} {p0:.2f} -> {p1:.2f} %")
-    return bad
-
-
 def rule_problem(wt, unit):
     added = [l for l in sh(["git", "diff", "-U0", "--", "src", "include", "libs"], wt).stdout.splitlines()
              if l.startswith("+") and not l.startswith("+++")]
@@ -1389,7 +1342,10 @@ def integrate(wt, branch, unit):
         try:
             pre = head(INTEG)
             before = report_map(INTEG) or {}
-            cbefore = credit_map(INTEG) or {}
+            try:
+                cbefore = credit_map(INTEG)
+            except ReportError as e:  # nothing to compare the merge with
+                return f"not merged: {e}"
             if sh(["git", "merge", "-q", "--no-edit", branch], INTEG).returncode:
                 sh(["git", "merge", "--abort"], INTEG)
                 return "merge conflict"
@@ -1401,9 +1357,12 @@ def integrate(wt, branch, unit):
                 if n1 < n0:
                     why = f"matched functions {n0} -> {n1}"
                 if not why:
-                    bad = regressions(cbefore, credit_map(INTEG) or {})
-                    if bad:
-                        why = f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3])
+                    try:
+                        bad = regressions(cbefore, credit_map(INTEG))
+                        if bad:
+                            why = f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3])
+                    except ReportError as e:
+                        why = str(e)
             if not why and "check: ok" not in sh(["python3", "tools/gen_game.py", "--check"], INTEG).stdout:
                 why = "gen_game --check"
             if not why:
@@ -1872,8 +1831,10 @@ def publish_once(accept_loss=()):
             return "nothing new"
         if sh(["git", "status", "--porcelain", "--untracked-files=no"], MAIN).stdout.strip():
             return "main checkout has local changes"
-        before = report_map(MAIN) or {}
-        cbefore = credit_map(MAIN) or {}
+        try:
+            before = credit_map(MAIN)
+        except ReportError as e:  # nothing to compare the new build with
+            return f"FAILED: {e}"
         n0 = progress_numbers(MAIN)
         order0 = set(re.findall(r"game/\w+\.cpp", sh(["python3", "tools/order_check.py"], MAIN).stdout))
         if sh(["git", "merge", "-q", "--ff-only", BRANCH], MAIN).returncode:
@@ -1886,20 +1847,12 @@ def publish_once(accept_loss=()):
             return "FAILED: " + why
         if sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", MAIN).returncode:
             return undo("build or SHA-1")
-        after = report_map(MAIN) or {}
-        # by address alone where there is one: a renamed unit (tools/rename_unit.py) is not a loss
-        flat = lambda m: {(f if f.startswith("0x") else (u, f)): p for (u, f), p in m.items()}
-        fb, fa = flat(before), flat(after)
-        lost = [k if isinstance(k, str) else k[1] for k, p in fb.items() if p >= 100 and fa.get(k, 0) < 100]
-        names = {f: n for f, n in name_map(MAIN).items()} if accept_loss else {}
-        # --accept-loss: the owner named these functions; any other loss still fails the publish.
-        unexpected = [f for f in lost if f not in accept_loss and names.get(f) not in accept_loss]
-        if unexpected:
-            return undo(f"{len(unexpected)} matched function(s) lost: {', '.join(unexpected[:3])}")
-        accepted = [names.get(f, f) for f in lost]
-        bad = regressions(cbefore, credit_map(MAIN) or {}, allow=set(accept_loss) | {names.get(f, f) for f in lost})
-        if bad:
-            return undo(f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3]))
+        try:  # --accept-loss: the owner named these functions; any other loss still fails the publish.
+            why, bad, accepted = loss_problem(before, credit_map(MAIN), accept_loss)
+        except ReportError as e:
+            return undo(str(e))
+        if why:
+            return undo(f"{why}: " + "; ".join(bad[:3]))
         order1 = set(re.findall(r"game/\w+\.cpp", sh(["python3", "tools/order_check.py"], MAIN).stdout))
         if order1 - order0:
             return undo("out of address order: " + ", ".join(sorted(order1 - order0)[:3]))
