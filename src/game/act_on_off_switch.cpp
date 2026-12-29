@@ -89,9 +89,10 @@ void OnOffSwitch_804A8FC8::init() {
     mBox.f.y = 9.0f;
 }
 
-// FIXME: 99.19 %. Regalloc only: the original keeps the actor count in r31 and
-// the byte offset of the array index in r30; we have them the other way round
-// (declaring the count in the for-init made it worse).
+static inline u32 getSpawnParam(ActorBase_804A5770* actor) {
+    return actor->mSpawnParam_0x90;
+}
+
 void OnOffSwitch_804A8FC8::vfunc_0x10() {
     s32 end = getActorManager_801F856C()->getActorEnd();
     for (s32 i = 0; i < end; i++) {
@@ -99,7 +100,7 @@ void OnOffSwitch_804A8FC8::vfunc_0x10() {
         if (actor != NULL && (actor->mActorId == ACTOR_SWT4 || actor->mActorId == ACTOR_LOSW) &&
             field_0x170 == actor->field_0x170)
         {
-            u32 params = actor->mSpawnParam_0x90;
+            u32 params = getSpawnParam(actor);
             for (s32 j = 0; j < 4; j++) {
                 if (field_0x244 == ((params >> lbl_8046D8F8[j]) & 0x1F)) {
                     field_0x258 = params >> 27;

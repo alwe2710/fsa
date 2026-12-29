@@ -78,7 +78,6 @@ void OshinUnidentified_804AB528::init() {
     }
 }
 
-// FIXME(shotgun): 98.84 %, missing/extra; behaviour near.
 void OshinUnidentified_804AB528::update() {
     if (field_0x25c < 1.0f) {
         if (isScreenFlagSet_0x34() == 1 && field_0x25a == 1) {
@@ -155,32 +154,32 @@ void OshinUnidentified_804AB528::update() {
         if (field_0x258 == 1) {
             return;
         }
-        if (field_0x23c != 0 && field_0x238 < field_0x23c) {
+        if (field_0x23c != 0 && getField_0x238() < field_0x23c) {
             field_0x238 = field_0x23c;
         }
-        if (field_0x238 > 1) {
-            if (blocked == 0 && 48.0f * (f32)(field_0x238 - 1) + field_0x260.y > mPos.y) {
+        if (getField_0x238() > 1) {
+            if (blocked == 0 && 48.0f * (f32)(getField_0x238() - 1) + field_0x260.y > mPos.y) {
                 mVel_0x3c.y = 0.5f;
                 field_0x234 = 1;
-                if (field_0x94 != 0 && field_0x238 >= field_0x23c) {
-                    field_0x23c = field_0x238;
+                if (field_0x94 != 0 && getField_0x238() >= field_0x23c) {
+                    field_0x23c = getField_0x238();
                 }
-            } else if (blocked == 0 && 48.0f * (f32)(field_0x238 - 1) + field_0x260.y < mPos.y) {
+            } else if (blocked == 0 && 48.0f * (f32)(getField_0x238() - 1) + field_0x260.y < mPos.y) {
                 mVel_0x3c.y = -0.5f;
                 field_0x234 = 0;
             } else {
                 mVel_0x3c.y = 0.0f;
                 field_0x234 = 0;
             }
-        } else if (field_0x238 <= 1 && field_0x260.y < mPos.y) {
+        } else if (getField_0x238() <= 1 && field_0x260.y < mPos.y) {
             mVel_0x3c.y = -0.5f;
             field_0x234 = 0;
         } else {
             mVel_0x3c.y = 0.0f;
             field_0x234 = 0;
         }
-        if (field_0x94 != 0 && field_0x238 >= 4) {
-            if (48.0f * (f32)(field_0x238 - 1) + field_0x260.y <= mPos.y || blocked != 0) {
+        if (field_0x94 != 0 && getField_0x238() >= 4) {
+            if (48.0f * (f32)(getField_0x238() - 1) + field_0x260.y <= mPos.y || blocked != 0) {
                 field_0x258 = 1;
                 mVel_0x3c.y = 0.0f;
                 if (blocked == 0) {
@@ -211,7 +210,7 @@ void OshinUnidentified_804AB528::update() {
                     }
                 }
             }
-            if (field_0x238 >= 4) {
+            if (getField_0x238() >= 4) {
                 for (s32 i = 0; i < 4; i++) {
                     fn_80230AD4(i);
                 }
@@ -235,15 +234,15 @@ void OshinUnidentified_804AB528::update() {
         case 2:
             field_0x244--;
             if (field_0x94 == 2) {
-                if (mPos.x - getGameView_802D6A9C()->mVisibleBox.f.x > 40.0f) {
-                    s32 row = getGameView_802D6A9C()->mScreenY_0x18;
+                if (mPos.x - getGameView_802D6A9C()->getVisibleBox().f.x > 40.0f) {
+                    s32 row = getGameView_802D6A9C()->getScreenY();
                     GameView_804A9950* view = getGameView_802D6A9C();
                     getGameView_802D6A9C()->fn_802D9FE8(view->mScreenX_0x14 + 1, row);
                     gGameRoot_8053AAF8->fn_80136798(0x11, 0);
                 }
             } else if (field_0x94 == 3) {
-                if (mPos.x - getGameView_802D6A9C()->mVisibleBox.i.x < -40.0f) {
-                    s32 row = getGameView_802D6A9C()->mScreenY_0x18;
+                if (mPos.x - getGameView_802D6A9C()->getVisibleBox().i.x < -40.0f) {
+                    s32 row = getGameView_802D6A9C()->getScreenY();
                     GameView_804A9950* view = getGameView_802D6A9C();
                     getGameView_802D6A9C()->fn_802D9FE8(view->mScreenX_0x14 - 1, row);
                     gGameRoot_8053AAF8->fn_80136798(0x11, 0);
@@ -286,9 +285,9 @@ void OshinUnidentified_804AB528::update() {
                     }
                 }
             }
-            if (field_0x259 == 1 && field_0x238 > 0) {
+            if (field_0x259 == 1 && getField_0x238() > 0) {
                 field_0x259 = 0;
-            } else if (field_0x259 == 0 && field_0x238 <= 0) {
+            } else if (field_0x259 == 0 && getField_0x238() <= 0) {
                 field_0x230 = 0;
             }
             break;

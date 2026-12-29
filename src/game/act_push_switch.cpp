@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/Player.h"
 #include "game/act/act_push_switch.h"
+#include "game/BoxTest.h"
 
 void PushSwitch_804A7B38::init() {
     switch ((mSpawnParam_0x90 >> 17) & 3) {
@@ -20,8 +21,6 @@ void PushSwitch_804A7B38::init() {
     mMapBox_0x80.set(mBox);
 }
 
-// FIXME: 99.37%. regalloc-only: the player-position x / y loads take f1 / f0 in the
-// original (ours f0 / f1). The layer is read through getField_0x4() (before the call).
 void PushSwitch_804A7B38::update() {
     JGeometry::TBox2f area(mBox);
     area.i.x += mPos.x;
@@ -36,20 +35,13 @@ void PushSwitch_804A7B38::update() {
                 continue;
             }
             JGeometry::TVec3f* pos = getPlayerPos_8023E724(i);
-            bool inside = false;
-            if (pos->x >= area.i.x && pos->y >= area.i.y && pos->x < area.f.x &&
-                pos->y < area.f.y) {
-                inside = true;
-            }
-            if (inside) {
+            if (containsPoint(area, *pos)) {
                 count++;
             }
         }
     }
-    s32 needed = 1;
-    if ((mSpawnParam_0x90 >> 22) & 0x1F) {
-        needed = (mSpawnParam_0x90 >> 22) & 0x1F;
-    }
+    s32 param = (mSpawnParam_0x90 >> 22) & 0x1F;
+    s32 needed = param != 0 ? param : 1;
     if (count >= needed) {
         setScreenFlag_0x30(0xFF, true);
     } else {

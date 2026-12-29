@@ -276,7 +276,6 @@ void Carrot_804AC6B0::update() {
     }
 }
 
-// FIXME: 99.05 %. regalloc-only: target->ours f29->f31, f28->f26, f26->f28, f31->f29 (setRotScaleMtx saved-FPR assignment across the sin/cos calls).
 void Carrot_804AC6B0::draw() {
     if (field_0x230 == 4 && field_0x260 == 0) {
         return;
@@ -287,7 +286,7 @@ void Carrot_804AC6B0::draw() {
     s32 flags = 7;
     PSMTXIdentity(mtx);
     JGeometry::TVec3f rot(0.0f, field_0x268, 0.0f);
-    setRotScaleMtx(mtx, rot, field_0x26c);
+    setRotScaleMtx(mtx, field_0x26c, rot);
     params.mMtx = mtx;
     if (field_0x230 == 3) {
         flags = -1;

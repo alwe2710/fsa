@@ -162,10 +162,6 @@ void WoodenForceGem_804AB1F0::update() {
     }
 }
 
-// FIXME: 98.72 %, scheduling+regalloc; behaviour clean.
-// Register allocation and scheduling only: the scale (field_0x240,
-// or field_0x238 * field_0x240 in the branch) and the sine results sit in other
-// saved registers than the original's, and the products take another operand order.
 void WoodenForceGem_804AB1F0::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtxA;
@@ -182,7 +178,7 @@ void WoodenForceGem_804AB1F0::draw() {
     if (field_0x230 == 2 || field_0x230 == 3) {
         f32 scale = field_0x238 * field_0x240;
         PSMTXIdentity(mtxA);
-        setRotScaleMtx(mtxA, JGeometry::TVec3f(0.0f, field_0x23c, 0.0f), scale);
+        setRotScaleMtx(mtxA, scale, JGeometry::TVec3f(0.0f, field_0x23c, 0.0f));
         params.mMtx = mtxA;
         if (mLayer_0x4 < 8) {
             void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', name);
@@ -192,7 +188,7 @@ void WoodenForceGem_804AB1F0::draw() {
     }
     params.field_0x1d = 0;
     PSMTXIdentity(mtxB);
-    setRotScaleMtx(mtxB, JGeometry::TVec3f(0.0f, field_0x23c, 0.0f), field_0x240);
+    setRotScaleMtx(mtxB, field_0x240, JGeometry::TVec3f(0.0f, field_0x23c, 0.0f));
     params.mMtx = mtxB;
     if (mPos.z) {
         params.field_0x1c = 1;

@@ -6,6 +6,10 @@
 #include "std/math.h"
 
 
+// Actor type ids and spawn arguments by mSpawnParam_0x90 bits 8-11 (0-2).
+static u32 lbl_804A33B8[] = {'OKTA', 'PEAC', 'STAL'};
+static u32 lbl_804A33C4[] = {0, 0, 2};
+
 // TIMG names indexed by field_0x24c. Not const: the table sits in .data.
 static const char* lbl_804A33D0[] = {
     "e_tes_aruki_0.bti",       "e_tes_aruki_1.bti",       "e_tes_aruki_2.bti",       "e_tes_aruki_3.bti",
@@ -17,10 +21,6 @@ static const char* lbl_804A33D0[] = {
     "e_tes_nobi_3.bti",        "e_tes_nobi_2.bti",        "e_tes_nobi_1.bti",
     "e_tes_nobi_tate_3.bti",   "e_tes_nobi_tate_2.bti",   "e_tes_nobi_tate_1.bti",
 };
-
-// Actor type ids and spawn arguments by mSpawnParam_0x90 bits 8-11 (0-2).
-static u32 lbl_804A33B8[] = {'OKTA', 'PEAC', 'STAL'};
-static u32 lbl_804A33C4[] = {0, 0, 2};
 
 void OkameSan_804A3448::setState_801AF7D0(s32 state) {
     if (field_0x258 == state || (field_0x258 == 2 && state == 1) ||
@@ -130,11 +130,6 @@ void OkameSan_804A3448::fn_801AF678() {
     }
 }
 
-// FIXME: 99.58 %, scheduling+regalloc; behaviour drift.
-// scheduling+regalloc: the loop's float locals sit in other
-// registers than the original's (box i.x in f29 where it has f31, mPos.x in
-// f31 where it has f27); the same instructions otherwise. The sdata2
-// literals and the jump table differ only by @NNN names (data split).
 void OkameSan_804A3448::fn_801AF1EC() {
     JGeometry::TVec2f center;
     s32 result = -1;
@@ -198,7 +193,8 @@ void OkameSan_804A3448::fn_801AF1EC() {
     }
 
     box.set(mBox);
-    pos.set(mPos.x, mPos.y);
+    pos.x = mPos.x;
+    pos.y = mPos.y;
     for (s32 i = 0; i < 4; i++) {
         s32 hit = findOverlappingPlayer_801F285C(NULL, NULL, false, i);
         if (hit >= 0) {

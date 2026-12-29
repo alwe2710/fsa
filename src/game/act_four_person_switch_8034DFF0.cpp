@@ -31,10 +31,16 @@ void FourPersonSwitch_804AC9A8::init() {
 }
 
 // 0x8034E49C.
-// FIXME(shotgun): 99.62 %, scheduling+regalloc; behaviour clean.
 void FourPersonSwitch_804AC9A8::update() {
-    JGeometry::TBox2f box(mBox.i.x + mPos.x, mBox.i.y + mPos.y + -2.5f, mBox.f.x + mPos.x,
-                          mBox.f.y + mPos.y + -2.5f);
+    JGeometry::TVec2f lo(mBox.i);
+    JGeometry::TVec2f hi(mBox.f);
+    lo.x += mPos.x;
+    lo.y += mPos.y;
+    hi.x += mPos.x;
+    hi.y += mPos.y;
+    lo.y += -2.5f;
+    hi.y += -2.5f;
+    JGeometry::TBox2f box(lo, hi);
     s32 count = 0;
     switch (field_0x230) {
     case 0: {
@@ -76,7 +82,8 @@ void FourPersonSwitch_804AC9A8::update() {
                 field_0x244 = 5;
             } else if (field_0x244 <= 0 && !isScreenFlagSet_0x34()) {
                 if (fn_8023077C()) {
-                    JGeometry::TVec3f shift(0.0f, 0.0f, 0.0f);
+                    JGeometry::TVec3f shift;
+                    shift.zero();
                     shift.y = lbl_804721C8[field_0x238];
                     fn_8034E050();
                     for (s32 i = 0; i < 4; i++) {
@@ -99,7 +106,8 @@ void FourPersonSwitch_804AC9A8::update() {
         }
         for (s32 i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i) && !fn_8023EA28(i)) {
-                JGeometry::TVec3f v(0.0f, 0.0f, 0.0f);
+                JGeometry::TVec3f v;
+                v.zero();
                 if (field_0x24c[i] == 1) {
                     v.y = lbl_804721C8[field_0x238];
                 }
@@ -124,7 +132,8 @@ void FourPersonSwitch_804AC9A8::update() {
             field_0x230 = 1;
         }
         for (s32 i = 0; i < 4; i++) {
-            JGeometry::TVec3f v(0.0f, 0.0f, 0.0f);
+            JGeometry::TVec3f v;
+            v.zero();
             v.y = lbl_804721C8[field_0x238];
             fn_8022FFC4(i, &v);
         }
@@ -157,7 +166,8 @@ void FourPersonSwitch_804AC9A8::update() {
         if (field_0x244 < 0 && fn_80230534(false)) {
             field_0x244 = 0;
             for (s32 i = 0; i < 4; i++) {
-                JGeometry::TVec3f v(0.0f, 0.0f, 0.0f);
+                JGeometry::TVec3f v;
+                v.zero();
                 fn_8022FFC4(i, &v);
             }
             if (field_0x234 == 1) {
