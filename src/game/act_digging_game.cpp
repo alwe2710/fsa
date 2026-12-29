@@ -48,10 +48,9 @@ static inline void faceTalker(DiggingGameKeeper_8049C970* self) {
 // the two faceTalker copies' locals on update's stack, where a block local of
 // update would sit above them.
 inline void DiggingGameKeeper_8049C970::restoreItems() {
-    s32 i;
     s32 score[4];
     s32 maxDiff = -10000;
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         score[i] = 0;
         if (!hasPlayerLeader_8022F514(i)) {
             score[i] = fn_80236100(i) - field_0x274[i];
@@ -60,7 +59,7 @@ inline void DiggingGameKeeper_8049C970::restoreItems() {
             }
         }
     }
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         if (!hasPlayerLeader_8022F514(i)) {
             if (maxDiff != score[i]) {
                 fn_802372F8(i, field_0x254[i], field_0x264[i]);
@@ -93,10 +92,10 @@ void DiggingGameKeeper_8049C970::init() {
     }
 }
 
-// Same instructions as the original up to order and registers: case 1's first
-// loop keeps its counter in r25 where the original has r30, and case 4
-// schedules the state store and the 0x3b argument in another order.
-// FIXME: 99.14 %, scheduling+regalloc; behaviour drift.
+// Same instructions up to order and registers: case 1's first loop keeps its counter in another register,
+// and case 4 schedules the 0x3b argument in another order. A `u8` local for fn_8022FD8C's result scores
+// higher (99.63 %) but adds a mask the original doesn't have.
+// FIXME: 99.28 %, scheduling+regalloc; behaviour clean.
 void DiggingGameKeeper_8049C970::update() {
     JGeometry::TVec3f pos = mPos;
     pos.y -= 50.0f;
@@ -281,12 +280,8 @@ void DiggingGameKeeper_8049C970::update() {
     }
 }
 
-// FIXME: 99.79 %, regalloc-only; behaviour clean.
-// (the add that sums the frame uses r0/r5 swapped).
 void DiggingGameKeeper_8049C970::draw() {
-    s32 frame = field_0x238;
-    frame += field_0x235 * 2;
-    drawSpriteScaled_801F02BC("enemy_gc_sob.bin", frame + 0x311, NULL, 0, 0, false, 1.0f, 1.0f);
+    drawSpriteScaled_801F02BC("enemy_gc_sob.bin", 0x311 + field_0x235 * 2 + field_0x238, NULL, 0, 0, false, 1.0f, 1.0f);
     if (field_0x230 == 4 || field_0x230 == 5 || field_0x230 == 6) {
         lbl_8053AED0->fn_8043CB24(field_0x240 / 60, 0xFF, 0, 2, true, 316.0f, 60.0f, 2.0f);
     }

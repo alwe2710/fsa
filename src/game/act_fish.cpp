@@ -12,14 +12,16 @@
 #include "game/SpriteParams.h"
 #include "game/act/act_fish.h"
 
-// FIXME: 97.53 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: 97.59 %, scheduling+regalloc + reloc-name; behaviour clean.
 // FIXME(shotgun): different + reloc-name (register order and literal placement in the spawn loop)
 void Fish_804AC658::init() {
     u32 param = mSpawnParam_0x90;
+    s32 y;
+    s32 x;
     mSpawnParam_0x90 = param & 0xFFF;
     mLife = 10000;
     s32 base = (param >> 12) & 0xFF;
-    s32 spread = (param >> 20) & 0xFF;
+    u8 spread = (param >> 20) & 0xFF;
     mBox.i.x = -4.0f;
     mBox.i.y = -4.0f;
     mBox.f.x = 4.0f;
@@ -51,9 +53,9 @@ void Fish_804AC658::init() {
         s32 height = (s32)(box->f.y - y0);
         s32 n = 0;
         s32 xi = 1;
-        for (s32 x = 16; x < width; x += 16) {
+        for (x = 16; x < width; x += 16) {
             s32 packed = xi + 0x20;
-            for (s32 y = 16; y < height; y += 16) {
+            for (y = 16; y < height; y += 16) {
                 JGeometry::TVec2f p;
                 p.x = x + x0;
                 p.y = y + y0;
@@ -308,15 +310,13 @@ void Fish_804AC658::update() {
     }
 }
 
-// FIXME(shotgun): 96.79 %, scheduling+regalloc; behaviour clean.
-// (the SpriteParams stores and the matrix are scheduled differently)
 void Fish_804AC658::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, (f32)field_0x252 / -10430.228f, 0.0f), 1.0f);
+    setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, (f32)field_0x252 / -10430.228f, 0.0f));
     params.mMtx = mtx;
     params.field_0x21 = 1;
     params.field_0x1c = -1;

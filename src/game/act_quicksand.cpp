@@ -299,31 +299,33 @@ void Quicksand_804A6270::fn_80211C94() {
 
 #pragma auto_inline reset
 
-// FIXME: 99.30 %, regalloc-only; behaviour drift.
-// FIXME: regalloc-only (r29/r30 swapped in inlined releaseView).
+inline bool Quicksand_804A6270::isTriggered() {
+    s32 viewBit;
+    bool trigger = false;
+    switch (field_0x2ac) {
+    case 1:
+    case 4:
+        if (findNearestPlayer_801D05F8(&mPos, field_0x39c) >= 0) {
+            trigger = true;
+        }
+        break;
+    case 2:
+    case 3:
+        viewBit = field_0x2b0;
+        if (viewBit != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(viewBit)) {
+            trigger = true;
+        }
+        break;
+    }
+    return trigger;
+}
+
 void Quicksand_804A6270::updateState_0x90(u8 mapHit) {
     fn_80211EB0();
     fn_80211C94();
     switch (mState) {
     case 0: {
-        bool trigger = false;
-        switch (field_0x2ac) {
-        case 1:
-        case 4:
-            if (findNearestPlayer_801D05F8(&mPos, field_0x39c) >= 0) {
-                trigger = true;
-            }
-            break;
-        case 2:
-        case 3: {
-            s32 viewBit = field_0x2b0;
-            if (viewBit != 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(viewBit)) {
-                trigger = true;
-            }
-            break;
-        }
-        }
-        if (trigger) {
+        if (isTriggered()) {
             releaseView(this);
             field_0x3ac = -1;
             field_0x3b0 = 0;
@@ -434,7 +436,7 @@ void Quicksand_804A6270::updateBehavior_0x9C(u8 mapHit) {
     }
 }
 
-// FIXME(shotgun): 98.45 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.65 %, missing/extra; behaviour near.
 void Quicksand_804A6270::fn_802110A8() {
     if ((mFlags & 0x8000) && mState != 0) {
         if (field_0x2bc != 0) {
@@ -477,7 +479,7 @@ void Quicksand_804A6270::fn_802110A8() {
                 mVel_0x3c.y = step.y;
             }
         }
-        if (field_0x38c >= 0 && !mVel_0x3c.isZero()) {
+        if (field_0x38c >= 0 && mVel_0x3c.isZero() == false) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x38c);
             if (actor != NULL) {
                 actor->mPos = actor->mPos + mVel_0x3c;

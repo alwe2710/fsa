@@ -54,10 +54,10 @@ void Bumper_804A0260::init() {
     field_0x230 = 0;
 }
 
-// The loop bases sit in other registers and the boxA / pos stores are
-// scheduled in another order.
-// FIXME: 99.70 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.95 %, regalloc: found is in r25, the original has it in r23.
 void Bumper_804A0260::update() {
+    s32 i;
+    s32 found;
     mBox.i.x = -17.0f;
     mBox.i.y = -17.0f;
     mBox.f.x = 17.0f;
@@ -76,13 +76,12 @@ void Bumper_804A0260::update() {
     JGeometry::TVec2f pos;
     JGeometry::TVec2f c;
 
-    boxA.addPos(mPos.x, mPos.y);
-    pos.x = mPos.x;
-    pos.y = mPos.y;
+    pos.set(mPos.x, mPos.y);
+    boxA.addPos(pos);
     fn_80239914(&boxA, mLayer_0x4, mSerial);
     boxB.addPos(pos);
 
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         dist[i] = -1.0f;
         idx[i] = -1;
         if (getPlayerLayer_8023DE58(i) == getField_0x4()) {
@@ -95,7 +94,7 @@ void Bumper_804A0260::update() {
 
     for (s32 i = 0; i < 4; i++) {
         for (s32 j = 0; j < 4; j++) {
-            if (i < j && getPlayerLayer_8023DE58(j) == getPlayerLayer_8023DE58(i)) {
+            if (i < j && getPlayerLayer_8023DE58(i) == getPlayerLayer_8023DE58(j)) {
                 if (dist[i] > dist[j]) {
                     idx[i] = j;
                     idx[j] = i;
@@ -106,19 +105,19 @@ void Bumper_804A0260::update() {
         }
     }
 
-    s32 found = -1;
-    for (s32 k = 0; k < 4; k++) {
-        if (idx[k] < 0) {
+    found = -1;
+    for (i = 0; i < 4; i++) {
+        if (idx[i] < 0) {
             continue;
         }
         bool ok = false;
-        if (fn_8022CAF8(idx[k]) != 4 && fn_8022CAF8(idx[k]) != 5) {
+        if (fn_8022CAF8(idx[i]) != 4 && fn_8022CAF8(idx[i]) != 5) {
             ok = true;
-        } else if (!fn_8022F478(idx[k])) {
+        } else if (!fn_8022F478(idx[i])) {
             ok = true;
         }
-        if (ok == true && fn_8023B0F4(idx[k], &boxB, mLayer_0x4, false, 0.0f)) {
-            found = idx[k];
+        if (ok == true && fn_8023B0F4(idx[i], &boxB, mLayer_0x4, false, 0.0f)) {
+            found = idx[i];
             break;
         }
     }
@@ -151,7 +150,8 @@ void Bumper_804A0260::update() {
     switch (state) {
     case 1:
         if (field_0x240 == 0) {
-            f32 speed = 0.3f * (2.0f * (f32)field_0x238) + 0.3f;
+            f32 speed = 0.3f;
+            speed += speed * (2.0f * (f32)field_0x238);
             switch (mDir_0x98) {
             case 0:
                 field_0x260 = speed;
@@ -222,10 +222,6 @@ void Bumper_804A0260::update() {
     }
 }
 
-// FIXME: 96.68 %, scheduling+regalloc; behaviour clean.
-// scheduling+regalloc only: the original keeps sin x in f29,
-// sin z in f27 and the angle in f30, ours sin x in f27, sin z in f29 and the
-// angle in f31 (the same setRotScaleMtx arithmetic, same call order).
 void Bumper_804A0260::draw() {
     Mtx mtx;
     mtx[0][3] = 0.0f;
@@ -234,7 +230,7 @@ void Bumper_804A0260::draw() {
     SpriteParams_801F5AE0 params;
     f32 angle = (f32)field_0x25c / -10430.228f;
     JGeometry::TVec3f rot(0.0f, angle, 0.0f);
-    setRotScaleMtx(mtx, rot, 1.0f);
+    setRotScaleMtx(mtx, 1.0f, rot);
     params.mMtx = mtx;
     drawSprite_801F06F0("enemy_gc_sob.bin", field_0x258 + 0x70, &params, 0, 1.0f, 1.0f);
 }
