@@ -64,8 +64,8 @@ def credit_map(folder):
 
 def _credits(rep, st):
     m, wf = rep["measures"], st["weighted_fns"]
-    if (int(m.get("matched_functions", 0)), int(m.get("matched_code", 0)), int(m["total_functions"]), int(m["total_code"])) != \
-            (st["honest"]["functions"], st["honest"]["code"], st["total_functions"], st["total_code"]):
+    totals = (int(m.get("matched_functions", 0)), int(m.get("matched_code", 0)), int(m["total_functions"]), int(m["total_code"]))
+    if totals != (st["honest"]["functions"], st["honest"]["code"], st["total_functions"], st["total_code"]):
         raise ReportError("report_honest.json and structural.json are from different builds (totals differ; run ninja)")
     out, credited = {}, 0
     for u in rep["units"]:
@@ -85,6 +85,9 @@ def _credits(rep, st):
             out[key] = (size if pct >= 100 else float(partial or 0), pct, size, f["name"])
     if not out:
         raise ReportError("report_honest.json lists no functions")
+    full = [size for _, pct, size, _ in out.values() if pct >= 100]
+    if totals != (len(full), sum(full), len(out), sum(v[2] for v in out.values())):
+        raise ReportError("report_honest.json's functions don't add up to its totals")
     if credited != sum(map(len, wf.values())):
         raise ReportError("structural.json credits functions report_honest.json doesn't have (run ninja)")
     return out
@@ -139,6 +142,7 @@ def main():
     ap.add_argument("before", type=Path, nargs="?")
     ap.add_argument("after", type=Path, nargs="?", default=Path("."))
     ap.add_argument("--save", type=Path, metavar="FOLDER", help="check this checkout's reports and copy them there")
+    ap.add_argument("--accept-loss", nargs="+", metavar="FN", default=(), help="as in grind.py publish: these may get worse")
     args = ap.parse_args()
     if bool(args.save) == bool(args.before):
         ap.error("give either BEFORE or --save FOLDER")
@@ -157,7 +161,7 @@ def main():
         return 2
     if before == after:
         print("note: both sides have the same results; was the change built?")
-    why, lines, _ = loss_problem(before, after)
+    why, lines, _ = loss_problem(before, after, args.accept_loss)
     print(f"regression check: publish would refuse this: {why}" if why else "regression check: ok")
     for line in lines:
         print("  " + line)

@@ -156,6 +156,14 @@ class RegressionCheck(unittest.TestCase):
             (self.b / "structural.json").replace(self.a / "structural.json")
             self.cannot_compare("different builds|doesn't have")
 
+    def test_a_row_missing_from_the_honest_report(self):
+        write(self.a, fn(), fn("g", 0x80002000, 100))
+        path = self.a / "report_honest.json"
+        report = json.loads(path.read_text())
+        report["units"][0]["functions"].pop()
+        path.write_text(json.dumps(report))
+        self.cannot_compare("don't add up to its totals")
+
     def test_two_functions_at_one_address(self):
         write(self.a, fn(), fn("g"))
         self.cannot_compare("two functions at 0x80001000: f and g")
@@ -173,6 +181,8 @@ class RegressionCheck(unittest.TestCase):
         code, out = self.run_main(self.a, self.b)
         self.assertEqual(code, 1)
         self.assertIn("publish would refuse this: 1 function(s) regressed", out)
+        self.assertEqual(self.run_main(self.a, self.b, "--accept-loss", "g")[0], 1)
+        self.assertEqual(self.run_main(self.a, self.b, "--accept-loss", "f")[0], 0)
         code, out = self.run_main(self.a, self.a)
         self.assertEqual(code, 0)
         self.assertIn("was the change built?", out)
