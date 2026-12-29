@@ -228,7 +228,6 @@ s32 MalonAndTalonController_8049EA88::fn_8013056C(u16 msg, s32 mode, s32 value) 
 }
 #pragma auto_inline reset
 
-// FIXME: 98.94 %, regalloc-only; behaviour clean.
 bool MalonAndTalonController_8049EA88::fn_80130370() {
     ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x238);
     if (target == NULL) {
@@ -238,13 +237,14 @@ bool MalonAndTalonController_8049EA88::fn_80130370() {
     pos.x += -56.0f;
     pos.y += 48.0f;
     bool done = true;
-    for (int i = 0; i < 4; i++) {
+    bool xDone;
+    bool yDone;
+    for (s32 i = 0; i < 4; i++) {
         pos.x += 20.0f;
         JGeometry::TVec3f p = *getPlayerPos_8023E724(i);
-        u16 angle = (s32)(JMath::atanTable_.atan2_(pos.x - p.x, pos.y - p.y) * 10430.378f);
-        s32 dir = angleToDir_801F681C(angle);
-        bool xDone;
-        bool yDone;
+        s32 dir;
+        u16 angle = (s32)(JMath::atanTable_.atan2_(pos.x - p.x, pos.y - p.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+        dir = angleToDir_801F681C(angle);
         f32 sn = JMath::sincosTable_.sinShort(angle);
         f32 cs = JMath::sincosTable_.cosShort(angle);
         if (moveToward_801CD950(&p.x, pos.x, sn)) {

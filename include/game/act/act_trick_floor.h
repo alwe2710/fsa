@@ -15,6 +15,7 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
+    u16 getField_0x250() const { return field_0x250; }
     /* 0x230 */ s32 field_0x230; // state
     /* 0x234 */ s32 field_0x234; // kind: low 7 bits of mSpawnParam_0x90
     /* 0x238 */ s32 field_0x238; // mSpawnParam_0x90 bits 7-11

@@ -220,14 +220,15 @@ void ColourBlock1Player_804AE620::update() {
     }
 }
 
-// FIXME: 96.68 %, scheduling+regalloc; behaviour clean.
-// scheduling+regalloc: loop counter register and box float addition scheduling.
 bool ColourBlock1Player_804AE620::fn_80374964(u8 dir) {
     bool canMove = false;
     JGeometry::TVec3f savedPos = mPos;
-    mVel_0x3c.x = lbl_804750F0[dir].x;
-    mVel_0x3c.y = lbl_804750F0[dir].y;
-    mVel_0x3c.z = lbl_804750F0[dir].z;
+    f32 x = lbl_804750F0[dir].x;
+    f32 y = lbl_804750F0[dir].y;
+    f32 z = lbl_804750F0[dir].z;
+    mVel_0x3c.x = x;
+    mVel_0x3c.y = y;
+    mVel_0x3c.z = z;
     mPos += mVel_0x3c;
     JGeometry::TVec3f probe(0.0f, 0.0f, 0.0f);
     if (sweepMapBox_801F2618(&probe, false)) {
@@ -263,11 +264,10 @@ bool ColourBlock1Player_804AE620::fn_80374964(u8 dir) {
         box.i.y += mPos.y;
         box.f.x += mPos.x;
         box.f.y += mPos.y;
-        for (int i = 0; i < 4; i++) {
+        for (s32 i = 0; i < 4; i++) {
             if (fn_8023B0F4(i, &box, mLayer_0x4, false, 0.0f)) {
                 if (fn_8022CAF8(i) != 5 || !fn_8022F478(i)) {
-                    s32 serial = mSerial;
-                    if (fn_80238CB4(i) != serial) {
+                    if (fn_80238CB4(i) != getSerial()) {
                         canMove = false;
                     }
                 }

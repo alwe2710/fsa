@@ -45,8 +45,7 @@ void WarpCannon_8049EAE0::init() {
     field_0x28c = mPos.z;
 }
 
-// FIXME(shotgun): 99.77 %, regalloc-only + reloc-name; behaviour drift.
-// a few instructions (state 0 probe loop, shared statics @NNN)
+// FIXME: 99.99 %, reloc-name; 250.0f is one .sdata2 slot early (the missing 16.0f, see below).
 void WarpCannon_8049EAE0::update() {
     switch (field_0x268) {
     case 0: {
@@ -190,12 +189,9 @@ void WarpCannon_8049EAE0::setState_80130FAC(s32 state) {
 // literals and before setState_80130FAC's 13.0f, which leaves init's literals one slot off.
 // FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 15-line definition): split out only where the .sdata2 order needs it.
 s32 WarpCannon_8049EAE0::findPlayer() {
-    JGeometry::TBox2f probe = mBox;
-    f32 dy = mPos.y - mPos.z;
-    probe.i.x += mPos.x;
-    probe.i.y += dy;
-    probe.f.x += mPos.x;
-    probe.f.y += dy;
+    JGeometry::TBox2f probe(mBox);
+    JGeometry::TVec2f pos(mPos.x, mPos.y - mPos.z);
+    probe.addPos(pos);
     for (s32 p = 0; p < 4; p++) {
         if ((gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << p)) && fn_8023B0F4(p, &probe, mLayer_0x4, false, 1000.0f) &&
             !fn_80230188(p) && field_0x26c < 0) {

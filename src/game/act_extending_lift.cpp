@@ -14,14 +14,17 @@ static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scaleX, f32
     f32 cx = JMath::sincosTable_.cosShort(x);
     f32 cy = JMath::sincosTable_.cosShort(y);
     f32 cz = JMath::sincosTable_.cosShort(z);
+    f32 sxsy = sx * sy;
+    f32 cxcz = cx * cz;
+    f32 cxsz = cx * sz;
     m[0][0] = scaleX * (cy * cz);
     m[1][0] = scaleX * (cy * sz);
     m[2][0] = scaleX * -sy;
-    m[0][1] = scaleY * (sx * sy * cz - cx * sz);
-    m[1][1] = scaleY * (sx * sy * sz + cx * cz);
+    m[0][1] = scaleY * (sxsy * cz - cxsz);
+    m[1][1] = scaleY * (sxsy * sz + cxcz);
     m[2][1] = scaleY * (sx * cy);
-    m[0][2] = scaleZ * (cx * cz * sy + sx * sz);
-    m[1][2] = scaleZ * (cx * sz * sy - sx * cz);
+    m[0][2] = scaleZ * (cxcz * sy + sx * sz);
+    m[1][2] = scaleZ * (cxsz * sy - sx * cz);
     m[2][2] = scaleZ * (cx * cy);
 }
 
@@ -57,7 +60,7 @@ void ExtendingLift_804A78B0::init() {
     field_0x240 = static_cast<const ResTIMG*>(gGameRoot_8053AAF8->field_0xa4->getResource('????', lbl_8053A198[0]));
     mLife = 0;
 
-    switch ((mSpawnParam_0x90 >> 12) & 0x1F) {
+    switch ((mSpawnParam_0x90 & 0x1F000) >> 12) {
     case 0:
         break;
     case 1:
@@ -70,7 +73,7 @@ void ExtendingLift_804A78B0::init() {
         break;
     }
 
-    if ((s32)((mSpawnParam_0x90 >> 12) & 0x1F) < 2) {
+    if ((s32)((mSpawnParam_0x90 & 0x1F000) >> 12) < 2) {
         field_0x238.set(0.0f, 16.0f * (s32)((mSpawnParam_0x90 >> 7) & 0x1F));
     } else {
         field_0x238.set(16.0f * (s32)((mSpawnParam_0x90 >> 7) & 0x1F), 0.0f);
@@ -80,7 +83,7 @@ void ExtendingLift_804A78B0::init() {
     field_0x244 = 0;
 }
 
-// FIXME: 95.82 %, scheduling+regalloc; behaviour clean.
+// FIXME: 95.97 %, scheduling+regalloc; behaviour clean.
 // Instruction order and float registers around the field_0x230 divides still differ.
 void ExtendingLift_804A78B0::update() {
     if (isScreenFlagSet_0x34()) {
@@ -98,7 +101,7 @@ void ExtendingLift_804A78B0::update() {
     }
 
     if (field_0x244) {
-        if ((s32)((mSpawnParam_0x90 >> 12) & 0x1F) < 2) {
+        if ((s32)((mSpawnParam_0x90 & 0x1F000) >> 12) < 2) {
             field_0x238.x += 1.0f;
             if (field_0x238.x >= 16 * (s32)((mSpawnParam_0x90 >> 17) & 0x1F)) {
                 field_0x238.x = 16 * (s32)((mSpawnParam_0x90 >> 17) & 0x1F);
@@ -110,7 +113,7 @@ void ExtendingLift_804A78B0::update() {
             }
         }
     } else {
-        if ((s32)((mSpawnParam_0x90 >> 12) & 0x1F) < 2) {
+        if ((s32)((mSpawnParam_0x90 & 0x1F000) >> 12) < 2) {
             field_0x238.x -= 1.0f;
             if (field_0x238.x <= 0.0f) {
                 field_0x238.x = 0.0f;
@@ -128,7 +131,7 @@ void ExtendingLift_804A78B0::update() {
     oldCenter.y = (mBox.i.y - mBox.f.y) * 0.5f + mBox.f.y;
     oldCenter.z = 0.0f;
 
-    switch ((mSpawnParam_0x90 >> 12) & 0x1F) {
+    switch ((mSpawnParam_0x90 & 0x1F000) >> 12) {
     case 0:
         mBox.set(0.0f, 3.0f, field_0x238.x, field_0x238.y - 3.0f);
         break;
@@ -159,14 +162,14 @@ void ExtendingLift_804A78B0::update() {
     }
 }
 
-// FIXME: 96.53 %, scheduling+regalloc; behaviour clean.
-// instruction scheduling and register allocation in setRotScaleMtxS16 and sprite setup.
+// FIXME: 99.95 %, scheduling; behaviour clean.
+// The loads of field_0x230.x and field_0x230.y for setRotScaleMtxS16 are swapped.
 void ExtendingLift_804A78B0::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x1d = -1;
 
     Mtx mtx;
-    switch ((mSpawnParam_0x90 >> 12) & 0x1F) {
+    switch ((mSpawnParam_0x90 & 0x1F000) >> 12) {
     case 0:
         PSMTXTrans(mtx,
                    (field_0x240->mSizeX * field_0x230.x) / 2.0f,

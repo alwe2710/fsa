@@ -82,6 +82,7 @@ public:
     // 0x80365220: bobs mPos.y up and down every 0x40 frames.
     void fn_80365220();
 
+    s32 getField_0x234() const { return field_0x234; }
     /* 0x230 */ s8 field_0x230;
     /* 0x231 */ u8 pad_0x231[3];
     /* 0x234 */ s32 field_0x234; // state, the index of the member function tables

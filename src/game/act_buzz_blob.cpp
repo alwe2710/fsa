@@ -2,6 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
 #include "game/RotMatrix.h"
+#include "game/SimpleMtx.h"
 #include "game/act/act_buzz_blob.h"
 
 s32 lbl_8049F408[4] = {0, 1, 2, 1};
@@ -231,9 +232,6 @@ void BuzzBlob_8049F444::update() {
     }
 }
 
-// FIXME: 98.59% (scheduling+regalloc). The setRotScaleMtx float registers (f26-f31) are allocated
-// in a different order and the mtx[1][1]/mtx[2][2] stores are scheduled differently; a local for
-// field_0x258.y reaches 99.32% but only steers the scheduler.
 void BuzzBlob_8049F444::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -247,7 +245,7 @@ void BuzzBlob_8049F444::draw() {
         mtx2[1][3] = 0.0f;
         mtx2[2][3] = 0.0f;
         JGeometry::TVec3f rot(0.0f, field_0x254, 0.0f);
-        setRotScaleMtx(mtx2, rot, field_0x250);
+        setRotScaleMtx(mtx2, field_0x250, rot);
         params2.mMtx = mtx2;
         s32 frame = lbl_8049F408[field_0x244] + 0x10;
         if (mLayer_0x4 < 8) {
@@ -255,17 +253,9 @@ void BuzzBlob_8049F444::draw() {
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params2, 1.0f, 1.0f);
         }
     } else if (field_0x230 != 3) {
-        mtx[0][0] = field_0x258.x;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = field_0x258.y;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = field_0x258.y;
+        setScaleMtx(mtx, field_0x258.x, field_0x258.y, field_0x258.y);
         params.mMtx = mtx;
-        if (mPos.z != 0.0f) {
+        if (mPos.z) {
             params.field_0x30 = 0x11;
         }
         drawSprite_801F06F0("enemy_gc_sob.bin", lbl_8049F408[field_0x244] + 0x10, &params, 0, 1.0f, 1.0f);

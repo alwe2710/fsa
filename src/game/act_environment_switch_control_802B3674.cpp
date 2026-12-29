@@ -15,6 +15,15 @@
 
 u8 lbl_8053A1A0[8] = {10, 60, 80, 100, 210, 0, 0, 0};
 
+static inline void setEnvironmentColor(const JUtility::TColor& color) {
+    fn_8013A884(&color);
+}
+
+static inline u32 environmentColor(const EnvironmentSwitchControl_804A8638& actor) {
+    return ((u32)actor.field_0x2e0 << 24) | (actor.field_0x2e4 << 16) |
+           (actor.field_0x2e8 << 8) | actor.field_0x2ec;
+}
+
 void EnvironmentSwitchControl_804A8638::init() {
     field_0x234 = NULL;
     field_0x238 = NULL;
@@ -283,8 +292,7 @@ void EnvironmentSwitchControl_804A8638::vfunc_0x10() {
     field_0x2e8 = field_0x308;
     deleteEmitter(&field_0x234);
     deleteEmitter(&field_0x238);
-    JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-    fn_8013A884(&color);
+    setEnvironmentColor(environmentColor(*this));
 }
 
 EnvironmentSwitchControl_804A8638::~EnvironmentSwitchControl_804A8638() {
@@ -354,7 +362,10 @@ void EnvironmentSwitchControl_804A8638::update() {
     }
     fn_8016A3AC()->field_0x1f1 = field_0x2d0[3];
     if (field_0x28c != 0) {
-        JGeometry::TVec3f pos(mPos.x, mPos.y - 16.0f, mPos.z);
+        JGeometry::TVec3f pos;
+        pos.x = mPos.x;
+        pos.y = mPos.y - 16.0f;
+        pos.z = mPos.z;
         GameRootSub24_8016A3AC* sub24 = fn_8016A3AC();
         sub24->field_0x1cb[0] = 1;
         sub24->field_0x1e0.set(pos);
@@ -402,8 +413,7 @@ void EnvironmentSwitchControl_804A8638::update() {
     switch (field_0x2d8) {
     case 0: {
         fn_80128C58((u8)field_0x310);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        setEnvironmentColor(environmentColor(*this));
         break;
     }
     case 1:
@@ -416,8 +426,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -433,8 +442,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -459,8 +467,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -537,8 +544,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         }
         fn_80128C58((u8)field_0x310);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        setEnvironmentColor(environmentColor(*this));
         break;
     }
     case 5:
@@ -551,8 +557,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             break;
         case 9: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -609,8 +614,7 @@ void EnvironmentSwitchControl_804A8638::update() {
                 }
             }
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -622,8 +626,7 @@ void EnvironmentSwitchControl_804A8638::update() {
     case 14:
     case 15: {
         fn_80128C58((u8)field_0x310);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        setEnvironmentColor(environmentColor(*this));
         break;
     }
     case 8:
@@ -636,8 +639,7 @@ void EnvironmentSwitchControl_804A8638::update() {
                 field_0x240 = 1;
             }
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         case 1:
@@ -650,8 +652,7 @@ void EnvironmentSwitchControl_804A8638::update() {
         case 9:
         default: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -670,8 +671,7 @@ void EnvironmentSwitchControl_804A8638::update() {
         case 9:
         default: {
             fn_80128C58((u8)field_0x310);
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -691,7 +691,8 @@ void EnvironmentSwitchControl_804A8638::update() {
                     spawnEmitter_8013CC50(mLayer_0x4, &field_0x254, 0x488, 1, 0, NULL, NULL, true, 1.0f);
                     field_0x24c = randInt_801CD664(0x97) + 50;
                     if (fn_802DEBF8()) {
-                        field_0x24c += randInt_801CD664(0xDD) + 80;
+                        s32 extraDelay = randInt_801CD664(0xDD) + 80;
+                        field_0x24c += extraDelay;
                     }
                 }
             }
@@ -781,8 +782,7 @@ void EnvironmentSwitchControl_804A8638::update() {
             if (changed == 0) {
                 field_0x244 = 1;
             }
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         case 1:
@@ -873,8 +873,7 @@ void EnvironmentSwitchControl_804A8638::update() {
                 }
                 gGameRoot_8053AAF8->startStageMusic_80138B7C();
             }
-            JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-            fn_8013A884(&color);
+            setEnvironmentColor(environmentColor(*this));
             break;
         }
         }
@@ -895,8 +894,7 @@ void EnvironmentSwitchControl_804A8638::update() {
         setEmitterPos_8013CB44(field_0x234, &field_0x254, 1, 1, true);
         field_0x238->setRate(field_0x2c0[1]);
         setEmitterPos_8013CB44(field_0x238, &field_0x254, 1, 1, true);
-        JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-        fn_8013A884(&color);
+        setEnvironmentColor(environmentColor(*this));
         vfunc_0x60();
         break;
     }
@@ -998,8 +996,7 @@ void EnvironmentSwitchControl_804A8638::vfunc_0x58() {
         field_0x240 = 9;
     }
     fn_80128C58((u8)field_0x310);
-    JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-    fn_8013A884(&color);
+    setEnvironmentColor(environmentColor(*this));
 }
 
 void EnvironmentSwitchControl_804A8638::vfunc_0x5C() {
@@ -1027,8 +1024,7 @@ void EnvironmentSwitchControl_804A8638::vfunc_0x5C() {
         field_0x240 = 9;
     }
     fn_80128C58((u8)field_0x310);
-    JUtility::TColor color = (field_0x2e0 << 24) | (field_0x2e4 << 16) | (field_0x2e8 << 8) | field_0x2ec;
-    fn_8013A884(&color);
+    setEnvironmentColor(environmentColor(*this));
 }
 
 // Starts BGM 0x100000E unless one of these is already the current music (id - 0x1000000).

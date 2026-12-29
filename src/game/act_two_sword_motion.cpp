@@ -20,7 +20,7 @@ static const f32 lbl_80471AE0[16][3] = {
 // The step's offset along the swing: the loop index minus half of (phase - 1),
 // computed from field_0x278 after each call (the original reloads it there).
 static inline f32 swingPhase(s32 index, s32 phase) {
-    return (f32)index - ((f32)phase - 1.0f) * 0.5f;
+    return (f32)index - ((f32)phase - 1.0f) / 2.0f;
 }
 
 TwoSwordMotion_804ABA90::~TwoSwordMotion_804ABA90() {
@@ -91,11 +91,11 @@ void TwoSwordMotion_804ABA90::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 92.08 %, scheduling+regalloc; behaviour clean.
+// FIXME: 97.48 %, scheduling+regalloc; behaviour clean.
 // Scheduling and register allocation only: the original keeps layer in r29
 // and the serial (loaded before the fn_8020D58C call) in r30; ours assigns them the other
 // way round, which moves an mr pair. The tile code is an s32 local (cmpwi after the clrlwi.).
-bool TwoSwordMotion_804ABA90::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool TwoSwordMotion_804ABA90::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 serial = mSerial;
     CollisionBoxes_8020D58C* boxes;
     boxes = fn_8020D58C();
@@ -132,8 +132,6 @@ bool TwoSwordMotion_804ABA90::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f*
     return fn_802265DC(pos, layer, true);
 }
 
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
-// Float registers of the three swingPhase computations differ (f2/f3/f4).
 void TwoSwordMotion_804ABA90::update() {
     switch (field_0x230) {
     case 0:

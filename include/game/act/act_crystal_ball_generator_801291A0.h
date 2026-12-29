@@ -17,6 +17,8 @@ public:
     /* 0x14 */ virtual void update();
     bool fn_80129200();
     void fn_8012952C(s32 state);
+    bool isItemGone(); // inlined in update
+    s32 getItemCount() const { return mItemCount; }
     /* 0x230 */ s32 mState;  // 0 waits for the spawn to go, 1 counts down, 2 respawns
     /* 0x234 */ s32 mKind;   // mSpawnParam_0x90 & 0xF: 0, 2 or 3 spawn a kind, 0xF picks from mKinds
     /* 0x238 */ s32 mTimer;  // counts up in state 1 (600, or 300 for kind 2)

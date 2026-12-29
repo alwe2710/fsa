@@ -49,8 +49,8 @@ static inline bool stepArc(BirdManager_804A5C88::Path* path, bool atTarget) {
             done = true;
         }
     }
-    f32 sinVal = JMath::sincosTable_.sinShort(path->mAngle) * 125.0f;
     f32 cosVal = JMath::sincosTable_.cosShort(path->mAngle) * 125.0f;
+    f32 sinVal = JMath::sincosTable_.sinShort(path->mAngle) * 125.0f;
     if (atTarget) {
         path->mPos.x = path->mTarget.x;
         path->mPos.y = path->mTarget.y;
@@ -127,8 +127,64 @@ BirdManager_804A5C88::BirdManager_804A5C88() {
     mPath.mTarget.y = 0.0f;
 }
 
-// FIXME: 99.47 %, regalloc-only; behaviour clean.
-// (regalloc-only). Minor register differences: dir in r30 vs r29, centerX/centerY in f3/f2 vs f2/f4, and loop counters r28/r29 swapped.
+// Starts the path at the side of the view given by dir, centred on the visible box.
+static inline void startPath(BirdManager_804A5C88::Path* path, s32 dir) {
+    GameView_804A9950* view = getGameView_802D6A9C();
+    f32 centerY = (view->mVisibleBox.i.y + view->mVisibleBox.f.y) * 0.5f;
+    f32 centerX = (view->mVisibleBox.i.x + view->mVisibleBox.f.x) * 0.5f;
+    path->mState = 0;
+    switch (dir) {
+    case 0:
+        path->mPos.x = view->mVisibleBox.i.x - 48.0f;
+        break;
+    case 1:
+        path->mPos.x = 48.0f + view->mVisibleBox.f.x;
+        break;
+    }
+    path->mPos.y = centerY - 125.0f;
+    path->mDirection = dir;
+    path->mAngle = -0x8000;
+    path->mAngleStep = 100;
+    if (dir == 0) {
+        path->mAngleStep = -path->mAngleStep;
+    }
+    path->mStart.x = centerX - 100.0f;
+    path->mStart.y = centerY;
+    path->mTarget.x = centerX + 100.0f;
+    path->mTarget.y = centerY;
+}
+
+// Spawns the four slot actors in a row or a column, as SlimeManager_804A5BD8::spawnSlimes does.
+static inline void spawnFormation(BirdManager_804A5C88* self) {
+    JGeometry::TVec3f spawnPos(self->mSpawnPos);
+    JGeometry::TVec2f step;
+    step.x = 0.0f;
+    step.y = 0.0f;
+    switch (self->field_0x2ac) {
+    case 0:
+        step.x = 16.0f;
+        spawnPos.x -= 24.0f;
+        break;
+    case 1:
+        step.y = 16.0f;
+        spawnPos.y -= 24.0f;
+        break;
+    }
+
+    for (s32 i = 0; i < 4; i++) {
+        self->mSlots[i].mSerial = getActorManager_801F856C()->spawnActor_801F9484(
+            'FOBR', self->mLayer_0x4, &spawnPos, self->mSerial, -1, -1);
+        ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(self->mSlots[i].mSerial);
+        if (actor != NULL) {
+            actor->field_0x94 = i;
+        }
+        spawnPos.x += step.x;
+        spawnPos.y += step.y;
+    }
+}
+
+// FIXME: 99.88 %, regalloc-only; behaviour clean.
+// The direction flag passed to startPath is r29 in the original, r30 here.
 void BirdManager_804A5C88::init() {
     EnemyBase_804A4808::init();
     field_0x2ac = mSpawnParam_0x90 & 3;
@@ -157,30 +213,7 @@ void BirdManager_804A5C88::init() {
     mSpeed = 0.0f;
     mTargetSpeed = 0.0f;
 
-    s32 dir = (field_0x340 != 0);
-    GameView_804A9950* view = getGameView_802D6A9C();
-    f32 centerY = (view->mVisibleBox.i.y + view->mVisibleBox.f.y) * 0.5f;
-    f32 centerX = (view->mVisibleBox.i.x + view->mVisibleBox.f.x) * 0.5f;
-    mPath.mState = 0;
-    switch (dir) {
-    case 0:
-        mPath.mPos.x = view->mVisibleBox.i.x - 48.0f;
-        break;
-    case 1:
-        mPath.mPos.x = 48.0f + view->mVisibleBox.f.x;
-        break;
-    }
-    mPath.mPos.y = centerY - 125.0f;
-    mPath.mDirection = dir;
-    mPath.mAngle = -0x8000;
-    mPath.mAngleStep = 100;
-    if (dir == 0) {
-        mPath.mAngleStep = -mPath.mAngleStep;
-    }
-    mPath.mStart.x = centerX - 100.0f;
-    mPath.mStart.y = centerY;
-    mPath.mTarget.x = centerX + 100.0f;
-    mPath.mTarget.y = centerY;
+    startPath(&mPath, field_0x340 != 0);
 
     JGeometry::TVec2f spawnPos2D;
     mPath.getPos(&spawnPos2D);
@@ -190,30 +223,7 @@ void BirdManager_804A5C88::init() {
     }
     mSpawnPos.z = 24.0f;
 
-    f32 stepX = 0.0f;
-    f32 stepY = 0.0f;
-    JGeometry::TVec3f spawnPos = mSpawnPos;
-    switch (field_0x2ac) {
-    case 0:
-        stepX = 16.0f;
-        spawnPos.x -= 24.0f;
-        break;
-    case 1:
-        stepY = 16.0f;
-        spawnPos.y -= 24.0f;
-        break;
-    }
-
-    for (s32 i = 0; i < 4; i++) {
-        mSlots[i].mSerial = getActorManager_801F856C()->spawnActor_801F9484(
-            'FOBR', mLayer_0x4, &spawnPos, mSerial, -1, -1);
-        ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(mSlots[i].mSerial);
-        if (actor != NULL) {
-            actor->field_0x94 = i;
-        }
-        spawnPos.x += stepX;
-        spawnPos.y += stepY;
-    }
+    spawnFormation(this);
 }
 
 void BirdManager_804A5C88::onFirstUpdate_0x54() {

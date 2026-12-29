@@ -408,6 +408,8 @@ public:
     // window around field_0x21c-0x228 first when field_0x214 is set and
     // field_0x230 is that player or -1 (all); clears field_0xbf98. Called by
     // GameRoot2_8049F108::fn_8013B538 / fn_8013B618 with field_0x20.
+    // Inlined in drawPlayerPanels_802FF0EC: the loop over the players; whether it drew field_0xfc's window.
+    bool drawActivePlayerPanels();
     void drawPlayerPanels_802FF0EC();
     // 0x802FAC10: draws the panel tile grid field_0x48[layer] (2 x 2 blocks of
     // 16 x 16, mTileImages_0x4[1]'s colour-index texture, palette set mTilePalettes_0x18[1]

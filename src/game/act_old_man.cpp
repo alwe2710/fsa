@@ -573,7 +573,6 @@ void OldMan_804AEED0::update() {
     (this->*lbl_804AEC48[field_0x258])();
 }
 
-// FIXME: 99.56%. regalloc-only: target->ours r8->r7, r7->r8, r7->r0, r0->r8.
 void OldMan_804AEED0::draw() {
     if (field_0x230 == 5 && field_0x274 != NULL) {
         u32 sfx = field_0x274->fn_80316E74(field_0x244);
@@ -595,7 +594,7 @@ void OldMan_804AEED0::draw() {
         SpriteParams_801F5AE0 params;
         params.field_0x10.a = field_0x270;
         drawSprite_801F06F0("enemy_gc_sob.bin",
-                            field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
+                            field_0x25c + field_0x238 + lbl_80475498[field_0x264][field_0x248],
                             &params, 7, 1.0f, 1.0f);
         return;
     }
@@ -610,21 +609,21 @@ void OldMan_804AEED0::draw() {
     }
     if (field_0x260 == OLD_MAN_SOB_GC) {
         drawSprite_801F06F0("enemy_gc_sob.bin",
-                            field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
+                            field_0x25c + field_0x238 + lbl_80475498[field_0x264][field_0x248],
                             NULL, -1, 1.0f, 1.0f);
     } else if (field_0x260 == OLD_MAN_SOB_BOTH) {
         drawSprite_801F06F0("enemy_both_sob.bin",
-                            field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
+                            field_0x25c + field_0x238 + lbl_80475498[field_0x264][field_0x248],
                             NULL, 7, 1.0f, 1.0f);
         fn_80307AC8(mSerial, mLayer_0x4, &mPos,
-                    field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
+                    field_0x25c + field_0x238 + lbl_80475498[field_0x264][field_0x248],
                     0, 0, -1);
     } else {
         drawSprite_801F06F0("enemy_both2_sob.bin",
-                            field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
+                            field_0x25c + field_0x238 + lbl_80475498[field_0x264][field_0x248],
                             NULL, 7, 1.0f, 1.0f);
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos,
-                    field_0x25c + lbl_80475498[field_0x264][field_0x248] + field_0x238,
+                    field_0x25c + field_0x238 + lbl_80475498[field_0x264][field_0x248],
                     0, 2, -1, false, 0, 0);
     }
 }

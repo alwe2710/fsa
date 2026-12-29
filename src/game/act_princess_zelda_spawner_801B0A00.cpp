@@ -198,10 +198,9 @@ void PrincessZeldaSpawner_804A35AC::fn_801B2138(s32 arg) {
 // Not auto-inlined: update calls fn_801B2000 out of line in the original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
 // 0x801B2000.
-// FIXME: 99.87 %, regalloc-only; behaviour clean.
-// FIXME: operands differ: fn_802303FC's original call passes 0xFF for its bool flag (we pass true); loop pointer and layer registers differ.
 void PrincessZeldaSpawner_804A35AC::fn_801B2000(f32 yOffset, s32 mode) {
-    f32 y = mPos.y - yOffset;
+    f32 y = mPos.y;
+    y -= yOffset;
     for (s32 i = 0; i < 4; i++) {
         if (isPlayerActive_8023F264(i)) {
             if (getField_0x4() == getPlayerLayer_8023DE58(i)) {

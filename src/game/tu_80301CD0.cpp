@@ -112,7 +112,8 @@ u8 lbl_8053AD34[4];
 
 // Whether the player's GBA link answers (getPlayerInputSlot_8030AAF4's input slot).
 static inline u8 isLinked(s32 player) {
-    return lbl_8053AD30->fn_8030A308(getPlayerInputSlot_8030AAF4(player));
+    s32 slot = getPlayerInputSlot_8030AAF4(player);
+    return lbl_8053AD30->fn_8030A308(slot);
 }
 
 // Whether the player's transfer queue holds anything.
@@ -476,11 +477,31 @@ static inline u32 swapBytes(u32 v) {
     return out.w;
 }
 
+// A record's checksum: the sum of its bytes from the sprite words on. The
+// original holds the loop twice, once per state of the player's queue head entry.
+static inline u8 recordChecksum(s32 player, const cls_804AA858Sub11C* record) {
+    u8 sum = 0;
+    if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        const u8* bytes = (const u8*)&record->f.mSprites[0];
+        for (s32 k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
+    } else {
+        s32 size = lbl_80541618[lbl_8053AD08] * 4;
+        const u8* bytes = (const u8*)&record->f.mSprites[0];
+        for (s32 k = 8; k < size; k++) {
+            sum += *bytes++;
+        }
+    }
+    return sum;
+}
+
 // Fills the player's record with the message words (mode 10 or 11), byte-swapped,
 // and its checksum. Still differs: the original computes the addresses of lbl_8053AD0C[player]
 // and lbl_805071E8[player] again after the first loop (ours keeps them in registers).
 // 0x80307B58
-// FIXME: 92.43 %, missing/extra; behaviour near.
+// FIXME: 92.95 %, missing/extra; behaviour near.
 void cls_804AA8B8::fn_80307B58(s32 player, bool flag) {
     if (flag) {
         lbl_80506DE8[player].f.mKind = 10;
@@ -511,21 +532,7 @@ void cls_804AA8B8::fn_80307B58(s32 player, bool flag) {
         u32 w = lbl_805071E8[player][start + j * 2] | lbl_805071E8[player][start + j * 2 + 1] << 16;
         record->f.mSprites[j].mWord = swapBytes(w);
     }
-    // The original holds the checksum loop twice, once per state of the queue head entry.
-    u8 sum = 0;
-    if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
-        s32 size = lbl_80541618[lbl_8053AD08] * 4;
-        u8* bytes = (u8*)&record->f.mSprites[0];
-        for (s32 k = 8; k < size; k++) {
-            sum += *bytes++;
-        }
-    } else {
-        s32 size = lbl_80541618[lbl_8053AD08] * 4;
-        u8* bytes = (u8*)&record->f.mSprites[0];
-        for (s32 k = 8; k < size; k++) {
-            sum += *bytes++;
-        }
-    }
+    u8 sum = recordChecksum(player, record);
     record->f.field_0x0 = sum;
 }
 
@@ -709,7 +716,7 @@ s32 fn_803074A4(s32 kind, s32 id) {
 // (screen position and sprite), the mode's status bits, the scroll, the sprite
 // words sorted by kind, the layer's mask word and the checksum.
 // 0x80306A94
-// FIXME: 98.09 %, missing/extra; behaviour drift.
+// FIXME: 98.27 %, missing/extra; behaviour drift.
 void cls_804AA8B8::fn_80306A94(s32 player) {
     if (gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << player)) {
         lbl_80506DE8[player].f.mKind = 5;
@@ -838,20 +845,7 @@ void cls_804AA8B8::fn_80306A94(s32 player) {
             record->f.field_0x18[lbl_80541618[lbl_8053AD08] - 7].mWord = swapBytes(mask >> 32);
         }
     }
-    u8 sum = 0;
-    if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
-        s32 size = lbl_80541618[lbl_8053AD08] * 4;
-        u8* bytes = (u8*)&record->f.mSprites[0];
-        for (s32 k = 8; k < size; k++) {
-            sum += *bytes++;
-        }
-    } else {
-        s32 size = lbl_80541618[lbl_8053AD08] * 4;
-        u8* bytes = (u8*)&record->f.mSprites[0];
-        for (s32 k = 8; k < size; k++) {
-            sum += *bytes++;
-        }
-    }
+    u8 sum = recordChecksum(player, record);
     record->f.field_0x0 = sum;
 }
 
@@ -1006,33 +1000,14 @@ void fn_803064A8(s32 unused, s32 player, s32 max, s32 start) {
     }
 }
 
-// A record's checksum: the sum of its bytes from the sprite words on. The
-// original holds the loop twice, once per state of the player's queue head entry.
-static inline u8 recordChecksum(s32 player, const cls_804AA858Sub11C* record) {
-    u8 sum = 0;
-    if (lbl_804FBC18[player][lbl_80504A18[player]].mUsed == 0) {
-        s32 size = lbl_80541618[lbl_8053AD08] * 4;
-        const u8* bytes = (const u8*)&record->f.mSprites[0];
-        for (s32 k = 8; k < size; k++) {
-            sum += *bytes++;
-        }
-    } else {
-        s32 size = lbl_80541618[lbl_8053AD08] * 4;
-        const u8* bytes = (const u8*)&record->f.mSprites[0];
-        for (s32 k = 8; k < size; k++) {
-            sum += *bytes++;
-        }
-    }
-    return sum;
-}
-
 // The per-frame GBA link update: counts the linked GBAs (the transfer length
 // index), then for every player either sends the regular record, feeds the
 // transfer queue (file words, kinds 6-8) or the message words (kinds 10-12).
 // 0x80304FB0
-// FIXME: 94.21 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 94.76 %, missing/extra + reloc-name; behaviour near.
 void cls_804AA8B8::fn_80304FB0() {
     GbaClient_803007D0* client = lbl_804DB798;
+    s32 i;
     lbl_8053AD08 = 0;
     for (s32 i = 0; i < 4; i++) {
         if (lbl_804DB798[i].field_0xd8 || lbl_804DB798[i].field_0xd9) {
@@ -1333,7 +1308,7 @@ void cls_804AA8B8::fn_80304FB0() {
                 src = (u16*)gGameRoot_8053AAF8->field_0xa4->getResource('????', entry->mName);
             }
             u32* dst = lbl_804DBC18[player];
-            for (s32 i = 0; i < entry->mWords; i++) {
+            for (i = 0; i < entry->mWords; i++) {
                 *dst++ = src[0] << 16 | src[1];
                 src += 2;
             }
@@ -1475,7 +1450,7 @@ bool fn_803049F0(s32 layer, s32 index) {
 // files of the GBA program.
 // Prologue only: the zero for the global resets gets its own register instead of the loop counter's.
 // 0x80303CE4
-// FIXME: 98.60 %, missing/extra + reloc-name; behaviour clean.
+// FIXME: 98.84 %, missing/extra + reloc-name; behaviour clean.
 void fn_80303CE4(s32 player) {
     lbl_80506D38[player] = 0;
     lbl_8053ACE0[player] = 0;
@@ -1523,7 +1498,6 @@ void fn_80303CE4(s32 player) {
 }
 
 // 0x80303870
-// FIXME: 99.00 %, regalloc-only; behaviour clean.
 void fn_80303870(s32 player) {
     char name[32];
     char name2[32];
@@ -1645,9 +1619,9 @@ void fn_80302F9C(const GbaSprite_80506F88* sprite, f32 scale, u8 flag, bool set)
         PSMTXScale(mtx, 1.0f, 1.0f, 1.0f);
         JGeometry::TVec3f rot(0.0f, scale, 0.0f);
         if (sprite->f.field_0x3_4 == 1) {
-            setRotScaleMtx(mtx, rot, 1.5f);
+            setRotScaleMtx(mtx, 1.5f, rot);
         } else {
-            setRotScaleMtx(mtx, rot, 0.75f);
+            setRotScaleMtx(mtx, 0.75f, rot);
         }
         params.field_0x0[0] = 7;
         params.field_0x0[1] = 7;
@@ -1759,7 +1733,7 @@ static inline s32 markKey(u8 mask, s32 player, s32 i) {
 
 // Variant of fn_803022C4.
 // 0x8030275C
-// FIXME: 99.37 %, regalloc-only; behaviour clean.
+// FIXME: 99.52 %, regalloc-only; behaviour clean.
 void fn_8030275C(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set) {
     s32 order[4];
     for (int i = 0; i < 4; i++) {
@@ -1796,10 +1770,12 @@ void fn_8030275C(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set
     while (i28 >= 0 || i27 >= 0 || n >= 0) {
         s32 keyMark;
         if (n >= 0) {
-            if (((record->f.mMask >> order[n]) & 1) != ((record->f.mMask >> lbl_80506DD8[player]) & 1)) {
+            u8 mask = record->f.mMask;
+            s32 mark = order[n];
+            if (((mask >> mark) & 1) != ((mask >> lbl_80506DD8[player]) & 1)) {
                 keyMark = -1;
             } else {
-                keyMark = lbl_80506DA8[player][order[n]];
+                keyMark = lbl_80506DA8[player][mark];
             }
         } else {
             keyMark = 0xFF;
@@ -1859,7 +1835,7 @@ void fn_8030275C(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set
 // first) in order of their kinds (fn_803074A4), each list from its end towards its start.
 // 0x803022C4
 // Still differs: scheduling and register allocation.
-// FIXME: 97.86 %, scheduling+regalloc; behaviour clean.
+// FIXME: 98.83 %, scheduling+regalloc; behaviour clean.
 void fn_803022C4(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set) {
     s32 order[4];
     for (int i = 0; i < 4; i++) {
@@ -1879,7 +1855,7 @@ void fn_803022C4(const cls_804AA858Sub11C* record, s32 player, u8 flag, bool set
     }
     s32 i28 = 18;
     s32 i27 = 18;
-    s32 n = 3;
+    int n = 3;
     for (; i28 >= 0; i28--) {
         if (lbl_80506F88[player][0][i28].f.field_0x3_0 != 1 || lbl_80506F88[player][0][i28].f.field_0x2 != 0x80) {
             break;

@@ -20,10 +20,9 @@ inline bool ZoraLotus_804AC3E0::outlineInBox(s32 i) {
         f32 rad = JMath::atanTable_.atan2_(point.y, point.x);
         s16 angle = rad * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         f32 dist = JGeometry::TUtil<f32>::sqrt(point.x * point.x + point.y * point.y);
-        point.z = 0.0f;
-        point.y = dist * JMath::sincosTable_.sinShort(angle);
-        point.x = dist * JMath::sincosTable_.cosShort(angle);
-        if (contains(point.x, point.y, mBox.i.x, mBox.i.y, mBox.f.x, mBox.f.y)) {
+        point.set(dist * JMath::sincosTable_.cosShort(angle), dist * JMath::sincosTable_.sinShort(angle), 0.0f);
+        JGeometry::TBox2f box(mBox);
+        if (contains(point.x, point.y, box.i.x, box.i.y, box.f.x, box.f.y)) {
             fn_8022DF48(i);
             return true;
         }
@@ -62,8 +61,6 @@ void ZoraLotus_804AC3E0::vfunc_0xA4() {
     mPos.y = mSpawnPos.y;
 }
 
-// FIXME: 99.66 %, scheduling+regalloc; behaviour clean.
-// The box bounds are loaded and the outline point's x/y kept in another register order.
 void ZoraLotus_804AC3E0::vfunc_0xA8() {
     if (field_0x2b0 != 0) {
         field_0x2b2 += 0x800;
@@ -159,8 +156,6 @@ u8 ZoraLotus_804AC3E0::attackPlayers_0x68() {
     return 0;
 }
 
-// FIXME: 99.75 %, scheduling+regalloc; behaviour clean.
-// The box bounds are loaded and the outline point's x/y kept in another register order.
 void ZoraLotus_804AC3E0::updateState_0x90(u8 mapHit) {
     switch (mState) {
     case 2:

@@ -31,7 +31,7 @@
 
 <!-- treemap:start -->
 <p align="center">
-<a href="https://sh1ftmaker.github.io/fsa/#/game/game-player" title="Player: 73.3 % of 407,528 bytes matched, 1,006 / 1,054 functions. Open it on the progress site."><img src="site/badges/treemap/player.svg" width="11.4%" alt="Player: 73.3 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-enemies" title="Enemies &amp; bosses: 46.8 % of 679,252 bytes matched, 1,091 / 1,339 functions. Open it on the progress site."><img src="site/badges/treemap/enemies.svg" width="19%" alt="Enemies &amp; bosses: 46.8 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-npcs" title="NPCs: 56.3 % of 291,360 bytes matched, 507 / 594 functions. Open it on the progress site."><img src="site/badges/treemap/npcs.svg" width="8.15%" alt="NPCs: 56.3 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-objects" title="Objects &amp; gimmicks: 53.5 % of 900,452 bytes matched, 1,257 / 1,518 functions. Open it on the progress site."><img src="site/badges/treemap/objects.svg" width="25.02%" alt="Objects &amp; gimmicks: 53.5 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-stage" title="Stage &amp; world: 32.6 % of 182,272 bytes matched, 228 / 311 functions. Open it on the progress site."><img src="site/badges/treemap/stage.svg" width="5.1%" alt="Stage &amp; world: 32.6 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-menus" title="Menus &amp; screens: 62.2 % of 801,312 bytes matched, 731 / 863 functions. Open it on the progress site."><img src="site/badges/treemap/menus.svg" width="22.42%" alt="Menus &amp; screens: 62.2 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-core" title="Game core: 77.0 % of 198,580 bytes matched, 724 / 773 functions. Open it on the progress site."><img src="site/badges/treemap/core.svg" width="5.55%" alt="Game core: 77.0 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-media" title="Media &amp; link: 56.9 % of 113,028 bytes matched, 306 / 337 functions. Open it on the progress site."><img src="site/badges/treemap/media.svg" width="3.16%" alt="Media &amp; link: 56.9 % matched"></a><br>
+<a href="https://sh1ftmaker.github.io/fsa/#/game/game-player" title="Player: 78.7 % of 407,528 bytes matched, 1,020 / 1,054 functions. Open it on the progress site."><img src="site/badges/treemap/player.svg" width="11.4%" alt="Player: 78.7 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-enemies" title="Enemies &amp; bosses: 58.3 % of 679,252 bytes matched, 1,161 / 1,339 functions. Open it on the progress site."><img src="site/badges/treemap/enemies.svg" width="19%" alt="Enemies &amp; bosses: 58.3 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-npcs" title="NPCs: 67.2 % of 291,360 bytes matched, 536 / 594 functions. Open it on the progress site."><img src="site/badges/treemap/npcs.svg" width="8.15%" alt="NPCs: 67.2 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-objects" title="Objects &amp; gimmicks: 67.7 % of 900,452 bytes matched, 1,369 / 1,518 functions. Open it on the progress site."><img src="site/badges/treemap/objects.svg" width="25.02%" alt="Objects &amp; gimmicks: 67.7 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-stage" title="Stage &amp; world: 39.5 % of 182,272 bytes matched, 243 / 311 functions. Open it on the progress site."><img src="site/badges/treemap/stage.svg" width="5.1%" alt="Stage &amp; world: 39.5 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-menus" title="Menus &amp; screens: 69.1 % of 801,312 bytes matched, 765 / 863 functions. Open it on the progress site."><img src="site/badges/treemap/menus.svg" width="22.42%" alt="Menus &amp; screens: 69.1 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-core" title="Game core: 83.5 % of 198,580 bytes matched, 736 / 773 functions. Open it on the progress site."><img src="site/badges/treemap/core.svg" width="5.55%" alt="Game core: 83.5 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-media" title="Media &amp; link: 58.0 % of 113,028 bytes matched, 308 / 337 functions. Open it on the progress site."><img src="site/badges/treemap/media.svg" width="3.16%" alt="Media &amp; link: 58.0 % matched"></a><br>
 <a href="https://sh1ftmaker.github.io/fsa/#/jsystem" title="JSystem: 98.1 % of 630,852 bytes matched, 3,654 / 3,702 functions. Open it on the progress site."><img src="site/badges/treemap/jsystem.svg" width="72.47%" alt="JSystem: 98.1 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/sdk" title="Dolphin SDK: 100 % of 131,224 bytes matched, 610 / 610 functions. Open it on the progress site."><img src="site/badges/treemap/sdk.svg" width="15.11%" alt="Dolphin SDK: 100 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/runtime" title="MSL, Runtime, TRK: 100 % of 72,512 bytes matched, 284 / 284 functions. Open it on the progress site."><img src="site/badges/treemap/runtime.svg" width="8.35%" alt="MSL, Runtime, TRK: 100 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/gx" title="GX: 100 % of 33,660 bytes matched, 172 / 172 functions. Open it on the progress site."><img src="site/badges/treemap/gx.svg" width="3.87%" alt="GX: 100 % matched"></a><br>
 <a href="https://sh1ftmaker.github.io/fsa/#treemap" title="Open the interactive treemap"><img src="site/badges/treemap/legend.svg" width="100%" alt="area = bytes of code, fill = matched"></a>
 </p>
@@ -46,13 +46,13 @@ game code in its eight categories, the bottom row the libraries. Click a block t
 ## Progress
 
 <!-- progress:start -->
-As of 2026-12-12:
+As of 2026-12-29:
 
-- **Structural progress: 93.21 %** (4,140,271 of 4,442,032 bytes): matched code plus, for each structurally matched or close function, its size times its match percent.
-- **All functions: 99.23 %** (4,407,800 of 4,442,032 bytes): the same over every written function, structurally matched or not.
-- **Matched code: 65.14 %** (2,893,548 of 4,442,032 bytes), **10,570 / 11,557** functions fully matched.
-- **Structurally matched:** 11,252 / 11,557 functions (same instructions, register or order differences only), +180 close.
-- **524 of 904** split units are Matching, and `main.dol` built from them links byte-identically (SHA-1 OK).
+- **Structural progress: 94.60 %** (4,202,162 of 4,442,032 bytes): matched code plus, for each structurally matched or close function, its size times its match percent.
+- **All functions: 99.39 %** (4,414,738 of 4,442,032 bytes): the same over every written function, structurally matched or not.
+- **Matched code: 72.85 %** (3,236,188 of 4,442,032 bytes), **10,858 / 11,557** functions fully matched.
+- **Structurally matched:** 11,306 / 11,557 functions (same instructions, register or order differences only), +154 close.
+- **572 of 904** split units are Matching, and `main.dol` built from them links byte-identically (SHA-1 OK).
 <!-- progress:end -->
 
 <picture>
@@ -147,18 +147,18 @@ Dolphin); the progress site's *Group by* switch shows the game code that way
 too.
 
 <!-- game:start -->
-Of 3,573,784 bytes of game code: **91.7 %** structural progress, **57.0 %** matched code; **5,850 / 6,789** functions fully matched.
+Of 3,573,784 bytes of game code: **93.4 %** structural progress, **66.6 %** matched code; **6,138 / 6,789** functions fully matched.
 
 | Category | Structural | Code matched | Functions | Files Matching | Unconfirmed |
 |---|--:|--:|--:|--:|--:|
-| [Player](https://sh1ftmaker.github.io/fsa/#/game/game-player) | 99.1 % | 73.3 % of 407,528 bytes | 1,006 / 1,054 | 0 / 10 | – |
-| [Enemies & bosses](https://sh1ftmaker.github.io/fsa/#/game/game-enemies) | 89.5 % | 46.8 % of 679,252 bytes | 1,091 / 1,339 | 36 / 139 | 54 |
-| [NPCs](https://sh1ftmaker.github.io/fsa/#/game/game-npcs) | 89.9 % | 56.3 % of 291,360 bytes | 507 / 594 | 17 / 54 | 17 |
-| [Objects & gimmicks](https://sh1ftmaker.github.io/fsa/#/game/game-objects) | 91.7 % | 53.5 % of 900,452 bytes | 1,257 / 1,518 | 89 / 229 | 56 |
-| [Stage & world](https://sh1ftmaker.github.io/fsa/#/game/game-stage) | 75.5 % | 32.6 % of 182,272 bytes | 228 / 311 | 0 / 10 | 2 |
-| [Menus & screens](https://sh1ftmaker.github.io/fsa/#/game/game-menus) | 94.1 % | 62.2 % of 801,312 bytes | 731 / 863 | 16 / 47 | 11 |
-| [Game core](https://sh1ftmaker.github.io/fsa/#/game/game-core) | 93.7 % | 77.0 % of 198,580 bytes | 724 / 773 | 6 / 24 | 7 |
-| [Media & link](https://sh1ftmaker.github.io/fsa/#/game/game-media) | 87.8 % | 56.9 % of 113,028 bytes | 306 / 337 | 7 / 15 | 2 |
+| [Player](https://sh1ftmaker.github.io/fsa/#/game/game-player) | 99.1 % | 78.7 % of 407,528 bytes | 1,020 / 1,054 | 2 / 10 | – |
+| [Enemies & bosses](https://sh1ftmaker.github.io/fsa/#/game/game-enemies) | 90.4 % | 58.3 % of 679,252 bytes | 1,161 / 1,339 | 49 / 139 | 54 |
+| [NPCs](https://sh1ftmaker.github.io/fsa/#/game/game-npcs) | 91.7 % | 67.2 % of 291,360 bytes | 536 / 594 | 20 / 54 | 17 |
+| [Objects & gimmicks](https://sh1ftmaker.github.io/fsa/#/game/game-objects) | 94.9 % | 67.7 % of 900,452 bytes | 1,369 / 1,518 | 113 / 229 | 56 |
+| [Stage & world](https://sh1ftmaker.github.io/fsa/#/game/game-stage) | 82.0 % | 39.5 % of 182,272 bytes | 243 / 311 | 2 / 10 | 2 |
+| [Menus & screens](https://sh1ftmaker.github.io/fsa/#/game/game-menus) | 95.0 % | 69.1 % of 801,312 bytes | 765 / 863 | 17 / 47 | 11 |
+| [Game core](https://sh1ftmaker.github.io/fsa/#/game/game-core) | 94.8 % | 83.5 % of 198,580 bytes | 736 / 773 | 8 / 24 | 7 |
+| [Media & link](https://sh1ftmaker.github.io/fsa/#/game/game-media) | 87.8 % | 58.0 % of 113,028 bytes | 308 / 337 | 8 / 15 | 2 |
 
 - **Player:** The four players and their manager: the ten Player units of docs/PLAYER.md (states, movement, drawing).
 - **Enemies & bosses:** Enemies and bosses: EnemyBase subclasses and actors docs/names/actors.tsv names as enemies, and their helpers.
@@ -191,14 +191,14 @@ same symbols too. They are regenerated with every merge; see
 
 <!-- now:start -->
 - **Now** (phase 2): **Library holdouts.** About fifty JSystem functions that resist (register allocation and J3DMatBlock's word copies, tagged with FIXMEs) and MSL's ansi_fp and strtoul. Most go to the crack pass. Currently 98.8 % of the functions matched.
-- **Now** (phase 3): **Waves of small-function units.** One agent per file, one reviewer per wave. Actor waves, the ActorManager spawner (tu_801F9484, 322 functions) and many small units are merged; recurring shapes are in the rules card. Currently 86.2 % of the functions matched.
+- **Now** (phase 3): **Waves of small-function units.** One agent per file, one reviewer per wave. Actor waves, the ActorManager spawner (tu_801F9484, 322 functions) and many small units are merged; recurring shapes are in the rules card. Currently 90.4 % of the functions matched.
 - **Now** (phase 3): **Big functions, structure first.** Write a big function before it reaches 100 %, merge it when it is structurally done or close, so the literal pool, field offsets and callee names settle (docs/RULES_CARD.md). Just started on the file select, game mode screen and GBA link units.
-- **Now** (phase 4): **Boot to main menu.** main(), the framework, the THP movie player (162 of 168 functions), the title screen and the screens built at boot (file select, the game mode screen, the GBA link manager). Currently 59.4 % of the code matched.
-- **Now** (phase 4): **Main menu to Shadow Battle.** Stage load, the players, the field and the actors on it, up to two Links fighting on The Field. Currently 56.3 % of the code matched.
+- **Now** (phase 4): **Boot to main menu.** main(), the framework, the THP movie player (162 of 168 functions), the title screen and the screens built at boot (file select, the game mode screen, the GBA link manager). Currently 66.5 % of the code matched.
+- **Now** (phase 4): **Main menu to Shadow Battle.** Stage load, the players, the field and the actors on it, up to two Links fighting on The Field. Currently 64.9 % of the code matched.
 - **Now** (phase 4): **The player.** The Link class (Player_804A6F38, ten units from 0x8022AD64 to 0x802957CC) and the per-player queries. Every function is written and at least structurally matched (2026-11-06): 934 of 1,054 are at 100 %, the rest differ only in registers, scheduling, stack slots or a few instructions (docs/PLAYER.md), and one, the helper's counter/warp function, carries tagged crack-pass gotos (docs/CRACK_PASS.md).
 - **Now** (phase 5): **The naming track.** Real names for game files, classes and functions, from debug and assert strings, Dolphin debug output and the dormant debug menus, reviewed on their own. The first evidence-based sweep ran on 2026-11-05 (docs/names/: names.tsv is applied by tools/rename.py, METHOD.md is the method; names without enough evidence are in LOW_CONFIDENCE.md and keep their provisional address names).
 - **Next** (phase 4): **Screens and menus.** The remaining screens, HUD and menus, after their boot-path owners are written.
-- **Next** (phase 4): **Actors by family.** Enemies, NPCs and objects family by family, sharing base classes and headers. The earlier actor waves matched the small ones; most update and init functions are still ahead. Currently 51.4 % of the code matched.
+- **Next** (phase 4): **Actors by family.** Enemies, NPCs and objects family by family, sharing base classes and headers. The earlier actor waves matched the small ones; most update and init functions are still ahead. Currently 65.0 % of the code matched.
 - **Next** (phase 4): **Map and stage.** Rooms, collision, background rewrites and the stage loader.
 <!-- now:end -->
 
@@ -218,20 +218,20 @@ zeldaret/tp and KATAM.
 |---|---|
 | Game | The Legend of Zelda: Four Swords Adventures |
 | Platform | Nintendo GameCube |
-| Version | Europe, `G4SP01` (target from now on, [docs/EU_PORT.md](docs/EU_PORT.md)); USA, `G4SE01` (matched first, still buildable) |
-| `main.dol` SHA-1 | `d86b3d9f785566e34264035e140ef3daf3cc19f0` (G4SE01); G4SP01's is written to `config/G4SP01/build.sha1` by `tools/port_version.py` |
+| Version | USA, `G4SE01` |
+| `main.dol` SHA-1 | `d86b3d9f785566e34264035e140ef3daf3cc19f0` |
 | Compilers | Metrowerks CodeWarrior GC/2.6 (game, JSystem, MSL, TRK); the SDK's own builds |
 | Build system | ninja + [decomp-toolkit](https://github.com/encounter/decomp-toolkit) + [objdiff](https://github.com/encounter/objdiff) |
 
 ## How it works
 
-Each source file is worked on by one owner in its own branch and worktree.
+Each source file is worked on in its own branch, first come, first served.
 Nothing reaches `matching` without passing the gate and an independent review,
 and every merge relinks `main.dol` and checks its SHA-1.
 
 ```mermaid
 flowchart LR
-    claim(Claim<br/>a file) --> work(Per-file<br/>work)
+    pick(Pick<br/>a file) --> work(Per-file<br/>work)
     work --> gate(Gate)
     gate -- ok --> review(Adversarial<br/>review)
     review -- ACCEPT --> merge(Merge)
@@ -267,8 +267,16 @@ flowchart LR
 ## Principles
 
 - **No fakematches.** A function counts only when natural source compiles to
-  the original bytes. Register pins, ordering tricks and asm stand-ins stay
-  `NonMatching` with a `FIXME` saying what differs.
+  the original bytes. Register pins, ordering tricks and asm stand-ins are
+  rejected, with or without a comment
+  ([what counts as a cheated match](AGENTS.md#what-counts-as-a-cheated-match)).
+- **Structure first, then bytes.** Code that brings a function closer to the
+  original is accepted below 100 %, with a `FIXME` saying what differs. A
+  structural match (the same instructions, other registers or order) is the
+  first goal, because ports such as
+  [fsaport](https://github.com/sh1ftmaker/fsaport) need the right behaviour,
+  not the original registers
+  ([why ports need them](AGENTS.md#structural-matches-and-why-ports-need-them)).
 - **One report, relocations checked.** Every figure comes from the same
   objdiff report, and the linked `main.dol`'s SHA-1 is the final authority.
   Byte-pattern hits and lenient diffs never count.
@@ -289,28 +297,32 @@ flowchart LR
 You need your own legally obtained copy of the game. Nothing from the disc is
 in this repository.
 
-1. Install Python 3.8+ and [ninja](https://github.com/ninja-build/ninja/releases).
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+   [ninja](https://github.com/ninja-build/ninja/releases) (macOS:
+   `brew install uv ninja`).
 2. Clone the repository and extract the disc's system data so that
-   `orig/G4SP01/sys/main.dol` (Europe) exists, for example with
-   `dtk disc extract` or Dolphin's *Export Partition Root*. For the US
-   release, or to port the config from it, `orig/sys/main.dol`.
-3. Until `config/G4SP01/` exists, create it from the US config (once; see
-   [docs/EU_PORT.md](docs/EU_PORT.md)):
+   `orig/sys/main.dol` exists, for example with `dtk disc extract` or
+   Dolphin's *Export Partition Root*.
+3. Set up Python, then configure and build:
 
    ```sh
-   python3 tools/port_version.py
-   ```
-4. Configure and build:
-
-   ```sh
-   python3 configure.py        # Europe; --version G4SE01 for the US release
+   uv sync                      # Python 3.12+ and the pinned packages, in .venv/
+   . .venv/bin/activate         # in every new shell; Windows: .venv\Scripts\activate
+   python3 configure.py
    ninja
    ```
 
-The compilers, dtk, objdiff-cli and (on Linux) wibo are downloaded into
+`pyproject.toml` declares the Python version and the packages. Without uv,
+use any Python 3.12+: `python3 -m venv --upgrade-deps .venv`, activate it, then
+`pip install --group dev`. ninja runs the Python that ran `configure.py`, and
+its path is part of nearly every build command, so `configure.py` refuses to
+switch a configured checkout to another one: that would download every tool
+again and recompile everything. To switch anyway, delete `build.ninja` first.
+
+The compilers, dtk, objdiff-cli and (on Linux and macOS) wibo are downloaded into
 `build/` on the first run. A plain `ninja` compiles every unit, writes the
 objdiff report, links `main.dol` and checks its SHA-1 against
-`config/<version>/build.sha1`. On Windows the compilers run natively.
+`config/G4SE01/build.sha1`. On Windows the compilers run natively.
 
 <details>
 <summary>Reports, objdiff and decomp.me</summary>
@@ -336,12 +348,15 @@ rules. In short:
 
 1. Build the project and pick a `NonMatching` file in objdiff or on the
    progress site.
-2. Claim it by opening an issue, so no two people work on the same file.
+2. Check that no open pull request already covers it. Files are first come,
+   first served; there is nothing to claim.
 3. Match it in natural C or C++ with real names and types; split its data too.
+   Progress short of 100 % counts, as long as it isn't
+   [cheated](AGENTS.md#what-counts-as-a-cheated-match).
 4. Run `python3 tools/gate.py` until it prints `gate: ok`, then open a pull
    request. It is reviewed before it merges.
 
-[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, claiming, code style,
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, picking work, code style,
 verification and submission in detail; [AGENTS.md](AGENTS.md) has the same
 rules as instructions for AI coding agents. Questions go to
 [GitHub issues](https://github.com/sh1ftmaker/fsa/issues).

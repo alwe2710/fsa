@@ -268,7 +268,6 @@ void Keese_804A02B8::update() {
     }
 }
 
-// FIXME: 98.70 %. regalloc-only: target->ours f30->f31, f31->f27, f29->f27, f27->f31 (setRotScaleMtx saved-FPR assignment across the sin/cos calls).
 void Keese_804A02B8::draw() {
     if ((mSpawnParam_0x90 >> 27) && !isScreenFlagSet_0x34()) {
         return;
@@ -283,15 +282,18 @@ void Keese_804A02B8::draw() {
     }
     params.field_0x30 = mSpriteParams.field_0x30;
     JGeometry::TVec3f rot(0.0f, (f32)field_0x25c / -10430.228f, 0.0f);
-    setRotScaleMtx(mtx, rot, 1.0f);
+    setRotScaleMtx(mtx, 1.0f, rot);
     params.mMtx = mtx;
     s32 mode = 0;
     if (field_0x260 != 0) {
         mode = 1;
     }
     if (mLayer_0x4 == 8 && field_0x260 != 0) {
-        JGeometry::TVec3f rot2(0.0f, (f32)field_0x25c / -10430.228f, 0.0f);
-        setRotScaleMtx(mtx, rot2, 2.0f);
+        JGeometry::TVec3f rot2;
+        rot2.x = 0.0f;
+        rot2.y = (f32)field_0x25c / -10430.228f;
+        rot2.z = 0.0f;
+        setRotScaleMtx(mtx, 2.0f, rot2);
         params.mMtx = mtx;
         drawSprite_801F06F0("enemy_both2_sob.bin", field_0x258 + 0x155, &params, -1, 1.0f, 1.0f);
         showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, 0x176, 0, 2, -1, false, 0, 0);

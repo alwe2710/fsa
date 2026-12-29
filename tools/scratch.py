@@ -35,6 +35,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -48,6 +49,12 @@ SCRATCH = Path("build/scratch")
 JOBS = int(os.environ.get("SCRATCH_JOBS", "0")) or max(4, min(16, (os.cpu_count() or 8) // 2))
 INSERT, OPCODE, IMM, REG, STACK = 100, 60, 20, 5, 1
 _STACK = re.compile(r"^-?(0x)?[0-9a-fA-F]+\(r1\)$")
+
+
+# wibo reports an OS error of the compiler this way. It happens at random when many compiles run at
+# once, so such a failure says nothing about the source: try again.
+FLAKY = "FormatMessageA"
+RETRIES = 4
 
 
 class CompileError(Exception):
@@ -246,10 +253,14 @@ class Unit:
         (d / "out").mkdir(exist_ok=True)
         src.write_text(text, errors="surrogateescape")
         argv = self._argv(src.relative_to(d), d / "out", sym, flags, drop)
-        try:
-            p = subprocess.run(argv, cwd=d, capture_output=True, text=True, timeout=300, errors="replace")
-        except subprocess.TimeoutExpired:
-            raise CompileError("compiler timed out")
+        for attempt in range(RETRIES + 1):
+            try:
+                p = subprocess.run(argv, cwd=d, capture_output=True, text=True, timeout=300, errors="replace")
+            except subprocess.TimeoutExpired:
+                raise CompileError("compiler timed out")
+            if not (p.returncode and FLAKY in p.stdout + p.stderr):
+                break
+            time.sleep(0.3 * (attempt + 1))
         if p.returncode or not obj.exists():
             shutil.rmtree(d, ignore_errors=True)
             raise CompileError(_lines(p.stdout + p.stderr) or f"compiler exit {p.returncode}")
@@ -297,6 +308,20 @@ def farm(unit, texts, names=None, sym=False, flags=(), drop=(), jobs=None, keep=
     path of a search. Returns (names, results) with one result per text, in order: a list of scores
     (one per name; -1 = that function is missing; with hashes=True (score, hash of our code)) or a
     CompileError. names=None scores every function of the target. A score is fnscore's, not objdiff's: confirm what matters with Unit.build()."""
+    names_out, res = _farm(unit, texts, names, sym, flags, drop, jobs, keep, hashes)
+    for attempt in range(RETRIES):
+        bad = [k for k, x in enumerate(res) if isinstance(x, CompileError) and FLAKY in str(x)]
+        if not bad:
+            break
+        time.sleep(0.3 * (attempt + 1))
+        again_names, again = _farm(unit, [texts[k] for k in bad], names, sym, flags, drop, jobs, keep, hashes, ids=bad)
+        names_out = names_out or again_names
+        for k, x in zip(bad, again):
+            res[k] = x
+    return names_out, res
+
+
+def _farm(unit, texts, names, sym, flags, drop, jobs, keep, hashes, ids=None):
     exe = fnscore_bin(unit.root)
     d = unit.root / SCRATCH / unit.slug / f"farm-{os.getpid()}-{threading.get_ident()}"
     d.mkdir(parents=True, exist_ok=True)
@@ -306,7 +331,11 @@ def farm(unit, texts, names=None, sym=False, flags=(), drop=(), jobs=None, keep=
             "--jobs", str(jobs or JOBS)] + (["--keep"] if keep else []) + (["--hash"] if hashes else [])
     argv += ["--all"] if names is None else [x for n in names for x in ("--sym", n)]
     blob = bytearray()
-    for k, t in enumerate(texts):
+    # The native worker uses the job ID as its directory name, including on retries.
+    slots = {}
+    for i, t in enumerate(texts):
+        k = i if ids is None else ids[i]
+        slots[k] = i
         b = t if isinstance(t, bytes) else t.encode("utf-8", "surrogateescape")
         blob += b"C %d %d\n" % (k, len(b)) + b
     p = subprocess.run(argv + ["--"] + cmd, input=bytes(blob), capture_output=True)
@@ -317,10 +346,10 @@ def farm(unit, texts, names=None, sym=False, flags=(), drop=(), jobs=None, keep=
             out_names = rest.split(" ") if rest else []
         elif kind == "R":
             parts = rest.split(" ")
-            res[int(parts[0])] = [tuple(int(y) for y in x.split("/")) if hashes else int(x) for x in parts[1:]]
+            res[slots[int(parts[0])]] = [tuple(int(y) for y in x.split("/")) if hashes else int(x) for x in parts[1:]]
         elif kind == "E":
             k, _, msg = rest.partition(" ")
-            res[int(k)] = CompileError(msg)
+            res[slots[int(k)]] = CompileError(msg)
     if not keep:
         shutil.rmtree(d, ignore_errors=True)
     if p.returncode:

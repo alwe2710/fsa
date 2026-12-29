@@ -12,19 +12,18 @@ claim.
 Only run it after the unit's adversarial review says ACCEPT.
 """
 
-import os as _os, sys as _sys  # noqa: E401
-_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
-from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
-
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-SYMBOLS = f"config/{FSA_VERSION}/symbols.txt"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_python  # noqa: F401  (stops on a wrong Python)
+
+SYMBOLS = "config/G4SE01/symbols.txt"
 OBJECT = re.compile(r'Object\((Matching|NonMatching|Equivalent)(, "[^"]+")')
 LINE = re.compile(r"^(\S+) = (\S+):(0x[0-9A-Fa-f]+);")
-PINNED = (f"config/{FSA_VERSION}/build.sha1", f"config/{FSA_VERSION}/config.yml")
+PINNED = ("config/G4SE01/build.sha1", "config/G4SE01/config.yml")
 TRAILER = "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 
@@ -118,7 +117,7 @@ def main():
     if run("git", "status", "--porcelain", "--untracked-files=no").strip():
         sys.exit("working tree not clean; commit or restore first")
     run("python3", "configure.py")
-    run("timeout", "1800", "ninja", f"build/{FSA_VERSION}/report_honest.json")
+    run("timeout", "1800", "ninja", "build/G4SE01/report_honest.json")
     before = progress_total()
     base = run("git", "merge-base", "HEAD", branch).strip()
     pinned = [f for f in PINNED if run("git", "diff", "--name-only", f"{base}...{branch}", "--", f).strip()]
@@ -146,7 +145,7 @@ def main():
         sys.exit(f"unresolved conflicts: {conflicts} (resolve, then rerun the checks by hand)")
 
     run("python3", "configure.py")
-    Path(f"build/{FSA_VERSION}/config.json").unlink(missing_ok=True)
+    Path("build/G4SE01/config.json").unlink(missing_ok=True)
     link = subprocess.run(["timeout", "1800", "ninja"], capture_output=True, text=True)
     if link.returncode != 0:
         print((link.stdout + link.stderr)[-3000:])

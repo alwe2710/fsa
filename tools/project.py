@@ -33,6 +33,7 @@ from typing import (
 )
 
 from . import ninja_syntax
+from .check_python import ninja_python
 from .ninja_syntax import serialize_path
 
 if sys.platform == "cygwin":
@@ -476,7 +477,7 @@ def generate_build_ninja(
     python_lib_dir = python_lib.parent
     n.comment("The arguments passed to configure.py, for rerunning it.")
     n.variable("configure_args", sys.argv[1:])
-    n.variable("python", f'"{sys.executable}"')
+    n.variable("python", f'"{ninja_python()}"')
     n.newline()
 
     ###

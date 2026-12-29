@@ -55,7 +55,8 @@ static inline void depthPos(JGeometry::TVec3f& p, const JGeometry::TVec3f* pos, 
     }
     f32 offset = height * 1024 + depth * 128;
     p.set(pos->x, pos->y + offset, pos->z + offset);
-    p.z += gGameRoot2_8053AB10->field_0x20->getHeightAt_802F5E9C(pos) - pos->z;
+    f32 ground = gGameRoot2_8053AB10->field_0x20->getHeightAt_802F5E9C(pos);
+    p.z += ground - pos->z;
 }
 
 // The unit's projecting emitter callback (spawnEmitter_8013CC50 picks it for ids
@@ -67,11 +68,9 @@ void pool_8053CE10(JPADrawInfo& info);
 
 cls_8049F184::~cls_8049F184() {}
 
-// FIXME: 97.7. Regalloc only: the original keeps gGameRoot2_8053AB10 in r3 and loads the effect
-// system into r4 first; here the root is in r4 and the camera comes in r5.
 void cls_8049F184::drawAfter(JPABaseEmitter* emitter) {
     GameRoot2_8049F108* root = gGameRoot2_8053AB10;
-    root->field_0x24->mDrawInfo_0xe4.getCamMtx(root->field_0x28->mEmitterManager->pWd->mPosCamMtx);
+    root->field_0x24->mDrawInfo_0xe4.getCamMtx(root->field_0x28->getEmitterManager()->pWd->mPosCamMtx);
 }
 
 // Projects the particles: scales the manager's camera matrix by 1/sqrt 2 in y and z and moves
@@ -268,9 +267,6 @@ void EffectSystem_8049F178::fn_8013D5B0() {
     mEmitterManager->forceDeleteAllEmitter();
 }
 
-// FIXME: 99.95. Regalloc only, in the inlined depthPos tail (p.z += height - pos->z after
-// getHeightAt_802F5E9C): the original loads pos->z into f0 and p.z into f2, ours the other way round
-// (setEmitterPos_8013CB44, which keeps p in registers, matches with the same inline).
 JPABaseEmitter* spawnEmitter_8013CC50(s32 layer, const JGeometry::TVec3f* pos, u16 id, s32 height, s32 depth,
                             JPAEmitterCallBack* emitterCB, JPAParticleCallBack* particleCB, bool adjust,
                             f32 scale) {

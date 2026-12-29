@@ -352,11 +352,9 @@ s32 ZoraEscortGoal_8049E424::pool_8053CAB4(u32 msg) {
     if (!fn_802300EC(player)) {
         return -1;
     }
-    s32 serial = mSerial;
-    s32 layer = mLayer_0x4;
     JGeometry::TVec3f msgPos(mPos);
     msgPos.y -= 64.0f;
-    if (openMessage_8038AD24(player, msg, serial, layer, msgPos, 0x28)) {
+    if (openMessage_8038AD24(player, msg, getSerial(), getField_0x4(), msgPos, 0x28)) {
         return player;
     }
     return -1;

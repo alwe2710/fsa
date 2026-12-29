@@ -38,6 +38,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_python  # noqa: F401  (stops on a wrong Python)
+
 REPO = Path(__file__).resolve().parent.parent
 CLAIMS = REPO / "progress" / "claims.json"
 DONORS = REPO.parent / "donors"
@@ -57,6 +60,8 @@ def slug_of(unit):
 
 
 def with_claims(update=None):
+    if not CLAIMS.exists():  # not tracked, so a fresh clone has none
+        CLAIMS.write_text("{}\n")
     with open(CLAIMS, "r+") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         claims = json.load(f)

@@ -20,26 +20,31 @@ static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scale) {
     f32 cx = JMath::sincosTable_.cosShort(x);
     f32 cy = JMath::sincosTable_.cosShort(y);
     f32 cz = JMath::sincosTable_.cosShort(z);
+    f32 cxcz = cx * cz;
+    f32 sxsy = sx * sy;
+    f32 cxsz = cx * sz;
     m[0][0] = scale * (cy * cz);
     m[1][0] = scale * (cy * sz);
     m[2][0] = scale * -sy;
-    m[0][1] = scale * (sx * sy * cz - cx * sz);
-    m[1][1] = scale * (sx * sy * sz + cx * cz);
+    m[0][1] = scale * (sxsy * cz - cxsz);
+    m[1][1] = scale * (sxsy * sz + cxcz);
     m[2][1] = scale * (sx * cy);
-    m[0][2] = scale * (cx * cz * sy + sx * sz);
-    m[1][2] = scale * (cx * sz * sy - sx * cz);
+    m[0][2] = scale * (cxcz * sy + sx * sz);
+    m[1][2] = scale * (cxsz * sy - sx * cz);
     m[2][2] = scale * (cx * cy);
 }
 
-// r3/r4 swapped for res and res->mSizeX in mBox.set.
-// FIXME: 99.74 %, regalloc-only; behaviour clean.
+// Centres the box on the actor, sized as the image.
+static inline void setBoxFromImage(JGeometry::TBox2f& box, const ResTIMG* res) {
+    box.set(-res->mSizeX / 2, -res->mSizeY / 2, res->mSizeX / 2, res->mSizeY / 2);
+}
+
 void Lift_804A6F6C::init() {
     if (((getField_0x90() >> 17) & 0x1F) == 0) {
         mSpawnParam_0x90 |= 0x20000;
     }
     field_0x23c = gGameRoot_8053AAF8->field_0xa4->getResource(0x3F3F3F3F /* "????": a char constant would be a trigraph */, lbl_804A6F48[getMode()]);
-    ResTIMG* res = static_cast<ResTIMG*>(field_0x23c);
-    mBox.set(-res->mSizeX / 2, -res->mSizeY / 2, res->mSizeX / 2, res->mSizeY / 2);
+    setBoxFromImage(mBox, static_cast<ResTIMG*>(field_0x23c));
     mLife = 0;
     field_0x230 = 0;
     field_0x238 = 0;
@@ -60,10 +65,10 @@ void Lift_804A6F6C::init() {
     }
 }
 
-// FIXME(shotgun): 84.92 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 89.55 %, missing/extra; behaviour drift.
 // the player-position vector arithmetic, the atan2 argument order and the tile-index math are scheduled differently
 bool Lift_804A6F6C::fn_802565BC(s32 index) {
-    if (mLayer_0x4 != getPlayerLayer_8023DE58(index)) {
+    if (getField_0x4() != getPlayerLayer_8023DE58(index)) {
         return false;
     }
     for (s32 i = 0; i < 8; i++) {
@@ -76,7 +81,8 @@ bool Lift_804A6F6C::fn_802565BC(s32 index) {
         f32 len = JGeometry::TUtil<f32>::sqrt(p.x * p.x + p.y * p.y);
         p.set(len * JMath::sincosTable_.cosShort(angle), len * JMath::sincosTable_.sinShort(angle), 0.0f);
         bool inside = false;
-        if (p.x >= mBox.i.x && p.y >= mBox.i.y && p.x < mBox.f.x && p.y < mBox.f.y) {
+        JGeometry::TBox2f box(mBox);
+        if (p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y) {
             inside = true;
         }
         if (inside) {
@@ -198,8 +204,6 @@ void Lift_804A6F6C::update() {
     }
 }
 
-// Float regalloc in setRotScaleMtxS16 (f8-f12) still differs.
-// FIXME: 99.23 %, regalloc-only; behaviour clean.
 void Lift_804A6F6C::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;

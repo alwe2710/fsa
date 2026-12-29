@@ -36,8 +36,6 @@ void GBAAppear_804B16E0::init() {
     mUpdateWhilePaused_0x11f = 1;
 }
 
-// Only the stack slots of the by-value copies still differ.
-// FIXME: 99.94 %, operands; behaviour clean.
 void GBAAppear_804B16E0::update() {
     JGeometry::TVec3f* player = getPlayerPos_8023E724(0);
     mPos.x = player->x;
@@ -78,9 +76,7 @@ void GBAAppear_804B16E0::update() {
             } else {
                 setEmitterPos_8013CB44(mEmitters[i], &lbl_80529DEC.field_0x1c4[i], 1, 1, true);
             }
-            // As in act_arrow_marker: a named copy before the by-value call.
-            JGeometry::TVec3f hudPos = lbl_80529DEC.field_0x1c4[i];
-            lbl_8053AED0->fn_8043E7CC(hudPos);
+            call_8043E7CC(lbl_80529DEC.field_0x1c4[i]);
         } else {
             deleteEmitter(&mEmitters[i]);
         }
@@ -103,7 +99,7 @@ void GBAAppear_804B16E0::draw() {
             params.field_0x1c = 2;
             params.field_0x2d = 1;
             JGeometry::TVec3f rot(0.0f, 0.0f, 0.0f);
-            setRotScaleMtx(mtx, rot, lbl_8050DB0C.field_0x30[0]);
+            setRotScaleMtx(mtx, lbl_8050DB0C.field_0x30[0], rot);
             mtx[0][3] = 0.0f;
             mtx[1][3] = 0.0f;
             mtx[2][3] = 0.0f;

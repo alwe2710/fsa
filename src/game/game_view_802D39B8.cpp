@@ -153,9 +153,9 @@ static inline bool epsilonEquals(const JGeometry::TVec2f& a, const JGeometry::TV
 inline void GameView_804A9950::clearScreenBits() {
     for (int row = 0; row < 10; row++) {
         for (int col = 0; col < 10; col++) {
-            for (int bit = 0; bit < 1024; bit += 32) {
-                getGameView_802D6A9C()->field_0x3548[row][col][bit / 32] = 0;
-                getGameView_802D6A9C()->field_0x6768[row][col][bit / 32] = 0;
+            for (int word = 0; word < 32; word++) {
+                getGameView_802D6A9C()->field_0x3548[row][col][word] = 0;
+                getGameView_802D6A9C()->field_0x6768[row][col][word] = 0;
             }
             for (int i = 0; i < 0x100; i++) {
                 getGameView_802D6A9C()->field_0x9968[row][col][i] = 0;
@@ -168,6 +168,7 @@ inline void GameView_804A9950::clearScreenBits() {
 // (no out-of-line copy). Clears the screen masks (fn_802DEE2C), the per-screen layer
 // masks, the layer slot lists and the per-screen bit tables.
 inline void GameView_804A9950::clearStageTables() {
+    int k;
     fn_802DEE2C();
     for (int row = 0; row < 10; row++) {
         for (int col = 0; col < 10; col++) {
@@ -181,7 +182,7 @@ inline void GameView_804A9950::clearStageTables() {
             getGameView_802D6A9C()->field_0x2948[layer][i] = 0;
         }
     }
-    for (int k = 0; k < 4; k++) {
+    for (k = 0; k < 4; k++) {
         for (int i = 0; i < 0x80; i++) {
             getGameView_802D6A9C()->field_0x2d48[k][i] = 0;
         }
@@ -231,7 +232,7 @@ inline void GameView_804A9950::restartTimeLimit() {
 }
 
 // Clears the current screen's low 16 flag bits, the per-bit counters and values, and the
-// layer slots. The bit table is cleared a word per 32 bits, as in fn_802D9CD8.
+// layer slots. The bit table is cleared a word per 32 bits.
 inline void GameView_804A9950::clearScreenState() {
     getGameView_802D6A9C()->field_0x178[mScreenY_0x18][mScreenX_0x14] &= 0xFFFF0000;
     for (int i = 0; i < 0x10; i++) {
@@ -295,14 +296,10 @@ u8 fn_802DEDFC(const s32* dir) {
 // Not auto-inlined: fn_802D4CCC calls fn_802DED40 and fn_802DEC40 out of line in the
 // original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-// FIXME(shotgun): 92.60 %, missing/extra; behaviour near.
-// (view reload after __shl2i)
 s32 fn_802DED40(s32 layer, s32 slot) {
     return getGameView_802D6A9C()->fn_802D7B34(layer, slot);
 }
 
-// FIXME(shotgun): 79.73 %, missing/extra; behaviour near.
-// (view reload after __shl2i)
 void fn_802DEC40(s32 layer, s32 slot, u32 value) {
     getGameView_802D6A9C()->fn_802D7BE8(layer, slot, value);
 }
@@ -476,7 +473,7 @@ GameView_804A9950::GameView_804A9950() {
 
 GameView_804A9950::~GameView_804A9950() {}
 
-// FIXME: 99.08 %, regalloc-only; behaviour clean.
+// FIXME: 99.36 %, regalloc-only; behaviour clean.
 // Regalloc only: clearStageTables' first loop (zero and row counters swapped, as
 // resetStage_802DA8DC) and the registers around the four save-file flag tests. The flags
 // are tested directly: through isStageFlagSet the bit-12 test becomes extrwi. where the
@@ -738,7 +735,7 @@ u8 GameView_804A9950::isInTransition_802DCD0C() {
     return gGameRoot2_8053AB10->field_0x24->mInTransition_0x1e8;
 }
 
-// FIXME: 98.81 %, missing/extra; behaviour clean.
+// FIXME: 99.09 %, missing/extra; behaviour clean.
 // Structurally close, one instruction: regalloc in clearStageTables' first loop
 // (as resetStage_802DA8DC; the target copies its zero with two mr, ours one li), clearScreenState's
 // bit-table loop as in fn_802DB6F0, and fn_802D7970's inlined view in r3 / value in r4
@@ -881,7 +878,7 @@ void GameView_804A9950::fn_802DB6F0() {
     }
 }
 
-// FIXME: 98.63 %, different; behaviour clean.
+// FIXME: 98.91 %, different; behaviour clean.
 // Structurally close: regalloc in clearStageTables' first loop (the target's
 // zero and row counters are r3 / r4, ours r4 / r3, as in restartStage_802DBD60 and vfunc_0xC) and one
 // instruction in clearScreenState's bit-table loop (the target copies the 0 with mr r8, r0
@@ -1043,8 +1040,6 @@ void GameView_804A9950::fn_802D9FBC() {
     }
 }
 
-// FIXME: 97.92 %, regalloc-only; behaviour clean.
-// Registers only, in the inlined clearScreenBits loop.
 void GameView_804A9950::fn_802D9CD8() {
     fn_802D3D48();
     clearScreenBits();
@@ -1764,7 +1759,7 @@ void GameView_804A9950::fn_802D6F38(u32 key, JGeometry::TVec2f pos, s32 value, b
     }
 }
 
-// FIXME: 92.58 %, missing/extra; behaviour near.
+// FIXME: 99.52 %, missing/extra; behaviour near.
 // Returns BOOL: the original widens the bool flag at return (clrlwi r3, r0, 24).
 // Still differs: the target reloads mView (lwz 0xc) for the id test after the epsilon
 // compare; ours keeps it in one register.
@@ -1791,7 +1786,7 @@ BOOL GameView_804A9950::fn_802D6D70(JGeometry::TVec2f a, JGeometry::TVec2f b, s3
     return found;
 }
 
-// FIXME: 99.09 %, regalloc-only; behaviour clean.
+// FIXME: 99.38 %, regalloc-only; behaviour clean.
 // Regalloc only: the loop's i * 4 / i * 8 counters and the match flag take other
 // registers.
 void GameView_804A9950::fn_802D6C10(JGeometry::TVec2f pos, u32 id) {
@@ -1840,7 +1835,7 @@ void GameView_804A9950::fn_802D6AAC(u8 value) {
 }
 
 GameView_804A9950* getGameView_802D6A9C(void) {
-    GameView_804A9950* view = gGameRoot_8053AAF8->field_0x4->mView;
+    GameView_804A9950* view = gGameRoot_8053AAF8->getField_0x4()->mView;
     return view;
 }
 
@@ -1848,8 +1843,9 @@ GameView_804A9950* getGameView_802D6A9C(void) {
 // tiles in field_0x2948 and, where the screen's mask (getScreenLayerMask_802D7AC4) has their bit set,
 // rewrites them to their other state; layer 8 and up also handle the two-cell and
 // multi-cell pieces. Layers below 8 then copy the "bg_tenso_sch.bin" tiles.
-// FIXME: 97.20 %, missing/extra; behaviour near.
+// FIXME: 97.46 %, missing/extra; behaviour near.
 void GameView_804A9950::fn_802D4CCC(s32 layer) {
+    s32 cell;
     u64 mask = getGameView_802D6A9C()->getScreenLayerMask_802D7AC4(layer);
     field_0x131b8[layer] = 0;
     field_0x131df[layer] = 0;
@@ -1857,7 +1853,7 @@ void GameView_804A9950::fn_802D4CCC(s32 layer) {
     u64 bit = 1;
     s32 i = 0;
     if (layer < 8) {
-        for (s32 cell = 0; cell < 0x800; cell++) {
+        for (cell = 0; cell < 0x800; cell++) {
             u16 tile = getTile(layer, cell);
             if (tile == 0x17 || tile == 0x16) {
                 u16 kind = fn_802DED40(layer + 1, n);
@@ -1963,7 +1959,7 @@ void GameView_804A9950::fn_802D4CCC(s32 layer) {
         }
     } else {
         s32 slot = layer - 7;
-        for (s32 cell = 0; cell < 0x800; cell++) {
+        for (cell = 0; cell < 0x800; cell++) {
             u16 tile = getTile(layer, cell);
             if (tile == 0x17 || tile == 0x16) {
                 u16 kind = fn_802DED40(layer, n);
@@ -2061,7 +2057,7 @@ void GameView_804A9950::fn_802D4CCC(s32 layer) {
                 if ((cell & 0x100) != (up & 0x100)) {
                     up = cell - 0x110;
                 }
-                s32 left = (cell & 0xF) != 0 ? cell - 1 : cell - 0xF1;
+                int left = (cell & 0xF) != 0 ? cell - 1 : cell - 0xF1;
                 s32 down = cell + 0x10;
                 if ((cell & 0x100) != (down & 0x100)) {
                     down = cell + 0x110;
@@ -2070,7 +2066,7 @@ void GameView_804A9950::fn_802D4CCC(s32 layer) {
                 if ((down & 0x100) != (down2 & 0x100)) {
                     down2 = down + 0x110;
                 }
-                s32 right = ((cell + 1) & 0xF) != 0 ? cell + 1 : cell + 0xF1;
+                int right = ((cell + 1) & 0xF) != 0 ? cell + 1 : cell + 0xF1;
                 s32 right2 = ((right + 1) & 0xF) != 0 ? right + 1 : right + 0xF1;
                 u16 upTile = getTile(layer, up);
                 u16 downTile = getTile(layer, down);
@@ -2759,10 +2755,7 @@ void GameView_804A9950::fn_802D3D48() {
     }
 }
 
-// FIXME: 99.48 %, missing/extra; behaviour clean.
-// One instruction: the target stores the spawn position's z (0.0f) twice
-// (x, z, z, y); a second `pos.z = 0.0f;` matches but would be a duplicated statement, so the
-// source the original had here (an inline that also zeroes z?) is still unknown.
+// FIXME: 99.48 %, the original stores zero to the spawn position's z twice.
 void GameView_804A9950::fn_802D3A18() {
     u8 paused = gGameRoot_8053AAF8->field_0x94;
     if (gGameRoot_8053AAF8->field_0x96 != 0) {

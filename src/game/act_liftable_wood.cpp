@@ -9,6 +9,7 @@
 #include "game/Player.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "game/act/act_liftable_wood.h"
+#include "game/VectorArg.h"
 
 static const f32 lbl_8046CAD0[4][2] = {
     {16.0f, 0.0f},
@@ -19,6 +20,7 @@ static const f32 lbl_8046CAD0[4][2] = {
 
 static const u32 lbl_8046CAF0[4] = {4, 3, 3, 3};
 
+// FIXME: 96.83 %, scheduling; behaviour clean.
 void LiftableWood_804A87A8::init() {
     field_0x238 = (mSpawnParam_0x90 >> 22) & 0x1F;
     mPos.x += 8.0f;
@@ -38,8 +40,7 @@ void LiftableWood_804A87A8::init() {
     mEmitter230 = NULL;
     mTimer240 = 0;
     if (getGameView_802D6A9C()->fn_802D7544(field_0x16c)) {
-        // FIXME: 89.58% (scheduling+regalloc). The original loads field_0x244/mLayer_0x4 (call args) between the x-8.0f subtraction and the mPos.y/z loads and stores the TVec3f temporary x,y,z; ours loads mPos.z/y first and stores y,x,z.
-        gBgRewrite_8053AC98->fn_8029D8F0(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z), mLayer_0x4, field_0x244, 0);
+        gBgRewrite_8053AC98->fn_8029D8F0(vectorArg(JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z)), getField_0x4(), getField_0x244(), 0);
         mAlive = false;
     }
 }
@@ -50,6 +51,7 @@ LiftableWood_804A87A8::~LiftableWood_804A87A8() {
     }
 }
 
+// FIXME: 99.27 %, scheduling; behaviour clean.
 void LiftableWood_804A87A8::update() {
     switch (mState) {
     case 0: {
@@ -92,13 +94,12 @@ void LiftableWood_804A87A8::update() {
     case 2:
         mTimer23c--;
         if (mTimer23c == 0) {
-            // FIXME: 97.70% (scheduling+regalloc). Same TVec3f(mPos.x - 8.0f, mPos.y, mPos.z) temporary scheduling as in init (field_0x244/mLayer_0x4 loads and y/z load order), and mPos.x/y/z are loaded in a different order for setGlobalTranslation.
-            gBgRewrite_8053AC98->fn_8029D8F0(&JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z), mLayer_0x4, field_0x244, 0);
+            gBgRewrite_8053AC98->fn_8029D8F0(vectorArg(JGeometry::TVec3f(mPos.x - 8.0f, mPos.y, mPos.z)), getField_0x4(), getField_0x244(), 0);
             mState = 3;
             if (field_0x248[0] == 'u') {
-                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x280, 0, 0, NULL, NULL, true, 1.0f);
+                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(mPos.x, mPos.y, mPos.z)), 0x280, 0, 0, NULL, NULL, true, 1.0f);
             } else {
-                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(mPos.x, mPos.y, mPos.z), 0x27F, 0, 0, NULL, NULL, true, 1.0f);
+                mEmitter230 = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(mPos.x, mPos.y, mPos.z)), 0x27F, 0, 0, NULL, NULL, true, 1.0f);
             }
             mTimer240 = 50;
         }
@@ -114,7 +115,10 @@ void LiftableWood_804A87A8::update() {
                         mEmitter230->becomeInvalidEmitter();
                         mEmitter230 = NULL;
                     } else {
-                        mEmitter230->setGlobalTranslation(mPos.x, mPos.y, mPos.z);
+                        f32 x = mPos.x;
+                        f32 y = mPos.y;
+                        f32 z = mPos.z;
+                        mEmitter230->setGlobalTranslation(x, y, z);
                         mTimer240--;
                     }
                 }

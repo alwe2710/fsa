@@ -118,9 +118,6 @@ void Blindfold_804A8EF8::update() {
     }
 }
 
-// FIXME: 94%. Same instructions; the allocation differs: the original forms the high half of the
-// "black.bti" address (lis) and loads the 0x23c conversion into r4 before the colour stores, with
-// 0xff and 0 in r8/r7; here the string address comes after the colours and 0xff lands in r8 late.
 void Blindfold_804A8EF8::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -144,14 +141,8 @@ void Blindfold_804A8EF8::draw() {
     mtx[2][0] = 0.0f;
     mtx[2][1] = 0.0f;
     mtx[2][2] = height;
-    params.field_0x10.r = 0xFF;
-    params.field_0x10.g = 0xFF;
-    params.field_0x10.b = 0xFF;
-    params.field_0x10.a = field_0x244;
-    params.field_0x14.r = 0;
-    params.field_0x14.g = 0;
-    params.field_0x14.b = 0;
-    params.field_0x14.a = field_0x244;
+    params.field_0x10.set(0xFF, 0xFF, 0xFF, field_0x244);
+    params.field_0x14.set(0, 0, 0, field_0x244);
     params.mMtx = mtx;
     void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', "black.bti");
     if (mLayer_0x4 < 8) {

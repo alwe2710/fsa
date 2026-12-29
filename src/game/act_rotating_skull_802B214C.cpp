@@ -54,7 +54,6 @@ void RotatingSkull_804A8588::init() {
 }
 
 // 0x802B28E4.
-// FIXME(shotgun): 99.28 %, scheduling+regalloc; behaviour clean.
 void RotatingSkull_804A8588::update() {
     field_0x250--;
     if (field_0x250 == 0) {
@@ -107,14 +106,14 @@ void RotatingSkull_804A8588::update() {
         mPos += mVel_0x3c;
         JGeometry::TVec3f hit;
         if (sweepMapBox_801F2618(&hit, false)) {
-            if (hit.x != 0.0f) {
+            if (hit.x) {
                 if (hit.x >= 0.0f) {
                     field_0x260.x = 1.0f;
                 } else {
                     field_0x260.x = -1.0f;
                 }
             }
-            if (hit.y != 0.0f) {
+            if (hit.y) {
                 if (hit.y >= 0.0f) {
                     field_0x260.y = 1.0f;
                 } else {
@@ -141,7 +140,7 @@ void RotatingSkull_804A8588::update() {
             field_0x260.x = field_0x260.y = field_0x260.z = 0.0f;
             field_0x260 += mVel_0x3c;
             field_0x270.normalize();
-            field_0x270.scale(-1.0f);
+            field_0x270 *= -1.0f;
             field_0x270.z = 0.0f;
             field_0x260 += field_0x270;
             field_0x26c = 0.75f;
@@ -298,8 +297,8 @@ void RotatingSkull_804A8588::fn_802B21EC() {
     }
 }
 
-u8 RotatingSkull_804A8588::fn_802B21AC(s32 layer, const JGeometry::TVec3f* pos) {
-    bool result = ActorBase_804A5770::isBlocked_0x4C(layer, pos);
+bool RotatingSkull_804A8588::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+    const bool result = ActorBase_804A5770::isBlocked_0x4C(layer, pos);
     if (!result) {
         field_0x27c = 0;
     }

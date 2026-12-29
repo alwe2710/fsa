@@ -9,11 +9,11 @@
 #include "JSystem/JUtility/JUTVideo.h"
 
 static inline s32 centreX() {
-    return (JUTVideo::getManager()->getRenderMode()->fbWidth - 365) / 2;
+    return (JUTVideo::getManager()->getFbWidth() - 365) / 2;
 }
 
 static inline s32 centreY() {
-    return (JUTVideo::getManager()->getRenderMode()->efbHeight - 261) / 2;
+    return (JUTVideo::getManager()->getEfbHeight() - 261) / 2;
 }
 
 // Opens window `index` of the map object, 365 x 261 at (x, y).
@@ -28,8 +28,8 @@ static inline void setWindow(s32 index, s32 flag, s32 x, s32 y) {
 }
 
 static inline void setWindow(s32 index, s32 flag) {
-    s32 x = centreX();
     s32 y = centreY();
+    s32 x = centreX();
     setWindow(index, flag, x, y);
 }
 
@@ -51,9 +51,6 @@ PlayerWindowSelect_804B19E0::~PlayerWindowSelect_804B19E0() {}
 
 void PlayerWindowSelect_804B19E0::fn_8044172C() {}
 
-// FIXME: 99.2 %. Same register rotation as fn_80441318, in the last
-// setWindow (lbl_8053A160 branch): the render-mode pointer and the map
-// object are r7 / r10 here, r6 / r8 in the target.
 void PlayerWindowSelect_804B19E0::fn_80441490() {
     if (gGameRoot_8053AAF8->field_0x7f == 0) {
         field_0x4 = -1;
@@ -77,20 +74,20 @@ void PlayerWindowSelect_804B19E0::fn_80441490() {
                 field_0x4 = 0;
             }
         }
-        if (field_0x4 >= 0) {
-            setWindow(field_0x4, 0, x, y);
+        if (getField_0x4() >= 0) {
+            setWindow(getField_0x4(), 0, x, y);
         }
     } else if (lbl_8053AD78->field_0xed != 0) {
         s32 x = centreX();
         s32 y = centreY();
         field_0x4 = lbl_8053AD78->field_0x110;
-        if (field_0x4 >= 0) {
-            setWindow(field_0x4, lbl_8053AD78->field_0xee, x, y);
+        if (getField_0x4() >= 0) {
+            setWindow(getField_0x4(), lbl_8053AD78->field_0xee, x, y);
         }
     } else if (lbl_80529DEC.mStage_0x118 == 0 && lbl_80529DEC.mLevel_0x11c == 2) {
         field_0x4 = lbl_8053A160;
-        if (field_0x4 >= 0) {
-            setWindow(field_0x4, 0);
+        if (getField_0x4() >= 0) {
+            setWindow(getField_0x4(), 0);
         }
     } else {
         if (getGameView_802D6A9C()->isInTransition_802DCD0C() == true) {
@@ -117,11 +114,9 @@ void PlayerWindowSelect_804B19E0::fn_804413F0() {
     }
 }
 
-// FIXME: 98.2 %. Only the registers of the centred-window arithmetic differ
-// (setWindow's two-argument form, inlined at the end of this function):
-// the target loads the render-mode pointer into the register that held
-// JUTVideo::sManager (lwz r6, 0x4(r6)) and keeps the map object in r8,
-// ours uses r7 and r10, so the temporaries (r5-r8) rotate.
+// FIXME: 99.07 %. Two registers are swapped in the inlined setWindow at the
+// end: the window index and the map object are r8 / r9 here, r9 / r8 in the
+// target.
 void PlayerWindowSelect_804B19E0::fn_80441318() {
     s32 player = fn_80231A50();
     if (player < 0) {

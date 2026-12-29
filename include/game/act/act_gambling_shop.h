@@ -23,6 +23,7 @@ public:
     // answers its serial: field_0x25c = value, field_0x234 = 0x3C, state 6
     // (stw 0x25c / 0x234 / 0x230, 0x8030FDC0).
     void fn_8030FDC0(s32 value);
+    s32 getField_0x248() const { return field_0x248; }
     /* 0x230 */ s32 mState;
     /* 0x234 */ s32 field_0x234; // 0x3C from fn_8030FDC0
     /* 0x238 */ s32 field_0x238; // 2 at init

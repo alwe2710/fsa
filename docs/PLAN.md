@@ -189,10 +189,12 @@ runs under `sbg`.
 
 ## Submission gate
 
-A unit is accepted only if all of these hold. Everything above the line is
-checked by `tools/gate.py` and CI:
+A unit is accepted as `Matching` only if all of these hold. Progress below
+100 % is accepted too, in a unit that stays `NonMatching`: the first point
+doesn't apply to it, every other one does (AGENTS.md, "What gets accepted").
+Everything above the line is checked by `tools/gate.py`:
 
-- Every function, its data and its relocations are 100 % in the honest
+- Every function, its data and its relocations are 100 % in the
   report (`report_honest.json`, every unit diffed);
   the unit is `Matching`; all of its sections are split (no `_<addr>`
   statics).
@@ -223,10 +225,10 @@ The reviewer checks:
   Structs carry `/* 0xNN */` offsets and a size comment.
 - Code reads like the original programmers wrote it: loops not gotos,
   enums and named constants, existing headers reused.
-- Any construct that only exists to match has a one-line comment and a
-  precedent (donor code or a cited earlier match). A function that can only
-  match through a trick stays `NonMatching` with a `// FIXME:` saying what
-  differs.
+- No construct exists only to match, commented or not. An unusual form cites
+  its precedent (donor code or a reviewed earlier match). A function that can
+  only match through a trick stays `NonMatching` with natural code and a
+  `// FIXME:` saying what differs.
 
 Merging: the coordinator rebases the branch onto `matching`, applies its
 shared edits, re-runs configure and the full `ninja` (link + SHA-1), runs the gate and

@@ -25,6 +25,7 @@ struct Slot_801E9B54 {
 
 struct cls_801E9B54 {
     cls_801E9B54();
+    s32 getField_0x60() const { return field_0x60; }
     /* 0x00 */ Slot_801E9B54 field_0x0[8];
     /* 0x60 */ s32 field_0x60; // used entries of field_0x0
     /* 0x64 */ s32 field_0x64[4]; // serials appended by fn_801EA6D8 (0 as id)

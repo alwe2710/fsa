@@ -171,8 +171,9 @@ inline bool CrystalCutscene_8049D83C::isSkipPressed() {
 }
 
 // 0x80114C98.
-// FIXME(shotgun): 99.53 %, regalloc-only; behaviour drift.
+// FIXME(shotgun): 99.88 %, regalloc-only; behaviour drift.
 void CrystalCutscene_8049D83C::update() {
+    s32 i;
     DemoActorBase_8049D140::update();
     updateCameraFocus();
     switch (field_0x23c) {
@@ -181,7 +182,7 @@ void CrystalCutscene_8049D83C::update() {
         vfunc_0x60(1);
         break;
     case 3:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             s32 level = fn_8023BCD4(i) - 2;
             if (level <= 0x1E) {
                 level = 0;
@@ -200,9 +201,8 @@ void CrystalCutscene_8049D83C::update() {
         moveToward_801CD950(&field_0x25c, 0.02f, 0.0004f);
         moveToward_801CD950(&field_0x254, 0.15f, 0.01f);
         mPos.y -= field_0x254;
-        f32 limit = mSpawnPos.y - 48.0f;
-        if (mPos.y <= limit) {
-            mPos.y = limit;
+        if (mPos.y <= mSpawnPos.y - 48.0f) {
+            mPos.y = mSpawnPos.y - 48.0f;
         }
         field_0x248 += 2;
         if (field_0x248 >= 0xE1) {
@@ -251,7 +251,7 @@ void CrystalCutscene_8049D83C::update() {
         }
         break;
     case 16:
-        for (s32 i = 0; i < 2; i++) {
+        for (i = 0; i < 2; i++) {
             if (field_0x2e8[i] != NULL) {
                 setEmitterPos_8013CB44(field_0x2e8[i], &mPos, 0, 0, true);
                 field_0x2e8[i]->setGlobalEnvColor(0x2D, 0x78, 0xFF);
@@ -344,10 +344,29 @@ void CrystalCutscene_8049D83C::vfunc_0x54() {
     }
 }
 
+static inline ActorBase_804A5770* findActorByActorId(u32 actorId) {
+    s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08(actorId);
+    return getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+}
+
+// The SWEV actor (ACTOR_SWEV, the environment switch control) gets fn_802B3A3C
+// (compare BlizzardBattle_8049E7F0::notifySwev).
+static inline void notifySwev() {
+    ActorBase_804A5770* swev = findActorByActorId(ACTOR_SWEV);
+    if (swev != NULL) {
+        static_cast<EnvironmentSwitchControl_804A8638*>(swev)->fn_802B3A3C();
+    }
+}
+
+// The SEV2 actor (ACTOR_SEV2, the environment control 2) gets fn_802E43E0.
+static inline void notifySev2() {
+    ActorBase_804A5770* sev2 = findActorByActorId(ACTOR_SEV2);
+    if (sev2 != NULL) {
+        static_cast<EnvironmentControl2_804A9CD0*>(sev2)->fn_802E43E0();
+    }
+}
+
 // 0x80113EC4.
-// Still differs: `this` and the .rodata base take each other's register (r31 / r29), the loop
-// counters rotate with them, and case 6 zeroes field_0x233 from the loop counter's register.
-// FIXME(shotgun): 98.07 %, scheduling+regalloc; behaviour drift.
 void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
     switch (arg) {
     case 2:
@@ -366,20 +385,12 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         field_0x234 = 1;
         field_0x240 = 1;
         field_0x24c = lbl_804648B4[1];
-        field_0x2c4[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x2AE, 0, 2, NULL, NULL, true, 0.5f);
-        field_0x2c4[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80464938[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
-        field_0x2c4[2] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80464948[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
-        field_0x2a4 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_80464958[field_0x238], 0, 2, NULL, NULL, true, 1.0f);
-        s32 swevSerial = getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_SWEV);
-        ActorBase_804A5770* swev = getActorManager_801F856C()->findActorBySerial_801F666C(swevSerial);
-        if (swev != NULL) {
-            static_cast<EnvironmentSwitchControl_804A8638*>(swev)->fn_802B3A3C();
-        }
-        s32 sev2Serial = getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_SEV2);
-        ActorBase_804A5770* sev2 = getActorManager_801F856C()->findActorBySerial_801F666C(sev2Serial);
-        if (sev2 != NULL) {
-            static_cast<EnvironmentControl2_804A9CD0*>(sev2)->fn_802E43E0();
-        }
+        field_0x2c4[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x2AE, 0, 2, NULL, NULL, true, 0.5f);
+        field_0x2c4[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464938[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
+        field_0x2c4[2] = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464948[field_0x238], 0, 2, NULL, NULL, true, 0.5f);
+        field_0x2a4 = spawnEmitter_8013CC50(getField_0x4(), &mPos, lbl_80464958[field_0x238], 0, 2, NULL, NULL, true, 1.0f);
+        notifySwev();
+        notifySev2();
         startSound_801F0E34(0x400D5, 0);
         break;
     }
@@ -400,8 +411,8 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         pos.y = (s32)JUTVideo::getManager()->getRenderMode()->efbHeight / 2.0f;
         pos.z = 0.0f;
         pos.y += -16.0f;
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, lbl_80464850[field_0x238], mLayer_0x4, pos, 0x62)) {
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
+        if (fn_8038BD08(0, lbl_80464850[field_0x238], getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
         break;
@@ -439,22 +450,7 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
             releaseEmitter_801EE434(field_0x29c);
             field_0x29c = NULL;
         }
-        for (s32 i = 0; i < 7; i++) {
-            releaseEmitter_801EE434(field_0x2a8[i]);
-            field_0x2a8[i] = NULL;
-            if (i < 2) {
-                releaseEmitter_801EE434(field_0x2e8[i]);
-                field_0x2e8[i] = NULL;
-            }
-            if (i < 3) {
-                releaseEmitter_801EE434(field_0x2c4[i]);
-                field_0x2c4[i] = NULL;
-            }
-            if (i < 5) {
-                releaseEmitter_801EE434(field_0x2d0[i]);
-                field_0x2d0[i] = NULL;
-            }
-        }
+        releaseEmitterArrays(this);
         if (field_0x2a4 != NULL) {
             releaseEmitter_801EE434(field_0x2a4);
             field_0x2a4 = NULL;
@@ -490,9 +486,9 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         mAnim.setFrame_801D1F14(0.0f);
         break;
     case 13:
-        fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
+        fn_8022FE80(0, getField_0x4(), mSerial, true, false);
         fn_8022FD8C(mSerial);
-        fn_8038BD08(0, 0x14B, mLayer_0x4, JGeometry::TVec3f(0.0f, -16.0f, 0.0f), 0x4022);
+        fn_8038BD08(0, 0x14B, getField_0x4(), JGeometry::TVec3f(0.0f, -16.0f, 0.0f), 0x4022);
         fn_8011921C()->fn_80118454();
         break;
     case 15:
@@ -503,8 +499,8 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         break;
     case 16:
         mDrawEnabled = true;
-        field_0x2e8[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x32C, 0, 0, NULL, NULL, true, 1.0f);
-        field_0x2e8[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x183, 0, 0, NULL, NULL, true, 1.0f);
+        field_0x2e8[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x32C, 0, 0, NULL, NULL, true, 1.0f);
+        field_0x2e8[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x183, 0, 0, NULL, NULL, true, 1.0f);
         mAnim.startAnim_801D22DC(2, 2, false);
         mAnim.setFrame_801D1F14(0.0f);
         break;
@@ -522,9 +518,8 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         s32 bit = field_0x244;
         if (bit > 0) {
             getGameView_802D6A9C()->setSwitchBit_802D8050(bit, true, 0xFF);
-            s32 crystal = field_0x238;
-            if (crystal < 6) {
-                pool_8053C678(crystal);
+            if (field_0x238 < 6) {
+                pool_8053C678(field_0x238);
             }
         }
         break;

@@ -92,17 +92,18 @@ void Log_804ACD70::init() {
     mEmitter2e0 = NULL;
 }
 
-// FIXME(shotgun): 97.58 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.95 %, regalloc only: f30/f31 are swapped in the second and third isMotionless() tests.
 void Log_804ACD70::update() {
     JGeometry::TBox2f box(mMapBox_0x80);
     box.i.x += mPos.x;
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
+    s32 count;
     switch (field_0x230) {
     case 0: {
-        fn_80239914(&box, mLayer_0x4, mSerial);
-        fn_8020D58C()->addBox(&box, mLayer_0x4, mSerial);
+        fn_80239914(&box, getField_0x4(), mSerial);
+        fn_8020D58C()->addBox(&box, getField_0x4(), mSerial);
         fn_80354FE8();
         if (isMotionless() == false) {
             mPos.add(mVel_0x3c);
@@ -157,7 +158,7 @@ void Log_804ACD70::update() {
                 }
             }
             if (field_0x2d0 != -1) {
-                s32 count = 0;
+                count = 0;
                 if (field_0x244[field_0x2d0] >= 4) {
                     for (s32 i = 0; i < 4; i++) {
                         if (field_0x234[i] == field_0x2d0 && !fn_8023E8F0(i)) {
@@ -200,9 +201,10 @@ void Log_804ACD70::update() {
     }
     case 1:
         if (field_0xc4) {
+            s32 i;
             JGeometry::TVec3f pushers[4];
             JGeometry::TVec3f* out = pushers;
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (field_0x234[i] == field_0x2d0 && field_0x268[i].field_0x0 == 0 &&
                     field_0x268[i].field_0x10 != fn_8022CAF8(i)) {
                     fn_80230C6C(i);
@@ -211,8 +213,7 @@ void Log_804ACD70::update() {
                 JGeometry::TVec3f cur(*getPlayerPos_8023E724(i));
                 JGeometry::TVec3f prev(field_0x268[i].field_0x4);
                 if (field_0x268[i].field_0x0 == 0) {
-                    if (JGeometry::TUtil<f32>::sqrt((cur.x - prev.x) * (cur.x - prev.x) +
-                                                    (cur.y - prev.y) * (cur.y - prev.y)) > 2.0f) {
+                    if (JGeometry::TUtil<f32>::sqrt(planarDistSq(cur, prev)) > 2.0f) {
                         const JGeometry::TVec3f& d = prev - cur;
                         fn_8023DFF4(i, &d);
                     }
@@ -222,9 +223,9 @@ void Log_804ACD70::update() {
                     out++;
                 }
             }
-            pushers[0].add(pushers[1]);
-            pushers[0].add(pushers[2]);
-            pushers[0].add(pushers[3]);
+            for (i = 1; i < 4; i++) {
+                pushers[0].add(pushers[i]);
+            }
             pushers[0].scale(0.25f);
             if (pushers[0].z > 0.0f) {
                 mPos.set(pushers[0]);
@@ -235,10 +236,10 @@ void Log_804ACD70::update() {
             mPos.add(mVel_0x3c);
             if (mPos.z < 0.0f || sweepMapBox_801F2618(NULL, false)) {
                 if (mPos.z < 0.0f) {
-                    if (getRawTile_80226850(&mPos, mLayer_0x4) == 0x90) {
-                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, mLayer_0x4, 0x91);
-                    } else if (getRawTile_80226850(&mPos, mLayer_0x4) == 0x91) {
-                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, mLayer_0x4, 0x92);
+                    if (getRawTile_80226850(&mPos, getField_0x4()) == 0x90) {
+                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, getField_0x4(), 0x91);
+                    } else if (getRawTile_80226850(&mPos, getField_0x4()) == 0x91) {
+                        gBgRewrite_8053AC98->writeTile_802A381C(&mPos, getField_0x4(), 0x92);
                     }
                 }
                 field_0x230 = 2;
@@ -478,11 +479,13 @@ void Log_804ACD70::fn_80354FE8() {
     }
 }
 
-// FIXME(shotgun): 99.75 %, regalloc-only; behaviour clean.
 bool Log_804ACD70::fn_80354D64(u8 dir) {
     bool ok = false;
     JGeometry::TVec3f saved(mPos);
-    mVel_0x3c.set(lbl_804722F0[dir][0], lbl_804722F0[dir][1], lbl_804722F0[dir][2]);
+    f32 x = lbl_804722F0[dir][0];
+    f32 y = lbl_804722F0[dir][1];
+    f32 z = lbl_804722F0[dir][2];
+    mVel_0x3c.set(x, y, z);
     mPos += mVel_0x3c;
     JGeometry::TVec3f out(0.0f, 0.0f, 0.0f);
     if (sweepMapBox_801F2618(&out, false)) {

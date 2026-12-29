@@ -192,7 +192,6 @@ static JGeometry::TVec3f lbl_8050C088[4] = {
 };
 
 // Destructor at 0x80366D44.
-// FIXME(shotgun): 97.82 %, regalloc-only; behaviour clean.
 OtherCharactersEnding_804ADF28::~OtherCharactersEnding_804ADF28() {
     if (field_0x234 == 3) {
         deleteEmitter(&field_0x300);
@@ -208,7 +207,7 @@ OtherCharactersEnding_804ADF28::~OtherCharactersEnding_804ADF28() {
 
 // Still differs: the original keeps the switch value in a register for case 4/0x11's test (ours reloads field_0x234;
 // a local for it leaves only case 5's loop start, where the original copies i into the slot offset and stores i's 0).
-// FIXME: 99.34 %, missing/extra; behaviour drift.
+// FIXME: 99.59 %, missing/extra; behaviour drift.
 void OtherCharactersEnding_804ADF28::init() {
     s32 i;
     field_0x234 = mSpawnParam_0x90 & 0x1f;
@@ -231,7 +230,7 @@ void OtherCharactersEnding_804ADF28::init() {
     for (i = 0; i < 4; i++) {
         field_0x30c[i] = NULL;
     }
-    switch (field_0x234) {
+    switch (getField_0x234()) {
     case 0:
         field_0x248 = 0xd0;
         field_0x238 = -1;
@@ -240,7 +239,8 @@ void OtherCharactersEnding_804ADF28::init() {
         field_0x260 = 8;
         field_0x25c = 8;
         mVel_0x3c.set(-0.75f, 0.0f, 0.0f);
-        for (int i = 0; i < 3; i++) {
+        int i;
+        for (i = 0; i < 3; i++) {
             field_0x2a0[i] = mPos + JGeometry::TVec3f(16.0f * i + 20.0f, 0.0f, 0.0f);
             field_0x27c[i] = field_0x2a0[i];
             field_0x2c4[i].zero();
@@ -266,7 +266,7 @@ void OtherCharactersEnding_804ADF28::init() {
         break;
     case 4:
     case 0x11:
-        if (field_0x234 == 4) {
+        if (getField_0x234() == 4) {
             field_0x26c = lbl_804745B8[field_0x238];
             field_0x270 = lbl_804ADED0[lbl_80474868[field_0x238]];
             field_0x274 = lbl_804ADF08[lbl_80474914[field_0x238]];
@@ -311,7 +311,7 @@ void OtherCharactersEnding_804ADF28::init() {
             ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
             if (actor != NULL && actor->mActorId == ACTOR_EOWL) {
                 field_0x24c = i;
-                s32 slot = field_0x24c;
+                int slot = field_0x24c;
                 ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
                 if (owl == NULL) {
                     field_0x24c = -1;
@@ -409,7 +409,7 @@ void OtherCharactersEnding_804ADF28::init() {
     case 12: {
         field_0x24c = -1;
         field_0x27c[0] = mPos;
-        s32 end = getActorManager_801F856C()->getActorEnd();
+        int end = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < end; i++) {
             EndingOwl_804ADF28* actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
             if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
@@ -418,7 +418,7 @@ void OtherCharactersEnding_804ADF28::init() {
             }
         }
         field_0x23c = 0;
-        s32 slot = field_0x24c;
+        int slot = field_0x24c;
         if (slot >= 0) {
             ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
             if (owl != NULL) {
@@ -429,10 +429,10 @@ void OtherCharactersEnding_804ADF28::init() {
                     field_0x264 = 1;
                     field_0x268 = 0;
                 } else {
-                    field_0x240 = (s16)(JMath::atanTable_.atan2_(owl->mPos.y - mPos.y, owl->mPos.x - mPos.x) * 10430.378f);
+                    field_0x240 = (s16)(JMath::atanTable_.atan2_(owl->mPos.y - mPos.y, owl->mPos.x - mPos.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     mVel_0x3c.x = 0.5f * JMath::sincosTable_.cosShort(field_0x240);
                     mVel_0x3c.y = 0.5f * JMath::sincosTable_.sinShort(field_0x240);
-                    u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * 10430.378f);
+                    u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     if (angle >= 0x2000 && angle < 0x6000) {
                         field_0x23c = 0;
                     } else if (angle >= 0x6000 && angle < 0xa000) {
@@ -477,7 +477,7 @@ void OtherCharactersEnding_804ADF28::init() {
         field_0x240 = randInt_801CD664(0x10000);
         mVel_0x3c.x = 0.3f * JMath::sincosTable_.cosShort(field_0x240);
         mVel_0x3c.y = 0.3f * JMath::sincosTable_.sinShort(field_0x240);
-        u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * 10430.378f);
+        u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         if (angle >= 0x2000 && angle < 0x6000) {
             field_0x23c = 0;
         } else if (angle >= 0x6000 && angle < 0xa000) {
@@ -503,7 +503,7 @@ void OtherCharactersEnding_804ADF28::init() {
         field_0x260 = 7;
         field_0x258 = 2;
         spawnRoomEmitters();
-        s32 end = getActorManager_801F856C()->getActorEnd();
+        int end = getActorManager_801F856C()->getActorEnd();
         for (i = 0; i < end; i++) {
             EndingOwl_804ADF28* actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
             if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true) {
@@ -774,7 +774,6 @@ void OtherCharactersEnding_804ADF28::fn_80364F00() {
     }
 }
 
-// FIXME(shotgun): 99.92 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80364D0C() {
     ActorBase_804A5770* owl;
     s32 slot = field_0x24c;
@@ -1009,7 +1008,7 @@ void OtherCharactersEnding_804ADF28::fn_80364340() {
     }
 }
 
-// FIXME: 99.71 %, regalloc-only; behaviour clean.
+// FIXME: 99.76 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80363FFC() {
     s32 tileX;
     s32 tileY;
@@ -1048,7 +1047,7 @@ void OtherCharactersEnding_804ADF28::fn_80363FFC() {
     JGeometry::TVec3f center(1808.0f, 3296.0f, 0.0f);
     if (mPos.x >= center.x) {
         if (mPos.y < center.y) {
-            s32 angle = JMath::atanTable_.atan2_(mPos.y - center.y, mPos.x - center.x) * 10430.378f;
+            s32 angle = JMath::atanTable_.atan2_(mPos.y - center.y, mPos.x - center.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
             f32 dist = PSVECDistance(&mPos, &center);
             s32 delta = 65536.0f * (JMath::fastReciprocal(6.283184f * dist) * 1.3f);
             angle += delta;
@@ -1093,11 +1092,23 @@ void OtherCharactersEnding_804ADF28::fn_80363F7C() {
     mPos.add(mVel_0x3c);
 }
 
-// FIXME(shotgun): 99.59 %, regalloc-only; behaviour clean.
+static inline void findOwl(OtherCharactersEnding_804ADF28* self) {
+    EndingOwl_804ADF28* actor;
+    s32 end = getActorManager_801F856C()->getActorEnd();
+    for (s32 i = 0; i < end; i++) {
+        actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
+        if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
+            self->pool_80542B4C(i, actor);
+            break;
+        }
+    }
+}
+
+// FIXME(shotgun): 99.87 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80363880() {
-    s32 i = field_0x24c;
-    if (i >= 0) {
-        ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(i);
+    s32 slot = field_0x24c;
+    if (slot >= 0) {
+        ActorBase_804A5770* owl = getActorManager_801F856C()->getActor(slot);
         if (owl != NULL) {
             JGeometry::TVec3f target = owl->mPos;
             if (PSVECDistance(&mPos, &target) >= 100.0f) {
@@ -1109,11 +1120,11 @@ void OtherCharactersEnding_804ADF28::fn_80363880() {
             } else {
                 target.z = 0.0f;
                 if (PSVECDistance(&mPos, &target) >= 10.0f) {
-                    field_0x240 = (s16)(JMath::atanTable_.atan2_(target.y - mPos.y, target.x - mPos.x) * 10430.378f);
+                    field_0x240 = (s16)(JMath::atanTable_.atan2_(target.y - mPos.y, target.x - mPos.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     mVel_0x3c.x = 0.5f * JMath::sincosTable_.cosShort(field_0x240);
                     mVel_0x3c.y = 0.5f * JMath::sincosTable_.sinShort(field_0x240);
                 }
-                u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * 10430.378f);
+                u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 if (angle >= 0x2000 && angle < 0x6000) {
                     field_0x23c = 0;
                 } else if (angle >= 0x6000 && angle < 0xa000) {
@@ -1133,14 +1144,7 @@ void OtherCharactersEnding_804ADF28::fn_80363880() {
             field_0x248 = 0x20;
         }
     } else {
-        s32 end = getActorManager_801F856C()->getActorEnd();
-        for (i = 0; i < end; i++) {
-            EndingOwl_804ADF28* actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
-            if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
-                pool_80542B4C(i, actor);
-                break;
-            }
-        }
+        findOwl(this);
         if (field_0x24c < 0) {
             if (field_0x248 == 0) {
                 s32 r = randInt_801CD664(3);
@@ -1165,14 +1169,14 @@ void OtherCharactersEnding_804ADF28::fn_80363880() {
             }
             if (PSVECDistance(&mPos, &field_0x27c[0]) >= 60.0f) {
                 field_0x248 = 0x80;
-                field_0x240 = (s16)(JMath::atanTable_.atan2_(field_0x27c[0].y - mPos.y, field_0x27c[0].x - mPos.x) * 10430.378f);
+                field_0x240 = (s16)(JMath::atanTable_.atan2_(field_0x27c[0].y - mPos.y, field_0x27c[0].x - mPos.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 mVel_0x3c.x = 0.5f * JMath::sincosTable_.cosShort(field_0x240);
                 mVel_0x3c.y = 0.5f * JMath::sincosTable_.sinShort(field_0x240);
             }
         }
     }
     if (!(mVel_0x3c.squared() <= 32.0f * FLT_EPSILON)) {
-        u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * 10430.378f);
+        u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         if (angle >= 0x2000 && angle < 0x6000) {
             field_0x23c = 0;
         } else if (angle >= 0x6000 && angle < 0xa000) {
@@ -1299,7 +1303,7 @@ static inline u32 anyPlayerInput(u32 mask) {
 
 // Still differs: the original keeps the 0 that clears field_0x30c[i] in r26 (shared with case 6's
 // player counter) and colours i before the two loop pointers; the jump table's name.
-// FIXME: 97.90 %, different; behaviour drift.
+// FIXME: 99.37 %, different; behaviour drift.
 void OtherCharactersEnding_804ADF28::fn_80362C44() {
     s32 i;
     s32 skip = 0;
@@ -1434,8 +1438,8 @@ void OtherCharactersEnding_804ADF28::fn_80362C44() {
     case 7:
         gGameRoot2_8053AB10->field_0x2c->field_0xc = 0;
         skip = 1;
-        getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(field_0x304);
-        getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(field_0x308);
+        getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(field_0x304);
+        getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(field_0x308);
         gGameRoot_8053AAF8->fn_8013670C(1);
         field_0x238++;
         break;
@@ -1556,7 +1560,7 @@ void OtherCharactersEnding_804ADF28::pool_80542B58(ActorBase_804A5770* owl) {
     if (PSVECDistance(&mPos, &owl->mPos) >= 80.0f) {
         field_0x23c = 0;
     } else {
-        field_0x240 = (s16)(JMath::atanTable_.atan2_(owl->mPos.y - mPos.y, owl->mPos.x - mPos.x) * 10430.378f);
+        field_0x240 = (s16)(JMath::atanTable_.atan2_(owl->mPos.y - mPos.y, owl->mPos.x - mPos.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         u16 angle = field_0x240;
         if (angle >= 0x2000 && angle < 0x6000) {
             field_0x23c = 0;
@@ -1577,10 +1581,10 @@ void OtherCharactersEnding_804ADF28::pool_80542B4C(s32 i, EndingOwl_804ADF28* ac
     if (PSVECDistance(&mPos, &actor->mPos) < 100.0f) {
         field_0x24c = i;
         JGeometry::TVec3f target = actor->mPos;
-        field_0x240 = (s16)(JMath::atanTable_.atan2_(actor->mPos.y - mPos.y, actor->mPos.x - mPos.x) * 10430.378f);
+        field_0x240 = (s16)(JMath::atanTable_.atan2_(actor->mPos.y - mPos.y, actor->mPos.x - mPos.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         mVel_0x3c.x = 0.8f * JMath::sincosTable_.cosShort(field_0x240);
         mVel_0x3c.y = 0.8f * JMath::sincosTable_.sinShort(field_0x240);
-        u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * 10430.378f);
+        u16 angle = (s32)(JMath::atanTable_.atan2_(mVel_0x3c.y, mVel_0x3c.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         if (angle >= 0x2000 && angle < 0x6000) {
             field_0x23c = 0;
         } else if (angle >= 0x6000 && angle < 0xa000) {

@@ -177,25 +177,27 @@ void SpecialConversationNPC_804AAFB8::init() {
     }
 }
 
-// FIXME: 97.79%. scheduling+regalloc: same instructions modulo registers, different order.
 void SpecialConversationNPC_804AAFB8::vfunc_0x10() {
     if (field_0x238 == 0) {
         s32 end = getActorManager_801F856C()->getActorEnd();
+        u32 params;
+        s32 serial;
         for (int i = 0; i < end; i++) {
-            ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
+            ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
             if (actor != NULL) {
                 if (actor->mActorId == 'JIJI') {
                     if (actor->mLayer_0x4 == mLayer_0x4) {
-                        if (((actor->mSpawnParam_0x90 >> 16) & 0xFF) == 0x2A) {
+                        params = actor->mSpawnParam_0x90;
+                        if (((params >> 16) & 0xFF) == 0x2A) {
                             field_0x258 = getActorManager_801F856C()->spawnActor_801F9484(
-                                'SNPC', mLayer_0x4, &actor->mPos, 0x90000 | (actor->mSpawnParam_0x90 & 0xFFF), -1, -1);
-                            s32 serial = field_0x258;
+                                'SNPC', mLayer_0x4, &actor->mPos, 0x90000 | (params & 0xFFF), -1, -1);
+                            serial = field_0x258;
                             if (serial >= 0) {
                                 ActorBase_804A5770* spawned = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                                 static_cast<SpecialConversationNPC_804AAFB8*>(spawned)->field_0x258 = mSerial;
                                 actor->mAlive = false;
-                                break;
                             }
+                            break;
                         }
                     }
                 }
@@ -218,7 +220,6 @@ void SpecialConversationNPC_804AAFB8::update() {
     }
 }
 
-// FIXME: 99.81%. same-text: instruction bytes identical; differs on literal pool relocations.
 void SpecialConversationNPC_804AAFB8::draw() {
     if (field_0x270 != 0) {
         switch (field_0x23c & 3) {

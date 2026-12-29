@@ -148,6 +148,9 @@ struct GameRootSub04_801F856C {
     // field_0x24 unless gGameRoot2_8053AB10->field_0x39 is set.
     void fn_80139D3C();
 
+    // 0x80139D70 (game/game_root_sub_04_80139BE8.cpp): fn_8043D644 and fn_8043D8B4 on lbl_8053AED0.
+    void fn_80139D70();
+
     // 0x80139C5C (game/game_root_sub_04_80139BE8.cpp): fn_8043D5F0 on lbl_8053AED0, then
     // fn_8038D4A8. It reads no field, but GameRoot's draw_80136828 loads its
     // field_0x4 into r3 for the call.
@@ -205,6 +208,8 @@ struct cls_804AE9A0;
 struct GameRoot_8049EF20 {
     // vtable 0x8049EF20: one slot, the destructor (0x80138E78).
     virtual ~GameRoot_8049EF20();
+    u8 getField_0x7f() const { return field_0x7f; }
+    GameRootSub04_801F856C* getField_0x4() const { return field_0x4; }
 
     // The screen objects createModeScreen_80135020 (0x80135020) creates for a game mode
     // (field_0x4c) and deleteModeScreen_801352F4 (0x801352F4) deletes again; each is made in
@@ -849,6 +854,7 @@ struct GameRoot2_8049F108 {
     // `heap`. The vtable (0x8049F108) has only the destructor (0x8013BE60).
     GameRoot2_8049F108(JKRHeap* heap);
     virtual ~GameRoot2_8049F108();
+    J3DDrawBuffer* getField_0x8() const { return field_0x8; }
     // JKRSolidHeap::create(-1, heap); holds the two draw buffers; destroyed
     // by the destructor.
     /* 0x04 */ JKRSolidHeap* field_0x4;
@@ -1238,6 +1244,12 @@ public:
 };
 extern HudMgr_804B1920* lbl_8053AED0;
 
+// Hands a position to fn_8043E7CC. The original's callers hold two copies of it: this parameter
+// and the call's own argument. The name is ours.
+inline void call_8043E7CC(JGeometry::TVec3f pos) {
+    lbl_8053AED0->fn_8043E7CC(pos);
+}
+
 // The 0x60-byte object fn_80439C78 builds (game/game_over_screen_80438C68.cpp, not written
 // yet), stored at GameRootSub04_801F856C::field_0x18. Named after its vtable,
 // 0x804B17A0; it keeps a J2DScreen at 0x4 and its layout is not known beyond
@@ -1384,6 +1396,7 @@ struct ActorVector {
 // fn_8011921C, built on first use); named after its destructor fn_801192AC. Only the fields
 // fn_801186B0 writes are known.
 struct cls_801192AC {
+    s32 getField_0x8() const { return field_0x8; }
     /* 0x00 */ u8 field_0x0;
     /* 0x01 */ u8 field_0x1;
     /* 0x02 */ u8 field_0x2;
@@ -1667,6 +1680,7 @@ public:
     // (fn_803CC17C, before it waits in state 0xD).
     void fn_803B9DDC();
 
+    u8 getField_0x1ff4() const { return field_0x1ff4; }
     /* 0x0004 */ u8 field_0x4[0x20 - 0x4];
     /* 0x0020 */ u8 mHeader[0x260];
     /* 0x0280 */ u8 mSave[0x1FCC - 0x280];

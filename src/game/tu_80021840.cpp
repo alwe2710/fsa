@@ -14,6 +14,22 @@
 // FSA_VERSION_PAL (global.h).
 
 #include "game/GameAudio.h"
+#include "JSystem/JAudio/JAUSectionHeap.h"
+#include "JSystem/JAudio/System/JASAudioThread.h"
+#include "JSystem/JAudio/System/JASBankTable.h"
+
+// This object is linked first, so the linker kept its weak copies of the JAudio
+// singletons' instance pointers (0x8053A280); the JAudio objects that define
+// them have none left. JAUSectionHeap.h defines the first three this way. The
+// original probably got the others from its sound header too.
+createJASInstance(JAUSoundInfo);
+createJASInstance(JAIStreamMgr);
+createJASInstance(JAISoundInfo);
+createJASInstance(JAISeqMgr);
+createJASInstance(JAISeMgr);
+createJASInstance(JAISoundStarter);
+createJASInstance(JASDefaultBankTable);
+createJASInstance(JASAudioThread);
 
 s32 fn_80021840() {
 #if FSA_VERSION == 2  // FSA_VERSION_PAL

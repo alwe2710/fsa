@@ -391,9 +391,6 @@ void MagicCircle_804A7960::update() {
     }
 }
 
-// FIXME: 93.63 %, scheduling+regalloc; behaviour clean.
-// In the inlined setRotScaleMtx the float registers (f26-f31)
-// are allocated differently and the fmuls/fmsubs/fmadds are scheduled in another order (0x158-0x258).
 void MagicCircle_804A7960::draw() {
     if (field_0x240 <= 0.0f) {
         return;
@@ -403,7 +400,7 @@ void MagicCircle_804A7960::draw() {
     Mtx mtx;
     f32 scale = field_0x240;
     JGeometry::TVec3f rot(0.0f, 2.0f * (3.14f * (1.0f - scale)), 0.0f);
-    setRotScaleMtx(mtx, rot, scale);
+    setRotScaleMtx(mtx, scale, rot);
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;

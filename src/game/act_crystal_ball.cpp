@@ -422,11 +422,7 @@ void CrystalBall_804AB308::fn_803226EC() {
     }
 }
 
-// FIXME(shotgun): 99.04 %, scheduling+regalloc; behaviour clean.
-// layer and pos sit in each other's saved register (r30/r28)
-bool CrystalBall_804AB308::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
-    u16 effectA;
-    u16 effectB;
+bool CrystalBall_804AB308::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 code = getTileCollisionCode_8022461C(pos, layer);
     getRawTile_80226850(pos, layer);
     if (code == 0x10 || code == 0x11 || code == 0x12 || code == 0x13 || code == 0x14 || code == 0x15 ||
@@ -446,6 +442,8 @@ bool CrystalBall_804AB308::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* po
     }
     if (code == 0xE && !field_0x2ac) {
         if (mPos.z < 0.1f) {
+            u16 effectA;
+            u16 effectB;
             if (fn_802DEB58()) {
                 effectA = 0x45E;
                 effectB = 0x45F;
@@ -856,9 +854,8 @@ void CrystalBall_804AB308::update() {
     fn_803226EC();
 }
 
-// FIXME(shotgun): 99.36 %, scheduling+regalloc; behaviour clean.
-// setRotScaleMtx's float registers and the li order of flags / held differ
 void CrystalBall_804AB308::draw() {
+    s32 flags;
     if (field_0x230 == 0 && field_0x278 <= 180 && (field_0x278 & 2) == 0) {
         return;
     }
@@ -871,8 +868,8 @@ void CrystalBall_804AB308::draw() {
     if (field_0x28c == 0) {
         return;
     }
-    s32 flags = -1;
     bool held = false;
+    flags = -1;
     SpriteParams_801F5AE0 params;
     params.field_0x10.a = field_0x28c;
     params.field_0x2d = 1;
@@ -882,7 +879,7 @@ void CrystalBall_804AB308::draw() {
     if (field_0x2a8 == 1) {
         PSMTXIdentity(mtx);
         JGeometry::TVec3f rot(0.0f, field_0x238, 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x234);
+        setRotScaleMtx(mtx, field_0x234, rot);
         params.mMtx = mtx;
         params.field_0x1d = 0;
         params.field_0x1c = 0;

@@ -223,6 +223,11 @@ static const u64 lbl_80479920[3][4] = {
     {'P4pli01', 'P4pli02', 'P4pli03', 'P4pli04'},
 };
 
+// The frame a row starts to slide in: each row starts `step` frames after the one before it.
+static inline s32 rowStart(s32 row, s32 step) {
+    return row * step;
+}
+
 // A pane's initial alpha scaled by rate. The constructor fades every pane
 // out with rate 0.0f: the original still multiplies (the constants reloaded
 // for each loop), as in the twin game/adv_entry_screen_803E1668.cpp.
@@ -850,19 +855,37 @@ static inline void slideOnly(ConnectScreen_804B0F10* self, int start, int durati
     }
 }
 
-// Registers throughout; the row loop keeps i * 5 in two registers there
-// but one here; .sdata2 @NNN names.
+// The inner loops swap their counter and pointer registers; .sdata2 @NNN names.
 // Update state 0: slides the player-count screen mScreen in and fades it
 // up (field_0x240[0] counts the frames: the title from 0 to 25, the box
 // from 25 to 45, the three count rows 5 frames apart, the rest from 0 to
 // 15), then enters state 1 at 75.
-// FIXME: 97.16 %, missing/extra; behaviour near.
+// FIXME: 98.90 %, missing/extra; behaviour near.
 void ConnectScreen_804B0F10::fn_803FB9E4() {
     field_0x240[0]++;
     slideAndFade(this, 0, 25, -150.0f, field_0x110, lbl_80478B18, field_0x25f, 20);
     slideOnly(this, 25, 20, -100.0f, field_0x114);
     for (int i = 0; i < 3; i++) {
-        slideAndFade(this, i * 5, 10, -350.0f, field_0x130[i], lbl_80478BB8[i], field_0x273[i], 6);
+        if (field_0x240[0] > i * 5) {
+            if (field_0x240[0] < i * 5 + 10) {
+                s32 d = 10 - (field_0x240[0] - rowStart(i, 5));
+                field_0x130[i] = -350.0f * ((f32)(d * d) / 100.0f);
+                f32 alpha = (f32)(field_0x240[0] - rowStart(i, 5)) / 10.0f;
+                if (alpha < 0.0f) {
+                    alpha = 0.0f;
+                } else if (alpha > 1.0f) {
+                    alpha = 1.0f;
+                }
+                for (int j = 0; j < 6; j++) {
+                    mScreen->search(lbl_80478BB8[i][j])->setAlpha(fadeAlpha(field_0x273[i][j], alpha));
+                }
+            } else {
+                field_0x130[i] = 0.0f;
+                for (int j = 0; j < 6; j++) {
+                    mScreen->search(lbl_80478BB8[i][j])->setAlpha(fadeAlpha(field_0x273[i][j], 1.0f));
+                }
+            }
+        }
     }
     slideAndFade2(this, 0, 15, 400.0f, field_0x144, field_0x158, lbl_80478C48, field_0x285, 24, lbl_80478D08, field_0x29d, 18);
     if (field_0x240[0] >= 75) {
@@ -875,7 +898,7 @@ void ConnectScreen_804B0F10::fn_803FB9E4() {
     // mPnopbY_0x124[1..3], the last one being field_0x130[0]).
     mScreen->search('Pnopb08')->move(mPnopbX_0x118[0] + field_0x130[0], mPnopbY_0x124[1]);
     mScreen->search('Pnopb12')->move(mPnopbX_0x118[1] + field_0x130[1], mPnopbY_0x124[2]);
-    mScreen->search('Pnopb16')->move(mPnopbX_0x118[2] + field_0x130[2], mPnopbY_0x124[3]);
+    mScreen->search('Pnopb16')->move(mPnopbX_0x118[2] + field_0x130[2], field_0x130[0]);
     mScreen->search('Ndata02')->move(mNdata02X_0x13c + field_0x144, mNdata02Y_0x140);
     mScreen->search('Ndata05')->move(mNdata05X_0x148 + field_0x158, mNdata05Y_0x14c);
     mScreen->search('Ndata07')->move(mNdata07X_0x150 + field_0x158, mNdata07Y_0x154);
@@ -1062,7 +1085,7 @@ void ConnectScreen_804B0F10::fn_803FAA88() {
     mButtonGuidePane_0x74->moveFromCentre_80402E08(0.0f, field_0x114);
     mScreen->search('Pnopb08')->move(mPnopbX_0x118[0] + field_0x130[0], mPnopbY_0x124[1]);
     mScreen->search('Pnopb12')->move(mPnopbX_0x118[1] + field_0x130[1], mPnopbY_0x124[2]);
-    mScreen->search('Pnopb16')->move(mPnopbX_0x118[2] + field_0x130[2], mPnopbY_0x124[3]);
+    mScreen->search('Pnopb16')->move(mPnopbX_0x118[2] + field_0x130[2], field_0x130[0]);
     mScreen->search('Ndata02')->move(mNdata02X_0x13c + field_0x144, mNdata02Y_0x140);
     mScreen->search('Ndata05')->move(mNdata05X_0x148 + field_0x158, mNdata05Y_0x14c);
     mScreen->search('Ndata07')->move(mNdata07X_0x150 + field_0x158, mNdata07Y_0x154);
@@ -1070,12 +1093,8 @@ void ConnectScreen_804B0F10::fn_803FAA88() {
     mScreen->search('Pscuro02')->move(mPscuro02X_0xec + field_0x130[field_0x1ac], y);
 }
 
-// FIXME: 97.46 %, missing/extra; behaviour near.
-// Registers throughout; the counter's first test is
-// `lha r0; cmpwi` there but `lha r3; extsh.` here (as in fn_803F8354), and
-// the player-row loop keeps i * 5 in two registers there (li r30;
-// mr r28, r30, plus a separate this pointer for field_0xdc) but one here;
-// .sdata2 @NNN names.
+// FIXME: 99.15 %, missing/extra; behaviour near.
+// The inner loops swap their counter and pointer registers; .sdata2 @NNN names.
 // Update state 3: slides the GBA connection screen field_0x8 in and fades
 // it up (field_0x240[0] counts the frames: the message box from 0 to 25,
 // the title from 25 to 45, the player rows 5 frames apart), plays each
@@ -1083,9 +1102,10 @@ void ConnectScreen_804B0F10::fn_803FAA88() {
 // place, then enters state 5 at 75.
 void ConnectScreen_804B0F10::fn_803F9EA8() {
     field_0x240[0]++;
-    if (field_0x240[0] > 0) {
-        if (field_0x240[0] < 25) {
-            field_0x9c = -300.0f * ((f32)((25 - field_0x240[0]) * (25 - field_0x240[0])) / 625.0f);
+    s32 frame = field_0x240[0];
+    if (frame > 0) {
+        if (frame < 25) {
+            field_0x9c = -300.0f * ((f32)((25 - frame) * (25 - frame)) / 625.0f);
             field_0xa8 = -100.0f * ((f32)((25 - field_0x240[0]) * (25 - field_0x240[0])) / 625.0f);
             f32 alpha = (f32)field_0x240[0] / 25.0f;
             if (alpha < 0.0f) {
@@ -1138,8 +1158,8 @@ void ConnectScreen_804B0F10::fn_803F9EA8() {
     for (int i = 0; i < 4; i++) {
         if (field_0x240[0] > i * 5) {
             if (field_0x240[0] < i * 5 + 15) {
-                field_0xdc[i] = 200.0f * ((f32)((15 - (field_0x240[0] - i * 5)) * (15 - (field_0x240[0] - i * 5))) / 225.0f);
-                f32 alpha = (f32)(field_0x240[0] - i * 5) / 15.0f;
+                field_0xdc[i] = 200.0f * ((f32)((15 - (field_0x240[0] - rowStart(i, 5))) * (15 - (field_0x240[0] - rowStart(i, 5)))) / 225.0f);
+                f32 alpha = (f32)(field_0x240[0] - rowStart(i, 5)) / 15.0f;
                 if (alpha < 0.0f) {
                     alpha = 0.0f;
                 } else if (alpha > 1.0f) {
@@ -1437,19 +1457,18 @@ void ConnectScreen_804B0F10::fn_803F8AE4() {
     }
 }
 
-// FIXME: 96.67 %, missing/extra; behaviour drift.
-// Registers throughout (one more saved register in the
-// original), the counter's first test is `lha r0; cmpwi` there but
-// `lha r3; extsh.` here, and the three-row loop's i * 10 sits in two
-// registers there (li r30; mr r28, r30) but one here; .sdata2 @NNN names.
+// FIXME: 98.82 %, missing/extra; behaviour near.
+// The inner loops swap their counter and pointer registers; .sdata2 @NNN names.
 // Update state 7: slides mEntryConScreen_0xc's game-select panes in and fades them up
 // (field_0x240[0] counts the frames: the title from 0 to 25, the rows
 // 10 frames apart, the rule box from 0 to 15), then enters state 8 at 75.
 void ConnectScreen_804B0F10::fn_803F8354() {
     field_0x240[0]++;
-    if (field_0x240[0] > 0) {
-        if (field_0x240[0] < 25) {
-            s32 d = 25 - field_0x240[0];
+    int i;
+    s32 frame = field_0x240[0];
+    if (frame > 0) {
+        if (frame < 25) {
+            s32 d = 25 - frame;
             field_0x164 = -200.0f * ((f32)(d * d) / 625.0f);
             f32 alpha = (f32)field_0x240[0] / 25.0f;
             if (alpha < 0.0f) {
@@ -1478,9 +1497,9 @@ void ConnectScreen_804B0F10::fn_803F8354() {
     for (int i = 0; i < 3; i++) {
         if (field_0x240[0] > i * 10) {
             if (field_0x240[0] < i * 10 + 15) {
-                s32 d = 15 - (field_0x240[0] - i * 10);
+                s32 d = 15 - (field_0x240[0] - rowStart(i, 10));
                 field_0x184[i] = 300.0f * ((f32)(d * d) / 225.0f);
-                f32 alpha = (f32)(field_0x240[0] - i * 10) / 15.0f;
+                f32 alpha = (f32)(field_0x240[0] - rowStart(i, 10)) / 15.0f;
                 if (alpha < 0.0f) {
                     alpha = 0.0f;
                 } else if (alpha > 1.0f) {
@@ -1497,9 +1516,10 @@ void ConnectScreen_804B0F10::fn_803F8354() {
             }
         }
     }
-    if (field_0x240[0] > 0) {
-        if (field_0x240[0] < 15) {
-            s32 d = 15 - field_0x240[0];
+    frame = field_0x240[0];
+    if (frame > 0) {
+        if (frame < 15) {
+            s32 d = 15 - frame;
             field_0x198 = -450.0f * ((f32)(d * d) / 225.0f);
             f32 alpha = (f32)field_0x240[0] / 15.0f;
             if (alpha < 0.0f) {
@@ -1507,7 +1527,7 @@ void ConnectScreen_804B0F10::fn_803F8354() {
             } else if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
-            for (int i = 0; i < 26; i++) {
+            for (i = 0; i < 26; i++) {
                 mEntryConScreen_0xc->search(lbl_80479168[i])->setAlpha(fadeAlpha(field_0x335[i], alpha));
             }
         } else {
@@ -1919,6 +1939,7 @@ void ConnectScreen_804B0F10::fn_803F59A0() {
 // (field_0x1ac) bounces with field_0x240[0] and shows its lit version at
 // 80 * the fade; the others show the plain one.
 void ConnectScreen_804B0F10::fn_803F5410() {
+    f32 lit;
     f32 alpha;
     f32 t;
     if (mState_0x1c4 != 2) {
@@ -1948,20 +1969,20 @@ void ConnectScreen_804B0F10::fn_803F5410() {
     } else {
         bounce = 0;
     }
-    f32 lit = 80.0f * t;
+    lit = 80.0f * t;
     f32 offset = 5.0f * (f32)(bounce * bounce) / 25.0f;
     for (s32 i = 0; i < 3; i++) {
         if (i == field_0x1ac) {
             f32 x = mScreen->search(lbl_804798C0[i])->getBounds()->i.x;
             mScreen->search(lbl_804798C0[i])->move(x, mPnopbY_0x124[i] + offset);
             if (i == 0) {
-                x = mScreen->search('Pscuro02')->getBounds()->i.x;
-                mScreen->search('Pscuro02')->move(x, mPscuro02Y_0xf0 + offset);
+                f32 shadeX = mScreen->search('Pscuro02')->getBounds()->i.x;
+                mScreen->search('Pscuro02')->move(shadeX, mPscuro02Y_0xf0 + offset);
             } else {
                 f32 top = mScreen->search(lbl_804798C0[0])->getBounds()->i.y;
                 f32 y = mPscuro02Y_0xf0 + mScreen->search(lbl_804798C0[i])->getBounds()->i.y - top;
-                x = mScreen->search('Pscuro02')->getBounds()->i.x;
-                mScreen->search('Pscuro02')->move(x, y);
+                f32 shadeX = mScreen->search('Pscuro02')->getBounds()->i.x;
+                mScreen->search('Pscuro02')->move(shadeX, y);
             }
             mScreen->search(lbl_804798D8[i])->hide();
             mScreen->search(lbl_804798F0[i])->show();
@@ -1979,10 +2000,11 @@ void ConnectScreen_804B0F10::fn_803F5410() {
     lbl_8053AED8->draw_80440EE8();
 }
 
-// FIXME(shotgun): 98.58 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.17 %, missing/extra; behaviour clean.
+// Left: the else value of `t` goes through f0 (fmr f24) in the original.
 void ConnectScreen_804B0F10::fn_803F4120() {
     for (s32 i = 0; i < 4; i++) {
-        if (isPlayerBitSet(gGameRoot_8053AAF8, i + 4)) {
+        if (isPlayerBitSet(gGameRoot_8053AAF8, i + 4) != 0) {
             u8 alpha;
             if (field_0x210[i] == 0) {
                 field_0x25b &= ~(1 << i);
@@ -2131,23 +2153,24 @@ void ConnectScreen_804B0F10::fn_803F4120() {
             } else {
                 params.field_0x10.a = 255.0f * scale;
             }
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         } else {
             s32 count = field_0x210[i];
             params.field_0x10.a = 255.0f * scale;
             if (count <= 10) {
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xDB, &params, 1.0f, 1.0f);
             } else if (count <= 36) {
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, (count - 10) / 2 + 0xDB, &params, 1.0f, 1.0f);
+                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(
+                    &pos, gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin"), (count - 10) / 2 + 0xDB,
+                    &params, 1.0f, 1.0f);
             } else if (count < 100) {
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
             } else {
                 s32 frame = lbl_80478AA0[count - 100] + 0x10;
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -2632,7 +2655,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.z = 0.0f;
                 params.field_0x0[7] = i + 12;
                 s32 frame = lbl_80478AA0[field_0x210[0] % 30] + 0x10;
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
             }
         }
@@ -2665,7 +2688,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         }
     } else if (field_0x210[0] < 212) {
@@ -2686,7 +2709,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 params.field_0x0[7] = i + 12;
             }
             s32 frame = lbl_80478AA0[field_0x210[0] % 30] + 0x10;
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
         }
     } else {
@@ -2718,7 +2741,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
+            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
             gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
         }
     }

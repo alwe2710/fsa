@@ -10,9 +10,8 @@ static const f32 lbl_80491680[4] = {1.0f, 1.1f, 0.9f, 0.85f};
 PlayerSoundObj_804B20F8::PlayerSoundObj_804B20F8(s8 kind, JGeometry::TVec3f* pos, JKRHeap* heap, u8 numHandles)
     : ActorSoundObj_804578F4(pos, heap, numHandles), field_0x5c(kind) {}
 
-// The original reads the group byte once into r31 and does clrlwi before each compare; ours
-// compares r31 directly.
-// FIXME: 99.32 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.80 %, regalloc: in the random pitch the original keeps 1.0f in f4, max in f2 and 0.015f
+// in f3; ours uses f3, f4 and f2.
 JAISoundHandle* PlayerSoundObj_804B20F8::startSound(JAISoundID id) {
     const u8 type = id.mId.mBytes.mGroupId;
     JAISeMgr* seMgr = gAudioMgr_8053AF80->field_0x34;
@@ -69,7 +68,9 @@ JAISoundHandle* PlayerSoundObj_804B20F8::startSound(JAISoundID id) {
             if (type == 1) {
                 handle->sound_->getAuxiliary().movePitch(lbl_80491680[kind], 0);
             } else if (type == 2) {
-                f32 pitch = 1.0f + (lbl_8053AF8C.get_ufloat(0.03f) - 0.015f * (1.0f - FLT_EPSILON));
+                f32 max = 1.0f - FLT_EPSILON;
+                f32 r = lbl_8053AF8C.get_ufloat(0.03f);
+                f32 pitch = 1.0f + (r - 0.015f * max);
                 handle->sound_->getAuxiliary().movePitch(pitch, 0);
             }
         }

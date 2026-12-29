@@ -128,7 +128,6 @@ void TowerCollapseEffect_8049CA40::update() {
     }
 }
 
-// FIXME: 99.89 %, reloc-name; behaviour clean.
 void TowerCollapseEffect_8049CA40::draw() {
     switch (mMode) {
     case 0:
@@ -143,8 +142,6 @@ void TowerCollapseEffect_8049CA40::draw() {
     }
 }
 
-// FIXME: 98.54 %, regalloc-only; behaviour clean.
-// FIXME: setRotScaleMtx float regalloc.
 void TowerCollapseEffect_8049CA40::fn_80103348() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -159,7 +156,7 @@ void TowerCollapseEffect_8049CA40::fn_80103348() {
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, (f32)field_0x264[0] / -10430.228f, 0.0f), 1.0f);
+    setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, (f32)field_0x264[0] / -10430.228f, 0.0f));
     params.mMtx = mtx;
     params.field_0x1d = 1;
     res = getBossArchiveResource_804032E8('TIMG', "kowareyuka_b.bti");
@@ -171,7 +168,7 @@ void TowerCollapseEffect_8049CA40::fn_80103348() {
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, (f32)field_0x264[1] / -10430.228f, 0.0f), 1.0f);
+    setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, (f32)field_0x264[1] / -10430.228f, 0.0f));
     params.mMtx = mtx;
     res = getBossArchiveResource_804032E8('TIMG', "kowareyuka_c.bti");
     drawSpriteRes_801EFD34(res, &params, -1, 0.0f, 0.0f, 0.0f);
@@ -182,7 +179,7 @@ void TowerCollapseEffect_8049CA40::fn_80103348() {
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, (f32)field_0x264[2] / -10430.228f, 0.0f), 1.0f);
+    setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, (f32)field_0x264[2] / -10430.228f, 0.0f));
     params.mMtx = mtx;
     res = getBossArchiveResource_804032E8('TIMG', "kowareyuka_d.bti");
     drawSpriteRes_801EFD34(res, &params, -1, 0.0f, 0.0f, 0.0f);

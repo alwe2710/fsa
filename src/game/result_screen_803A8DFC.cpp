@@ -2956,7 +2956,7 @@ void ResultScreen_804AF9A0::fn_803AA1F8() {
     }
     for (s32 i = 0; i < 30; i++) {
         if (mEffects_0x1c8[i] != NULL && mEffects_0x1c8[i]->isEnableDeleteEmitter()) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(mEffects_0x1c8[i]);
             mEffects_0x1c8[i] = NULL;
         }
@@ -3046,7 +3046,7 @@ void ResultScreen_804AF9A0::fn_803A9AB8() {
     } else {
         for (s32 i = 0; i < 30; i++) {
             if (mEffects_0x1c8[i] != NULL && mEffects_0x1c8[i]->isEnableDeleteEmitter()) {
-                JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+                JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
                 manager->forceDeleteEmitter(mEffects_0x1c8[i]);
                 mEffects_0x1c8[i] = NULL;
             }
@@ -3135,9 +3135,12 @@ void ResultScreen_804AF9A0::fn_803A97A0() {
     mBackScreen_0x1c->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
 }
 
-// FIXME: 99.91 %, regalloc-only + reloc-name; behaviour clean.
-// Regalloc (the sprite frame of the second loop is in r21, the original
-// r23) and .sdata2 names (literal pool not yet in the original order).
+// Draws one frame of the player sprite sheet.
+static inline void drawPlayerSprite(const JGeometry::TVec3f* pos, s32 frame, SpriteParams_801F5AE0* params) {
+    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+    gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, 1.0f, 1.0f);
+}
+
 void ResultScreen_804AF9A0::fn_803A8F5C() {
     gGameRoot2_8053AB10->setPort_8013B490();
     if (mMode_0x4c0 >= 2) {
@@ -3230,9 +3233,7 @@ void ResultScreen_804AF9A0::fn_803A8F5C() {
             params.field_0x1d = -1;
             params.field_0x1c = -1;
         }
-        s32 frame = mPlayerSpriteFrame_0x3c0[i];
-        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPlayerSpritePos_0x2f0[i], res, frame, &params, 1.0f, 1.0f);
+        drawPlayerSprite(&mPlayerSpritePos_0x2f0[i], mPlayerSpriteFrame_0x3c0[i], &params);
         if (field_0x4db & (u8)(1 << i)) {
             SpriteParams_801F5AE0 params2;
             if (field_0x4db & (u8)(1 << (i + 4))) {
@@ -3246,9 +3247,7 @@ void ResultScreen_804AF9A0::fn_803A8F5C() {
                 params2.field_0x1d = -1;
                 params2.field_0x1c = -1;
             }
-            frame = mPlayerSpriteFrame_0x3c0[i];
-            res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPlayerSpritePos_0x2f0[i], res, frame, &params2, 1.0f, 1.0f);
+            drawPlayerSprite(&mPlayerSpritePos_0x2f0[i], mPlayerSpriteFrame_0x3c0[i], &params2);
         }
     }
     gGameRoot2_8053AB10->setPort_8013B490();

@@ -193,15 +193,11 @@ void ZolSmallSlime_804A5F40::updateState_0x90(u8 mapHit) {
     }
 }
 
-// FIXME: 98.04 %, regalloc-only; behaviour clean.
-// FIXME(shotgun): register allocation differs (f0/f1/f2 assignment).
 void ZolSmallSlime_804A5F40::calcVelocity_0x88() {
-    f32 sinV = JMath::sincosTable_.sinShort(field_0x2ae);
-    f32 cosV = JMath::sincosTable_.cosShort(field_0x2ae);
-    f32 x = sinV * mSpeed;
-    f32 y = cosV * mSpeed;
-    mVel_0x3c.x = x;
-    mVel_0x3c.y = y;
+    JGeometry::TVec2f vel(JMath::sincosTable_.sinShort(field_0x2ae), JMath::sincosTable_.cosShort(field_0x2ae));
+    vel.scale(mSpeed);
+    mVel_0x3c.x = vel.x;
+    mVel_0x3c.y = vel.y;
     applyGravity_0x84();
 }
 

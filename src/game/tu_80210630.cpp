@@ -23,11 +23,6 @@ static const s8 lbl_8053FAB8[4][2] = {
     {-4, -0x1C},
 };
 
-static inline void addBox(s32 serial, const JGeometry::TBox2f* box, s32 layer) {
-    CollisionBoxes_8020D58C* boxes = fn_8020D58C();
-    boxes->mLists[boxes->field_0x0].fn_8020D8C0(box, layer, serial);
-}
-
 static inline void setScaleMtx(Mtx m, f32 x, f32 y, f32 z) {
     m[0][0] = x;
     m[0][1] = 0.0f;
@@ -68,11 +63,11 @@ void cls_804A61C8::fn_80210A30(JGeometry::TBox2f* out) {
     setBox(out, field_0x54);
 }
 
-// FIXME: 98.00 %, regalloc-only; behaviour clean.
+// FIXME: 98.75 %, regalloc-only; behaviour clean.
 void cls_804A61C8::fn_80210990(s32 dir, JGeometry::TBox2f* out) {
-    f32 x = field_0x54.x;
-    f32 y = field_0x54.y;
-    setBox(out, field_0x54);
+    f32 x = getField_0x54().x;
+    f32 y = getField_0x54().y;
+    setBox(out, getField_0x54());
     switch (dir) {
     case 0:
         out->f.x -= 8.0f * x;
@@ -89,9 +84,6 @@ void cls_804A61C8::fn_80210990(s32 dir, JGeometry::TBox2f* out) {
     }
 }
 
-// FIXME: 95.25 %, scheduling+regalloc; behaviour clean.
-// Same instructions; the original keeps this in r30 and the serial in r31 across
-// the getter call, here this is in r31 and the serial in r30.
 void cls_804A61C8::updateBehavior_0x9C(u8 mapHit) {
     EnemyBase_804A4808::updateBehavior_0x9C(mapHit);
     JGeometry::TBox2f box;
@@ -100,8 +92,8 @@ void cls_804A61C8::updateBehavior_0x9C(u8 mapHit) {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    fn_80239914(&box, mLayer_0x4, mSerial);
-    addBox(mSerial, &box, mLayer_0x4);
+    fn_80239914(&box, mLayer_0x4, getSerial());
+    fn_8020D58C()->addBox(&box, getField_0x4(), getSerial());
 }
 
 u8 cls_804A61C8::checkHitByPlayer_0x5C() {

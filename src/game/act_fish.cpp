@@ -12,14 +12,16 @@
 #include "game/SpriteParams.h"
 #include "game/act/act_fish.h"
 
-// FIXME: 97.53 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: 97.59 %, scheduling+regalloc + reloc-name; behaviour clean.
 // FIXME(shotgun): different + reloc-name (register order and literal placement in the spawn loop)
 void Fish_804AC658::init() {
     u32 param = mSpawnParam_0x90;
+    s32 y;
+    s32 x;
     mSpawnParam_0x90 = param & 0xFFF;
     mLife = 10000;
     s32 base = (param >> 12) & 0xFF;
-    s32 spread = (param >> 20) & 0xFF;
+    u8 spread = (param >> 20) & 0xFF;
     mBox.i.x = -4.0f;
     mBox.i.y = -4.0f;
     mBox.f.x = 4.0f;
@@ -51,9 +53,9 @@ void Fish_804AC658::init() {
         s32 height = (s32)(box->f.y - y0);
         s32 n = 0;
         s32 xi = 1;
-        for (s32 x = 16; x < width; x += 16) {
+        for (x = 16; x < width; x += 16) {
             s32 packed = xi + 0x20;
-            for (s32 y = 16; y < height; y += 16) {
+            for (y = 16; y < height; y += 16) {
                 JGeometry::TVec2f p;
                 p.x = x + x0;
                 p.y = y + y0;
@@ -132,7 +134,7 @@ s32 Fish_804AC658::fn_80346330() {
                 f32 dy = mPos.y - getPlayerPos_8023E724(p)->y;
                 if (std::sqrtf(dx * dx + dy * dy) < 32.0f) {
                     field_0x264 = std::sqrtf(dx * dx + dy * dy);
-                    field_0x268 = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+                    field_0x268 = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     field_0x270 = p;
                     field_0x26c = angleToDir_801F681C(field_0x268);
                     return true;
@@ -152,7 +154,7 @@ static inline void swimVelocity(Fish_804AC658* fish, f32 speed) {
     fish->mVel_0x3c.z = fish->field_0x25c;
 }
 
-// FIXME(shotgun): 99.43 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.46 %, regalloc-only; behaviour clean.
 // (states follow the asm's switch (0 falls into 1, 2 into 3); the hit-avoid branch of state 1 and the wall-bounce
 // heading draws of state 5 are the asm's, written with plain field stores; the original's vector-add temporaries are not matched)
 void Fish_804AC658::update() {
@@ -237,7 +239,7 @@ void Fish_804AC658::update() {
     case 5:
         if (hit && field_0x234 == 0) {
             field_0x250 = field_0x268 + 0x8000;
-            if (hitDir.x != 0.0f) {
+            if (hitDir.x) {
                 field_0x234 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 8;
                 if (field_0x244 == 0) {
                     field_0x240 = 1;
@@ -258,7 +260,7 @@ void Fish_804AC658::update() {
                     field_0x250 = field_0x268;
                     field_0x234 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14;
                 }
-            } else if (hitDir.y != 0.0f) {
+            } else if (hitDir.y) {
                 field_0x234 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 8;
                 if (field_0x240 == 0) {
                     field_0x244 = 1;
@@ -308,15 +310,13 @@ void Fish_804AC658::update() {
     }
 }
 
-// FIXME(shotgun): 96.79 %, scheduling+regalloc; behaviour clean.
-// (the SpriteParams stores and the matrix are scheduled differently)
 void Fish_804AC658::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, (f32)field_0x252 / -10430.228f, 0.0f), 1.0f);
+    setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, (f32)field_0x252 / -10430.228f, 0.0f));
     params.mMtx = mtx;
     params.field_0x21 = 1;
     params.field_0x1c = -1;

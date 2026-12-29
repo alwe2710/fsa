@@ -81,8 +81,6 @@ inline void ShadowLinkCutscene_8049DB90::movePlayers_8011C4A8() {
     }
 }
 
-// Only register numbers differ.
-// FIXME: 99.85 %, regalloc-only; behaviour drift.
 void ShadowLinkCutscene_8049DB90::update() {
     DemoActorBase_8049D140::update();
     if (field_0x238 >= 2 && field_0x238 <= 11) {
@@ -94,7 +92,7 @@ void ShadowLinkCutscene_8049DB90::update() {
         mDrawEnabled = false;
         break;
     case 4:
-        if (hop(this, fn_8011921C()->field_0x8 - lbl_80464AF8[4], 4.5f, 0.5f, 0.0f)) {
+        if (hop(this, fn_8011921C()->getField_0x8() - lbl_80464AF8[4], 4.5f, 0.5f, 0.0f)) {
             setState_8011B878(5);
         }
         break;
@@ -111,14 +109,14 @@ void ShadowLinkCutscene_8049DB90::update() {
         }
         break;
     case 19:
-        hop(this, fn_8011921C()->field_0x8 - lbl_80464AF8[19], 2.5f, 0.0f, 0.0f);
+        hop(this, fn_8011921C()->getField_0x8() - lbl_80464AF8[19], 2.5f, 0.0f, 0.0f);
         break;
     case 20:
         mPos.y -= 1.2f;
         if (mPos.y <= mSpawnPos.y - 282.0f) {
             mPos.y = mSpawnPos.y - 282.0f;
             setState_8011B878(23);
-        } else if (fn_8011921C()->field_0x8 >= 0x52D) {
+        } else if (fn_8011921C()->getField_0x8() >= 0x52D) {
             JGeometry::TVec3f pos(*getPlayerPos_8023E724(0));
             pos.y -= 1.6f;
             for (s32 i = 0; i < 4; i++) {
@@ -192,7 +190,7 @@ void ShadowLinkCutscene_8049DB90::update() {
         if (!field_0x231) {
             vx = -1.45f;
         }
-        if (hop(this, fn_8011921C()->field_0x8 - lbl_80464AF8[29], 4.5f, 1.1f, vx)) {
+        if (hop(this, fn_8011921C()->getField_0x8() - lbl_80464AF8[29], 4.5f, 1.1f, vx)) {
             setState_8011B878(30);
         }
         break;
@@ -239,7 +237,7 @@ void ShadowLinkCutscene_8049DB90::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x2e = 0x40;
     drawShadowSob(this, "player_sob.bin", mSequencer.mFrame, &params, 7);
-    drawSob(mLayer_0x4, getPos(), "player_sob.bin", mSequencer.mFrame);
+    drawSob(mLayer_0x4, &getPos(), "player_sob.bin", mSequencer.mFrame);
     showGbaSprite_803075AC(mSerial, mLayer_0x4, &mPos, mSequencer.mFrame, 0, 1, -1, false, 0, 0);
 }
 
@@ -485,7 +483,7 @@ void ShadowLinkCutscene_8049DB90::spawnFlash() {
 // State 9 of update: the hop of state 4 with mVel_0x3c.y -0.5 and mVel_0x3c.x left alone.
 // FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 8-line definition): split out only where the .sdata2 order needs it.
 void ShadowLinkCutscene_8049DB90::hopDown() {
-    s32 t = fn_8011921C()->field_0x8 - lbl_80464AF8[9];
+    s32 t = fn_8011921C()->getField_0x8() - lbl_80464AF8[9];
     mVel_0x3c.z = 4.5f - 0.2f * t;
     mVel_0x3c.y = -0.5f;
     if (t > 1 && mPos.z <= 0.0f) {
@@ -515,7 +513,7 @@ static inline void setCameraBoxPos(ShadowLinkCutscene_8049DB90* self, f32 x, f32
     setCameraBox(self);
 }
 
-// FIXME: 96.72 %, scheduling+regalloc; behaviour clean.
+// FIXME: 96.79 %, scheduling+regalloc; behaviour clean.
 void ShadowLinkCutscene_8049DB90::fn_8011B3F0() {
     Camera_804AA9E4* cam = gGameRoot2_8053AB10->field_0x24;
     if (cam->field_0x179 == 0) {
@@ -524,7 +522,7 @@ void ShadowLinkCutscene_8049DB90::fn_8011B3F0() {
     }
     switch (field_0x238) {
     case 7: {
-        s32 diff = fn_8011921C()->field_0x8 - lbl_80464AF8[7];
+        s32 diff = fn_8011921C()->getField_0x8() - lbl_80464AF8[7];
         if (diff < 0xB4) {
             setCameraBox(this);
         } else {

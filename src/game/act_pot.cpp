@@ -203,9 +203,10 @@ void Pot_804A9428::draw() {
     }
 }
 
-// FIXME: 99.59 %, regalloc-only; behaviour drift.
+// FIXME: 99.65 %, regalloc-only; behaviour drift.
 // FIXME: regalloc-only (r26/r27/r28 in loops and rupee type, f1/f2/f3 in heartPos)
 void Pot_804A9428::die_0x24() {
+    int i;
     JGeometry::TVec3f tilePos;
     JGeometry::TVec3f pos(mPos);
     if (field_0x234 == 0) {
@@ -271,7 +272,7 @@ void Pot_804A9428::die_0x24() {
         startSound_801F0E34(0x3000B, 0);
         if (8 <= mLayer_0x4) {
             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_KMRI, mLayer_0x4, &pos, 0, -1, -1);
-            for (int i = 0; i < 5; i++) {
+            for (i = 0; i < 5; i++) {
                 pos.x = mPos.x + lbl_8046E070_x5[i];
                 pos.y = mPos.y + lbl_8046E070_y5[i];
                 pos.z = 0.0f;
@@ -286,7 +287,7 @@ void Pot_804A9428::die_0x24() {
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1A3, 0, -1, NULL, NULL, true, 1.0f);
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1A4, 0, 0, NULL, NULL, true, 1.0f);
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1A4, 0, 0, NULL, NULL, true, 1.0f);
-            for (int i = 0; i < 13; i++) {
+            for (i = 0; i < 13; i++) {
                 pos.x = mPos.x + lbl_8046E070_x13[i];
                 pos.y = mPos.y + lbl_8046E070_y13[i];
                 pos.z = 0.0f;

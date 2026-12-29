@@ -1,0 +1,17 @@
+# The one declaration of the Python version and packages the tools use.
+# `uv sync` installs it into .venv/ (see README.md, "Building"); configure.py
+# and the main tools check it on start (tools/check_python.py).
+[project]
+name = "fsa-tools"
+version = "0"
+description = "Build and matching tools of the Four Swords Adventures decompilation"
+requires-python = ">=3.12"
+
+[dependency-groups]
+# Exact pins: check_python.py compares them with what is installed.
+dev = [
+    "libclang==18.1.1", # permute.py: the bindings and the parser change between LLVM versions
+    "PyYAML==6.0.5",    # gate.py, site_data.py
+]
+# Only for tools/donor_match.py and tools/donor_symbols.py: `uv sync --group donor`
+donor = ["pyelftools==0.32"]

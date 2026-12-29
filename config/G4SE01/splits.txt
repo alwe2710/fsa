@@ -19,6 +19,7 @@ game/tu_80021840.cpp:
 	.text       start:0x80021840 end:0x80021D60
 	.ctors      start:0x8045BD04 end:0x8045BD08
 	.bss        start:0x804B2140 end:0x804B2240
+	.sbss       start:0x8053A280 end:0x8053A2B8
 
 JSystem/JAudio/Interface/JAIAudience.cpp:
 	.text       start:0x80021D60 end:0x80021F24
@@ -6533,7 +6534,7 @@ game/boot_loader_803FF2C4.cpp:
 	extabindex  start:0x8001FE10 end:0x8001FE58
 	.text       start:0x803FF2C4 end:0x80400DC4
 	.ctors      start:0x8045C584 end:0x8045C588
-	.rodata     start:0x80479AC0 end:0x80479C60
+	.rodata     start:0x80479AC0 end:0x80479C58
 	.data       start:0x804B0F50 end:0x804B0F90
 	.bss        start:0x80528768 end:0x80528868
 	.sdata2     start:0x805437D8 end:0x80543830
@@ -6543,7 +6544,7 @@ game/tu_80400DC4.cpp:
 	extabindex  start:0x8001FE58 end:0x8001FE94
 	.text       start:0x80400DC4 end:0x80401890
 	.ctors      start:0x8045C588 end:0x8045C58C
-	.rodata     start:0x80479C60 end:0x8048C160
+	.rodata     start:0x80479C60 end:0x8048C160 align:32
 	.data       start:0x804B0F90 end:0x804B0FA0
 	.bss        start:0x80528868 end:0x80528980
 	.sbss       start:0x8053ADE0 end:0x8053ADF0

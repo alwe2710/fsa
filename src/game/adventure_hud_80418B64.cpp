@@ -670,8 +670,10 @@ static inline u8 isMaskBitSet(u8 mask, s32 player) {
     return (mask & bit) != 0 ? true : false;
 }
 
-// FIXME: 99.81 %, regalloc-only; behaviour clean.
+// FIXME: 99.94 %, regalloc-only; behaviour clean.
 void AdventureHud_804B13D4::fn_8041F720() {
+    f32 x;
+    f32 y;
     s32 mode = lbl_80529DEC.mStage_0x118;
     if ((mode == 9 && lbl_80529DEC.mLevel_0x11c == 3) || (mode == 0 && lbl_80529DEC.mLevel_0x11c == 2) ||
         (mode == 1 && lbl_80529DEC.mLevel_0x11c == 2) || (mode == 2 && lbl_80529DEC.mLevel_0x11c == 2) ||
@@ -693,8 +695,8 @@ void AdventureHud_804B13D4::fn_8041F720() {
                 gGameRoot2_8053AB10->field_0x24->worldToScreen_8030C5F0(getPlayerPos_8023E724(getRepresentativePlayer_8022EA0C(i)), false, false, &screen);
                 f32 px = sx * (screen.x / (s32)JUTVideo::getManager()->getRenderMode()->fbWidth);
                 f32 py = sy * (screen.y / (s32)JUTVideo::getManager()->getRenderMode()->efbHeight);
-                f32 x = px - (s32)JUTVideo::getManager()->getRenderMode()->fbWidth / 2.0f;
-                f32 y = lbl_8050DB0C.field_0x4c[1] + (py - (s32)JUTVideo::getManager()->getRenderMode()->efbHeight / 2.0f);
+                x = px - (s32)JUTVideo::getManager()->getRenderMode()->fbWidth / 2.0f;
+                y = lbl_8050DB0C.field_0x4c[1] + (py - (s32)JUTVideo::getManager()->getRenderMode()->efbHeight / 2.0f);
                 field_0x4c->setOrtho(0.0f, 0.0f, sx, sy, -10000.0f, 10000.0f);
                 field_0x4c->setPort();
                 field_0x8[i]->draw(x, y, field_0x4c);
@@ -703,8 +705,8 @@ void AdventureHud_804B13D4::fn_8041F720() {
                 gGameRoot2_8053AB10->field_0x24->worldToScreen_8030C5F0(getPlayerPos_8023E724(getRepresentativePlayer_8022EA0C(i)), false, false, &screen);
                 f32 px = sx * (screen.x / (s32)JUTVideo::getManager()->getRenderMode()->fbWidth);
                 f32 py = sy * (screen.y / (s32)JUTVideo::getManager()->getRenderMode()->efbHeight);
-                f32 x = px - (s32)JUTVideo::getManager()->getRenderMode()->fbWidth / 2.0f;
-                f32 y = lbl_8050DB0C.field_0x4c[1] + (py - (s32)JUTVideo::getManager()->getRenderMode()->efbHeight / 2.0f);
+                x = px - (s32)JUTVideo::getManager()->getRenderMode()->fbWidth / 2.0f;
+                y = lbl_8050DB0C.field_0x4c[1] + (py - (s32)JUTVideo::getManager()->getRenderMode()->efbHeight / 2.0f);
                 field_0x4c->setOrtho(0.0f, 0.0f, sx, sy, -10000.0f, 10000.0f);
                 field_0x4c->setPort();
                 field_0x2c[i]->draw(x, y, field_0x4c);

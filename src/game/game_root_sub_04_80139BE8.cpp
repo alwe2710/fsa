@@ -78,7 +78,7 @@ GameRoot2_8049F108* gGameRoot2_8053AB10;
 GameRootSub04_801F856C::~GameRootSub04_801F856C() {
     JUtility::TColor color = 0xFFFFFF00;
     fn_8013A884(&color);
-    getEffectSystem_8013C824()->mEmitterManager->forceDeleteAllEmitter();
+    getEffectSystem_8013C824()->getEmitterManager()->forceDeleteAllEmitter();
     if (lbl_80529DEC.field_0x24b != 0) {
         lbl_80529DEC.field_0x24b = 0;
     }
@@ -230,7 +230,7 @@ void GameRootSub04_801F856C::fn_80139D9C() {
     }
 }
 
-void fn_80139D70() {
+void GameRootSub04_801F856C::fn_80139D70() {
     lbl_8053AED0->fn_8043D644();
     lbl_8053AED0->fn_8043D8B4();
 }

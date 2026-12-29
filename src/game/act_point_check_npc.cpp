@@ -18,7 +18,7 @@ void PointCheckNPC_804A81C8::init() {
 }
 
 // Left: registers and load order (setTile_802F9974 argument loads).
-// FIXME: 98.90 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.81 %, scheduling+regalloc; behaviour drift.
 void PointCheckNPC_804A81C8::update() {
     JGeometry::TVec2<f32> p(mPos.x + 4.0f, mPos.y + 4.0f);
     JGeometry::TBox2f box(mBox);
@@ -49,7 +49,7 @@ void PointCheckNPC_804A81C8::update() {
     }
     case 1: {
         u16 tile = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(mLayer_0x4, field_0x23c) & 0x3FF;
-        if (tile == field_0x240) {
+        if (tile == getField_0x240()) {
             break;
         }
         switch (field_0x234) {
@@ -130,7 +130,7 @@ void PointCheckNPC_804A81C8::update() {
         case 1:
             field_0x238--;
             if (field_0x238 == 0) {
-                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, field_0x23c, field_0x240);
+                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, field_0x23c, getField_0x240());
                 field_0x230 = 1;
             }
             break;
@@ -175,7 +175,7 @@ void PointCheckNPC_804A81C8::update() {
         case 2:
             field_0x238--;
             if (field_0x238 == 0) {
-                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, field_0x23c, field_0x240);
+                gGameRoot2_8053AB10->field_0x20->setTile_802F9974(mLayer_0x4, field_0x23c, getField_0x240());
                 field_0x230 = 1;
             }
             break;

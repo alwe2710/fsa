@@ -115,7 +115,10 @@ m2c leftovers (`M2C_`, `saved_reg`, `var_r0`, `sp10`), field access through
 casts and offsets, embedded bytes, edits to tools or report settings. No
 fakematches: if a function only matches through a construct no programmer
 would write, leave it unmatched with a `// FIXME:` comment that says what
-differs. Wrong names are worse than placeholders: name things only from
+differs. The full list, with examples, is in AGENTS.md ("What counts as a
+cheated match"). Code that gets closer without a trick is accepted below
+100 %: behaviour first, then bytes. Wrong names are worse than
+placeholders: name things only from
 evidence (donor code, SDK symbols, strings).
 
 ## Before you finish

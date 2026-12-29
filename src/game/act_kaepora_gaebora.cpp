@@ -147,48 +147,22 @@ bool KaeporaGaebora_804A6550::fn_80219E04() const {
     return ret;
 }
 
-// FIXME: 99.97 %, scheduling; behaviour drift.
-// FIXME: jumptable reloc-name and one branch target (0xe88 vs 0xee8).
-void KaeporaGaebora_804A6550::setState_80219AFC(s32 state) {
-    // The state tests (states 5 and 11) are written out as in the original's inlined helper; a shared helper drops to 91.68 %.
-    bool oldFlying = false;
-    switch (mState) {
+static inline bool isFlyingState(s32 state) {
+    bool ret = false;
+    switch (state) {
     case 5:
     case 11:
-        oldFlying = true;
+        ret = true;
         break;
     }
-    if (!oldFlying) {
-        bool newFlying = false;
-        switch (state) {
-        case 5:
-        case 11:
-            newFlying = true;
-            break;
-        }
-        if (newFlying) {
-            fn_8021B5C4();
-        }
-    } else {
-        bool oldFlying2 = false;
-        switch (mState) {
-        case 5:
-        case 11:
-            oldFlying2 = true;
-            break;
-        }
-        if (oldFlying2) {
-            bool newFlying2 = false;
-            switch (state) {
-            case 5:
-            case 11:
-                newFlying2 = true;
-                break;
-            }
-            if (!newFlying2) {
-                fn_8021B5A0();
-            }
-        }
+    return ret;
+}
+
+void KaeporaGaebora_804A6550::setState_80219AFC(s32 state) {
+    if (!isFlyingState(mState) && isFlyingState(state)) {
+        fn_8021B5C4();
+    } else if (isFlyingState(mState) && !isFlyingState(state)) {
+        fn_8021B5A0();
     }
 
     switch (mState) {

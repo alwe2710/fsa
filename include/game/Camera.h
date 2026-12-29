@@ -34,6 +34,7 @@
 #include "JSystem/JParticle/JPADrawInfo.h"
 
 struct CameraEntry_804AA8E8 {
+    f32 getField_0xc() const { return field_0xc; }
     /* 0x00 */ f32 field_0x0;
     /* 0x04 */ f32 field_0x4;
     /* 0x08 */ f32 field_0x8;

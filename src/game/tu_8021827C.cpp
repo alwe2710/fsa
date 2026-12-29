@@ -24,16 +24,24 @@ static inline void growBox(JGeometry::TBox2f& box, const JGeometry::TBox2f& rel)
     }
 }
 
-// FIXME: 93.3 %. Register numbers and slots only: the original keeps `result`
-// in r29 (li after the first stores) and `this` in r30; ours puts li result
-// first and this in r29, so every later register is shifted; the stack slots
-// of the two TVec3f also differ (the first is at 0x8 in the original, 0x14 in
-// ours).
+// Whether both corners of the box are on the camera's screen.
+static inline bool isBoxOnScreen(const JGeometry::TBox2f& box) {
+    bool inView = false;
+    Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
+    JGeometry::TVec3f a(box.i.x, box.i.y, 0.0f);
+    if (camera->isOnScreen_8030C2A8(&a)) {
+        JGeometry::TVec3f b(box.f.x, box.f.y, 0.0f);
+        if (camera->isOnScreen_8030C2A8(&b)) {
+            inView = true;
+        }
+    }
+    return inView;
+}
+
 // Whether the actor's box around mPos is in view (the camera's screen, or
 // fn_8022B978 on the upper layers).
 bool cls_804A51E4::fn_80218538() const {
-    JGeometry::TVec2<f32> p(mPos.x, mPos.y);
-    JGeometry::TBox2f box(p, p);
+    JGeometry::TBox2f box(mPos.x, mPos.y, mPos.x, mPos.y);
     bool result = false;
     growBox(box, mBox);
     if (isUpperLayer_801CD2F8(mLayer_0x4)) {
@@ -41,16 +49,7 @@ bool cls_804A51E4::fn_80218538() const {
             result = true;
         }
     } else {
-        Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
-        bool inView = false;
-        JGeometry::TVec3f a(box.i.x, box.i.y, 0.0f);
-        if (camera->isOnScreen_8030C2A8(&a)) {
-            JGeometry::TVec3f b(box.f.x, box.f.y, 0.0f);
-            if (camera->isOnScreen_8030C2A8(&b)) {
-                inView = true;
-            }
-        }
-        if (inView) {
+        if (isBoxOnScreen(box)) {
             result = true;
         }
     }

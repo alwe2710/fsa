@@ -1,13 +1,14 @@
+#include "game/BoxCenter.h"
 #include "game/GameAudio.h"
 #include "game/act/act_hammer_bulge.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
-#include "game/GameMath.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/Effect.h"
 #include "JSystem/JMath/JMath.h"
+#include "game/GameMath.h"
 
 void HammerBulge_804A88E8::init() {
     mBox.set(-50.0f, -50.0f, 50.0f, 50.0f);
@@ -35,11 +36,11 @@ void HammerBulge_804A88E8::init() {
     }
 }
 
-// FIXME: scheduling+regalloc + reloc-name (94.76%). Our frame saves r29-r31 where the original saves r28-r31 (the original keeps one more local live across the loop, so every register from this/loop counter on is shifted by one); the startHeightGridEffect_802F601C argument loads and the TBox2f scale stores are also scheduled differently.
+// FIXME: scheduling+regalloc + reloc-name (96.73 %). Our frame saves r29-r31 where the original saves r28-r31 (the original keeps one more local live across the loop, so every register from this/loop counter on is shifted by one); the startHeightGridEffect_802F601C argument loading is also scheduled differently.
 void HammerBulge_804A88E8::update() {
     switch (field_0x230) {
     case 0: {
-        int j;
+        s32 j;
         if (field_0x244 > 0.0f || field_0x248 > 0.0f) {
             if (mLayer_0x4 < 8) {
                 gGameRoot2_8053AB10->field_0x20->startHeightGridEffect_802F601C(&mPos, 5, NULL, field_0x244, field_0x248);
@@ -77,11 +78,8 @@ void HammerBulge_804A88E8::update() {
             for (j = 0; j < 4; j++) {
                 f32 scale = fn_8023725C(j);
                 JGeometry::TBox2f box;
-                box.f.y = mBox.f.y * scale;
-                box.i.y = mBox.i.y * scale;
-                box.i.x = mBox.i.x * scale;
-                box.f.x = mBox.f.x * scale;
-                box.addPos(mPos.x, mPos.y);
+                box.set(mBox.i.x * scale, mBox.i.y * scale, mBox.f.x * scale, mBox.f.y * scale);
+                offsetBox(&box, mPos.x, mPos.y);
 
                 JGeometry::TVec2f out;
                 if (fn_8023AAF8(j, &box, mLayer_0x4, &out) == 1) {
@@ -92,13 +90,13 @@ void HammerBulge_804A88E8::update() {
 
                     if ((dist < 38.0f && (field_0x244 > 0.0f || field_0x248 > 0.0f)) ||
                         (fn_8023A5B8(j) == 1 && dist < 50.0f * scale)) {
-                        if (field_0x234 > 0 && field_0x234 <= 8) {
+                        if (getField_0x234() > 0 && getField_0x234() <= 8) {
                             JGeometry::TVec3f pos = mPos;
                             if (getGameView_802D6A9C()->mStage_0x4 == 2 && getGameView_802D6A9C()->mLevel_0x8 == 1) {
                                 pos.x -= 8.0f;
                             }
 
-                            s32 kind = field_0x234;
+                            int kind = getField_0x234();
                             s32 serial;
                             if (kind < 5 || kind == 8) {
                                 u32 arg = 3;
@@ -136,25 +134,24 @@ void HammerBulge_804A88E8::update() {
                                             5.0f + 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
                                         );
                                     }
+                                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x291, 0, 0, NULL, NULL, true, 0.4f);
+                                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5c, 0, 0, NULL, NULL, true, 0.5f);
                                 }
                             }
-
-                            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x291, 0, 0, NULL, NULL, true, 0.4f);
-                            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5c, 0, 0, NULL, NULL, true, 0.5f);
 
                             if (getGameView_802D6A9C()->mStage_0x4 == 2 && getGameView_802D6A9C()->mLevel_0x8 == 1) {
                                 pos.x += 16.0f;
                                 s32 msg = 0x388;
-                                if (field_0x234 != 5) {
+                                if (getField_0x234() != 5) {
                                     msg = 0x389;
                                 }
                                 getActorManager_801F856C()->spawnActor_801F9484('JIJI', mLayer_0x4, &pos, ((msg - 0x12b) | 0x02110000), -1, -1);
                             }
                         } else {
                             s32 tkta;
-                            if (field_0x234 == 0) {
+                            if (getField_0x234() == 0) {
                                 tkta = 4;
-                            } else if (field_0x234 == 9) {
+                            } else if (getField_0x234() == 9) {
                                 tkta = 5;
                             }
                             getActorManager_801F856C()->spawnActor_801F9484('TKTA', mLayer_0x4, &mPos, tkta, -1, -1);
@@ -179,9 +176,7 @@ void HammerBulge_804A88E8::update() {
         for (int i = 0; i < 4; i++) {
             if (fn_8023A51C(i) == true && fn_8023A5B8(i) == true) {
                 JGeometry::TVec3f* playerPos = fn_8023A478(i);
-                f32 dx = playerPos->x - mPos.x;
-                f32 dy = playerPos->y - mPos.y;
-                f32 dist = JGeometry::TUtil<f32>::sqrt(square(dx) + square(dy));
+                f32 dist = JGeometry::TUtil<f32>::sqrt(planarDistSq(*playerPos, mPos));
                 field_0x23c = (s32)dist >> 3;
             }
         }

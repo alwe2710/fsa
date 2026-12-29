@@ -16,20 +16,24 @@
 
 // setRotScaleMtx with a scale per axis (draw mirrors the sprite with x = -1).
 static inline void setRotScaleMtx3(Mtx m, const JGeometry::TVec3f& rot, f32 sx, f32 sy, f32 sz) {
-    f32 sinx = sin(rot.x);
-    f32 siny = sin(rot.y);
-    f32 sinz = sin(rot.z);
-    f32 cosx = cos(rot.x);
-    f32 cosy = cos(rot.y);
-    f32 cosz = cos(rot.z);
+    f32 cosz, cosy, cosx, sinz, siny, sinx;
+    sinx = sin(rot.x);
+    siny = sin(rot.y);
+    sinz = sin(rot.z);
+    cosx = cos(rot.x);
+    cosy = cos(rot.y);
+    cosz = cos(rot.z);
+    f32 cxcz = cosx * cosz;
+    f32 sxsy = sinx * siny;
+    f32 cxsz = cosx * sinz;
     m[0][0] = sx * (cosy * cosz);
     m[1][0] = sx * (cosy * sinz);
     m[2][0] = sx * -siny;
-    m[0][1] = sy * (sinx * siny * cosz - cosx * sinz);
-    m[1][1] = sy * (sinx * siny * sinz + cosx * cosz);
+    m[0][1] = sy * (sxsy * cosz - cxsz);
+    m[1][1] = sy * (sxsy * sinz + cxcz);
     m[2][1] = sy * (sinx * cosy);
-    m[0][2] = sz * (cosx * cosz * siny + sinx * sinz);
-    m[1][2] = sz * (cosx * sinz * siny - sinx * cosz);
+    m[0][2] = sz * (cxcz * siny + sinx * sinz);
+    m[1][2] = sz * (cxsz * siny - sinx * cosz);
     m[2][2] = sz * (cosx * cosy);
 }
 
@@ -376,7 +380,7 @@ void HelmarocKing_804A1630::fn_80181BC8(s32 row, s32 mode) {
     }
 }
 
-// FIXME(shotgun): 98.96 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.19 %, missing/extra; behaviour near.
 // Still differs: the original calls the TBox2 copy constructor of box40 out of line; ours inlines it.
 void HelmarocKing_804A1630::update() {
     JGeometry::TBox2f box40(mBox);
@@ -455,8 +459,8 @@ void HelmarocKing_804A1630::update() {
             }
         }
     }
-    if (field_0x270 >= 0) {
-        HelmarocKing_804A1630* other = static_cast<HelmarocKing_804A1630*>(getActorManager_801F856C()->findActorBySerial_801F666C(field_0x270));
+    if (getField_0x270() >= 0) {
+        HelmarocKing_804A1630* other = static_cast<HelmarocKing_804A1630*>(getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x270()));
         if (other != NULL) {
             JGeometry::TVec3f pos;
             fn_80182674(&pos, &mPos);
@@ -474,14 +478,14 @@ void HelmarocKing_804A1630::update() {
             }
             other->mDir_0x98 = mDir_0x98;
             if (lbl_80539F98 > 0 && mPos.z < 10.0f && mState != 10 && mState != 12 && mState != 11) {
-                field_0x274 = other->field_0x274;
+                field_0x274 = other->getField_0x274();
             }
         }
     }
     switch (mState) {
     case 0:
         field_0x270 = getActorManager_801F856C()->spawnActor_801F9484('GROK', mLayer_0x4, &mPos, 1, -1, -1);
-        if (field_0x270 < 0) {
+        if (getField_0x270() < 0) {
             break;
         }
         mPos.y = field_0x288.y;
@@ -550,7 +554,7 @@ void HelmarocKing_804A1630::update() {
                 fn_80181BC8(0, 0);
             }
         } else {
-            if (field_0x24c == 0) {
+            if (getField_0x24c() == 0) {
                 field_0x24c = (s32)(1.99f * randFloat_80154744());
             }
             if (player >= 0) {
@@ -594,7 +598,7 @@ void HelmarocKing_804A1630::update() {
                 mDir_0x98 ^= 1;
                 field_0x24c++;
                 mState = 2;
-                if (field_0x24c > 1) {
+                if (getField_0x24c() > 1) {
                     zeroVec_801546BC(&mVel_0x3c);
                     zeroVec_801546BC(&field_0x27c);
                     mState = 4;
@@ -764,8 +768,8 @@ void HelmarocKing_804A1630::update() {
             addCalc2_801F71A4(&mVel_0x3c.x, 0.0f, 0.1f, 1.0f);
             addCalc2_801F71A4(&mVel_0x3c.y, 0.0f, 0.1f, 1.0f);
         }
-        if (lbl_80539F98 > 0 && mVel_0x3c.x != 0.0f && field_0x274 >= 0) {
-            ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x274);
+        if (lbl_80539F98 > 0 && mVel_0x3c.x && getField_0x274() >= 0) {
+            ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x274());
             if (target != NULL) {
                 if ((mDir_0x98 == 0 && target->mSpawnParam_0x90 == 3) || (mDir_0x98 != 0 && target->mSpawnParam_0x90 == 2)) {
                     field_0x23c = 0;
@@ -839,10 +843,10 @@ void HelmarocKing_804A1630::update() {
         mState = 11;
         // fall through
     case 11:
-        if (field_0x274 < 0) {
+        if (getField_0x274() < 0) {
             mState = 13;
         } else {
-            ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x274);
+            ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x274());
             if (target == NULL) {
                 mState = 13;
             } else {
@@ -916,7 +920,7 @@ void HelmarocKing_804A1630::update() {
         } else if (field_0x234 == 0) {
             field_0x24c++;
             field_0x24c &= 1;
-            if (field_0x24c == 0) {
+            if (getField_0x24c() == 0) {
                 field_0x26c = 12;
             } else {
                 field_0x26c = 13;
@@ -967,8 +971,8 @@ void HelmarocKing_804A1630::update() {
             }
         } else if (lbl_80539F98 > 0) {
             field_0x274 = findOverlappingActor_801F2718('GROK');
-            if (field_0x274 >= 0) {
-                ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x274);
+            if (getField_0x274() >= 0) {
+                ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x274());
                 if (target != NULL && target->mSpawnParam_0x90 != 2 && target->mSpawnParam_0x90 != 3) {
                     field_0x274 = -1;
                 }
@@ -1005,7 +1009,7 @@ void HelmarocKing_804A1630::update() {
         }
         if (field_0x234 == 0) {
             field_0x234 = lbl_804A1420[0];
-            field_0x26c = lbl_804A1400[mDir_0x98 * 4 + field_0x24c];
+            field_0x26c = lbl_804A1400[mDir_0x98 * 4 + getField_0x24c()];
             field_0x24c++;
             field_0x24c &= 3;
         }
@@ -1068,10 +1072,10 @@ void HelmarocKing_804A1630::update() {
     case 19:
         if (field_0x234 == 0) {
             field_0x234 = lbl_80539FB0[0];
-            field_0x26c = lbl_804A1430[mDir_0x98 * 2 + field_0x24c];
+            field_0x26c = lbl_804A1430[mDir_0x98 * 2 + getField_0x24c()];
             field_0x24c++;
             field_0x24c &= 1;
-            if (field_0x24c == 0) {
+            if (getField_0x24c() == 0) {
                 if (lbl_80539F98 <= 0) {
                     field_0x234 = 100;
                     s32 serial = getActorManager_801F856C()->spawnActor_801F9484('GROK', mLayer_0x4, &mPos, 9, -1, -1);
@@ -1175,7 +1179,7 @@ void HelmarocKing_804A1630::update() {
         break;
     case 25:
         if (mSpawnParam_0x90 == 9) {
-            if (field_0x24c != 0) {
+            if (getField_0x24c() != 0) {
                 if (mDir_0x98 == 0) {
                     mPos.x = 20.0f + field_0x288.x;
                     field_0x26c = 0x16;
@@ -1227,7 +1231,6 @@ void HelmarocKing_804A1630::update() {
 }
 
 // 0x8017EF98.
-// FIXME(shotgun): 97.94 %, scheduling+regalloc; behaviour clean.
 void HelmarocKing_804A1630::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -1235,10 +1238,7 @@ void HelmarocKing_804A1630::draw() {
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
-    if (mState == 0 || mState == 1 || mState == 0x17) {
-        return;
-    }
-    if (mSpawnParam_0x90 == 1) {
+    if (mState == 0 || mState == 1 || mState == 0x17 || mSpawnParam_0x90 == 1) {
         return;
     }
     if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 3) {
@@ -1247,7 +1247,7 @@ void HelmarocKing_804A1630::draw() {
         }
         JGeometry::TVec3f rot(0.0f, 0.0f, 0.0f);
         f32 x = -16.0f;
-        setRotScaleMtx(mtx, rot, 1.0f);
+        setRotScaleMtx(mtx, 1.0f, rot);
         if (mSpawnParam_0x90 == 3) {
             x = 16.0f;
             setRotScaleMtx3(mtx, rot, -1.0f, 1.0f, 1.0f);
@@ -1301,8 +1301,8 @@ void HelmarocKing_804A1630::draw() {
         mtx[2][0] = 0.0f;
         mtx[2][1] = 0.0f;
         mtx[2][2] = scale;
-        params.mMtx = mtx;
         params.field_0x10.a = field_0x310;
+        params.mMtx = mtx;
         drawSprite_801F06F0("enemy_gc_sob.bin", 0xB1, &params, -1, 1.0f, 1.0f);
         return;
     }
@@ -1328,7 +1328,7 @@ void HelmarocKing_804A1630::draw() {
         res = getBossArchiveResource_804032E8('GROC', lbl_804A1550[frame]);
         offset = lbl_804A15C0[frame];
     }
-    setRotScaleMtx(mtx, rot, 1.0f);
+    setRotScaleMtx(mtx, 1.0f, rot);
     if (mDir_0x98 == 0) {
         setRotScaleMtx3(mtx, rot, -1.0f, 1.0f, 1.0f);
     }
@@ -1348,7 +1348,7 @@ void HelmarocKing_804A1630::draw() {
     params.field_0x10.g = 0xFF;
     params.field_0x10.b = 0xFF;
     params.field_0x10.a = 0xFF;
-    setRotScaleMtx(mtx, rot, 1.0f);
+    setRotScaleMtx(mtx, 1.0f, rot);
     anim = field_0x26c;
     frame = anim;
     if (lbl_80539F98 <= 0) {

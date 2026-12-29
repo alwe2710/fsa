@@ -244,47 +244,53 @@ void MapYaguraWindow_804B1B60::pool_80543D70() {
     field_0x48 = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
 }
 
-// FIXME(shotgun): 94.90 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 95.78 %, scheduling+regalloc; behaviour clean.
 void MapYaguraWindow_804B1B60::fn_80443B0C(char* dst, s32 msgId, s32 value) {
     MessageInf1_804AF070* inf1 =
         &static_cast<MessageFile_804AF070*>(gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('????', "gc_four_swords_text_e.bmg"))->inf1;
     const char* text = (const char*)inf1 + (inf1->size + inf1->entries[msgId].textOffset + 8);
-    s32 i = 0;
-    s32 j = 0;
-    s32 d10000 = value / 10000;
+    int i = 0;
+    int j = 0;
+    int d10000 = value / 10000;
     while (text[i] != 0) {
         const char* p = &text[i];
         if (text[i] == 0x1A) {
             if (p[2] == 3) {
-                s8 c3 = p[3];
-                if ((c3 == 0 && p[4] == 3) || (c3 == 0 && p[4] == 4)) {
-                    s32 rem = value;
+                if ((p[3] == 0 && p[4] == 3) || (p[3] == 0 && p[4] == 4)) {
+                    int rem = value;
                     if (value >= 10000) {
-                        dst[j++] = d10000 + '0';
+                        dst[j] = d10000 + '0';
+                        j++;
                         rem %= 10000;
                     }
                     if (value >= 1000) {
-                        dst[j++] = (rem / 1000) + '0';
+                        dst[j] = (rem / 1000) + '0';
+                        j++;
                         rem = rem % 1000;
                     }
                     if (value >= 100) {
-                        dst[j++] = (rem / 100) + '0';
+                        dst[j] = (rem / 100) + '0';
+                        j++;
                         rem = rem % 100;
                     }
                     if (value >= 10) {
-                        dst[j++] = (rem / 10) + '0';
+                        dst[j] = (rem / 10) + '0';
+                        j++;
                         rem = rem % 10;
                     }
-                    dst[j++] = rem + '0';
+                    dst[j] = rem + '0';
+                    j++;
                 }
             }
             i += p[1];
         } else {
-            dst[j++] = text[i];
+            dst[j] = text[i];
             i++;
+            j++;
             if (lbl_8053AD78->mFont->isLeadByte(p[0] & 0xFF)) {
-                dst[j++] = text[i];
-            i++;
+                dst[j] = text[i];
+                i++;
+                j++;
             }
         }
     }

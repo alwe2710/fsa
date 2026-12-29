@@ -34,7 +34,7 @@ static const s16* lbl_804A5FE8[] = {
 
 // The hit reaction shared by vfunc_0x58/0x5C/0x60: a hit in the attack states starts state 4.
 // Fades the emitter from white to (200, 0, 255) as field_0x2b4 goes 0 -> 1.
-inline f32 lerp(f32 from, f32 to, f32 t) {
+inline f32 lerp(f32 from, f32 to, const f32& t) {
     return from + t * (to - from);
 }
 
@@ -135,7 +135,7 @@ void Floormaster_804A6004::init() {
 
 // Case 1: the three env-colour conversions use other stack slots and f-registers than the original
 // (0x18/0x20/0x10 for r/g/b), and the player-x check swaps f2/f3.
-// FIXME: 99.18 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.37 %, scheduling+regalloc; behaviour drift.
 void Floormaster_804A6004::setState_8020ED5C(s32 state) {
     switch (state) {
     case 0:
@@ -362,7 +362,7 @@ void Floormaster_804A6004::fn_8020EB08() {
 
 // case 7 swaps the pos/vec stack slots;
 // setEmitterColor() env-color stfd conversion order differs in cases 1 and 10.
-// FIXME: 98.75 %, different; behaviour drift.
+// FIXME: 99.07 %, different; behaviour drift.
 void Floormaster_804A6004::updateState_0x90(u8 mapHit) {
     fn_8020EB08();
     switch (mState) {

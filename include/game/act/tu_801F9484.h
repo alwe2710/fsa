@@ -109,6 +109,7 @@ public:
     inline bool talk(s32 layer, const JGeometry::TVec3f& pos);
     inline void spawnEmitters();
 
+    f32 getField_0x248() const { return field_0x248; }
     /* 0x230 */ s32 field_0x230;
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ JGeometry::TVec3f field_0x238;
@@ -175,6 +176,7 @@ public:
     // Not in the binary: a plain function that init inlines.
     void spawnEmitters();
 
+    const SpriteAnim_801D267C& getField_0x240() const { return field_0x240; }
     /* 0x230 */ s32 field_0x230;
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ s32 field_0x238;
@@ -202,6 +204,8 @@ public:
     /* 0x44 */ virtual void vfunc_0x44();
     // 0x80157C68: after a landing on a tile of kind 2, 3 or 0xE puts it in state 0xC; true when it did.
     /* 0x54 */ virtual BOOL vfunc_0x54();
+    u16 getField_0x234() const { return field_0x234; }
+    s32 getField_0x25c() const { return field_0x25c; }
     /* 0x230 */ s32 mState;
     /* 0x234 */ u16 field_0x234;
     /* 0x236 */ u8 field_0x236[2];
@@ -335,6 +339,8 @@ public:
     /* 0x14 */ virtual void update(); // fn_8017C40C
     /* 0x20 */ virtual void draw();   // fn_8017C078
     /* 0x24 */ virtual void die_0x24(); // fn_8017C01C
+    s32 getField_0x234() const { return field_0x234; }
+
     // SHARED-EDIT: carved from field_0x230[0x8A] / field_0x2bb[0x25] (game/act_phantom_ganon_8017C01C.cpp).
     /* 0x230 */ s32 mState;
     /* 0x234 */ s32 field_0x234;

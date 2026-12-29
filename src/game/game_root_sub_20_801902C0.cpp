@@ -245,22 +245,25 @@ void GameRootSub20_801902C0::fn_80190DC8() {
     }
 }
 
-// FIXME: 99.19 %, scheduling+regalloc; behaviour clean.
+// The depth bias in y and z, as depthLift in tu_802144F0.cpp computes it.
+static inline f32 depthOffset(f32 z, s32 height, s32 depth) {
+    if (z > 0.0f && height < 1) {
+        height++;
+        depth--;
+    }
+    return height * 1024 + depth * 128;
+}
+
+// FIXME: 99.98 %, the loads of field_0x54 and field_0x58 are swapped; behaviour clean.
 void GameRootSub20_801902C0::fn_801902D0() {
     for (s32 i = 0; i < 7; i++) {
         Crystal& c = mCrystals[i];
         if (c.mActive != 0) {
             JGeometry::TVec3f scale = c.mPos;
-            f32 z = c.mMtx[2][3];
             f32 x = c.mMtx[0][3];
             f32 y = c.mMtx[1][3];
-            s32 a = c.field_0x54;
-            s32 b = c.field_0x58;
-            if (z > 0.0f && a < 1) {
-                a++;
-                b--;
-            }
-            f32 offset = (f32)((a << 10) + (b << 7));
+            f32 z = c.mMtx[2][3];
+            f32 offset = depthOffset(z, c.field_0x54, c.field_0x58);
             Mtx mtx1;
             mtx1[0][3] = 0.0f;
             mtx1[1][3] = 0.0f;
@@ -350,7 +353,8 @@ void GameRootSub20_801902C0::fn_801902D0() {
             mtx[1][3] -= 256.0f;
             mtx[2][3] -= 256.0f;
             f32 s = (16.0f * e.field_0xc) / 10.0f;
-            JGeometry::TVec3f scale(s, s, s);
+            JGeometry::TVec3f scale;
+            scale.x = scale.y = scale.z = s;
             scale.z = -s;
             calcAndEntryModel_8013ABCC(e.mModel, scale, mtx);
         }
@@ -402,7 +406,10 @@ void GameRootSub20_801902C0::fn_801902D0() {
             if (s.field_0xc[0] != 0) {
                 scale.scale(0.33333334f);
             }
-            JGeometry::TVec3f pos(s.mPos.x, s.mPos.y, s.mPos.z);
+            JGeometry::TVec3f pos;
+            pos.x = s.mPos.x;
+            pos.y = s.mPos.y;
+            pos.z = s.mPos.z;
             if (s.field_0xc[0] != 0) {
                 pos.x -= 16.0f;
                 pos.y -= 16.0f;
@@ -422,16 +429,14 @@ void GameRootSub20_801902C0::fn_801902D0() {
         Mtx mtx;
         PSMTXTrans(mtx, 0.5f * (view->mVisibleBox.i.x + view->mVisibleBox.f.x),
                    0.5f * (view->mVisibleBox.i.y + view->mVisibleBox.f.y) + 1024.0f, 1024.0f);
-        JGeometry::TVec3f scale(1.0f, 1.0f, -1.0f);
-        calcAndEntryModel_8013ABCC(field_0x7ac, scale, mtx);
+        calcAndEntryModel_8013ABCC(field_0x7ac, JGeometry::TVec3f(1.0f, 1.0f, -1.0f), mtx);
     }
     if (field_0x7c4 != NULL && field_0x7bc > 0 && field_0x7bc < field_0x7c8->mTotalFrameCount) {
         GameView_804A9950* view = getGameView_802D6A9C();
         Mtx mtx;
         PSMTXTrans(mtx, 0.5f * (view->mVisibleBox.i.x + view->mVisibleBox.f.x),
                    0.5f * (view->mVisibleBox.i.y + view->mVisibleBox.f.y) + 1024.0f, 1024.0f);
-        JGeometry::TVec3f scale(1.0f, 1.0f, -1.0f);
-        calcAndEntryModel_8013ABCC(field_0x7c4, scale, mtx);
+        calcAndEntryModel_8013ABCC(field_0x7c4, JGeometry::TVec3f(1.0f, 1.0f, -1.0f), mtx);
     }
     if (mIceRequest.field_0x10 != NULL && mIceRequest.mActive != 0) {
         JGeometry::TVec3f scale(1.0f, 1.0f, -1.0f);

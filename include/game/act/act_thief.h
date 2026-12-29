@@ -82,6 +82,8 @@ public:
     // of updateState_0x90; the original materialises the byte).
     u8 isPlayerOutOfRange() { return fn_801D08B4(field_0x338, &mPos, (f32)field_0x34c * 16.0f) ? false : true; }
 
+    s32 getField_0x354() const { return field_0x354; }
+
     /* 0x340 */ s32 field_0x340; // -1 at construction
     /* 0x344 */ u32 field_0x344;
     /* 0x348 */ u8 field_0x348;

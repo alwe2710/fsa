@@ -13,6 +13,7 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
+    s32 getField_0x238() const { return field_0x238; }
     /* 0x230 */ s32 field_0x230; // state word (lwz/stw); GameView_804A9950::fn_802DA630 tests 2
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ s32 field_0x238;

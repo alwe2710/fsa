@@ -36,7 +36,7 @@ static inline void steer(IronBallHoming_804AB9C0* self, u8 hitWall, s32 player) 
     } else {
         self->field_0x26c = (s32)(JMath::atanTable_.atan2_(self->field_0x260.x - self->mPos.x,
                                                            self->field_0x260.y - self->mPos.y) *
-                                  10430.378f);
+                                  (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
     }
 }
 
@@ -94,7 +94,7 @@ bool IronBallHoming_804AB9C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f*
 }
 
 // 0x80334A04.
-// FIXME(shotgun): 84.50 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 84.53 %, missing/extra + reloc-name; behaviour drift.
 void IronBallHoming_804AB9C0::update() {
     u16 angle = 0;
     s32 player;
@@ -239,7 +239,6 @@ void IronBallHoming_804AB9C0::update() {
 }
 
 // 0x80334488.
-// FIXME(shotgun): 99.46 %, regalloc-only; behaviour clean.
 void IronBallHoming_804AB9C0::draw() {
     if (field_0x230 == 5) {
         return;
@@ -251,7 +250,7 @@ void IronBallHoming_804AB9C0::draw() {
     shadow.field_0x1d = -1;
     if (field_0x230 == 7) {
         JGeometry::TVec3f rot(0.0f, 0.0f, 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x240);
+        setRotScaleMtx(mtx, field_0x240, rot);
         params.mMtx = mtx;
     }
     if (field_0x250 == 0) {

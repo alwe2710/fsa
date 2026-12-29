@@ -12,7 +12,7 @@ f32 fn_80210AF8(s32 dir);
 
 FusePoint_804A54C0::FusePoint_804A54C0() {}
 
-// FIXME: 96.62 %, scheduling+regalloc; behaviour clean.
+// FIXME: 96.82 %, scheduling+regalloc; behaviour clean.
 // FIXME(shotgun): register choice for the spawn direction (original keeps it in r27).
 void FusePoint_804A54C0::init() {
     EnemyBase_804A4808::init();
@@ -36,7 +36,7 @@ void FusePoint_804A54C0::init() {
     mFlags |= 0x100;
     u32 param = mSpawnParam_0x90;
     u8 kind = param & 0xFF;
-    u8 sub = (kind == 0) ? ((param >> 16) & 0x1F) : 0;
+    const u8 sub = (kind == 0) ? ((param >> 16) & 0x1F) : 0;
     s32 layer = mLayer_0x4;
     cls_801E9AFC* list = fn_801E9AFC();
     list->field_0x0[list->field_0xf0].fn_801EA75C(param >> 24, sub, kind, layer, (const JGeometry::TVec2f*)&mPos);

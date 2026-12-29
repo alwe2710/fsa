@@ -361,7 +361,7 @@ static inline s32 findTarget_801D95F4(Frostare_804A4C58* self) {
     return target;
 }
 
-// FIXME(shotgun): 99.45 %, regalloc-only; behaviour clean.
+// FIXME: 99.95 %, regalloc-only: serial is in r28, the original has it in r29.
 bool Frostare_804A4C58::fn_801D95F4() {
     bool spawned = false;
     JGeometry::TVec3f pos;
@@ -387,15 +387,15 @@ bool Frostare_804A4C58::fn_801D95F4() {
                 }
             } else {
                 s32 facing = (mFlags & 0x2000) ? 0x2000 : -0x2000;
-                f32 s = JMath::sincosTable_.sinShort(-facing);
-                f32 c = JMath::sincosTable_.cosShort(-facing);
-                JGeometry::TVec2f base(0.0f, 1.0f);
-                dir.set(base.x * c - base.y * s, base.x * s + base.y * c);
+                dir.set(0.0f, 1.0f);
+                f32 x = dir.x;
+                dir.x = x * JMath::sincosTable_.cosShort(-facing) - dir.y * JMath::sincosTable_.sinShort(-facing);
+                dir.y = x * JMath::sincosTable_.sinShort(-facing) + dir.y * JMath::sincosTable_.cosShort(-facing);
             }
             s16 jitter = randInt_801CD664(0xE39) - 0x71C;
-            f32 s = JMath::sincosTable_.sinShort(-jitter);
-            f32 c = JMath::sincosTable_.cosShort(-jitter);
-            dir.set(dir.x * c - dir.y * s, dir.x * s + dir.y * c);
+            f32 x = dir.x;
+            dir.x = x * JMath::sincosTable_.cosShort(-jitter) - dir.y * JMath::sincosTable_.sinShort(-jitter);
+            dir.y = x * JMath::sincosTable_.sinShort(-jitter) + dir.y * JMath::sincosTable_.cosShort(-jitter);
             dir.scale(2.4f);
             JGeometry::TVec3f vel(dir.x, dir.y, 0.0f);
             bomb->mVel_0x3c = vel;

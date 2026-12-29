@@ -1406,7 +1406,7 @@ inline s32 PrincessZeldaDemo_8049D208::startTalk(u32 msg, bool talkFlag) {
     } else {
         JGeometry::TVec3f at = mPos;
         at.y += -10.0f;
-        if (!openMessage_8038AD24(player, msg, mSerial, mLayer_0x4, at, 0x20)) {
+        if (!openMessage_8038AD24(player, msg, getSerial(), getField_0x4(), at, 0x20)) {
             player = -1;
         } else {
             field_0x23c = player;
@@ -1458,7 +1458,7 @@ void PrincessZeldaDemo_8049D208::flyToGoal() {
     field_0x268 += 0.04f;
     moveToward_801CD950(&field_0x26c, 2.0f, 0.05f);
     s16 angle = (s32)(JMath::atanTable_.atan2_(field_0x27c.x - mPos.x, field_0x27c.y - mPos.y) *
-                      10430.378f);
+                      (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
     mVel_0x3c.x = field_0x26c * JMath::sincosTable_.sinShort(angle);
     mVel_0x3c.y = field_0x26c * JMath::sincosTable_.cosShort(angle);
     s32 doneX = moveToward_801CD950(&mPos.x, field_0x27c.x, mVel_0x3c.x);
@@ -1501,7 +1501,7 @@ void PrincessZeldaDemo_8049D208::pool_8053C570() {
 // State 33: lowers the four players to the ground, 0.2 a frame faster.
 // FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 13-line definition): split out only where the .sdata2 order needs it.
 void PrincessZeldaDemo_8049D208::lowerPlayers() {
-    f32 dz = 2.0f - 0.2f * (fn_8011921C()->field_0x8 - lbl_80464550[33]);
+    f32 dz = 2.0f - 0.2f * (fn_8011921C()->getField_0x8() - lbl_80464550[33]);
     for (s32 i = 0; i < 4; i++) {
         JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
         pos.z += dz;

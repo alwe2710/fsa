@@ -62,3 +62,5 @@ feed.json
 inbox/
 investigation.cany/
 usage.json
+# Python environment (pyproject.toml)
+.venv/

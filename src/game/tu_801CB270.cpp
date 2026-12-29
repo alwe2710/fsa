@@ -23,6 +23,10 @@
 #include "dolphin/gx.h"
 #include "JSystem/JMath/JMath.h"
 
+static inline void rotate(JGeometry::TVec2f& out, const JGeometry::TVec2f& v, s16 angle) {
+    out.set(v.x * JMASCos(angle) - v.y * JMASSin(angle), v.x * JMASSin(angle) + v.y * JMASCos(angle));
+}
+
 // Forward declaration (defined at its place below fn_801CC9F8).
 f32 pool_8053EF98(f32 v);
 
@@ -139,14 +143,16 @@ static inline void stepToward(f32* cur, f32 target, f32 factor) {
 
 // Moves *cur toward *target by `factor` of the way, the step clamped between minStep and
 // maxStep; true while it has not reached the target.
-// FIXME: 90.51 %, missing/extra; behaviour drift.
+// FIXME: 90.65 %, missing/extra; behaviour drift.
 bool fn_801CD754(JGeometry::TVec2f* cur, const JGeometry::TVec2f* target, f32 factor, f32 minStep, f32 maxStep) {
     if (factor > 1.0f) {
         factor = 1.0f;
     } else if (factor < 0.0f) {
         factor = 0.0f;
     }
-    JGeometry::TVec2f d(target->x - cur->x, target->y - cur->y);
+    JGeometry::TVec2f d;
+    d.x = target->x - cur->x;
+    d.y = target->y - cur->y;
     f32 len = JGeometry::TUtilf::sqrt(square(d.x) + square(d.y));
     if (len > 0.0f) {
         f32 step = len * factor;
@@ -217,7 +223,7 @@ s32 fn_801CD398(s32 a, s32 b) {
                 count++;
             }
         }
-        return choices[(s32)(count * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+        return choices[(s32)(gGameRoot_8053AAF8->mRandom.get_ufloat(count))];
     } else {
         s32 choices[2];
         s32* out = choices;
@@ -818,9 +824,8 @@ void fn_801CBB98(const JGeometry::TBox2f* box, const JGeometry::TVec3f* p, s32 a
     }
 }
 
-// FIXME: 96.89 %, scheduling+regalloc; behaviour clean.
-// Scheduling + regalloc: in both 45-degree turns the original computes the new y
-// (fmadds) before the new x (fmsubs); ours the other way round, so the float registers differ.
+// FIXME: 99.66 %, regalloc-only; behaviour clean.
+// Regalloc only: r4, r5 and r7 are permuted in the left/right turn comparison.
 // Steps pos (xy) away from center by speed when it is within radius: straight out, but turned to
 // the nearer side of dir (a quarter turn off it) when that direction is more than a quarter turn
 // from dir; on center itself, along dir (or (0, 1)) turned 45 degrees either way at random.
@@ -829,29 +834,24 @@ bool fn_801CB85C(const JGeometry::TVec2f* center, const JGeometry::TVec2f* dir, 
                  f32 speed) {
     bool moved = false;
     JGeometry::TVec2f d(pos->x - center->x, pos->y - center->y);
-    f32 sq = d.squared();
-    if (sq <= JGeometry::TUtilf::epsilon()) {
+    if (d.squared() <= JGeometry::TUtilf::epsilon()) {
         moved = true;
         JGeometry::TVec2f v(dir->x, dir->y);
         if (v.squared() <= JGeometry::TUtilf::epsilon()) {
             v.set(0.0f, 1.0f);
         }
         if ((s32)(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) == 0) {
-            f32 s = JMASSin(-0x2000);
-            f32 c = JMASCos(-0x2000);
-            d.set(v.x * c - v.y * s, v.x * s + v.y * c);
+            rotate(d, v, -0x2000);
         } else {
-            f32 s = JMASSin(0x2000);
-            f32 c = JMASCos(0x2000);
-            d.set(v.x * c - v.y * s, v.x * s + v.y * c);
+            rotate(d, v, 0x2000);
         }
-    } else if (sq <= radius * radius) {
+    } else if (d.squared() <= radius * radius) {
         moved = true;
-        s16 dirAngle = JMath::atanTable_.atan2_(dir->x, dir->y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
-        s16 angle = JMath::atanTable_.atan2_(d.x, d.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+        const s16 dirAngle = JMath::atanTable_.atan2_(dir->x, dir->y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+        const s16 angle = JMath::atanTable_.atan2_(d.x, d.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         if (angleDistance(dirAngle, angle) > 0.5f) {
-            s16 left = dirAngle + 0x4000;
-            s16 right = dirAngle - 0x4000;
+            const s16 left = dirAngle + 0x4000;
+            const s16 right = dirAngle - 0x4000;
             if (angleDistance(angle, left) < angleDistance(angle, right)) {
                 d.set(JMASSin(left), JMASCos(left));
             } else {
@@ -899,7 +899,7 @@ void fn_801CB7A0(JPABaseEmitter* emitter) {
 void fn_801CB71C(JPABaseEmitter** emitter, const JGeometry::TVec3f* pos, s32 height, s32 depth) {
     if (*emitter != NULL) {
         if ((*emitter)->isEnableDeleteEmitter()) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(*emitter);
             *emitter = NULL;
         } else {

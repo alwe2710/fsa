@@ -23,7 +23,7 @@ struct BlackTex_80479C60 {
     /* 0x20 */ u8 mImage[0x20];
 };
 
-static const BlackTex_80479C60 lbl_80479C60 = {
+static const BlackTex_80479C60 lbl_80479C60 ATTRIBUTE_ALIGN(32) = {
     {
         GX_TF_I4, 0,      // format, transparency
         8, 8,             // width, height

@@ -179,7 +179,24 @@ void Navi_804A6708::init() {
 }
 
 
-// FIXME: 98.86 %, different; behaviour near.
+inline s16 Navi_804A6708::getTurnAngle(f32 len) {
+    s16 angle = 0x622;
+    if (len > 0.001f) {
+        s16 v = (s16)(s32)(1.0f / len * (1570.0f * field_0x2bc));
+        if (v > 0x622) {
+            v = 0x622;
+        } else if (v < 0x200) {
+            v = 0x200;
+        }
+        angle = v;
+    }
+    if (mState == 7) {
+        angle = -angle;
+    }
+    return angle;
+}
+
+// FIXME: 99.51 %, different; behaviour near.
 // Still differs: the original keeps the local TVec2fs in stack slots (dead stores), ours in registers.
 void Navi_804A6708::fn_8021E4F8() {
     switch (mState) {
@@ -229,27 +246,30 @@ void Navi_804A6708::fn_8021E4F8() {
     }
     JGeometry::TVec2f e = field_0x2c0 - field_0x2c8;
     f32 len = e.length();
-    s16 angle = 0x622;
-    if (len > 0.001f) {
-        s16 v = (s16)(s32)(1.0f / len * (1570.0f * field_0x2bc));
-        if (v > 0x622) {
-            v = 0x622;
-        } else if (v < 0x200) {
-            v = 0x200;
-        }
-        angle = v;
-    }
-    if (mState == 7) {
-        angle = -angle;
-    }
+    s16 angle = getTurnAngle(len);
     const JMath::TSinCosTable<11, f32>& sincos = JMath::sincosTable_;
     s16 neg = -angle;
     f32 s = sincos.sinShort(neg);
     f32 co = sincos.cosShort(neg);
-    field_0x2c0 = field_0x2c8 + JGeometry::TVec2f(e.x * co - e.y * s, e.x * s + e.y * co);
+    JGeometry::TVec2f rotated;
+    rotated.x = e.x * co - e.y * s;
+    rotated.y = e.x * s + e.y * co;
+    field_0x2c0 = field_0x2c8 + rotated;
 }
 
-// FIXME(shotgun): 98.98 %, scheduling+regalloc; behaviour drift.
+inline s32 Navi_804A6708::getPlayerTurnDir(s32 p) {
+    s32 v;
+    if (mFlags & 0x4000) {
+        v = 3;
+    } else if (hasPlayerLeader_8022F514(p)) {
+        v = getPlayerFacing_80230CFC(getPlayerLeader_8022F3DC(p));
+    } else {
+        v = oppositeDir_801CD354(fn_801D0020(&mPos, p, false));
+    }
+    return v;
+}
+
+// FIXME(shotgun): 99.34 %, scheduling+regalloc; behaviour drift.
 void Navi_804A6708::setState_8021DFAC(s32 newState) {
     s32 p;
     switch (newState) {
@@ -317,14 +337,7 @@ void Navi_804A6708::setState_8021DFAC(s32 newState) {
         if (mFlags & 0x2000) {
             for (p = 0; p < 4; p++) {
                 if (isPlayerActive_8023F264(p) && getPlayerLayer_8023DE58(p) == getField_0x4()) {
-                    s32 v;
-                    if (mFlags & 0x4000) {
-                        v = 3;
-                    } else if (hasPlayerLeader_8022F514(p)) {
-                        v = getPlayerFacing_80230CFC(getPlayerLeader_8022F3DC(p));
-                    } else {
-                        v = oppositeDir_801CD354(fn_801D0020(&mPos, p, false));
-                    }
+                    s32 v = getPlayerTurnDir(p);
                     setPlayerFacing_80230BF4(p, v);
                     JGeometry::TVec3f pos(getPlayerPos_8023E724(p)->x, getPlayerPos_8023E724(p)->y, 0.0f);
                     fn_80230498(p, &pos, v + 0x3C, 0xFF, -0x80, -0x80, true);
@@ -566,14 +579,12 @@ void Navi_804A6708::vfunc_0xA0() {
     }
 }
 
-// FIXME: 94.65 %, scheduling+regalloc; behaviour clean.
-// only register and order differences left around the frame-table load
 void Navi_804A6708::draw() {
     if (mState != 3 && field_0x2b8 > 0.0f) {
         SpriteParams_801F5AE0 params;
         params.field_0x10.a = (s32)field_0x2b8;
         params.field_0x20 = isState9();
-        drawSpriteScaled_801F02BC("enemy_both2_sob.bin", lbl_8046A7C0[field_0x2ac] + mAnim.mCel, &params, 0x407, 0, false, 1.0f, 1.0f);
+        drawSpriteScaled_801F02BC("enemy_both2_sob.bin", lbl_8046A7C0[field_0x2ac] + getAnim().mCel, &params, 0x407, 0, false, 1.0f, 1.0f);
     }
 }
 

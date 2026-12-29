@@ -92,7 +92,7 @@ void ShadowLink2_804A43E8::fn_801C6260() {
     }
 }
 
-// FIXME: 99.23 %, missing/extra; behaviour clean.
+// FIXME: 99.31 %, missing/extra; behaviour clean.
 // Same instructions except the copy of the angle temporary
 // (the original keeps the (s16) result in r31 and copies it to r4 for
 // stepAngle_801CD930; ours computes it straight into r4) and the literal labels
@@ -100,7 +100,7 @@ void ShadowLink2_804A43E8::fn_801C6260() {
 // The turn toward player `player`. With `flag` set, the turn is a side pick
 // (or fn_801D11FC) and the counter field_0x595 restarts; otherwise the
 // counter counts up to field_0x596 before the turn is redone.
-void ShadowLink2_804A43E8::fn_801C5EBC(s32 player, bool flag) {
+void ShadowLink2_804A43E8::fn_801C5EBC(s32 player, u8 flag) {
     u8 viewFlag = viewLayerFlag(mLayer_0x4);
     if (flag) {
         field_0x595 = 0;
@@ -157,13 +157,14 @@ void ShadowLink2_804A43E8::fn_801C5EBC(s32 player, bool flag) {
         return;
     }
     s32 angle = field_0x33c;
-    f32 dx = mPos.x - playerPos->x;
-    f32 dy = mPos.y - playerPos->y;
-    f32 sq = dx * dx + dy * dy;
+    JGeometry::TVec2f diff(mPos.x, mPos.y);
+    diff.x -= playerPos->x;
+    diff.y -= playerPos->y;
+    f32 sq = diff.x * diff.x + diff.y * diff.y;
     if (sq <= 32.0f * FLT_EPSILON) {
         // a player on top of the enemy keeps the current angle
     } else {
-        angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+        angle = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
     }
     angle = (s16)(angle + randInt_801CD664(0x4001) - 0x2000);
     stepAngle_801CD930(&field_0x33c, angle, 0xAAA);
@@ -177,7 +178,7 @@ void ShadowLink2_804A43E8::fn_801C5EBC(s32 player, bool flag) {
 // The per-tick driver of the state machine: picks the nearest player within
 // field_0x5ac and, in state 0x1B, a rail or a turn toward it; otherwise it
 // steers toward the player (fn_801C5EBC).
-void ShadowLink2_804A43E8::fn_801C5B08(bool flag) {
+void ShadowLink2_804A43E8::fn_801C5B08(u8 flag) {
     if (fn_801C5340()) {
         mFlags |= 0x2000000;
         setState_801C3B7C(0x1E);

@@ -249,7 +249,20 @@ BOOL BowSoldier_804A00C8::vfunc_0x54() {
     return FALSE;
 }
 
-// FIXME(shotgun): 98.01 %, missing/extra; behaviour near.
+// Turns to `dir`, unless it is -1 (no direction). The names of this and throwActor are ours.
+static inline void setDir(BowSoldier_804A00C8* self, s32 dir) {
+    if (dir != -1) {
+        self->mDir_0x98 = dir;
+    }
+}
+
+// Throws `actor` (the soldier's bomb) with the velocity (x, y, z).
+static inline void throwActor(ActorBase_804A5770* actor, f32 x, f32 y, f32 z) {
+    JGeometry::TVec3f vel;
+    fn_801583D4(&vel, x, y, z);
+    actor->mVel_0x3c = vel;
+}
+
 void BowSoldier_804A00C8::update() {
     JGeometry::TVec3f pos = mPos;
     u8 moved = 0;
@@ -333,14 +346,11 @@ void BowSoldier_804A00C8::update() {
                     Bomb_8049F784* bomb = static_cast<Bomb_8049F784*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
                     if (bomb != NULL) {
                         if (bomb->field_0x238 != 0 && bomb->field_0x94 == 0) {
-                            mDir_0x98 = angleToDir_801F681C((s32)(JMath::atanTable_.atan2_(bomb->mPos.x - mPos.x, bomb->mPos.y - mPos.y) * 10430.378f));
+                            mDir_0x98 = angleToDir_801F681C((s32)(JMath::atanTable_.atan2_(bomb->mPos.x - mPos.x, bomb->mPos.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
                             fn_801583E4(&pos, &mPos);
                             pos.x += lbl_8049FDA8[mDir_0x98][0];
                             pos.z += lbl_8049FDA8[mDir_0x98][1];
-                            JGeometry::TVec3f zeroVec;
-                            fn_801583D4(&zeroVec, 0.0f, 0.0f, 0.0f);
-                            bomb->mVel_0x3c = zeroVec;
-                            excludeId = 'HBMB';
+                            throwActor(bomb, 0.0f, 0.0f, 0.0f);
                             bomb->mPos = pos;
                             bomb->mSpawnParam_0x90 = 6;
                             bomb->field_0x24c = 0;
@@ -352,6 +362,7 @@ void BowSoldier_804A00C8::update() {
                             field_0x25c = 1;
                             field_0x260 = 1;
                             field_0x258 = 20;
+                            excludeId = 'HBMB';
                         } else {
                             field_0x284 = -1;
                         }
@@ -382,9 +393,7 @@ void BowSoldier_804A00C8::update() {
                     if (serial >= 0) {
                         ActorBase_804A5770* bomb = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                         if (bomb != NULL) {
-                            JGeometry::TVec3f dropVel;
-                            fn_801583D4(&dropVel, 0.0f, 0.0f, 5.0f);
-                            bomb->mVel_0x3c = dropVel;
+                            throwActor(bomb, 0.0f, 0.0f, 5.0f);
                         }
                         field_0x284 = -1;
                     }
@@ -451,9 +460,9 @@ void BowSoldier_804A00C8::update() {
         if (field_0x238 == 0) {
             field_0x25c++;
             field_0x25c &= 3;
-            field_0x238 = lbl_8049FEF8[field_0x25c];
+            field_0x238 = lbl_8049FEF8[getField_0x25c()];
         }
-        field_0x274 = lbl_8049FEB8[mDir_0x98 * 4 + field_0x25c];
+        field_0x274 = lbl_8049FEB8[mDir_0x98 * 4 + getField_0x25c()];
         if (field_0x280 >= 0 && field_0x288 == 1) {
             mState = 3;
         }
@@ -525,14 +534,14 @@ void BowSoldier_804A00C8::update() {
                 field_0x25c = 0;
                 field_0x238 = 8;
                 mState = 0;
-            } else if (field_0x25c == 0) {
+            } else if (getField_0x25c() == 0) {
                 field_0x260--;
             }
         }
-        if (dir == lbl_8049FF58[mDir_0x98 * 4 + field_0x25c] && dist <= 100.0f) {
+        if (dir == lbl_8049FF58[mDir_0x98 * 4 + getField_0x25c()] && dist <= 100.0f) {
             mState = 3;
         }
-        field_0x274 = lbl_8049FF18[mDir_0x98 * 4 + field_0x25c];
+        field_0x274 = lbl_8049FF18[mDir_0x98 * 4 + getField_0x25c()];
         break;
 
     case 3:
@@ -587,9 +596,7 @@ void BowSoldier_804A00C8::update() {
             field_0x264 &= 0xF000;
         }
         if (field_0x250 == 0 && field_0x268 >= 0 && isPlayerActive_8023F264(field_0x268)) {
-            if (dir != -1) {
-                mDir_0x98 = dir;
-            }
+            setDir(this, dir);
             f32 s = JMath::sincosTable_.sinShort(field_0x264);
             f32 px = getPlayerPos_8023E724(field_0x268)->x + 70.0f * s;
             f32 dx = mPos.x - px;
@@ -597,19 +604,17 @@ void BowSoldier_804A00C8::update() {
             f32 py = getPlayerPos_8023E724(field_0x268)->y + 70.0f * c;
             f32 dy = mPos.y - py;
             dist = sqrtf_80154378(dx * dx + dy * dy);
-            angle = (s32)(10430.378f * JMath::atanTable_.atan2_(-dx, -dy));
-            if (dir != -1) {
-                mDir_0x98 = dir;
-            }
+            angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+            setDir(this, dir);
             s32 leaderSerial = field_0x280;
             if (leaderSerial >= 0 && field_0x288 == 1) {
                 ActorBase_804A5770* leader = getActorManager_801F856C()->findActorBySerial_801F666C(leaderSerial);
                 if (leader != NULL) {
-                    f32 ldx = leader->mPos.x - mPos.x;
-                    f32 ldy = leader->mPos.y - mPos.y;
+                    dx = leader->mPos.x - mPos.x;
+                    dy = leader->mPos.y - mPos.y;
                     field_0x250 = (s32)((f32)(field_0x27c & 7) * randFloat_80154744()) + 20;
-                    if (sqrtf_80154378(ldx * ldx + ldy * ldy) > 40.0f) {
-                        angle = (s32)(10430.378f * JMath::atanTable_.atan2_(ldx, ldy));
+                    if (sqrtf_80154378(dx * dx + dy * dy) > 40.0f) {
+                        angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         angle += (s32)(4096.0f - 8192.0f * randFloat_80154744());
                     }
                 }
@@ -650,9 +655,9 @@ void BowSoldier_804A00C8::update() {
             field_0x234 = angle + 0x8000;
             field_0x26c = 0;
         }
-        mDir_0x98 = angleToDir_801F681C(field_0x234);
-        field_0x2ac.x = 1.5f * JMath::sincosTable_.sinShort(field_0x234);
-        field_0x2ac.y = 1.5f * JMath::sincosTable_.cosShort(field_0x234);
+        mDir_0x98 = angleToDir_801F681C(getField_0x234());
+        field_0x2ac.x = 1.5f * JMath::sincosTable_.sinShort(getField_0x234());
+        field_0x2ac.y = 1.5f * JMath::sincosTable_.cosShort(getField_0x234());
         if (field_0x240 == 0) {
             field_0x238 = 20;
             field_0x23c = (s32)(50.0f * randFloat_80154744()) + 50;
@@ -682,13 +687,13 @@ void BowSoldier_804A00C8::update() {
 
     case 6:
         if (field_0x238 != 0) {
-            field_0x274 = lbl_8049FF98[mDir_0x98 * 4 + field_0x25c];
+            field_0x274 = lbl_8049FF98[mDir_0x98 * 4 + getField_0x25c()];
             break;
         }
         field_0x25c++;
         field_0x25c &= 3;
         field_0x238 = 8;
-        switch (field_0x25c) {
+        switch (getField_0x25c()) {
         case 0:
             field_0x238 = 15;
             if (field_0x23c == 0) {
@@ -753,24 +758,16 @@ void BowSoldier_804A00C8::update() {
                     JGeometry::TVec3f bulletVel;
                     switch (mDir_0x98) {
                     case 0:
-                        bulletVel.y = 0.0f;
-                        bulletVel.x = 3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(3.0f, 0.0f, 0.0f);
                         break;
                     case 1:
-                        bulletVel.y = 0.0f;
-                        bulletVel.x = -3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(-3.0f, 0.0f, 0.0f);
                         break;
                     case 2:
-                        bulletVel.x = 0.0f;
-                        bulletVel.y = 3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(0.0f, 3.0f, 0.0f);
                         break;
                     case 3:
-                        bulletVel.x = 0.0f;
-                        bulletVel.y = -3.0f;
-                        bulletVel.z = 0.0f;
+                        bulletVel.set(0.0f, -3.0f, 0.0f);
                         break;
                     }
                     bullet->mDir_0x98 = mDir_0x98;
@@ -791,7 +788,7 @@ void BowSoldier_804A00C8::update() {
             }
             break;
         }
-        field_0x274 = lbl_8049FF98[mDir_0x98 * 4 + field_0x25c];
+        field_0x274 = lbl_8049FF98[mDir_0x98 * 4 + getField_0x25c()];
         break;
 
     case 7:
@@ -896,8 +893,8 @@ void BowSoldier_804A00C8::update() {
         } else if (field_0x238 == 0 && mSpawnParam_0x90 != 2) {
             field_0x25c++;
             field_0x25c &= 3;
-            field_0x238 = (s32)(0.5f * (f32)lbl_8049FEF8[field_0x25c]);
-            field_0x274 = lbl_8049FEB8[mDir_0x98 * 4 + field_0x25c];
+            field_0x238 = (s32)(0.5f * (f32)lbl_8049FEF8[getField_0x25c()]);
+            field_0x274 = lbl_8049FEB8[mDir_0x98 * 4 + getField_0x25c()];
         }
         break;
     }
@@ -935,7 +932,7 @@ void BowSoldier_804A00C8::update() {
 
     case 15:
         if (field_0x260 == 0) {
-            if (field_0x23c == 0 && dir == lbl_8049FE78[mDir_0x98 * 4 + field_0x25c] && dist <= 100.0f) {
+            if (field_0x23c == 0 && dir == lbl_8049FE78[mDir_0x98 * 4 + getField_0x25c()] && dist <= 100.0f) {
                 mDir_0x98 = dir;
                 field_0x238 = 15;
                 field_0x23c = 0;
@@ -945,10 +942,10 @@ void BowSoldier_804A00C8::update() {
             }
             if (field_0x238 == 0) {
                 field_0x238 = 15;
-                field_0x274 = lbl_8049FE38[mDir_0x98 * 4 + field_0x25c];
+                field_0x274 = lbl_8049FE38[mDir_0x98 * 4 + getField_0x25c()];
                 field_0x25c++;
                 field_0x25c &= 3;
-                if (field_0x25c == 0) {
+                if (getField_0x25c() == 0) {
                     mDir_0x98 ^= 2;
                     if (randFloat_80154744() < 0.5f) {
                         mDir_0x98 ^= 1;
@@ -956,9 +953,9 @@ void BowSoldier_804A00C8::update() {
                 }
             }
         } else if (field_0x238 == 0) {
-            field_0x238 = lbl_8049FE28[field_0x25c];
-            field_0x274 = lbl_8049FDE8[mDir_0x98 * 4 + field_0x25c];
-            if (field_0x25c == 1) {
+            field_0x238 = lbl_8049FE28[getField_0x25c()];
+            field_0x274 = lbl_8049FDE8[mDir_0x98 * 4 + getField_0x25c()];
+            if (getField_0x25c() == 1) {
                 fn_801583E4(&pos, &mPos);
                 pos.x += lbl_8049FDA8[mDir_0x98][0];
                 pos.z += lbl_8049FDA8[mDir_0x98][1];
@@ -974,7 +971,7 @@ void BowSoldier_804A00C8::update() {
                 }
                 field_0x238 += 10;
             }
-            if (field_0x25c == 2) {
+            if (getField_0x25c() == 2) {
                 s32 serial = field_0x284;
                 if (serial >= 0) {
                     ActorBase_804A5770* bomb = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
@@ -982,42 +979,31 @@ void BowSoldier_804A00C8::update() {
                     if (bomb != NULL) {
                         if (lbl_80529DEC.mStage_0x118 == 0 && lbl_80529DEC.mLevel_0x11c == 3) {
                             JGeometry::TVec3f vel;
-                            vel.x = lbl_804A0008[field_0x290 * 4 + mDir_0x98][0];
+                            s32 row = field_0x290 * 4;
+                            vel.x = lbl_804A0008[row + mDir_0x98][0];
                             if (777.0f == vel.x) {
                                 vel.x = speed;
                                 if (mDir_0x98 == 1) {
-                                    vel.x = speed * -1.0f;
+                                    vel.x *= -1.0f;
                                 }
                             }
+                            vel.y = lbl_804A0008[row + mDir_0x98][1];
                             vel.z = 3.0f;
-                            vel.y = lbl_804A0008[field_0x290 * 4 + mDir_0x98][1];
                             bomb->mVel_0x3c = vel;
                         } else {
                             switch (mDir_0x98) {
-                            case 0: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, speed, 0.0f, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 0:
+                                throwActor(bomb, speed, 0.0f, 3.0f);
                                 break;
-                            }
-                            case 1: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, -speed, 0.0f, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 1:
+                                throwActor(bomb, -speed, 0.0f, 3.0f);
                                 break;
-                            }
-                            case 2: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, 0.0f, speed, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 2:
+                                throwActor(bomb, 0.0f, speed, 3.0f);
                                 break;
-                            }
-                            case 3: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, 0.0f, -speed, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 3:
+                                throwActor(bomb, 0.0f, -speed, 3.0f);
                                 break;
-                            }
                             }
                         }
                         startSound_801F0E34(0x40086, 0);
@@ -1028,7 +1014,7 @@ void BowSoldier_804A00C8::update() {
                 }
             }
             field_0x25c++;
-            if (field_0x25c > 2) {
+            if (getField_0x25c() > 2) {
                 field_0x25c = 0;
                 field_0x260 = 0;
                 field_0x23c = 90;
@@ -1070,9 +1056,9 @@ void BowSoldier_804A00C8::update() {
             if (field_0x238 == 0) {
                 field_0x25c++;
                 field_0x25c &= 3;
-                field_0x238 = (s32)(0.5f * (f32)lbl_8049FEF8[field_0x25c]);
+                field_0x238 = (s32)(0.5f * (f32)lbl_8049FEF8[getField_0x25c()]);
             }
-            field_0x274 = lbl_8049FEB8[mDir_0x98 * 4 + field_0x25c];
+            field_0x274 = lbl_8049FEB8[mDir_0x98 * 4 + getField_0x25c()];
         }
         s32 leaderSerial = field_0x280;
         if (leaderSerial >= 0) {
@@ -1097,7 +1083,6 @@ void BowSoldier_804A00C8::update() {
     }
 }
 
-// FIXME(shotgun): 99.09 %, scheduling+regalloc; behaviour clean.
 void BowSoldier_804A00C8::draw() {
     if (field_0x94 == 2) {
         return;
@@ -1114,11 +1099,11 @@ void BowSoldier_804A00C8::draw() {
         params.field_0x0[2] = 4;
     }
     if (mState == 0xD) {
-        setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, field_0x29c, 0.0f), field_0x2a0);
+        setRotScaleMtx(mtx, field_0x2a0, JGeometry::TVec3f(0.0f, field_0x29c, 0.0f));
         params.mMtx = mtx;
         if (mSpawnParam_0x90 == 2) {
             drawSprite_801F06F0("enemy_gc_sob.bin", field_0x274 + 0x114, &params, 0, 1.0f, 1.0f);
-        } else if (field_0x29c == 0.0f) {
+        } else if (!field_0x29c) {
             s32 frame = field_0x274 + 0x4F;
             if (mLayer_0x4 < 8) {
                 void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");

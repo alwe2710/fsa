@@ -1302,9 +1302,6 @@ void Player_804A6F38::fn_8029185C() {
     resetPosHistory_8024BAEC();
 }
 
-// FIXME: 99.62 %, scheduling; behaviour clean.
-// Scheduling only: the original's lwz r4, 0x135c is scheduled at
-// +0x7B0 (we emit it at +0x7B8), and the li r5, 0 / li r3, 0 pair at +0x840 is in the opposite order.
 void Player_804A6F38::fn_80290FC0() {
     if (mStateTimer_0x3fc == 40) {
         if (mTransitionKind_0xcf4 == 0xC && fn_802DE9A0()) {
@@ -1436,7 +1433,7 @@ void Player_804A6F38::fn_80290FC0() {
                 setEmitterPos_8013CB44(field_0x135c, &mPos, 0, -1, true);
                 break;
             }
-            JPAGetXYZRotateMtx(0, lbl_8046C228[mFacing_0x3dc], 0, field_0x135c->mGlobalRot);
+            field_0x135c->setGlobalRotation(JGeometry::TVec3<s16>(0L, lbl_8046C228[mFacing_0x3dc], 0L));
         }
         if (field_0x132c != NULL) {
             field_0x1344.set(mPos);
@@ -1446,7 +1443,7 @@ void Player_804A6F38::fn_80290FC0() {
                 field_0x1344.y += 3.0f;
             }
             field_0x1330.field_0x4.set(field_0x1344);
-            JPAGetXYZRotateMtx(0, lbl_8046C228[mFacing_0x3dc], 0, field_0x132c->mGlobalRot);
+            field_0x132c->setGlobalRotation(JGeometry::TVec3<s16>(0L, lbl_8046C228[mFacing_0x3dc], 0L));
         }
     } else {
         fn_8027EDDC();

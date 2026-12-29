@@ -6,6 +6,7 @@
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/act/act_push_switch_in_pyramid.h"
+#include "game/SimpleMtx.h"
 
 // The box (i.x, i.y, f.x, f.y) of each push step; the last one is empty.
 static const f32 lbl_804751F8[5][4] = {
@@ -90,9 +91,6 @@ void PushSwitchInPyramid_804AE8F4::update() {
     }
 }
 
-// FIXME: 97.85%. In the squared-length test of field_0x54 the registers f2/f3
-// are swapped (the target has the psq pair in f2 and z in f3), and the target
-// loads y before x when filling the scale matrix.
 void PushSwitchInPyramid_804AE8F4::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -100,15 +98,7 @@ void PushSwitchInPyramid_804AE8F4::draw() {
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
-        mtx[0][0] = field_0x54.x;
-        mtx[0][1] = 0.0f;
-        mtx[0][2] = 0.0f;
-        mtx[1][0] = 0.0f;
-        mtx[1][1] = field_0x54.y;
-        mtx[1][2] = 0.0f;
-        mtx[2][0] = 0.0f;
-        mtx[2][1] = 0.0f;
-        mtx[2][2] = field_0x54.z;
+        setScaleMtx(mtx, field_0x54.x, field_0x54.y, field_0x54.z);
         params.mMtx = mtx;
     }
     JGeometry::TVec3f pos;

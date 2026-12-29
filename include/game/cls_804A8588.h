@@ -12,14 +12,13 @@ public:
     /* 0x08 */ virtual ~RotatingSkull_804A8588();
     /* 0x0C */ virtual void init();
 
-    // Calls isBlocked_0x4C(layer, pos); clears field_0x27c when it returns false.
-    u8 fn_802B21AC(s32 layer, const JGeometry::TVec3f* pos);
-
     /* 0x14 */ virtual void update();
 
     // Gated by field_0x25c: drawSprite_801F06F0 on "enemy_both2_sob.bin", the shadow,
     // then showGbaSprite_803075AC.
     /* 0x20 */ virtual void draw(); // 0x802B2728
+    // The base test; clears field_0x27c when it returns false.
+    /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
 
     // 0x802B21EC (a plain `fn_802B21EC` symbol): moves by mVel_0x3c and field_0x270, bouncing
     // off walls (field_0x27c = 1 while field_0x270 is in use).
@@ -38,7 +37,7 @@ public:
     /* 0x260 */ JGeometry::TVec3f field_0x260; // update: the velocity mVel_0x3c eases toward (kind 1)
     /* 0x26C */ f32 field_0x26c;
     /* 0x270 */ JGeometry::TVec3f field_0x270; // zero after init; the second velocity of fn_802B21EC
-    /* 0x27C */ u8 field_0x27c; // flag: fn_802B21AC clears it, init sets it to 1
+    /* 0x27C */ u8 field_0x27c; // flag: isBlocked_0x4C clears it, init sets it to 1
 };
 
 #endif

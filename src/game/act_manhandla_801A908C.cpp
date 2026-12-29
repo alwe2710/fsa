@@ -174,12 +174,29 @@ Manhandla_804A2FB0::~Manhandla_804A2FB0() {
     }
 }
 
-// FIXME(shotgun): 99.88 %, regalloc-only; behaviour drift.
+// Spawns an 'OKTM' actor and sets its velocity and direction from field_0x2b4.
+static inline void spawnOktm(Manhandla_804A2FB0* self) {
+    s32 serial = getActorManager_801F856C()->spawnActor_801F9484('OKTM', self->mLayer_0x4, &self->mPos, 4, -1, -1);
+    if (serial >= 0) {
+        ActorBase_804A5770* oktm = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+        if (oktm != 0) {
+            JGeometry::TVec3f vel;
+            vel.x = 3.0f * JMASSin(32768.0f + self->field_0x2b4);
+            vel.y = 3.0f * JMASCos(32768.0f + self->field_0x2b4);
+            vel.z = 0.0f;
+            oktm->mVel_0x3c = vel;
+            oktm->mDir_0x98 = angleToDir_801F681C(self->field_0x2b4);
+        }
+    }
+}
+
+// FIXME: 99.97 %, regalloc-only: the first parentSerial is in r29, the original has r30.
 void Manhandla_804A2FB0::fn_801A9CF4() {
+    s32 parentSerial;
     mLife = 10000;
     updateHitReaction_801F3D94(0);
     if (field_0x250 > 0 && field_0x26c == 0) {
-        s32 parentSerial = field_0x268;
+        parentSerial = field_0x268;
         if (parentSerial >= 0) {
             Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
             if (parent != 0 && parent->field_0x250 > 0) {
@@ -218,7 +235,7 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         field_0x230 = 6;
         // fallthrough
     case 6:
-        s32 parentSerial = field_0x268;
+        parentSerial = field_0x268;
         if (parentSerial >= 0) {
             Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
             if (parent != 0 && parent->field_0x250 <= 0) {
@@ -237,7 +254,7 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         break;
     case 8:
         if (field_0x250 == 0) {
-            s32 parentSerial = field_0x268;
+            parentSerial = field_0x268;
             if (parentSerial >= 0) {
                 Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
                 if (parent != 0) {
@@ -261,18 +278,7 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         if (field_0x2b0 != 0) {
             if (field_0x244 == 0) {
                 startSound_801F0E34(0x5002E, 0);
-                s32 serial = getActorManager_801F856C()->spawnActor_801F9484('OKTM', mLayer_0x4, &mPos, 4, -1, -1);
-                if (serial >= 0) {
-                    ActorBase_804A5770* oktm = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-                    if (oktm != 0) {
-                        JGeometry::TVec3f vel;
-                        vel.x = 3.0f * JMASSin(32768.0f + field_0x2b4);
-                        vel.y = 3.0f * JMASCos(32768.0f + field_0x2b4);
-                        vel.z = 0.0f;
-                        oktm->mVel_0x3c = vel;
-                        oktm->mDir_0x98 = angleToDir_801F681C(field_0x2b4);
-                    }
-                }
+                spawnOktm(this);
             }
             setMode(2);
             field_0x230 = 11;
@@ -289,19 +295,19 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
     fn_801AA8F4();
 }
 
-// FIXME(shotgun): 95.03 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 95.11 %, scheduling+regalloc; behaviour clean.
 void Manhandla_804A2FB0::fn_801A96B4() {
     f32 speed = 0.0f;
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
     mMapBox_0x80.set(-40.0f, -40.0f, 40.0f, 40.0f);
-    if (field_0x240 != field_0x250 && field_0x250 > 0) {
+    if (field_0x240 != getField_0x250() && getField_0x250() > 0) {
         field_0x234[1] = 50;
-        field_0x240 = field_0x250;
+        field_0x240 = getField_0x250();
         deleteEmitter(&field_0x2b8);
-        field_0x2b8 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_8053A108[4 - field_0x250], 0, 0, 0, 0, true, 1.0f);
+        field_0x2b8 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_8053A108[4 - getField_0x250()], 0, 0, 0, 0, true, 1.0f);
     }
     setEmitterPos_8013CB44(field_0x2b8, &mPos, 0, 0, true);
-    switch (field_0x250) {
+    switch (getField_0x250()) {
     case 4:
         field_0x248 = 0x100;
         break;
@@ -329,8 +335,9 @@ void Manhandla_804A2FB0::fn_801A96B4() {
                 field_0x2b4 += (f32)field_0x248;
             }
         }
-        s32 stepAngle = 0;
-        for (int i = 0; i < 4; i++) {
+        s32 stepAngle;
+        int i;
+        for (i = 0, stepAngle = 0; i < 4; i++) {
             s32 serial = field_0x270[i];
             if (serial != 0) {
                 Manhandla_804A2FB0* child = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
@@ -349,7 +356,7 @@ void Manhandla_804A2FB0::fn_801A96B4() {
                     child->mPos = field_0x280[i];
                 }
             }
-            switch (field_0x250) {
+            switch (getField_0x250()) {
             case 4:
                 speed = 0.5f;
                 break;
@@ -463,7 +470,6 @@ void Manhandla_804A2FB0::update() {
     }
 }
 
-// FIXME(shotgun): 99.00 %, regalloc-only; behaviour clean.
 void Manhandla_804A2FB0::fn_801A9374() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -472,16 +478,12 @@ void Manhandla_804A2FB0::fn_801A9374() {
     mtx[2][3] = 0.0f;
     params.field_0x1d = 2;
     JGeometry::TVec3f rot(0.0f, field_0x2b4 / -10430.228f, 0.0f);
-    setRotScaleMtx(mtx, rot, 1.0f);
+    setRotScaleMtx(mtx, 1.0f, rot);
     params.mMtx = mtx;
     void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', lbl_804A2F2C[field_0x24c]);
     drawSpriteRes_801EFD34(res, &params, -1, 0.0f, 0.0f, 0.0f);
 }
 
-// FIXME: 98.99 %, regalloc-only; behaviour clean.
-// regalloc-only: the original keeps the angle (and then
-// cos y) in f30 and cos x in f31, ours the other way round, and sin x / sin z
-// get f29 / f27 there, f27 / f29 here.
 void Manhandla_804A2FB0::fn_801A90D4() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -490,7 +492,7 @@ void Manhandla_804A2FB0::fn_801A90D4() {
     mtx[2][3] = 0.0f;
     params.field_0x1d = 1;
     JGeometry::TVec3f rot(0.0f, field_0x2b4 / -10430.228f, 0.0f);
-    setRotScaleMtx(mtx, rot, 1.0f);
+    setRotScaleMtx(mtx, 1.0f, rot);
     params.mMtx = mtx;
     void* res = gGameRoot_8053AAF8->field_0xa4->getResource('TIMG', lbl_804A2F2C[32]);
     drawSpriteRes_801EFD34(res, &params, -1, 0.0f, 0.0f, 0.0f);

@@ -384,11 +384,9 @@ void NPCLaunchedByThwomp_804AC010::draw() {
 }
 
 // init and update call fn_80337A08 out of line (bl 0x803387FC, bl 0x8033853C).
-// FIXME: 99.62%, regalloc-only: field_0x250 and field_0x25c use r3/r4 instead of r4/r3;
 // dx and dy are kept in locals so MWCC does not reload field_0x258/field_0x25c after
 // squaring them.
 #pragma auto_inline off
-// FIXME: 99.62 %, regalloc-only; behaviour clean.
 void NPCLaunchedByThwomp_804AC010::fn_80337A08() {
     s32 prevFacing = field_0x248;
     switch (field_0x250) {
@@ -428,8 +426,8 @@ void NPCLaunchedByThwomp_804AC010::fn_80337A08() {
         break;
     case 3:
     case 5: {
-        s32 dx = field_0x258;
-        s32 dy = field_0x25c;
+        s32 dx = getField_0x258();
+        s32 dy = getField_0x25c();
         s32 dx2 = dx * dx;
         s32 dy2 = dy * dy;
         switch (field_0x250) {

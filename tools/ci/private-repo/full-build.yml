@@ -1,0 +1,53 @@
+# Template. Copy this to .github/workflows/ in a PRIVATE repository that has the
+# self-hosted runner; it does nothing here. docs/CI.md explains the setup, and
+# why the runner must never be registered with the public repository.
+name: Full build
+
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "The commit you reviewed (all 40 digits)"
+        required: true
+        type: string
+      pr:
+        description: "Its pull request number (empty: a commit on matching)"
+        required: false
+        type: string
+      clean:
+        description: "Recompile everything"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: full-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: [self-hosted, linux, x64]
+    timeout-minutes: 240
+    steps:
+      # The scripts come from matching, never from the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: sh1ftmaker/fsa
+          ref: matching
+          persist-credentials: false
+      - name: Build, gate and compare
+        env:
+          SHA: ${{ inputs.sha }}
+          PR: ${{ inputs.pr }}
+          CLEAN: ${{ inputs.clean }}
+          ROOT: /srv/fsa-ci
+        run: |
+          args=(--root "$ROOT" --sha "$SHA" --out "$ROOT/results/$GITHUB_RUN_ID")
+          if [ -n "$PR" ]; then args+=(--pr "$PR"); fi
+          if [ "$CLEAN" = true ]; then args+=(--clean); fi
+          python3 tools/ci/trusted_build.py "${args[@]}"
+      # Only the summary leaves the machine. The logs stay in /srv/fsa-ci/results.
+      - name: Show the result
+        if: always()
+        run: cat "/srv/fsa-ci/results/$GITHUB_RUN_ID/result.md" >> "$GITHUB_STEP_SUMMARY"

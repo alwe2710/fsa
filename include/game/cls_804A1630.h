@@ -20,6 +20,9 @@ public:
     // 0x80181BC8: per player on this layer, draws the marker (fn_80230498) at its stored
     // position; mode 0 stores the players' positions, mode 1 steps the animation.
     void fn_80181BC8(s32 row, s32 mode);
+    s32 getField_0x24c() const { return field_0x24c; }
+    s32 getField_0x270() const { return field_0x270; }
+    s32 getField_0x274() const { return field_0x274; }
 
     // SHARED-EDIT: carved from field_0x230[0x64] / field_0x2f4[0x24] (game/act_helmaroc_king_8017EF40.cpp).
     /* 0x230 */ s32 mState;

@@ -98,7 +98,7 @@ static JGeometry::TBox2f lbl_8050AE38[5][2] = {
 };
 
 // 0x803513C0.
-// FIXME(shotgun): 99.91 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.94 %, regalloc: the layer of the inlined fn_803513C0 (case 12) is in r30, not r29.
 void OBJLift_804ACA00::init() {
     field_0x258 = (mSpawnParam_0x90 & 0xF) + ((mSpawnParam_0x90 >> 12) & 0xF0);
     field_0x260 = (mSpawnParam_0x90 >> 4) & 0xF;
@@ -186,9 +186,9 @@ void OBJLift_804ACA00::init() {
         free[1] = true;
         free[2] = true;
         free[3] = true;
-        s32 serial = -1;
+        s32 serial;
         s32 taken = 0;
-        for (;;) {
+        for (serial = -1;;) {
             if (taken >= 4) {
                 break;
             }
@@ -339,7 +339,7 @@ void OBJLift_804ACA00::fn_803511F0() {
 // 0x80351020.
 // Not auto-inlined: fn_80350974 calls fn_80351020 out of line in the original (docs/INLINING.md, pragma rule 1).
 #pragma auto_inline off
-// FIXME(shotgun): 96.72 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 96.77 %, scheduling+regalloc; behaviour clean.
 // float register assignment differs (the box test is probably an inline).
 bool OBJLift_804ACA00::fn_80351020(s32 player) {
     s32 layer = mLayer_0x4;
@@ -351,7 +351,7 @@ bool OBJLift_804ACA00::fn_80351020(s32 player) {
         fn_8022E088(player, i, &v);
         v -= mPos;
         v.z = 0.0f;
-        s32 angle = (s32)(JMath::atanTable_.atan2_(v.y, v.x) * 10430.378f);
+        s32 angle = (s32)(JMath::atanTable_.atan2_(v.y, v.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         f32 dist = JGeometry::TUtil<f32>::sqrt(v.x * v.x + v.y * v.y);
         v.z = 0.0f;
         v.x = dist * JMath::sincosTable_.cosShort(angle);
@@ -996,7 +996,7 @@ void OBJLift_804ACA00::draw() {
     } else if (field_0x258 == 5) {
         f32 angle = 2.0f * (3.14f * (1.0f - field_0x28c));
         JGeometry::TVec3f rot(0.0f, angle, 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x28c);
+        setRotScaleMtx(mtx, field_0x28c, rot);
     } else {
         mtx[0][0] = field_0x28c;
         mtx[0][1] = 0.0f;

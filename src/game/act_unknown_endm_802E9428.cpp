@@ -141,8 +141,11 @@ static inline bool contains(const JGeometry::TBox2f& b, const JGeometry::TVec3f&
 }
 
 // Still differs: cases 0 and 7 lay their shared block out first and branch back to it.
-// FIXME: 94.62 %, missing/extra + reloc-name; behaviour drift.
+// FIXME: 94.94 %, missing/extra + reloc-name; behaviour drift.
 void UnknownENDM_804AA0FC::update() {
+    s32 prevStage;
+    s32 level;
+    s32 i;
     field_0x234++;
     switch (field_0x23c) {
     case 0:
@@ -216,18 +219,18 @@ void UnknownENDM_804AA0FC::update() {
             field_0x274 = 300.0f;
             fn_802E948C(300.0f, 1);
             s32 stage = lbl_8046F280_AC[field_0x28c];
-            s32 level = lbl_8046F280_AC[field_0x28c + 1];
+            level = lbl_8046F280_AC[field_0x28c + 1];
             GameView_804A9950* view = getGameView_802D6A9C();
             view->mStage_0x4 = stage;
             view->mLevel_0x8 = level;
             getGameView_802D6A9C()->fn_802D9CD8();
-            s32 prevLevel = field_0x280;
-            s32 prevStage = field_0x284;
+            s32 prevLevel = getField_0x280();
+            prevStage = field_0x284;
             view = getGameView_802D6A9C();
             view->mStage_0x4 = prevStage;
             view->mLevel_0x8 = prevLevel;
             s32 count = getActorManager_801F856C()->mActorEnd;
-            for (s32 i = 0; i < count; i++) {
+            for (i = 0; i < count; i++) {
                 field_0x240 = getActorManager_801F856C()->mActors[i];
                 if (field_0x240 != NULL && field_0x240->mActorId == 'EOWL' && field_0x240->mAlive == true &&
                     (field_0x240->mSpawnParam_0x90 & 0x100) == 0 &&
@@ -235,7 +238,9 @@ void UnknownENDM_804AA0FC::update() {
                     field_0x23c = 5;
                     field_0x244 = field_0x240->mPos;
                     field_0x250 = lbl_804D5730[field_0x230];
-                    JGeometry::TVec2f focus(field_0x250.x, field_0x250.y + -30.0f);
+                    JGeometry::TVec2f focus;
+                    focus.x = field_0x250.x;
+                    focus.y = field_0x250.y + -30.0f;
                     gGameRoot2_8053AB10->field_0x24->requestBox_8030C7C4(&focus, (f32)(s32)field_0x270);
                     field_0x290 = (u8*)lbl_804AA0B8[field_0x230];
                     field_0x260 = (f32)(s32)(field_0x250.x / 512.0f) * 512.0f;
@@ -282,7 +287,7 @@ void UnknownENDM_804AA0FC::update() {
             break;
         }
         s32 stage = lbl_8046F280_AC[field_0x28c];
-        s32 level = lbl_8046F280_AC[field_0x28c + 1];
+        level = lbl_8046F280_AC[field_0x28c + 1];
         GameView_804A9950* view = getGameView_802D6A9C();
         view->mStage_0x4 = stage;
         view->mLevel_0x8 = level;
@@ -307,8 +312,8 @@ void UnknownENDM_804AA0FC::update() {
             dir[1] = 0;
             getGameView_802D6A9C()->stepScreen_802DCD1C(dir);
         }
-        s32 prevLevel = field_0x280;
-        s32 prevStage = field_0x284;
+        s32 prevLevel = getField_0x280();
+        prevStage = field_0x284;
         view = getGameView_802D6A9C();
         view->mStage_0x4 = prevStage;
         view->mLevel_0x8 = prevLevel;
@@ -399,7 +404,7 @@ void UnknownENDM_804AA0FC::update() {
             mPos.y = field_0x258.y;
             field_0x240 = NULL;
             s32 count = getActorManager_801F856C()->mActorEnd;
-            for (s32 i = 0; i < count; i++) {
+            for (i = 0; i < count; i++) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
                 if (actor != NULL && actor->mAlive == true) {
                     if (actor->mActorId == 'EOWL') {
@@ -430,10 +435,9 @@ void UnknownENDM_804AA0FC::update() {
 // Whether the focus `pos` has reached the edge of the 512 x 384 tile (the walk direction in
 // field_0x290: 0 up, 1 down, 2 left, 3 right); in the settling state (field_0x297 set) it
 // clears the flag once the edge is passed.
-// FIXME(shotgun): 98.02 %, scheduling+regalloc; behaviour clean.
 bool UnknownENDM_804AA0FC::fn_802E9884(JGeometry::TVec3f pos) {
-    s32 ry = (s32)pos.y % 384 - 30;
     s32 rx = (s32)pos.x % 512;
+    s32 ry = (s32)pos.y % 384 - 30;
     if (field_0x297 == 0) {
         u8 dir = *field_0x290;
         if (dir == 0xFF) {
@@ -493,40 +497,37 @@ bool UnknownENDM_804AA0FC::fn_802E9884(JGeometry::TVec3f pos) {
             break;
         }
         }
-    }
-    if (field_0x297 == 0) {
-        getGameView_802D6A9C()->fn_802D9CB0();
+        if (field_0x297 == 0) {
+            getGameView_802D6A9C()->fn_802D9CB0();
+        }
     }
     return false;
 }
 
 // Follows the target focus: closes in on (field_0x244, field_0x248) by easing, keeps the camera box inside the limits, eases the zoom to its target and hands both to the camera.
-// Still differs: register choice and instruction order only.
-// FIXME: 99.06 %, scheduling+regalloc; behaviour clean.
 void UnknownENDM_804AA0FC::fn_802E94F4() {
-    f32 ty = field_0x244.y;
-    f32 tx = field_0x244.x;
+    JGeometry::TVec2f target(field_0x244.x, field_0x244.y);
     if (field_0x298 != 0) {
-        field_0x250.x = tx;
-        field_0x250.y = ty;
+        field_0x250.x = target.x;
+        field_0x250.y = target.y;
     } else {
         JGeometry::TVec3f vel = field_0x240->mVel_0x3c;
-        f32 dx = field_0x250.x - tx;
-        f32 dy = field_0x250.y - ty;
+        f32 dx = field_0x250.x - target.x;
+        f32 dy = field_0x250.y - target.y;
         f32 dist = JGeometry::TUtil<f32>::sqrt(square(dx) + square(dy));
         f32 speed = PSVECMag(&vel);
         if (dist <= 1.5f * speed) {
-            field_0x250.x = tx;
-            field_0x250.y = ty;
+            field_0x250.x = target.x;
+            field_0x250.y = target.y;
             field_0x298 = 1;
         } else if (dist <= 2.0f * speed) {
-            field_0x250.x = 0.5f * (field_0x244.x - field_0x250.x) + field_0x250.x;
-            field_0x250.y = 0.5f * (field_0x244.y - field_0x250.y) + field_0x250.y;
+            field_0x250.x += 0.5f * (field_0x244.x - field_0x250.x);
+            field_0x250.y += 0.5f * (field_0x244.y - field_0x250.y);
         } else if (0.1f * dist < 2.5f) {
-            field_0x250.x = 0.1f * (field_0x244.x - field_0x250.x) + field_0x250.x;
-            field_0x250.y = 0.1f * (field_0x244.y - field_0x250.y) + field_0x250.y;
+            field_0x250.x += 0.1f * (field_0x244.x - field_0x250.x);
+            field_0x250.y += 0.1f * (field_0x244.y - field_0x250.y);
         } else {
-            s32 angle = (s32)(JMath::atanTable_.atan2_(field_0x244.y - field_0x250.y, field_0x244.x - field_0x250.x) * 10430.378f);
+            s32 angle = (s32)(JMath::atanTable_.atan2_(field_0x244.y - field_0x250.y, field_0x244.x - field_0x250.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             field_0x250.x = 2.5f * JMath::sincosTable_.cosShort(angle) + field_0x250.x;
             field_0x250.y = 2.5f * JMath::sincosTable_.sinShort(angle) + field_0x250.y;
         }
@@ -538,13 +539,12 @@ void UnknownENDM_804AA0FC::fn_802E94F4() {
 // its -30.0f comes after fn_802E948C's conversion constant and before fn_802E94F4's literals.
 // R2 pool helper (inlined at 4 call sites); was updateCamera.
 void UnknownENDM_804AA0FC::pool_805412F8() {
-    JGeometry::TVec2f pos(field_0x250.x, field_0x250.y);
     JGeometry::TVec2f offset(0.0f, -30.0f);
-    JGeometry::TVec2f focus = pos + offset;
+    JGeometry::TVec2f focus = field_0x250 + offset;
     JGeometry::TBox2f view;
     view = gGameRoot2_8053AB10->field_0x24->mViewBox_0x164;
-    f32 halfW = view.getWidth() * 0.5f;
-    f32 halfH = view.getHeight() * 0.5f;
+    f32 halfW = view.getWidth() / 2.0f;
+    f32 halfH = view.getHeight() / 2.0f;
     if (focus.x + halfW >= field_0x268) {
         focus.x = field_0x268 - halfW;
     } else if (focus.x - halfW <= field_0x260) {

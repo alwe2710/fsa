@@ -1,41 +1,28 @@
 # CLAUDE.md: Four Swords Adventures decompilation
 
 A byte-matching decompilation of *The Legend of Zelda: Four Swords Adventures*
-(GameCube), in the style of zeldaret/tp and KATAM: C/C++ that the original
-Metrowerks compilers turn back into the exact bytes of `main.dol`. Readable,
-correctly typed source is part of the goal, not an afterthought.
-
-**Target version: Europe, `G4SP01`.** The US release (`G4SE01`) was matched
-first and stays buildable (`python3 configure.py --version G4SE01`); its
-config is the source `tools/port_version.py` ports to G4SP01. The move and
-its workflow (port, baseline, `--port-trial`, `matching.txt`,
-`FSA_VERSION_PAL` branches) are in docs/EU_PORT.md. configure.py builds
-G4SP01 by default and the tools follow the version configured last
-(`tools/fsa_version.py`, `FSA_VERSION=` overrides). Below, `G4SE01` in a
-path means the configured version; for G4SP01 the original is
-`orig/G4SP01/sys/main.dol`, and a unit is Matching there only when
-`config/G4SP01/matching.txt` lists it.
-
-G4SP01 status (2026-11-26, honest report): 8,378 / 11,585 functions, 35.37 %
-of code bytes; 221 units in `matching.txt`; `ninja` ends in SHA-1 OK. The
-port came from the EU disc alone (compiled US objects, `tools/source_objects.py`);
-the US numbers below are G4SE01's.
+(GameCube, USA, `G4SE01`), in the style of zeldaret/tp and KATAM: C/C++ that the
+original Metrowerks compilers turn back into the exact bytes of `main.dol`.
+Readable, correctly typed source is part of the goal, not an afterthought.
 
 The earlier static-recompilation, browser and web-streaming work lives outside
 this repo in `../recomp/` (fsa-recomp and its worktrees). The live remote-play
 host still runs from `../fsa-host/`. Neither is part of this project; don't
 build, change or depend on them from here.
 
-## Build (Linux)
+## Build (Linux, macOS)
 
 ```sh
-python3 configure.py                    # G4SP01 (Europe); --version G4SE01 for the US build
-ninja build/G4SP01/report_honest.json   # compile every unit and write the (honest) objdiff report
+uv sync && . .venv/bin/activate         # Python and packages (pyproject.toml); activate in every new shell
+python3 configure.py
+ninja build/G4SE01/report_honest.json   # compile every unit and write the (honest) objdiff report
 ```
 
-`orig/G4SP01/sys/main.dol` (Europe) and `orig/sys/main.dol` (USA) are the
-extracted originals (never commit them). Tools (dtk,
+`orig/sys/main.dol` is the extracted original (never commit it). Tools (dtk,
 objdiff-cli, wibo, compilers) are downloaded into `build/` on the first run.
+In a git worktree, activate the main checkout's `.venv`. `configure.py` refuses
+another Python than the one in `build.ninja`, because the switch re-downloads
+every tool and recompiles everything (`tools/check_python.py`).
 
 A plain `ninja` also links every `Matching` unit's compiled object (all other
 code comes from dtk's split of the original) into `main.dol` and ends in
@@ -180,7 +167,7 @@ lacks), `.bss` (split weak `memPool_` copies yourself, see
 docs/COORDINATOR.md) and kept weak copies are diffed as compiled.
 
 <!-- status:start -->
-Status (2026-12-12, honest report, written by `tools/site_data.py`): 10,570 of 11,557 functions, 2,893,548 of 4,442,032 bytes of code (65.14 %); weighted 93.21 % (4,140,271 bytes, honest plus partial credit for 862 structurally matched functions). Game code 5,850 / 6,789 functions (57.0 %; Player 73.3 %, Enemies & bosses 46.8 %, NPCs 56.3 %, Objects & gimmicks 53.5 %, Stage & world 32.6 %, Menus & screens 62.2 %, Game core 77.0 %, Media & link 56.9 %); JSystem 3,654 / 3,702 functions (98.1 %); Dolphin SDK 610 / 610 functions (100 %); GX 172 / 172 functions (100 %); MSL, Runtime, TRK 284 / 284 functions (100 %). 524 of 904 split units are Matching; `ninja` ends in SHA-1 OK.
+Status (2026-12-29, honest report, written by `tools/site_data.py`): 10,858 of 11,557 functions, 3,236,188 of 4,442,032 bytes of code (72.85 %); weighted 94.60 % (4,202,162 bytes, honest plus partial credit for 602 structurally matched functions). Game code 6,138 / 6,789 functions (66.6 %; Player 78.7 %, Enemies & bosses 58.3 %, NPCs 67.2 %, Objects & gimmicks 67.7 %, Stage & world 39.5 %, Menus & screens 69.1 %, Game core 83.5 %, Media & link 58.0 %); JSystem 3,654 / 3,702 functions (98.1 %); Dolphin SDK 610 / 610 functions (100 %); GX 172 / 172 functions (100 %); MSL, Runtime, TRK 284 / 284 functions (100 %). 572 of 904 split units are Matching; `ninja` ends in SHA-1 OK.
 <!-- status:end -->
 
 ## Layout
@@ -279,10 +266,13 @@ until someone checks it the same way.
 - Write code the way the original programmers did: loops, not gotos; named
   constants and enums for hardware registers and flags; no m2c leftovers
   (`M2C_ERROR`, `saved_reg_*`, raw pointer arithmetic for field access).
-- Matching-only constructs (odd temporaries, register pinning, ordering
-  tricks a human wouldn't write) get a short comment saying they are there
-  to match. If a portable build is added later, guard them like KATAM's
-  `PORTABLE`.
+- No matching-only constructs (odd temporaries, register pinning, ordering
+  tricks a human wouldn't write), commented or not: leave the natural code
+  and a `// FIXME:` (AGENTS.md, "What counts as a cheated match"). The only
+  tagged exceptions are the owner's, in `docs/CRACK_PASS.md`.
+- Structure first, then bytes: code that brings a function closer to the
+  original without a trick is accepted below 100 % (AGENTS.md, "What gets
+  accepted"). The ports build from it, so behaviour comes before percentage.
 - `#ifdef NONMATCHING` bodies are allowed for functions that are complete
   and correct but not yet byte-identical; say what still differs.
 - Comments explain why, sparingly. No progress logs in source files.

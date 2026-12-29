@@ -38,6 +38,15 @@ You don't fix anything and you don't commit. You produce a verdict.
    (docs/COORDINATOR.md, "Evaluated and rejected"). Every `extern "C"`
    prototype: its argument and return types against the asm (C linkage
    hides signature errors from the linker and objdiff).
+   A comment admitting a trick doesn't excuse it. For what is fine although it
+   moves registers, see AGENTS.md, "Fine, even though it moves registers".
+   **Functions below 100 % are welcome** when they are closer than
+   `matching`'s version (behaviour first, then percentage), natural, and carry
+   a FIXME saying what differs. Never ask for a trick to close the gap, and
+   don't reject for a low percentage. The ports build from this source, so
+   check the behaviour: `tools/fingerprint.py <unit> <function>`, and
+   `tools/value_check.py --unit <unit without .cpp>` for regalloc-only functions
+   (it reads build/G4SE01/structural.json, so build that first).
 
 4. **Data and symbols.** `splits.txt` ranges are the unit's real data (check
    neighbours aren't swallowed or left with gaps); `symbols.txt` changes
@@ -55,6 +64,7 @@ Write `progress/<unit>.review.md` in the main checkout's scratch area given
 to you, and report:
 
 - **ACCEPT**: no findings that block merging (minor style notes allowed).
+  Being short of 100 % is not a finding.
 - **CHANGES**: list each finding with file:line, what's wrong, and what a
   fix looks like. A trick or an unsupported name is always CHANGES.
 - **REJECT**: the branch reaches its numbers by cheating or breaks other

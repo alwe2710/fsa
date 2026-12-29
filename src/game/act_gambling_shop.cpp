@@ -122,8 +122,9 @@ void GamblingShop_804AAA70::vfunc_0x10() {
     }
 }
 
-// FIXME: 99.18 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.57 %, scheduling+regalloc; behaviour drift.
 void GamblingShop_804AAA70::update() {
+    s32 actorSlot;
     // FIXME: 98.67 %. The layer is read through getField_0x4() (before the
     // getPlayerLayer_8023DE58 calls, as the original). The player/layer and
     // chest-slot loops take their registers in a different order (regalloc),
@@ -144,7 +145,7 @@ void GamblingShop_804AAA70::update() {
     } else {
         if (field_0x23c <= 0) {
             field_0x23c = 0x14;
-            s32 player = field_0x248;
+            s32 player = getField_0x248();
             if (player >= 0) {
                 player = getRepresentativePlayer_8022EA0C(player);
             }
@@ -215,15 +216,15 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 1: {
-        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
-        if (!stepMessageWindow_803865B8(field_0x248)) {
+        fn_8022FF8C(getField_0x248(), &box, mLayer_0x4, mSerial, true, false);
+        if (!stepMessageWindow_803865B8(getField_0x248())) {
             break;
         }
-        if (fn_8037EFB4(field_0x248) == 0) {
-            if (fn_80236228(field_0x248) >= field_0x260) {
+        if (fn_8037EFB4(getField_0x248()) == 0) {
+            if (fn_80236228(getField_0x248()) >= field_0x260) {
                 u32 msg = field_0x288 ? 0x5AC : 0x700;
-                if (fn_8038470C(field_0x248, msg)) {
-                    fn_802362C4(field_0x248, -field_0x260);
+                if (fn_8038470C(getField_0x248(), msg)) {
+                    fn_802362C4(getField_0x248(), -field_0x260);
                     mState = 3;
                 }
             } else {
@@ -235,32 +236,32 @@ void GamblingShop_804AAA70::update() {
                 } else {
                     msg = 0x702;
                 }
-                if (fn_8038470C(field_0x248, msg)) {
+                if (fn_8038470C(getField_0x248(), msg)) {
                     mState = 2;
                 }
             }
         } else {
             u32 msg = field_0x288 ? 0x5AD : 0x701;
-            if (fn_8038470C(field_0x248, msg)) {
+            if (fn_8038470C(getField_0x248(), msg)) {
                 mState = 2;
             }
         }
         break;
     }
     case 2: {
-        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
-        if (fn_80388CAC(field_0x248, mSerial)) {
+        fn_8022FF8C(getField_0x248(), &box, mLayer_0x4, mSerial, true, false);
+        if (fn_80388CAC(getField_0x248(), mSerial)) {
             field_0x248 = -1;
             mState = 0;
         }
         break;
     }
     case 3: {
-        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
-        if (!fn_80388CAC(field_0x248, mSerial)) {
+        fn_8022FF8C(getField_0x248(), &box, mLayer_0x4, mSerial, true, false);
+        if (!fn_80388CAC(getField_0x248(), mSerial)) {
             break;
         }
-        field_0x248 = fn_8022F340(field_0x248);
+        field_0x248 = fn_8022F340(getField_0x248());
         s32 roll = (s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
         s32 bucket;
         if ((u32)roll <= field_0x26c) {
@@ -274,22 +275,22 @@ void GamblingShop_804AAA70::update() {
         }
         const s32* row = lbl_804713C0[bucket | (field_0x264 << 2)];
         for (s32 k = 0; k < field_0x24c; k++) {
-            s32 actorSlot = field_0x250[k];
+            actorSlot = field_0x250[k];
             ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[actorSlot];
             if (actor != NULL && actor->mActorId == 'GMTB') {
-                static_cast<GamblingShopChest_804AAAE8*>(actor)->fn_80310F50(field_0x248, row[k],
+                static_cast<GamblingShopChest_804AAAE8*>(actor)->fn_80310F50(getField_0x248(), row[k],
                                                                               mSerial);
             }
         }
-        field_0x278[field_0x248] += 1;
+        field_0x278[getField_0x248()] += 1;
         mState = 4;
         break;
     }
     case 4: {
-        s32 player = getRepresentativePlayer_8022EA0C(field_0x248);
+        s32 player = getRepresentativePlayer_8022EA0C(getField_0x248());
         if (getPlayerLayer_8023DE58(player) != getField_0x4()) {
             for (s32 k = 0; k < field_0x24c; k++) {
-                s32 actorSlot = field_0x250[k];
+                actorSlot = field_0x250[k];
                 ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[actorSlot];
                 if (actor != NULL && actor->mActorId == 'GMTB') {
                     static_cast<GamblingShopChest_804AAAE8*>(actor)->fn_80310E48();
@@ -314,11 +315,11 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 5: {
-        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
-        if (!fn_80388CAC(field_0x248, mSerial)) {
+        fn_8022FF8C(getField_0x248(), &box, mLayer_0x4, mSerial, true, false);
+        if (!fn_80388CAC(getField_0x248(), mSerial)) {
             break;
         }
-        field_0x248 = fn_8022F340(field_0x248);
+        field_0x248 = fn_8022F340(getField_0x248());
         mState = 4;
         break;
     }
@@ -362,10 +363,10 @@ void GamblingShop_804AAA70::update() {
                 break;
             }
         }
-        s32 player = getRepresentativePlayer_8022EA0C(field_0x248);
+        s32 player = getRepresentativePlayer_8022EA0C(getField_0x248());
         if (talkAtFlags21(player, msg, mLayer_0x4, mPos)) {
             for (s32 k = 0; k < field_0x24c; k++) {
-                s32 actorSlot = field_0x250[k];
+                actorSlot = field_0x250[k];
                 ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[actorSlot];
                 if (actor != NULL && actor->mActorId == 'GMTB') {
                     static_cast<GamblingShopChest_804AAAE8*>(actor)->fn_80310E98();
@@ -378,16 +379,16 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 7: {
-        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
+        fn_8022FF8C(getField_0x248(), &box, mLayer_0x4, mSerial, true, false);
         if (field_0x234 > 0) {
             field_0x234 -= 1;
             break;
         }
-        if (!fn_80388CAC(field_0x248, mSerial)) {
+        if (!fn_80388CAC(getField_0x248(), mSerial)) {
             break;
         }
         for (s32 k = 0; k < field_0x24c; k++) {
-            s32 actorSlot = field_0x250[k];
+            actorSlot = field_0x250[k];
             ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[actorSlot];
             if (actor != NULL && actor->mActorId == 'GMTB') {
                 static_cast<GamblingShopChest_804AAAE8*>(actor)->fn_80310E98();
@@ -399,8 +400,8 @@ void GamblingShop_804AAA70::update() {
         break;
     }
     case 8: {
-        fn_8022FF8C(field_0x248, &box, mLayer_0x4, mSerial, true, false);
-        if (fn_80388CAC(field_0x248, mSerial)) {
+        fn_8022FF8C(getField_0x248(), &box, mLayer_0x4, mSerial, true, false);
+        if (fn_80388CAC(getField_0x248(), mSerial)) {
             field_0x248 = -1;
             mState = 0;
         }

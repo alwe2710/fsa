@@ -90,7 +90,7 @@ static inline void curvePoint(const UnknownFSOB_804A5568* self, u8 idx, u8 seg, 
 }
 
 // Moves the chain's head along its curve by the speed (0.5 per frame).
-// FIXME(shotgun): 98.71 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.85 %, missing/extra; behaviour near.
 void UnknownFSOB_804A5568::fn_801E9224() {
     if (!(mFlags & 0x4000)) {
         // The speed, never below zero (the MWCC fsel intrinsic). Ours rounds the result (frsp)
@@ -103,7 +103,7 @@ void UnknownFSOB_804A5568::fn_801E9224() {
             f32 curX;
             f32 curY;
             curvePoint(this, field_0x3b0, (u8)field_0x3b4, &curX, &curY);
-            u8 idx2 = field_0x3b0;
+            s32 idx2 = field_0x3b0;
             u8 seg2 = (s32)field_0x3b4 + 1;
             if (seg2 >= 16) {
                 if (idx2 >= mCount - 2) {
@@ -308,7 +308,7 @@ void UnknownFSOB_804A5568::fn_801E8B1C(f32 a, f32 b, const JGeometry::TVec2f* ce
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 98.98 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.15 %, scheduling+regalloc; behaviour clean.
 // UnknownFSOB_804A5568
 void UnknownFSOB_804A5568::fn_801E8080() const {
     f32 len = 0.0f;
@@ -345,8 +345,8 @@ void UnknownFSOB_804A5568::fn_801E8080() const {
                     dx = sx;
                     dy = sy;
                 }
-                u16 ang1 = JMath::atanTable_.atan2_(sx, sy) * 10430.378f;
-                u16 ang0 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
+                u16 ang1 = JMath::atanTable_.atan2_(sx, sy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+                u16 ang0 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
                 fn_801E8B1C(len, b1, &prev, ang0, ang1);
                 prev.x = cx;
                 prev.y = cy;
@@ -363,13 +363,13 @@ void UnknownFSOB_804A5568::fn_801E8080() const {
         u8 segFloor = (s32)field_0x3b4;
         f32 midLen = len - d;
         midLen += d * (field_0x3b4 - (f32)segFloor);
-        u16 angEnd1 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
-        u16 angEnd0 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
+        u16 angEnd1 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+        u16 angEnd0 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         fn_801E8B1C(midLen, b1, (const JGeometry::TVec2f*)&mPos, angEnd0, angEnd1);
         fn_801E9AFC()->fn_801EA344();
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (u16)(totalVerts - verts1 + 4));
-        u16 angStart1 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
-        u16 angStart0 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
+        u16 angStart1 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+        u16 angStart0 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         fn_801E8B1C(midLen, b0, (const JGeometry::TVec2f*)&mPos, angStart0, angStart1);
         s32 minSeg = segCur + 1;
         for (u8 i = field_0x3b0; i < mCount - 1; i++) {
@@ -379,8 +379,8 @@ void UnknownFSOB_804A5568::fn_801E8080() const {
                     curvePoint(this, i, s, &cx, &cy);
                     f32 sx = cx - prev.x;
                     f32 sy = cy - prev.y;
-                    u16 ang1 = JMath::atanTable_.atan2_(sx, sy) * 10430.378f;
-                    u16 ang0 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
+                    u16 ang1 = JMath::atanTable_.atan2_(sx, sy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+                    u16 ang0 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
                     fn_801E8B1C(len, b0, &prev, ang0, ang1);
                     prev.x = cx;
                     prev.y = cy;
@@ -390,8 +390,8 @@ void UnknownFSOB_804A5568::fn_801E8080() const {
                 }
             }
         }
-        u16 angLast1 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
-        u16 angLast0 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
+        u16 angLast1 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+        u16 angLast0 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         fn_801E8B1C(len, b0, &prev, angLast0, angLast1);
     } else {
         GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, (u16)totalVerts);
@@ -407,8 +407,8 @@ void UnknownFSOB_804A5568::fn_801E8080() const {
                     dx = sx;
                     dy = sy;
                 }
-                u16 ang1 = JMath::atanTable_.atan2_(sx, sy) * 10430.378f;
-                u16 ang0 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
+                u16 ang1 = JMath::atanTable_.atan2_(sx, sy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+                u16 ang0 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
                 fn_801E8B1C(len, b, &prev, ang0, ang1);
                 prev.x = cx;
                 prev.y = cy;
@@ -417,8 +417,8 @@ void UnknownFSOB_804A5568::fn_801E8080() const {
                 len += JGeometry::TUtil<f32>::sqrt(sx * sx + sy * sy);
             }
         }
-        u16 angLast1 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
-        u16 angLast0 = JMath::atanTable_.atan2_(dx, dy) * 10430.378f;
+        u16 angLast1 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
+        u16 angLast0 = JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         fn_801E8B1C(len, b, &prev, angLast0, angLast1);
     }
 }

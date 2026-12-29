@@ -56,8 +56,12 @@ public:
     }
 
     // 0x8021DFAC: state transition helper.
+    // Inlined in setState_8021DFAC: the direction player p is turned to.
+    s32 getPlayerTurnDir(s32 p);
     void setState_8021DFAC(s32 newState);
     // 0x8021E4F8.
+    // Inlined in fn_8021E4F8: the angle to turn by at a distance of len, 0x200 to 0x622.
+    s16 getTurnAngle(f32 len);
     void fn_8021E4F8();
 
     /* 0x2A8 */ s32 field_0x2a8;

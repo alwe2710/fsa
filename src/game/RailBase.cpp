@@ -72,48 +72,47 @@ u32 cls_800FE3EC::fn_800FE21C(u8 index) {
     return field_0x4[index]->mSpawnParam_0x90 >> 24;
 }
 
-// FIXME(shotgun): 88.9 %, missing/extra + reloc-name (the original has one shared tail for the *out copy)
+// Inlined into fn_800FE090, so the binary has no symbol for it: the name is descriptive, not original.
+static inline void advancePoint(cls_800FE3EC* rail, s32& result) {
+    u8 cur = rail->field_0x3;
+    u8 mode = rail->field_0x4[cur]->mSpawnParam_0x90 & 3;
+    result = 2;
+    if (cur == 0) {
+        result = 1;
+        if ((rail->field_0x4[rail->field_0x2 - 1]->mSpawnParam_0x90 & 3) == 2 && rail->field_0x1 == 1) {
+            rail->field_0x1 = 0;
+        }
+    } else if (cur == rail->field_0x2 - 1) {
+        result = 3;
+        if (mode != 1) {
+            if (mode != 2) {
+                return;
+            }
+            rail->field_0x1 ^= 1;
+        }
+    }
+    if (rail->field_0x1 == 0) {
+        rail->field_0x3++;
+    } else {
+        rail->field_0x3--;
+    }
+    if (rail->field_0x3 == rail->field_0x2) {
+        rail->field_0x3 = 0;
+    }
+    if (rail->field_0x3 == 0xFF) {
+        rail->field_0x3 = rail->field_0x2 - 1;
+    }
+}
+
 // 0x800FE090
 // auto_inline off: the original's stepAlongRail_800FDEA0 (bl at 0x800FDEFC) calls it out of line.
 #pragma auto_inline off
-// FIXME: 94.29 %, missing/extra; behaviour near.
 s32 cls_800FE3EC::fn_800FE090(const JGeometry::TVec3f* pos, JGeometry::TVec3f* out) {
     s32 result = 0;
     f32 dx = field_0x4[field_0x3]->mPos.x - pos->x;
     f32 dy = field_0x4[field_0x3]->mPos.y - pos->y;
     if (JGeometry::TUtil<f32>::sqrt(dx * dx + dy * dy) < 10.0f) {
-        u8 cur = field_0x3;
-        u32 mode = field_0x4[cur]->mSpawnParam_0x90 & 3;
-        result = 2;
-        bool advance = true;
-        if (cur == 0) {
-            result = 1;
-            if ((field_0x4[field_0x2 - 1]->mSpawnParam_0x90 & 3) == 2 && field_0x1 == 1) {
-                field_0x1 = 0;
-            }
-        } else if (cur == field_0x2 - 1) {
-            result = 3;
-            if (mode != 1) {
-                if (mode == 2) {
-                    field_0x1 ^= 1;
-                } else {
-                    advance = false;
-                }
-            }
-        }
-        if (advance) {
-            if (field_0x1 == 0) {
-                field_0x3++;
-            } else {
-                field_0x3--;
-            }
-            if (field_0x3 == field_0x2) {
-                field_0x3 = 0;
-            }
-            if (field_0x3 == 0xFF) {
-                field_0x3 = field_0x2 - 1;
-            }
-        }
+        advancePoint(this, result);
     }
     const JGeometry::TVec3f& p = field_0x4[field_0x3]->mPos;
     out->x = p.x;
@@ -133,8 +132,8 @@ s32 cls_800FE3EC::stepAlongRail_800FDEA0(JGeometry::TVec3f* pos, f32 speed, JGeo
     f32 dx = target.x - pos->x;
     f32 dy = target.y - pos->y;
     s32 angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
-    if (layer != NULL && *layer != field_0x4[field_0x3]->mLayer_0x4) {
-        *layer = field_0x4[field_0x3]->mLayer_0x4;
+    if (layer != NULL && *layer != field_0x4[field_0x3]->getField_0x4()) {
+        *layer = field_0x4[field_0x3]->getField_0x4();
         outStep->x = dx;
         outStep->y = dy;
         return 4;
@@ -180,8 +179,6 @@ void cls_800FE3EC::fn_800FDE38() {
     }
 }
 
-// FIXME(shotgun): 99.69 %, regalloc-only; behaviour clean.
-// 0x800FDC70
 JGeometry::TVec3f cls_800FE3EC::fn_800FDC70(JGeometry::TVec3f pos, s32 arg4, u8 index) {
     JGeometry::TVec3f diff;
     JGeometry::TVec3f target;
@@ -191,7 +188,7 @@ JGeometry::TVec3f cls_800FE3EC::fn_800FDC70(JGeometry::TVec3f pos, s32 arg4, u8 
         target = field_0x4[index]->mPos;
     }
     diff = target;
-    diff.sub(pos);
+    diff -= pos;
     f32 len = diff.length();
     if (arg4 == 0) {
         return diff;
@@ -201,21 +198,20 @@ JGeometry::TVec3f cls_800FE3EC::fn_800FDC70(JGeometry::TVec3f pos, s32 arg4, u8 
     return diff;
 }
 
-// FIXME(shotgun): 99.88 %, operands; behaviour clean.
-// (only stack slots differ: the original's target point is the by-value result of an inlined getter - the body of
-// getRailPointPos_800FE294 - copied into dest, so its temporary sits below dir and dest)
 // 0x800FD998
 JGeometry::TVec3f cls_800FE3EC::fn_800FD998(JGeometry::TVec3f pos, s32 step, s32 steps, u8 index) {
     JGeometry::TVec3f diff;
     JGeometry::TVec3f prev;
     JGeometry::TVec3f mid;
+    JGeometry::TVec3f dest;
+    JGeometry::TVec3f dir;
     JGeometry::TVec3f target;
     if (index == 0xFF) {
         target = field_0x4[field_0x3]->mPos;
     } else {
         target = field_0x4[index]->mPos;
     }
-    JGeometry::TVec3f dest = target;
+    dest = target;
     mid.add(pos, dest);
     mid.scale(0.5f);
     diff.sub(dest, pos);
@@ -224,11 +220,10 @@ JGeometry::TVec3f cls_800FE3EC::fn_800FD998(JGeometry::TVec3f pos, s32 step, s32
         return diff;
     }
     if (step == 0) {
-        diff.set(0.0f, 0.0f, 0.0f);
+        diff.zero();
         return diff;
     }
     u16 angle = 0x8000 / steps;
-    JGeometry::TVec3f dir;
     dir.sub(pos, mid);
     dir.normalize();
     const JMath::TSinCosTable<11, f32>& sincos = JMath::sincosTable_;

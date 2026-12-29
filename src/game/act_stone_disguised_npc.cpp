@@ -7,16 +7,6 @@
 #include "game/Vec2Ops.h"
 #include "game/act/act_stone_disguised_npc.h"
 
-static inline void normalize(JGeometry::TVec2f& v) {
-    f32 sq = v.x * v.x + v.y * v.y;
-    if (sq <= 32.0f * FLT_EPSILON) {
-        return;
-    }
-    f32 norm = JGeometry::TUtil<f32>::inv_sqrt(sq);
-    v.x *= norm;
-    v.y *= norm;
-}
-
 void NPCDisguisedAsAStone_804A8750::init() {
     mBox.set(-40.0f, -40.0f, 40.0f, 40.0f);
     mMapBox_0x80.set(-2.0f, -2.0f, 2.0f, 2.0f);
@@ -25,7 +15,6 @@ void NPCDisguisedAsAStone_804A8750::init() {
     mState = 0;
 }
 
-// FIXME: 99.82 %, regalloc-only; behaviour clean.
 void NPCDisguisedAsAStone_804A8750::update() {
     switch (mState) {
     case 0: {
@@ -35,9 +24,7 @@ void NPCDisguisedAsAStone_804A8750::update() {
         if (field_0x24c >= 0) {
             field_0x234 = field_0x238 = field_0x23c = 0.0f;
             JGeometry::TVec3f playerPos = *getPlayerPos_8023E724(field_0x24c);
-            f32 dx = playerPos.x - mPos.x;
-            f32 dy = playerPos.y - mPos.y;
-            if (__fabsf(dx) > __fabsf(dy)) {
+            if (__fabsf(playerPos.x - mPos.x) > __fabsf(playerPos.y - mPos.y)) {
                 if (playerPos.x < mPos.x) {
                     field_0x234 = 2.0f;
                 } else {
@@ -81,7 +68,7 @@ void NPCDisguisedAsAStone_804A8750::update() {
     case 3: {
         JGeometry::TVec3f* target = getPlayerPos_8023E724(field_0x24c);
         JGeometry::TVec2f dir = xy(*target) - xy(mPos);
-        normalize(dir);
+        dir.normalize();
         field_0x234 = dir.x * field_0x244;
         field_0x238 = dir.y * field_0x244;
         addCalc2_801F71A4(&mVel_0x3c.x, field_0x234, 0.3f, field_0x240);

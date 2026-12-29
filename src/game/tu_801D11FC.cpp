@@ -12,6 +12,13 @@ static inline f32 angleDist(s16 a, s16 b) {
     return (1.0f / 32768.0f) * JMAAbs(diff);
 }
 
+// The squared (x, y) distance between two positions.
+static inline f32 distSq(const JGeometry::TVec3f& a, const JGeometry::TVec3f& b) {
+    f32 dx = a.x - b.x;
+    f32 dy = a.y - b.y;
+    return square(dx) + square(dy);
+}
+
 // The waypoint `i` of mPath, or the first when it is past the end.
 static inline void waypoint(const cls_804A46F4& self, s32 i, JGeometry::TVec2f& out) {
     if (self.mPath.mCount <= i) {
@@ -44,13 +51,11 @@ cls_804A46F4::cls_804A46F4() {
 }
 
 // 0x801D183C.
-// FIXME: 99.24 %, scheduling+regalloc; behaviour clean.
-// the original keeps the result in r30
-// and the player index in r31; ours has them the other way round.
 bool cls_804A46F4::fn_801D183C(f32 range) {
+    s32 player;
     bool result = false;
     if (field_0x338 >= 0 && field_0x338 < 4 && isPlayerOnLayer_801F320C(field_0x338)) {
-        s32 player = field_0x338;
+        player = field_0x338;
         JGeometry::TVec3f pos;
         JGeometry::TVec3f other;
         JGeometry::TVec3f playerPos;
@@ -61,7 +66,7 @@ bool cls_804A46F4::fn_801D183C(f32 range) {
         } else {
             pos.set(playerPos.x, playerPos.y, playerPos.z);
         }
-        if (range == 0.0f || square(pos.x - mPos.x) + square(pos.y - mPos.y) <= square(range)) {
+        if (range == 0.0f || distSq(pos, mPos) <= square(range)) {
             // isWayBlocked_801CF888 reads only (x, y) of its first position (8-byte slots).
         if (!isWayBlocked_801CF888((const JGeometry::TVec2f*)&mPos, &pos, mLayer_0x4)) {
                 result = true;

@@ -8,7 +8,7 @@ from AI agents are held to the same rules.
 
 - [Before you start](#before-you-start)
 - [Setup and building](#setup-and-building)
-- [Picking and claiming work](#picking-and-claiming-work)
+- [Picking work](#picking-work)
 - [Code style](#code-style)
 - [Compiler notes](#compiler-notes)
 - [Verifying a match](#verifying-a-match)
@@ -24,6 +24,16 @@ programmers could have written. A function that matches only through a
 construct nobody would write is not a match here. It stays `NonMatching`
 until someone finds the natural source.
 
+You don't have to reach 100 %. Code that brings a function closer to the
+original without cheating is welcome, and a structural match (the same
+program, with only registers or instruction order left to fix) comes before a
+byte match: it is what ports are built from. Three sections of `AGENTS.md`
+define this for people and AI agents alike:
+
+- [What gets accepted](AGENTS.md#what-gets-accepted)
+- [What counts as a cheated match](AGENTS.md#what-counts-as-a-cheated-match)
+- [Structural matches, and why ports need them](AGENTS.md#structural-matches-and-why-ports-need-them)
+
 Useful reading, in this order:
 
 1. [`CLAUDE.md`](CLAUDE.md): build, measurement, layout and the matching rules.
@@ -31,67 +41,73 @@ Useful reading, in this order:
    submission gate.
 3. [`docs/AGENT_BRIEF.md`](docs/AGENT_BRIEF.md): the brief every per-file
    worker follows, including what a branch may change.
-4. [`docs/REVIEW_BRIEF.md`](docs/REVIEW_BRIEF.md): what the reviewer checks.
+4. [`docs/RULES_CARD.md`](docs/RULES_CARD.md): the working rules in full, with
+   the tools and the game-code shapes already reviewed.
+5. [`docs/REVIEW_BRIEF.md`](docs/REVIEW_BRIEF.md): what the reviewer checks.
 
 ## Setup and building
 
 You need your own legally obtained copy of the game. Nothing from the disc may
 be committed.
 
-1. Install Python 3.8+ and
-   [ninja](https://github.com/ninja-build/ninja/releases). On Linux, wibo is
-   downloaded automatically to run the Windows compilers; on Windows they run
-   natively.
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+   [ninja](https://github.com/ninja-build/ninja/releases) (macOS:
+   `brew install uv ninja`). On Linux and macOS, wibo is downloaded
+   automatically to run the Windows compilers; on Windows they run natively.
 2. Fork and clone the repository. The working branch is `matching`.
 3. Extract the disc's system data so that `orig/sys/main.dol` exists, for
    example with `dtk disc extract` or Dolphin's *Export Partition Root*.
-4. Build:
+4. Set up Python (3.12+ and the packages `pyproject.toml` pins) and build:
 
    ```sh
+   uv sync
+   . .venv/bin/activate         # in every new shell, before any tool
    python3 configure.py
    ninja
    ```
 
    This downloads the compilers, dtk, objdiff-cli and wibo into `build/`,
-   compiles every unit, writes the honest report
+   compiles every unit, writes the report
    (`build/G4SE01/report_honest.json`), links `main.dol` and checks its SHA-1
    against `config/G4SE01/build.sha1`. A fresh clone must pass that check.
+   The README's "Building" section covers setup without uv and changing the
+   Python of a configured checkout.
 
-5. Optionally, open the repository root in
+5. Get the donor projects. `tools/gate.py` compares your changes with other
+   decompilations in a `donors` folder next to your checkout and stops without
+   it. The commands are in [`AGENTS.md`](AGENTS.md#setup).
+6. Optionally, open the repository root in
    [objdiff](https://github.com/encounter/objdiff/releases). It reads
    `objdiff.json` and rebuilds as you edit.
 
-## Picking and claiming work
+## Picking work
 
-Work is done one source file (unit) at a time, with one owner per file.
+Work is done one source file (unit) at a time.
 
 **Finding a file.** Look for `NonMatching` units in objdiff, on the
 [progress site](https://sh1ftmaker.github.io/fsa/) (the Files table can filter
 by status), or with:
 
 ```sh
-python3 tools/coord.py queue            # unclaimed units, most unmatched code first
+python3 tools/coord.py queue            # unfinished units, most unmatched code first
 python3 tools/coord.py queue --lib libs/jsystem/JSystem/JAudio
 ```
 
 The [roadmap](README.md#roadmap) shows which areas are being worked on now.
-The game's own code is not split into files yet; that is phase 5, so start
-with a library unit.
+Most of the remaining work is the game's own code in `src/game/`; the
+libraries are nearly done.
 
-**Claiming.** Claims are kept in `progress/claims.json` by
-[`tools/claim.py`](tools/claim.py), which is not tracked in git. To claim a
-file from outside, open an issue titled `claim: <unit path>` (for example
-`claim: JSystem/JAudio/JASHeapCtrl.cpp`). A maintainer records it, and the
-file is yours until you submit or release it. Check open issues and pull
-requests first. If a claim has been idle for a long time, ask on the issue
-before taking it over.
+**First come, first served.** You don't claim or reserve a file: no issue, no
+waiting for an answer. Pick one, do the work and open a pull request.
 
-With a local checkout of the coordinator's setup, the same step is:
-
-```sh
-tools/unit_worktree.sh <unit path> <your name>   # claim + worktree + branch unit/<slug>
-python3 tools/coord.py start <unit path>         # the same, plus the worker prompt
-```
+- Look through the [open pull requests](https://github.com/sh1ftmaker/fsa/pulls)
+  first. If one already covers your file, pick another.
+- When two pull requests change the same file, the one that was ready for
+  review first is reviewed first. A draft doesn't reserve the file.
+- If someone else's work on your file is merged before yours, merge `matching`
+  into your branch and keep what still improves it. That is still welcome.
+- Small pull requests, sent early, are the best way not to do work twice.
+  Progress short of 100 % counts.
 
 **Scope of a branch.** A unit branch may change:
 
@@ -147,13 +163,17 @@ and code shaped the way the original was.
   every `extabindex` entry references its function and must live in the same
   object, or `dtk dol split` aborts with `Bad extabindex relocation`.
 
-**Matching-only constructs**
+**Unfinished functions and tricks**
 
-- If a construct exists only to match (an odd temporary, an ordering a person
-  wouldn't choose), it needs a short comment saying so, and the reviewer
-  will ask whether a natural form exists.
-- `#ifdef NONMATCHING` bodies are fine for functions that are complete and
-  correct but not byte-identical yet. Say what still differs.
+- A construct that exists only to match (an odd temporary, a cast or an
+  ordering a person wouldn't choose) is a trick. A comment doesn't make it
+  acceptable: leave the natural code and a `// FIXME:` saying what differs.
+  [`AGENTS.md`](AGENTS.md#what-counts-as-a-cheated-match) has the full list, with examples.
+- An unusual form is fine when there is evidence for it: the donor file has
+  it, or the rules card lists it as a reviewed shape. Cite that in a comment.
+- Functions below 100 % stay in the file with a `// FIXME:` that gives the
+  percentage and what still differs. Use `#ifdef NONMATCHING` only for a
+  complete, correct body that would lower another function.
 
 ## Compiler notes
 
@@ -171,17 +191,18 @@ and code shaped the way the original was.
 
 ## Verifying a match
 
-Only the honest report counts. It diffs every unit with relocations checked
+Quote numbers from `build/G4SE01/report_honest.json`. It diffs every unit with relocations checked
 (`functionRelocDiffs=all`), so a function matches only if its calls and data
 references point at symbols with the same names (and, for data, the same
 values). A placeholder against a real name (`fn_80083E70` against
 `JSUTreeIterator<JKRHeap>::operator->`) is a miss until the name is fixed.
 `build/G4SE01/report.json` exists for decomp.dev-style tooling; it
 counts a `Matching` unit with no compiled object as 100 % unseen and honors
-objdiff GUI symbol mappings, so quote the honest one.
+objdiff GUI symbol mappings, so don't quote that one.
 
 ```sh
 ninja build/G4SE01/report_honest.json   # rebuild changed units, rewrite the report
+python3 tools/try.py <unit> <func>      # one attempt: compile the unit, say what kind of difference is left
 python3 tools/fdiff.py <unit>           # every function of the unit with its match
 python3 tools/fdiff.py <unit> <func>    # the differing instructions, target | ours
 python3 tools/progress.py               # totals; must not go down
@@ -194,6 +215,15 @@ and every relocation is at 100 %. `Matching` units are linked into
 missing outside a unit's splits, `.bss` sizes, or symbols the rest of the DOL
 expects. If the SHA-1 fails, `python3 tools/link_check.py` names the unit.
 
+A merge is refused when any function gets clearly worse, also when its
+percentage went up but it is no longer structurally matched. Run the same check
+before you submit:
+
+```sh
+mkdir -p build/before && cp build/G4SE01/{report_honest,structural}.json build/before/   # before your change, after ninja
+python3 tools/regression_check.py build/before                                           # with your change, after ninja
+```
+
 `tools/gate.py` must print `gate: ok`. It checks:
 
 - no inline asm, register binding, `#pragma` or `goto` the donor file doesn't
@@ -203,8 +233,11 @@ expects. If the SHA-1 fails, `python3 tools/link_check.py` names the unit.
   versions or `orig/`;
 - `symbols.txt` keeps every real symbol's address, size, type and name;
 - no `Matching` unit contains a fakematch;
-- every `Matching` unit is 100 % in the honest report, and `main.dol` links
+- every `Matching` unit is 100 % in the report, and `main.dol` links
   with the original SHA-1.
+
+Run the gate without `--all-units`, which skips the checks on changed source.
+It can't see every trick, so read your own diff as a reviewer would.
 
 ## Submitting
 
@@ -216,8 +249,14 @@ expects. If the SHA-1 fails, `python3 tools/link_check.py` names the unit.
    - functions matched before and after, and whether the unit is now
      `Matching`;
    - evidence for every new name;
-   - functions that still differ, with what differs;
+   - functions that still differ, with what differs, and for each one you
+     improved, its percentage and `try.py` class before and after;
    - anything outside your scope that needs changing.
+
+   CI then checks what it can without the game: the configuration, the
+   sources and the generated files. It can't build or measure anything, so
+   the gate you ran is what counts. [`docs/CI.md`](docs/CI.md) lists the
+   checks, and the full build a maintainer can start after reading your diff.
 4. A reviewer who has not seen your reasoning reads every changed function
    against the target assembly and the donor file. It checks the data splits
    and the names, and returns ACCEPT, CHANGES or REJECT
@@ -245,10 +284,12 @@ conditions as any other. Agents working from a fork should follow
 - **No tricks.** The gate and the review apply unchanged. A match that comes
   from steering the register allocator or the scheduler with constructs
   nobody would write is a fakematch, whoever wrote it.
+- **100 % is not proof.** A tool that keeps whatever scores higher will find
+  fakematches. Read every edit before you submit it.
 - **Evidence for names.** An AI may propose a name only with a citation
   (donor code, SDK symbol, string in the binary). Plausible-sounding guesses
   are rejected.
-- **Honest reports.** Quote numbers from the honest report and `fdiff.py`,
+- **Accurate reports.** Quote numbers from `report_honest.json`, `try.py` and `fdiff.py`,
   never from byte-pattern searches or a lenient diff.
 - **Readable pull requests.** Keep descriptions short and factual. Don't paste
   raw model output or automated reviews into issues or pull requests.

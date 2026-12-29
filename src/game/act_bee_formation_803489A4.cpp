@@ -6,15 +6,14 @@
 #include "game/act/act_bee_formation_803489A4.h"
 #include "JSystem/JMath/JMath.h"
 
-// FIXME(shotgun): 99.76 %, scheduling; behaviour clean.
 void BeeFormation_804AC7B8::init() {
     mLife = 8;
-    mVel_0x3c.set(0.0f, 0.0f, 0.0f);
-    field_0x298.set(0.0f, 0.0f, 0.0f);
-    field_0x268.set(0.0f, 0.0f, 0.0f);
-    field_0x274.set(0.0f, 0.0f, 0.0f);
-    field_0x280.set(0.0f, 0.0f, 0.0f);
-    field_0x28c.set(0.0f, 0.0f, 0.0f);
+    mVel_0x3c.zero();
+    field_0x298.zero();
+    field_0x268.zero();
+    field_0x274.zero();
+    field_0x280.zero();
+    field_0x28c.zero();
     field_0x258 = 5.0f;
     field_0x25c = 32.0f;
     field_0x248 = 0;
@@ -292,12 +291,11 @@ void BeeFormation_804AC7B8::update() {
     }
 }
 
-// FIXME(shotgun): 97.29 %, scheduling+regalloc; behaviour clean.
 void BeeFormation_804AC7B8::draw() {
     SpriteParams_801F5AE0 params;
-    params.field_0x1c = 1;
     params.field_0x1d = 1;
-    drawSprite_801F06F0("enemy_gc_sob.bin", field_0x23c + field_0x248 + 0x2C5, &params, 1, 1.0f, 1.0f);
+    params.field_0x1c = 1;
+    drawSprite_801F06F0("enemy_gc_sob.bin", 0x2C5 + field_0x23c + field_0x248, &params, 1, 1.0f, 1.0f);
 }
 
 BeeFormation_804AC7B8::~BeeFormation_804AC7B8() {}

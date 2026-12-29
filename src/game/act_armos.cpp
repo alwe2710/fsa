@@ -67,8 +67,14 @@ void Armos_8049F260::init() {
 }
 
 
-// FIXME(shotgun): 99.38 %, missing/extra; behaviour near.
-// Still differs: the original tests `away` with cmplwi 1 and null-checks the collected actor twice.
+// The push velocity for each facing.
+static const f32 lbl_80465A98[4][3] = {
+    { 0.5f, 0.0f, 0.0f },
+    { -0.5f, 0.0f, 0.0f },
+    { 0.0f, 0.5f, 0.0f },
+    { 0.0f, -0.5f, 0.0f },
+};
+
 void Armos_8049F260::update() {
     JGeometry::TBox2f box = mBox;
     JGeometry::TVec2f mid;
@@ -98,8 +104,8 @@ void Armos_8049F260::update() {
                 }
                 mid.set(0.5f * (box.i.x - box.f.x) + box.f.x, 0.5f * (box.i.y - box.f.y) + box.f.y);
                 if (fn_80237948(player, &mid)) {
-                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
-                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x118, 0, 1, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x118, 0, 1, NULL, NULL, true, 1.0f);
                     startSound_801F0E34(0x400D1, 0);
                 }
             }
@@ -107,7 +113,7 @@ void Armos_8049F260::update() {
     }
     switch (field_0x2f8) {
     case 0:
-        fn_80239914(&box, mLayer_0x4, mSerial);
+        fn_80239914(&box, getField_0x4(), mSerial);
         fn_801EF510();
         if (field_0x94 == 2) {
             if (isScreenFlagSet_0x34()) {
@@ -124,7 +130,7 @@ void Armos_8049F260::update() {
             if (!isPlayerActive_8023F264(i)) {
                 continue;
             }
-            s32 layer = mLayer_0x4;
+            s32 layer = getField_0x4();
             if (layer == getPlayerLayer_8023DE58(i)) {
                 const JGeometry::TVec3f* playerPos = getPlayerPos_8023E724(i);
                 JGeometry::TVec3f d;
@@ -152,7 +158,7 @@ void Armos_8049F260::update() {
         box.i.y += mPos.y;
         box.f.x += mPos.x;
         box.f.y += mPos.y;
-        fn_80239914(&box, mLayer_0x4, mSerial);
+        fn_80239914(&box, getField_0x4(), mSerial);
         if (!(field_0x2fc & 2)) {
             field_0x318 = field_0x318 ^ 1;
         }
@@ -178,9 +184,9 @@ void Armos_8049F260::update() {
             p.y += 8.0f;
             if (field_0x304 != 0) {
                 if (field_0x94 == 3 || field_0x94 == 4) {
-                    spawnEmitter_8013CC50(mLayer_0x4, &p, 0x3CF, 0, 0, NULL, NULL, true, 2.0f);
+                    spawnEmitter_8013CC50(getField_0x4(), &p, 0x3CF, 0, 0, NULL, NULL, true, 2.0f);
                 } else {
-                    spawnEmitter_8013CC50(mLayer_0x4, &p, 0x3CF, 0, 0, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(getField_0x4(), &p, 0x3CF, 0, 0, NULL, NULL, true, 1.0f);
                 }
                 startSound_801F0E34(0x40007, 0);
             }
@@ -196,7 +202,7 @@ void Armos_8049F260::update() {
                 } else if (outDir != getPlayerFacing_80230CFC(outPlayer)) {
                     away = true;
                 }
-                if (away) {
+                if (away == true) {
                     field_0x304 = 0;
                     mVel_0x3c.zero();
                     box = mBox;
@@ -204,7 +210,7 @@ void Armos_8049F260::update() {
                     box.i.y += mPos.y;
                     box.f.x += mPos.x;
                     box.f.y += mPos.y;
-                    fn_80239914(&box, mLayer_0x4, mSerial);
+                    fn_80239914(&box, getField_0x4(), mSerial);
                     fn_801EF510();
                     damagePlayersInBox_801F2B7C(-100, -1, 1);
                     sweepMapBox_801F2618(NULL, false);
@@ -230,7 +236,7 @@ void Armos_8049F260::update() {
             box.i.y += mPos.y;
             box.f.x += mPos.x;
             box.f.y += mPos.y;
-            fn_80239914(&box, mLayer_0x4, mSerial);
+            fn_80239914(&box, getField_0x4(), mSerial);
             return;
         }
         if (PSVECDistance(&mPos, &field_0x320) >= 15.9f) {
@@ -243,12 +249,12 @@ void Armos_8049F260::update() {
             moved.i.y += mPos.y;
             moved.f.x += mPos.x;
             moved.f.y += mPos.y;
-            fn_80239914(&moved, mLayer_0x4, mSerial);
+            fn_80239914(&moved, getField_0x4(), mSerial);
             mPrevPos = mPos;
             field_0x300 = 8;
             return;
         }
-        if ((mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) && sweepMapBox_801F2618(NULL, false)) {
+        if ((mVel_0x3c.x || mVel_0x3c.y) && sweepMapBox_801F2618(NULL, false)) {
             mPos.x = (f32)((((s32)mPos.x + 4) / 8) * 8);
             mPos.y = (f32)((((s32)mPos.y + 4) / 8) * 8);
             field_0x320 = mPos;
@@ -258,7 +264,7 @@ void Armos_8049F260::update() {
             moved.i.y += mPos.y;
             moved.f.x += mPos.x;
             moved.f.y += mPos.y;
-            fn_80239914(&moved, mLayer_0x4, mSerial);
+            fn_80239914(&moved, getField_0x4(), mSerial);
             mPrevPos = mPos;
             field_0x300 = 8;
             mVel_0x3c.zero();
@@ -277,13 +283,17 @@ void Armos_8049F260::update() {
             mPos.y += mVel_0x3c.y;
             mVel_0x3c.set(savedVel);
             mid.set(0.5f * (box.i.x - box.f.x) + box.f.x, 0.5f * (box.i.y - box.f.y) + box.f.y);
-            if (fn_802265DC(&mPos, mLayer_0x4, false) == 1 || getRawTile_80226850(&mPos, mLayer_0x4) == 0x8F) {
+            if (fn_802265DC(&mPos, getField_0x4(), false) == 1 || getRawTile_80226850(&mPos, getField_0x4()) == 0x8F) {
                 mVel_0x3c.zero();
-            } else if (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) {
+            } else if (mVel_0x3c.x || mVel_0x3c.y) {
                 ActorBase_804A5770* actors[1024];
-                s32 count = getActorManager_801F856C()->collectActorsById_801F7818('AMOS', mLayer_0x4, actors, -1);
+                s32 count = getActorManager_801F856C()->collectActorsById_801F7818('AMOS', getField_0x4(), actors, -1);
                 for (s32 i = 0; i < count; i++) {
                     ActorBase_804A5770* actor = actors[i];
+                    if (actor == NULL) {
+                        continue;
+                    }
+                    // The original tests actor for NULL twice.
                     if (actor != NULL && actor->mSerial != mSerial) {
                         f32 dy = actor->mPos.y - mPos.y;
                         f32 dx = actor->mPos.x - mPos.x;
@@ -297,7 +307,7 @@ void Armos_8049F260::update() {
             mPos.set(savedPos);
             mPos += mVel_0x3c;
         }
-        if (field_0x30c < 2 && (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+        if (field_0x30c < 2 && (mVel_0x3c.x || mVel_0x3c.y)) {
             field_0x30c++;
             if (field_0x30c == 2) {
                 startSound_801F0E34(0x30004, 0);
@@ -308,7 +318,7 @@ void Armos_8049F260::update() {
         moved.i.y += mPos.y;
         moved.f.x += mPos.x;
         moved.f.y += mPos.y;
-        fn_80239914(&moved, mLayer_0x4, mSerial);
+        fn_80239914(&moved, getField_0x4(), mSerial);
         if (field_0x300 > 0) {
             field_0x300--;
             return;
@@ -320,12 +330,12 @@ void Armos_8049F260::update() {
             return;
         }
         s32 dir = -1;
-        field_0x310 = fn_80239558(&moved, mLayer_0x4, mSerial);
+        field_0x310 = fn_80239558(&moved, getField_0x4(), mSerial);
         if (field_0x310 >= 0) {
             dir = getPlayerFacing_80230CFC(field_0x310);
             field_0x314 = -1;
         } else {
-            field_0x314 = fn_80239470(&moved, mLayer_0x4, mSerial);
+            field_0x314 = fn_80239470(&moved, getField_0x4(), mSerial);
             if (field_0x314 >= 0) {
                 field_0x310 = -1;
                 dir = getPlayerFacing_80230CFC(field_0x314);
@@ -341,20 +351,16 @@ void Armos_8049F260::update() {
             }
         }
         if (dir >= 0 && dir < 4) {
-            static const f32 lbl_80465A98[4][3] = {
-                { 0.5f, 0.0f, 0.0f },
-                { -0.5f, 0.0f, 0.0f },
-                { 0.0f, 0.5f, 0.0f },
-                { 0.0f, -0.5f, 0.0f },
-            };
             field_0x30c = 0;
-            mVel_0x3c.set(lbl_80465A98[dir][0], lbl_80465A98[dir][1], lbl_80465A98[dir][2]);
+            mVel_0x3c.x = lbl_80465A98[dir][0];
+            mVel_0x3c.y = lbl_80465A98[dir][1];
+            mVel_0x3c.z = lbl_80465A98[dir][2];
             field_0x320.set(mPos);
         }
         break;
     }
     case 4:
-        if (!field_0x230.fn_800FE3EC(field_0x308, mPos, mLayer_0x4)) {
+        if (!field_0x230.fn_800FE3EC(field_0x308, mPos, getField_0x4())) {
             break;
         }
         field_0x2f8 = 5;
@@ -373,15 +379,14 @@ void Armos_8049F260::update() {
             p.set(mPos);
             p.y += 8.0f;
             if (field_0x304 != 0) {
-                spawnEmitter_8013CC50(mLayer_0x4, &p, 0x3CF, 0, 0, NULL, NULL, true, 2.0f);
+                spawnEmitter_8013CC50(getField_0x4(), &p, 0x3CF, 0, 0, NULL, NULL, true, 2.0f);
                 startSound_801F0E34(0x40007, 0);
             }
             field_0x304 = 1;
             JGeometry::TVec3f step(0.0f, 0.0f, 0.0f);
-            s32 layer = mLayer_0x4;
+            s32 layer = getField_0x4();
             u16 angle;
-            JGeometry::TVec3f pos = mPos;
-            field_0x230.stepAlongRail_800FDEA0(&pos, 0.3f, &step, &layer, &angle, 0x200);
+            stepAlongRail(field_0x230, mPos, 0.3f, &step, &layer, &angle);
             mVel_0x3c.x = step.x;
             mVel_0x3c.y = step.y;
             mVel_0x3c.z = 2.0f;

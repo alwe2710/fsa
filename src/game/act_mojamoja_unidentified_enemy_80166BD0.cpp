@@ -47,7 +47,7 @@ void MojamojaUnidentifiedEnemy_804A0668::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99.76 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: 99.85 %, scheduling+regalloc + reloc-name; behaviour clean.
 // FIXME: only the .sdata2 literals differ (lbl_ names vs @NNN, not split into this unit).
 void MojamojaUnidentifiedEnemy_804A0668::update() {
     if (mEmitter26c != NULL) {
@@ -82,10 +82,12 @@ void MojamojaUnidentifiedEnemy_804A0668::update() {
         s32 code = getTileCollisionCode_8022461C(&mPos, mLayer_0x4);
         if (code == 0xE) {
             startSound_801F0E34(0x4001A, 0);
-            mVel_0x3c.set(0.0f, 0.0f, 0.0f);
-            field_0x260 = 0.0f;
-            field_0x264 = 0.0f;
+            mVel_0x3c.z = 0.0f;
+            mVel_0x3c.y = 0.0f;
+            mVel_0x3c.x = 0.0f;
             field_0x268 = 0.0f;
+            field_0x264 = 0.0f;
+            field_0x260 = 0.0f;
             field_0x230 = 3;
         } else {
             damagePlayersInBox_801F2B7C(-100, -1, 1);
@@ -113,7 +115,7 @@ void MojamojaUnidentifiedEnemy_804A0668::update() {
                 field_0x264 = JMath::sincosTable_.cosShort((s16)(s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
                 mVel_0x3c.z = 5.0f;
             } else {
-                if (field_0x260 != 0.0f || field_0x264 != 0.0f) {
+                if (field_0x260 || field_0x264) {
                     startSound_801F0E34(0x40018, 0);
                 }
                 field_0x260 = 0.0f;
@@ -183,9 +185,6 @@ void MojamojaUnidentifiedEnemy_804A0668::update() {
     }
 }
 
-// FIXME: 98.99 %, regalloc-only; behaviour clean.
-// Register allocation only: the scale (0x258) sits in f31 and
-// the first sin result in f26 where the original has f29 and f28.
 void MojamojaUnidentifiedEnemy_804A0668::draw() {
     if (field_0x230 == 3) {
         SpriteParams_801F5AE0 params;
@@ -194,7 +193,7 @@ void MojamojaUnidentifiedEnemy_804A0668::draw() {
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
         JGeometry::TVec3f rot(0.0f, field_0x25c, 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x258);
+        setRotScaleMtx(mtx, field_0x258, rot);
         params.mMtx = mtx;
         s32 frame = field_0x250 + 0x9d;
         if (mLayer_0x4 < 8) {

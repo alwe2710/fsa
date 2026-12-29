@@ -21,6 +21,11 @@
 #include "JSystem/JMessage/TParse.h"
 #include "JSystem/JMessage/TControl.h"
 
+// A text width without its trailing 3 pixels; the name is ours.
+static inline f32 trimWidth(f32 width) {
+    return width - 3.0f;
+}
+
 // The window frames' pane tags: 'PNar' per player (fn_80395BE8, fn_80398700).
 static const u64 lbl_80475768[5] = {'P1ar', 'P2ar', 'P3ar', 'P4ar', 'P5ar'};
 // Per player the 'PNb02', 'PNb01', 'PNn02', 'PNn01' panes (fn_80395BE8); player 5 has no 'P5n02'.
@@ -514,9 +519,10 @@ static const u32 lbl_805431D0[2] = {0, 0x1000007};
 // Counts and acts on a message tag: the window's choices, flags, rupees and
 // item tests, and in the text-image windows (window fn_803A313C) the
 // characters the tag's glyphs take.
-// FIXME: 98.47 %, missing/extra; behaviour near.
+// FIXME: 98.48 %, missing/extra; behaviour near.
 bool MessageSequenceProcessor_804AF774::do_tag(u32 tag, const void* data, u32) {
     const u8* p = (const u8*)data;
+    s32 i;
     s32 work[4];
     if (field_0x60->fn_803A313C() == 0) {
         switch (tag) {
@@ -1241,7 +1247,7 @@ bool MessageSequenceProcessor_804AF774::do_tag(u32 tag, const void* data, u32) {
             u32 add = p[4];
             u32 keep = p[6];
             if (who == 5) {
-                for (s32 i = 0; i < 4; i++) {
+                for (i = 0; i < 4; i++) {
                     if (fn_8018A614(i)) {
                         if (add == 0) {
                             if (work[0] >= 100) {
@@ -1762,8 +1768,8 @@ void cls_804AF72C::do_end() {
     field_0x2c0[field_0x2d0++] = -2;
 }
 
-// FIXME(shotgun): 99.83 %, scheduling+regalloc; behaviour clean.
-// (registers only: the float temporaries of the centring offset and the tail's length/shown values)
+// FIXME(shotgun): 99.92 %, regalloc only; behaviour clean.
+// (registers only: the window pointer and its field_0x170 in the tail are swapped, r4/r5)
 void cls_804AF72C::do_character(int c) {
     char* text = field_0x2d8->field_0x3ab;
     text[0] = 0;
@@ -1785,28 +1791,30 @@ void cls_804AF72C::do_character(int c) {
             if (field_0x2d6 != 0) {
                 s32 index = field_0x2cc;
                 cls_804AF5A0* window = field_0x2d8;
-                if (!field_0x38.isMasked(index) && !(window->field_0x16c != 0 && field_0x38.isMasked(index))) {
-                    f32 base;
-                    f32 pos;
-                    if (!(window->field_0x3b8->field_0x28 & 0x40)) {
-                        base = window->field_0xe8;
-                        pos = field_0x38.field_0x4c[index];
-                    } else {
-                        base = window->field_0xf0;
-                        pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
+                if (!field_0x38.isMasked(index)) {
+                    if (!(window->field_0x16c != 0 && field_0x38.isMasked(index))) {
+                        f32 base;
+                        f32 pos;
+                        if (!(window->field_0x3b8->field_0x28 & 0x40)) {
+                            base = window->field_0xe8;
+                            pos = field_0x38.field_0x4c[index];
+                        } else {
+                            base = window->field_0xf0;
+                            pos = trimWidth(field_0x38.field_0xf4[index]) + field_0x38.field_0x4c[index];
+                        }
+                        s32 offset = (s32)((base - pos) / 2.0f + 0.5f);
+                        if (offset > 0) {
+                            snprintf(lbl_8050E518, 15, "\033CR[%d]", offset);
+                            strcat(field_0x2c0, lbl_8050E518);
+                            strcat(field_0x2c4, lbl_8050E518);
+                            field_0x2d0 += strlen(lbl_8050E518);
+                        }
                     }
-                    s32 offset = (s32)((base - pos) * 0.5f + 0.5f);
-                    if (offset > 0) {
-                        snprintf(lbl_8050E518, 15, "\033CR[%d]", offset);
-                        strcat(field_0x2c0, lbl_8050E518);
-                        strcat(field_0x2c4, lbl_8050E518);
-                        field_0x2d0 += strlen(lbl_8050E518);
-                    }
+                    field_0x2d6 = 0;
                 }
-                field_0x2d6 = 0;
-            }
-            if (c == '\n') {
-                return;
+                if (c == '\n') {
+                    return;
+                }
             }
             s8 high = (c >> 8) & 0xFF;
             s32 length = 0;
@@ -2369,7 +2377,7 @@ bool cls_804AF72C::do_tag(u32 tag, const void* data, u32) {
     return false;
 }
 
-// FIXME(shotgun): 98.56 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.93 %, missing/extra; behaviour near.
 // (the original zero-extends the u8 line count once more before the subtraction)
 void cls_804AF72C::fn_8039D30C(u8 value) {
     s32 index = field_0x2cc;
@@ -2431,7 +2439,7 @@ void cls_804AF72C::fn_8039D30C(u8 value) {
     field_0x2d4++;
 }
 
-// FIXME(shotgun): 98.53 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 98.64 %, scheduling+regalloc; behaviour clean.
 // (float registers of the pos / base computation)
 void cls_804AF72C::fn_8039D0DC(u8 value) {
     s32 offset = 0;
@@ -2446,7 +2454,7 @@ void cls_804AF72C::fn_8039D0DC(u8 value) {
             base = field_0x2d8->field_0xf0;
             pos = field_0x38.field_0x4c[index] + (field_0x38.field_0xf4[index] - 3.0f);
         }
-        offset = (s32)((base - pos) * 0.5f + 0.5f);
+        offset = (s32)((base - pos) / 2.0f + 0.5f);
     }
     field_0x2d8->setSlotPos(
         field_0x2d4,
@@ -2456,7 +2464,6 @@ void cls_804AF72C::fn_8039D0DC(u8 value) {
     field_0x2d4++;
 }
 
-// FIXME(shotgun): 99.59 %, regalloc-only; behaviour clean.
 void cls_804AF72C::fn_8039CDF8(u8 value) {
     if (field_0x2cc > (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c]) {
         strcat(field_0x2c0, "  ");
@@ -2476,18 +2483,17 @@ void cls_804AF72C::fn_8039CDF8(u8 value) {
             pos = field_0x38.field_0x4c[index];
         } else {
             base = field_0x2d8->field_0xf0;
-            pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
+            pos = trimWidth(field_0x38.field_0xf4[index]) + field_0x38.field_0x4c[index];
         }
-        offset = (s32)((base - pos) * 0.5f + 0.5f);
+        offset = (s32)((base - pos) / 2.0f + 0.5f);
     }
     field_0x2d8->setEntry0x68(
         (f32)offset + field_0x38.field_0x19c[field_0x2d5 + 3],
-        (f32)(field_0x38.field_0x1ee[field_0x2d5 + 3] - (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c] - 1),
+        (f32)(field_0x38.getRow(field_0x2d5) - (s8)field_0x38.field_0x202[field_0x2d8->field_0x15c] - 1),
         value);
     field_0x2d5++;
 }
 
-// FIXME(shotgun): 99.96 %, regalloc-only; behaviour clean.
 void cls_804AF72C::fn_8039C9A0(s32 number) {
     bool started = false;
     bool negative = false;
@@ -2506,7 +2512,7 @@ void cls_804AF72C::fn_8039C9A0(s32 number) {
                     pos = field_0x38.field_0x4c[index];
                 } else {
                     base = field_0x2d8->field_0xf0;
-                    pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
+                    pos = trimWidth(field_0x38.field_0xf4[index]) + field_0x38.field_0x4c[index];
                 }
                 s32 offset = (s32)((base - pos) / 2.0f + 0.5f);
                 if (offset > 0) {
@@ -2783,7 +2789,7 @@ void cls_804AF72C::fn_8039B3EC(u8 noun, s32 count) {
 }
 
 // The play time (minutes, seconds) of the message manager as text (mode 0) or glyph codes.
-// FIXME: 99.43 %, missing/extra; behaviour clean.
+// FIXME: 99.48 %, missing/extra; behaviour clean.
 void cls_804AF72C::fn_8039ACD0(s16 mode) {
     char ch[3];
     ch[2] = 0;
@@ -2807,9 +2813,9 @@ void cls_804AF72C::fn_8039ACD0(s16 mode) {
                         pos = field_0x38.field_0x4c[index];
                     } else {
                         base = field_0x2d8->field_0xf0;
-                        pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
+                        pos = trimWidth(field_0x38.field_0xf4[index]) + field_0x38.field_0x4c[index];
                     }
-                    s32 offset = (s32)((base - pos) * 0.5f + 0.5f);
+                    s32 offset = (s32)((base - pos) / 2.0f + 0.5f);
                     if (offset > 0) {
                         snprintf(lbl_8050E538, 15, "\033CR[%d]", offset);
                         strcat(field_0x2c0, lbl_8050E538);
@@ -2874,7 +2880,6 @@ void cls_804AF72C::fn_8039ACD0(s16 mode) {
     }
 }
 
-// FIXME: 99.98 %, regalloc-only; behaviour clean.
 void cls_804AF72C::fn_8039A638(s16 mode) {
     char ch[3];
     ch[2] = 0;
@@ -2893,7 +2898,7 @@ void cls_804AF72C::fn_8039A638(s16 mode) {
                     pos = field_0x38.field_0x4c[index];
                 } else {
                     base = field_0x2d8->field_0xf0;
-                    pos = (field_0x38.field_0xf4[index] - 3.0f) + field_0x38.field_0x4c[index];
+                    pos = trimWidth(field_0x38.field_0xf4[index]) + field_0x38.field_0x4c[index];
                 }
                 s32 offset = (s32)((base - pos) / 2.0f + 0.5f);
                 if (offset > 0) {
@@ -4111,7 +4116,7 @@ void cls_804AF5A0::fn_8039499C(bool flag) {
     }
 }
 
-// FIXME: 98.59 %, missing/extra; behaviour clean.
+// FIXME: 99.18 %, missing/extra; behaviour clean.
 // Missing 2 instructions around the clamp: the original copies
 // the processor's frame count (mr r4,r6) and clamps the copy to 0; ours clamps
 // in place (separate-variable, ternary and if/else forms tried: same or worse).
@@ -4127,7 +4132,7 @@ void cls_804AF5A0::fn_80394690() {
         strcpy(line1, field_0x1ab);
         strcpy(line2, field_0x2ab);
         if (strlen(field_0x3ab) != 0) {
-            s32 frame = field_0x10->field_0x4c;
+            s32 frame = field_0x10->getField_0x4c();
             s16 frames = lbl_8050DB0C.field_0x4c[0];
             line1[field_0x170] = 0;
             line2[field_0x170] = 0;

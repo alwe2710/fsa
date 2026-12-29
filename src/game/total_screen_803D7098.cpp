@@ -315,7 +315,7 @@ void TotalScreen_804B03D8::fn_803D82EC() {
     field_0x1c->draw(0.0f, 0.0f, 800.0f, 640.0f, false, false, false);
 }
 
-// FIXME(shotgun): 99.87 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.92 %, regalloc-only; behaviour clean.
 void TotalScreen_804B03D8::fn_803D75B0() {
     if (field_0x80 == 1) {
         lbl_8053AEC0->fn_80431174(field_0x78);
@@ -436,10 +436,10 @@ void TotalScreen_804B03D8::fn_803D75B0() {
         if (field_0x6a >= 0) {
             f32 x = (field_0x58 + field_0x8->search('P0kak00')->getBounds()->i.x +
                      field_0x8->search('P0ka00')->getBounds()->i.x) +
-                    field_0x8->search('P0ka00')->getWidth() * 0.5f;
+                    field_0x8->search('P0ka00')->getWidth() / 2.0f;
             f32 y = (field_0x5c + field_0x8->search('P0kak00')->getBounds()->i.y +
                      field_0x8->search('P0ka00')->getBounds()->i.y) +
-                    field_0x8->search('P0ka00')->getHeight() * 0.5f;
+                    field_0x8->search('P0ka00')->getHeight() / 2.0f;
             if (field_0x64 == 0x50 && field_0x4c[2] == NULL) {
                 field_0x4c[2] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(x, y, 0.0f), 0x4D0, 0, 0, NULL, NULL, true, 1.0f);
                 field_0x4c[2]->setStatus(0x40);
@@ -496,7 +496,7 @@ void TotalScreen_804B03D8::fn_803D75B0() {
     }
     for (s32 i = 1; i < 3; i++) {
         if (field_0x4c[i] != NULL && field_0x4c[i]->isEnableDeleteEmitter()) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(field_0x4c[i]);
             field_0x4c[i] = NULL;
         }

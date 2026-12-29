@@ -73,15 +73,11 @@ void MapEdOverlay_804B1AE8::fn_804435B8() {
     mState = 1;
 }
 
-// FIXME: 96.64 %, scheduling+regalloc; behaviour clean.
-// Only the scale's division: the original loads the pane's
-// field_0x18 before the table value (lfs f2 / lfsx f0); ours loads them the
-// other way round.
 void MapEdOverlay_804B1AE8::fn_804434B8() {
     mTimer++;
     mPtestmap->slideX_80402B10(30, 0, 0.0f, (f32)lbl_8048FBA4[mKind]);
     mPtestmap->animateMoveY_80402940(30, 0, 0.0f, (f32)lbl_8048FBB4[mKind]);
-    mPtestmap->animateScale_8040271C(30, 1.0f, lbl_8048FB88[mKind] / mPtestmap->field_0x18);
+    mPtestmap->animateScale_8040271C(30, 1.0f, lbl_8048FB88[mKind] / mPtestmap->getWidth());
     if (mTimer >= 30) {
         mState = 2;
     }
@@ -97,11 +93,6 @@ void MapEdOverlay_804B1AE8::fn_80443494() {
 
 // Starts the window animation of kind 0-7 with timer a and hold time b (only
 // while idle). Returns false.
-// FIXME: 98.18 %, scheduling; behaviour clean.
-// Scheduling only: the target computes the table addresses
-// (addi r5 / r4, lbl_8048FBA4 / lbl_8048FBB4) before the first sth, and its
-// int-to-float constant is the named lbl_80543D68 where ours is an anonymous
-// literal.
 bool MapEdOverlay_804B1AE8::fn_804432DC(u8 kind, s16 a, s16 b) {
     if (kind < 8 && mState == 3) {
         mKind = kind;
@@ -125,8 +116,8 @@ bool MapEdOverlay_804B1AE8::fn_804432DC(u8 kind, s16 a, s16 b) {
             mPtestmap->field_0x22 = 0;
             mPtestmap->field_0x24 = 0;
             mPtestmap->moveFromCentre_80402E08((f32)lbl_8048FBA4[mKind], (f32)lbl_8048FBB4[mKind]);
-            f32 scale = lbl_8048FB88[mKind] / mPtestmap->field_0x18;
-            mPtestmap->scaleKeepCentre_80402CE0(scale, scale);
+            mPtestmap->scaleKeepCentre_80402CE0(lbl_8048FB88[mKind] / mPtestmap->getWidth(),
+                                                lbl_8048FB88[mKind] / mPtestmap->getWidth());
             mPtestmap->mPane->show();
             mPmapten->mPane->hide();
             mState = 2;

@@ -72,13 +72,13 @@ static inline void setScaleMtx(Mtx m, f32 s) {
     m[2][2] = s;
 }
 
-// FIXME(shotgun): 99.49 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.59 %, regalloc-only; behaviour clean.
 void ChiefSoldier_804A0B90::fn_801752D8() {
     s32 i;
     s32 gone;
     s32 serial;
     s32 spawned;
-    if (mLayer_0x4 >= 8 && field_0x23c == 1 && lbl_80529DEC.mStage_0x118 == 6) {
+    if (getField_0x4() >= 8 && field_0x23c == 1 && lbl_80529DEC.mStage_0x118 == 6) {
         for (i = 0, gone = 0; i < 4; i++) {
             serial = field_0x2c0[i];
             if (serial < 0) {
@@ -98,10 +98,10 @@ void ChiefSoldier_804A0B90::fn_801752D8() {
             field_0x260 = 900;
         }
         if (field_0x260 == 0 && gone == 4) {
-            s32 layer = mLayer_0x4;
+            s32 layer = getField_0x4();
             if (layer == getPlayerLayer_8023DE58(0)) {
                 for (i = 0, spawned = 0; i < 4; i++) {
-                    field_0x2c0[i] = getActorManager_801F856C()->spawnActor_801F9484('KETH', mLayer_0x4, &mPos, 4, -1, -1);
+                    field_0x2c0[i] = getActorManager_801F856C()->spawnActor_801F9484('KETH', getField_0x4(), &mPos, 4, -1, -1);
                     serial = field_0x2c0[i];
                     if (serial >= 0) {
                         Keese_804A02B8* keese = static_cast<Keese_804A02B8*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
@@ -338,7 +338,6 @@ void ChiefSoldier_804A0B90::init() {
     }
 }
 
-// FIXME(shotgun): 86.70 %, missing/extra; behaviour drift.
 void ChiefSoldier_804A0B90::fn_801746DC() {
     if (field_0x29c != field_0x2a0) {
         field_0x2a0 = field_0x29c;
@@ -355,7 +354,7 @@ void ChiefSoldier_804A0B90::fn_801746DC() {
     case 0:
         if (field_0x240 == 0) {
             field_0x240 = lbl_804A0930[field_0x264];
-            field_0x280 = lbl_804A08E0[mDir_0x98 * 4 + field_0x264];
+            field_0x280 = lbl_804A08E0[(mDir_0x98 << 2) + field_0x264];
             field_0x264++;
             field_0x264 &= 3;
         }
@@ -363,7 +362,7 @@ void ChiefSoldier_804A0B90::fn_801746DC() {
     case 1:
         if (field_0x240 == 0) {
             field_0x240 = lbl_804A0940[field_0x264];
-            field_0x280 = lbl_804A0940[mDir_0x98 * 8 + field_0x264];
+            field_0x280 = lbl_804A0940[(mDir_0x98 << 3) + field_0x264];
             field_0x264++;
             field_0x264 &= 7;
             if (field_0x264 == 0) {
@@ -488,7 +487,7 @@ void ChiefSoldier_804A0B90::vfunc_0x44() {
     }
 }
 
-// FIXME(shotgun): 96.01 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.41 %, missing/extra; behaviour near.
 // The original reads mPos.x twice (once for the +=, once for the save) and loads all four box floats before storing them.
 void ChiefSoldier_804A0B90::fn_80174220() {
     s32 dir = mDir_0x98;
@@ -500,9 +499,9 @@ void ChiefSoldier_804A0B90::fn_80174220() {
     f32 y;
     f32 z;
     if (index < 4) {
-        x = mPos.x;
-        y = mPos.y;
-        z = mPos.z;
+        x = getPos().x;
+        y = getPos().y;
+        z = getPos().z;
         mPos.x += lbl_804A0AD8[dir][0];
         mPos.y += lbl_804A0AD8[mDir_0x98][1];
     }
@@ -529,10 +528,10 @@ void ChiefSoldier_804A0B90::fn_80174220() {
             if (fn_80235448(player)) {
                 continue;
             }
-            f32 x0 = mBox.i.x + mPos.x;
-            f32 y0 = mBox.i.y + mPos.y;
-            f32 x1 = mBox.f.x + mPos.x;
-            f32 y1 = mBox.f.y + mPos.y;
+            f32 y0 = getBox().i.y + mPos.y;
+            f32 y1 = getBox().f.y + mPos.y;
+            f32 x0 = getBox().i.x + mPos.x;
+            f32 x1 = getBox().f.x + mPos.x;
             JGeometry::TVec2f center(0.5f * (x0 - x1) + x1, 0.5f * (y0 - y1) + y1);
             if (fn_80237948(player, &center)) {
                 fn_80230FD0(player, 0x20002);
@@ -553,8 +552,9 @@ void ChiefSoldier_804A0B90::fn_80174220() {
     mPos.z = z;
 }
 
-// FIXME: 99.59 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 99.65 %, missing/extra + reloc-name; behaviour near.
 void ChiefSoldier_804A0B90::update() {
+    s32 i;
     u16 angle = 0;
     s32 dir = 0;
     f32 dist = 0.0f;
@@ -564,8 +564,7 @@ void ChiefSoldier_804A0B90::update() {
         return;
     }
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
-    JGeometry::TVec3f focus = mPos;
-    lbl_8053AED0->fn_8043E7CC(focus);
+    call_8043E7CC(mPos);
     if (getType() == 7 || getType() == 8) {
         fn_80174220();
         return;
@@ -584,7 +583,7 @@ void ChiefSoldier_804A0B90::update() {
         field_0x250 = 60;
     }
     if (field_0x230 != 8 && field_0x230 != 9 && mHitTimer_0xd8 == 0) {
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             s32 player = findOverlappingPlayer_801F285C(NULL, NULL, true, i);
             if (field_0x94 != 0) {
                 player = field_0x94 - 1;
@@ -598,10 +597,10 @@ void ChiefSoldier_804A0B90::update() {
                 s16 heading = (s16)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 if (mDir_0x98 == angleToDir_801F681C((u16)heading)) {
                     field_0x254 = 1;
-                    f32 y0 = mBox.i.y + mPos.y;
-                    f32 y1 = mBox.f.y + mPos.y;
-                    f32 x0 = mBox.i.x + mPos.x;
-                    f32 x1 = mBox.f.x + mPos.x;
+                    f32 y0 = getBox().i.y + mPos.y;
+                    f32 y1 = getBox().f.y + mPos.y;
+                    f32 x0 = getBox().i.x + mPos.x;
+                    f32 x1 = getBox().f.x + mPos.x;
                     JGeometry::TVec2f center(0.5f * (x0 - x1) + x1, 0.5f * (y0 - y1) + y1);
                     if (field_0x94 != 0 || (field_0x94 == 0 && fn_80237948(player, &center))) {
                         startSound_801F0E34(0x400D1, 0);
@@ -693,7 +692,7 @@ void ChiefSoldier_804A0B90::update() {
                         }
                         field_0x238 = -1;
                         if (mLayer_0x4 >= 8 && field_0x23c == 1) {
-                            for (s32 i = 0; i < 4; i++) {
+                            for (i = 0; i < 4; i++) {
                                 s32 keese = field_0x2c0[i];
                                 if (keese >= 0) {
                                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(keese);
@@ -732,15 +731,15 @@ void ChiefSoldier_804A0B90::update() {
                     return;
                 }
             }
-            addCalc2_801F71A4(&mVel_0x3c.x, field_0x2a8, 0.3f, 1.0f);
-            addCalc2_801F71A4(&mVel_0x3c.y, field_0x2ac, 0.3f, 1.0f);
-            mPos += mVel_0x3c;
-            findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, NULL, 0, 0);
-            if (field_0x29c != 2 || field_0x264 < 4) {
-                damagePlayersInBox_801F2B7C(-100, -1, 1);
-            } else if (getType() == 6) {
-                damagePlayersInBox_801F2B7C(4, -1, 3);
-            }
+        }
+        addCalc2_801F71A4(&mVel_0x3c.x, field_0x2a8, 0.3f, 1.0f);
+        addCalc2_801F71A4(&mVel_0x3c.y, field_0x2ac, 0.3f, 1.0f);
+        mPos += mVel_0x3c;
+        findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, NULL, 0, 0);
+        if (field_0x29c != 2 || field_0x264 < 4) {
+            damagePlayersInBox_801F2B7C(-100, -1, 1);
+        } else if (getType() == 6) {
+            damagePlayersInBox_801F2B7C(4, -1, 3);
         }
     }
     u8 hit = sweepMapBox_801F2618(NULL, false);

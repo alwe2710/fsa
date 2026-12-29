@@ -162,7 +162,7 @@ void Player_804A6F38::fn_8025E79C() {
     field_0xbac = 0;
 }
 
-// FIXME: 98.87 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.05 %, scheduling+regalloc; behaviour clean.
 // Float registers of the box/ledge stretch differ; the actor's offset reads the table x before y.
 // State 0x39 (item 1; enter fn_8025E79C, exit fn_8025D9FC): a dash. The ground under
 // the player (on a view-flag layer the probe 2 above the hand point) picks the trail
@@ -425,7 +425,10 @@ void Player_804A6F38::fn_8025DACC() {
     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0xbb4);
     if (actor != NULL) {
         const Vec& ahead = lbl_8046AFB0[mFacing_0x3dc];
-        JGeometry::TVec3f offset(ahead.x, ahead.y, ahead.z);
+        JGeometry::TVec3f offset;
+        offset.x = ahead.x;
+        offset.y = ahead.y;
+        offset.z = ahead.z;
         offset += mPos;
         actor->mPos = offset;
     }
@@ -903,7 +906,59 @@ void Player_804A6F38::fn_8025C79C() {
     field_0x40c = 0;
 }
 
-// FIXME: 99.82 %, missing/extra; behaviour clean.
+inline void Player_804A6F38::shootSlingshotSeed(int i, bool spread) {
+    JGeometry::TVec3f pos = mPos;
+    s32 index;
+    switch (mFacing_0x3dc) {
+    case 0:
+        pos.y -= 4.0f;
+        break;
+    case 1:
+        pos.y -= 4.0f;
+        break;
+    case 2:
+        break;
+    case 3:
+        pos.x -= 2.0f;
+        break;
+    }
+    if (mStateTimer_0x3fc >= 48) {
+        index = mPlayerNo_0x4;
+        mSlingshotSerials_0xb0c[i] = getActorManager_801F856C()->spawnActor_801F9484(
+            ACTOR_PCDM, mLayer_0x3b4, &pos, ((mFacing_0x3dc & 3) << 4) | (index & 3), -1, index);
+    } else {
+        index = mPlayerNo_0x4;
+        mSlingshotSerials_0xb0c[i] = getActorManager_801F856C()->spawnActor_801F9484(
+            ACTOR_PCDM, mLayer_0x3b4, &pos, ((mFacing_0x3dc & 3) << 4) | 0x100 | (index & 3), -1, index);
+    }
+    if (mSlingshotSerials_0xb0c[i] >= 0) {
+        field_0xb4c[i] = mLayer_0x3b4;
+        playSound_8024F0E8(0x20004);
+    }
+    if (spread == true) {
+        if (mSlingshotSerials_0xb0c[1] < 0) {
+            index = mPlayerNo_0x4;
+            u32 arg = ((lbl_8046B070[mFacing_0x3dc][0] & 7) << 4) | (index & 3);
+            mSlingshotSerials_0xb0c[1] = getActorManager_801F856C()->spawnActor_801F9484(
+                ACTOR_PCDM, mLayer_0x3b4, &pos, arg, -1, index);
+            if (mSlingshotSerials_0xb0c[1] >= 0) {
+                field_0xb4c[1] = mLayer_0x3b4;
+            }
+        }
+        if (mSlingshotSerials_0xb0c[2] < 0) {
+            index = mPlayerNo_0x4;
+            mSlingshotSerials_0xb0c[2] = getActorManager_801F856C()->spawnActor_801F9484(
+                ACTOR_PCDM, mLayer_0x3b4, &pos, ((lbl_8046B070[mFacing_0x3dc][1] & 7) << 4) | (index & 3),
+                -1, index);
+            if (mSlingshotSerials_0xb0c[2] >= 0) {
+                field_0xb4c[2] = mLayer_0x3b4;
+            }
+        }
+    }
+    mStateTimer_0x3fc = 0;
+}
+
+// FIXME: 99.97 %, missing/extra; behaviour clean.
 // Structurally close (1 extra instruction): the side shot's argument is
 // built in r0 and moved to r30 (the original builds it in r30).
 // State 0x3B (item 10, the slingshot; enter fn_8025C79C, exit fn_8025BDD8): after six
@@ -1029,54 +1084,7 @@ void Player_804A6F38::fn_8025BEB0() {
             }
             for (int i = 0; i < 3; i++) {
                 if (mSlingshotSerials_0xb0c[i] < 0) {
-                    JGeometry::TVec3f pos = mPos;
-                    switch (mFacing_0x3dc) {
-                    case 0:
-                        pos.y -= 4.0f;
-                        break;
-                    case 1:
-                        pos.y -= 4.0f;
-                        break;
-                    case 2:
-                        break;
-                    case 3:
-                        pos.x -= 2.0f;
-                        break;
-                    }
-                    if (mStateTimer_0x3fc >= 48) {
-                        s32 index = mPlayerNo_0x4;
-                        mSlingshotSerials_0xb0c[i] = getActorManager_801F856C()->spawnActor_801F9484(
-                            ACTOR_PCDM, mLayer_0x3b4, &pos, ((mFacing_0x3dc & 3) << 4) | (index & 3), -1, index);
-                    } else {
-                        s32 index = mPlayerNo_0x4;
-                        mSlingshotSerials_0xb0c[i] = getActorManager_801F856C()->spawnActor_801F9484(
-                            ACTOR_PCDM, mLayer_0x3b4, &pos, ((mFacing_0x3dc & 3) << 4) | 0x100 | (index & 3), -1, index);
-                    }
-                    if (mSlingshotSerials_0xb0c[i] >= 0) {
-                        field_0xb4c[i] = mLayer_0x3b4;
-                        playSound_8024F0E8(0x20004);
-                    }
-                    if (spread == true) {
-                        if (mSlingshotSerials_0xb0c[1] < 0) {
-                            s32 index = mPlayerNo_0x4;
-                            u32 arg = ((lbl_8046B070[mFacing_0x3dc][0] & 7) << 4) | (index & 3);
-                            mSlingshotSerials_0xb0c[1] = getActorManager_801F856C()->spawnActor_801F9484(
-                                ACTOR_PCDM, mLayer_0x3b4, &pos, arg, -1, index);
-                            if (mSlingshotSerials_0xb0c[1] >= 0) {
-                                field_0xb4c[1] = mLayer_0x3b4;
-                            }
-                        }
-                        if (mSlingshotSerials_0xb0c[2] < 0) {
-                            s32 index = mPlayerNo_0x4;
-                            mSlingshotSerials_0xb0c[2] = getActorManager_801F856C()->spawnActor_801F9484(
-                                ACTOR_PCDM, mLayer_0x3b4, &pos, ((lbl_8046B070[mFacing_0x3dc][1] & 7) << 4) | (index & 3),
-                                -1, index);
-                            if (mSlingshotSerials_0xb0c[2] >= 0) {
-                                field_0xb4c[2] = mLayer_0x3b4;
-                            }
-                        }
-                    }
-                    mStateTimer_0x3fc = 0;
+                    shootSlingshotSeed(i, spread);
                     break;
                 }
             }
@@ -1535,8 +1543,6 @@ void Player_804A6F38::fn_8025A9C0() {
     field_0xb8c = 0;
 }
 
-// regalloc-only: the box's f.x / f.y take their fadds operands the other way
-// round in cases 0 and 2.
 // State 0x44 (item 6 below level 2; enter fn_8025A9C0, exit fn_8025A0B0): the Fire Rod
 // flame of state 0x45 without the Somaria block. Frame 11 holds while the button is held
 // (0xB84): the player walks at 1.125 with the 28-frame walk cycle (lbl_8046B150), a 'FIRE'
@@ -1545,7 +1551,6 @@ void Player_804A6F38::fn_8025A9C0() {
 // turn to the facing. Letting go stops them and, when no flame is out and no 'FIRE' of
 // field_0xb1c is alive, places one 8 in front (argument 0x1000 | facing << 4 | player)
 // into the first free slot of field_0xb1c (its layer in field_0xb5c, field_0xb78 set).
-// FIXME: 99.96 %, regalloc-only; behaviour clean.
 void Player_804A6F38::fn_8025A15C() {
     if (field_0xb8c > 0) {
         field_0xb8c--;
@@ -1572,27 +1577,28 @@ void Player_804A6F38::fn_8025A15C() {
     if (mAnimTimer_0x3fa == 11) {
         JGeometry::TVec3f pos = mPos;
         JGeometry::TBox2f box;
+        f32 length = 36.0f;
         switch (mFacing_0x3dc) {
         case 0:
             pos.x += 18.0f;
-            box.set(pos.x, pos.y - 6.0f, pos.x + 36.0f, pos.y + 6.0f);
+            box.set(pos.x, pos.y - 6.0f, pos.x + length, pos.y + 6.0f);
             field_0x580.set(box);
             break;
         case 1:
             pos.x -= 18.0f;
-            box.set(pos.x - 36.0f, pos.y - 6.0f, pos.x, pos.y + 6.0f);
+            box.set(pos.x - length, pos.y - 6.0f, pos.x, pos.y + 6.0f);
             field_0x580.set(box);
             break;
         case 2:
             pos.x += 4.0f;
             pos.y += 12.0f;
-            box.set(pos.x - 6.0f, pos.y, pos.x + 6.0f, pos.y + 36.0f);
+            box.set(pos.x - 6.0f, pos.y, pos.x + 6.0f, pos.y + length);
             field_0x580.set(box);
             break;
         case 3:
             pos.x -= 4.0f;
             pos.y -= 20.0f;
-            box.set(pos.x - 6.0f, pos.y - 36.0f, pos.x + 6.0f, pos.y);
+            box.set(pos.x - 6.0f, pos.y - length, pos.x + 6.0f, pos.y);
             field_0x580.set(box);
             break;
         }
@@ -1740,9 +1746,6 @@ void Player_804A6F38::fn_8025A04C() {
     field_0xb8c = 0;
 }
 
-// FIXME: 99.96 %, regalloc-only; behaviour clean.
-// FIXME: regalloc-only: the box's f.x / f.y (pos + 36) take their fadds
-// operands the other way round in cases 0 and 2.
 // State 0x45 (item 6 at level >= 2; enter fn_8025A04C, exit fn_80259784): frame 11 places
 // a Cane of Somaria block ('SMRI', 16 in front, field_0xb2c; message 0xE8 once, 0xBB8)
 // or acts on the one that exists (fn_8030EA00); while the button is held (0xB84,
@@ -1807,27 +1810,28 @@ void Player_804A6F38::fn_80259830() {
     if (mAnimTimer_0x3fa == 12) {
         JGeometry::TVec3f pos = mPos;
         JGeometry::TBox2f box;
+        f32 length = 36.0f;
         switch (mFacing_0x3dc) {
         case 0:
             pos.x += 18.0f;
-            box.set(pos.x, pos.y - 6.0f, pos.x + 36.0f, pos.y + 6.0f);
+            box.set(pos.x, pos.y - 6.0f, pos.x + length, pos.y + 6.0f);
             field_0x580.set(box);
             break;
         case 1:
             pos.x -= 18.0f;
-            box.set(pos.x - 36.0f, pos.y - 6.0f, pos.x, pos.y + 6.0f);
+            box.set(pos.x - length, pos.y - 6.0f, pos.x, pos.y + 6.0f);
             field_0x580.set(box);
             break;
         case 2:
             pos.x += 4.0f;
             pos.y += 12.0f;
-            box.set(pos.x - 6.0f, pos.y, pos.x + 6.0f, pos.y + 36.0f);
+            box.set(pos.x - 6.0f, pos.y, pos.x + 6.0f, pos.y + length);
             field_0x580.set(box);
             break;
         case 3:
             pos.x -= 4.0f;
             pos.y -= 20.0f;
-            box.set(pos.x - 6.0f, pos.y - 36.0f, pos.x + 6.0f, pos.y);
+            box.set(pos.x - 6.0f, pos.y - length, pos.x + 6.0f, pos.y);
             field_0x580.set(box);
             break;
         }

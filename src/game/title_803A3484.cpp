@@ -63,7 +63,7 @@ static inline void createEmitter(JPABaseEmitter** emitter, u16 id) {
 // Deletes the emitter once it may be deleted and has no particles left.
 static inline void deleteFinishedEmitter(JPABaseEmitter** emitter) {
     if (*emitter != NULL && (*emitter)->isEnableDeleteEmitter()) {
-        JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+        JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
         manager->forceDeleteEmitter(*emitter);
         *emitter = NULL;
     }
@@ -226,7 +226,7 @@ Title_804AF820::~Title_804AF820() {
         deleteEmitter(&field_0x34[i]);
     }
     deleteEmitter(&field_0x44);
-    getEffectSystem_8013C824()->mEmitterManager->forceDeleteAllEmitter();
+    getEffectSystem_8013C824()->getEmitterManager()->forceDeleteAllEmitter();
     mHeap->destroy();
     delete mScreen;
     mScreen = NULL;
@@ -313,7 +313,7 @@ void Title_804AF820::fn_803A5380() {
     }
 }
 
-// FIXME: 99.25 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: 99.29 %, scheduling+regalloc + reloc-name; behaviour clean.
 // Scheduling and registers only: in calcBlink the original keeps
 // the hold time in r5 and twice the period in r4 (ours r3 / r5); in the cloud
 // loop it loads field_0x104[i] at the top of the body and keeps the emitter
@@ -349,7 +349,7 @@ void Title_804AF820::fn_803A44D8() {
             if (field_0x154 == 1) {
                 // The six cloud models and the title's effects.
                 JGeometry::TVec3f scale(7.0f, 7.0f, 7.0f);
-                JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+                JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
                 JPADrawInfo info;
                 Mtx mtx;
                 PSMTXIdentity(mtx);
@@ -446,9 +446,9 @@ void Title_804AF820::fn_803A44D8() {
     }
 }
 
-// FIXME: 99.62 %, scheduling+regalloc + reloc-name; behaviour clean.
-// Scheduling only: the original adds 400 after `wait` +
-// getFrameMax() (ours folds getFrameMax() + 400 first); the rest are .sdata2
+// FIXME: 99.81 %, regalloc-only + reloc-name; behaviour clean.
+// Registers only: the original keeps the converted random number in r0 and
+// getFrameMax() in r3 (ours swaps them); the rest are .sdata2
 // names (the original pool starts 0.5f, 120.0f, then 0.0f, 1.0f, the int
 // conversion double, 8.5f) and the jump table's name.
 void Title_804AF820::fn_803A34A0() {
@@ -706,7 +706,8 @@ void Title_804AF820::fn_803A34A0() {
                 } else {
                     // The original reads mAnm's frame count after drawing the random number.
                     s32 wait = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                    if (frame >= wait + mAnm->getFrameMax() + 400) {
+                    wait += mAnm->getFrameMax();
+                    if (frame >= wait + 400) {
                         field_0x5c = 0;
                     }
                     mAnm->setFrame(0.0f);

@@ -1,4 +1,5 @@
 #include "game/GameAudio.h"
+#include "game/DrawLayerImage.h"
 #include "game/ActorManager.h"
 #include "game/Camera.h"
 #include "game/EnemyBase.h"
@@ -149,10 +150,6 @@ void VaatiCutscene_8049D940::update() {
     field_0x238.update_801D1C18();
 }
 
-// FIXME: 98.13 %, scheduling; behaviour clean.
-// The only differences are the literal references (lbl_ in the
-// original, @NNN here: data split) and &mPos, which the original computes a
-// few instructions earlier, before the layer test.
 void VaatiCutscene_8049D940::draw() {
     if (field_0x230 >= 10) {
         fn_801158B8();
@@ -180,9 +177,7 @@ void VaatiCutscene_8049D940::draw() {
     if (field_0x238.mKey < 4) {
         void* res = field_0x31c[field_0x238.mKey];
         if (res != NULL) {
-            if (mLayer_0x4 < 8) {
-                gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&mPos, res, &params);
-            }
+            drawLayerImage(mLayer_0x4, &getPos(), res, &params);
         }
     }
 }
@@ -229,7 +224,7 @@ u8 VaatiCutscene_8049D940::vfunc_0x5C() {
     }
 }
 
-// FIXME: 96.70 %, scheduling+regalloc; behaviour drift.
+// FIXME: 98.64 %, scheduling+regalloc; behaviour drift.
 // register allocation and instruction scheduling
 // in cases 9, 10 and 11, plus .sdata2 literal symbol names.
 void VaatiCutscene_8049D940::fn_80115F9C(s32 index) {
@@ -285,7 +280,7 @@ void VaatiCutscene_8049D940::fn_80115F9C(s32 index) {
         pos.y = (s32)JUTVideo::getManager()->getRenderMode()->efbHeight * 0.5f - 100.0f;
         pos.x = (s32)JUTVideo::getManager()->getRenderMode()->fbWidth * 0.5f;
         fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, 0x4B4, mLayer_0x4, pos, 0x62)) {
+        if (fn_8038BD08(0, 0x4B4, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
             startSound_801F0E34(0x4006C, 0);
         }
@@ -370,10 +365,21 @@ void VaatiCutscene_8049D940::fn_80115D8C(const JGeometry::TVec3f* pos, JGeometry
 }
 #pragma auto_inline reset
 
+// Where value lies between from and to, clamped to 0..1.
+static inline f32 ratio(f32 value, f32 from, f32 to) {
+    f32 t = (value - from) * (1.0f / (to - from));
+    if (t > 1.0f) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
+    }
+    return t;
+}
+
 // Not auto-inlined: fn_80115A7C calls fn_80115BC4 out of line in the original (docs/INLINING.md, pragma
 // rule 1).
 #pragma auto_inline off
-// FIXME: 97.37 %, missing/extra; behaviour near.
+// FIXME: 98.29 %, missing/extra; behaviour near.
 // one extra frsp after the __fsel
 // (the intrinsic returns a double; the original scales by the fsel result directly),
 // plus .sdata2 literal symbol names.
@@ -384,13 +390,8 @@ void VaatiCutscene_8049D940::fn_80115BC4(const JGeometry::TVec3f* pos, JGeometry
         f32 dy = pos->y - mPos.y;
         f32 dist = JMAFastSqrt(square(dx) + square(dy));
         if (dist <= 90.0f) {
-            f32 t = (dist - 90.0f) * -0.014285714f;
-            if (t > 1.0f) {
-                t = 1.0f;
-            } else if (t < 0.0f) {
-                t = 0.0f;
-            }
-            f32 speed = 0.2f + 0.5f * t;
+            f32 t = ratio(dist, 90.0f, 20.0f);
+            f32 speed = 0.2f + t / 2.0f;
             pull.sub(mPos, *pos);
             pull.z = 0.0f;
             pull.normalize();
@@ -433,7 +434,6 @@ bool VaatiCutscene_8049D940::fn_80115A7C() {
 // Not auto-inlined: draw calls fn_801158B8 out of line in the original (docs/INLINING.md, pragma
 // rule 1).
 #pragma auto_inline off
-// FIXME: 98.13 %, scheduling; behaviour clean.
 void VaatiCutscene_8049D940::fn_801158B8() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -458,8 +458,6 @@ void VaatiCutscene_8049D940::fn_801158B8() {
     params.field_0x2d = 1;
     pos = mPos;
     pos.z = 0.0f;
-    if (mLayer_0x4 < 8) {
-        gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&pos, field_0x32c, &params);
-    }
+    drawLayerImage(mLayer_0x4, &pos, field_0x32c, &params);
 }
 #pragma auto_inline reset

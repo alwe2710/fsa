@@ -7,14 +7,14 @@
 #include "game/act/act_bee_80343A70.h"
 
 // 0x803450AC.
-// FIXME(shotgun): 98.45 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 98.52 %, regalloc-only; behaviour clean.
 void Bee_804AC600::init() {
     field_0x270 = mSpawnParam_0x90 & 1;
     mLife = 1;
     for (s32 i = 0; i < 7; i++) {
-        field_0x2a4[i].set(0.0f, 0.0f, 0.0f);
-        field_0x2f8[i].set(0.0f, 0.0f, 0.0f);
-        field_0x34c[i].set(0.0f, 0.0f, 0.0f);
+        field_0x2a4[i].zero();
+        field_0x2f8[i].zero();
+        field_0x34c[i].zero();
         field_0x278[i] = 2.0f + gGameRoot_8053AAF8->mRandom.get_ufloat_1();
         field_0x254[i] = 0;
         field_0x294[i] = 0;
@@ -38,11 +38,9 @@ void Bee_804AC600::init() {
 
 // The six trailing pieces fly off the head in a ring (update, states 0).
 static inline void spreadPieces(Bee_804AC600* self) {
-    s32 shift = 0x10000;
     for (s32 i = 1; i < 7; i++) {
         self->field_0x2f8[i] = self->field_0x2f8[0];
-        self->field_0x294[i] = shift / 6;
-        shift += 0x10000;
+        self->field_0x294[i] = (i << 16) / 6;
         self->field_0x2f8[i].x += 3.0f * JMath::sincosTable_.sinShort(self->field_0x294[i]);
         self->field_0x2f8[i].y += 3.0f * JMath::sincosTable_.cosShort(self->field_0x294[i]);
     }
@@ -63,7 +61,7 @@ static inline void steerPieces(Bee_804AC600* self) {
                 x = 12.0f * JMath::sincosTable_.sinShort(self->field_0x294[i]) + -self->field_0x2a4[i].x;
                 y = 12.0f * JMath::sincosTable_.cosShort(self->field_0x294[i]) + -self->field_0x2a4[i].y;
             }
-            self->field_0x294[i] = (s32)(JMath::atanTable_.atan2_(x, y) * 10430.378f);
+            self->field_0x294[i] = (s32)(JMath::atanTable_.atan2_(x, y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         }
         self->field_0x34c[i].x = self->field_0x278[i] * JMath::sincosTable_.sinShort(self->field_0x294[i]);
         self->field_0x34c[i].y = self->field_0x278[i] * JMath::sincosTable_.cosShort(self->field_0x294[i]);
@@ -75,9 +73,9 @@ static inline void steerPieces(Bee_804AC600* self) {
 static inline s32 findNearestBomb(Bee_804AC600* self) {
     f32 best = 1024.0f;
     s32 found = -1;
-    s32 count = getActorManager_801F856C()->mActorEnd;
+    s32 count = getActorManager_801F856C()->getActorEnd();
     for (s32 i = 0; i < count; i++) {
-        ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
+        ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
         if (actor != NULL && actor->mActorId == ACTOR_HBMB && actor->mAlive == 1 && actor->mSpawnParam_0x90 != 1 &&
             actor->mSpawnParam_0x90 != 2 && actor->mSpawnParam_0x90 != 4) {
             f32 d = PSVECDistance(&self->mPos, &actor->mPos);
@@ -91,15 +89,15 @@ static inline s32 findNearestBomb(Bee_804AC600* self) {
 }
 
 // 0x80343D90.
-// FIXME(shotgun): 99.01 %, scheduling+regalloc; behaviour clean.
 void Bee_804AC600::update() {
+    s32 serial;
     JGeometry::TVec3f diff;
     diff.x = diff.y = diff.z = 0.0f;
     if (field_0x230 != 0) {
         if (field_0x230 != 6 && field_0x230 != 1) {
             if (updateHitReaction_801F3D94(1) == 0) {
                 bool handled = false;
-                s32 serial = findOverlappingActor_801F2718('HBMB');
+                serial = findOverlappingActor_801F2718('HBMB');
                 if (serial >= 0) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (actor != NULL && actor->field_0x94 != 0) {
@@ -131,7 +129,7 @@ void Bee_804AC600::update() {
                         mLife = 1;
                         diff.x = field_0x2a4[0].x - getPlayerPos_8023E724(field_0x24c)->x;
                         diff.y = field_0x2a4[0].y - getPlayerPos_8023E724(field_0x24c)->y;
-                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * 10430.378f);
+                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         field_0x294[0] = field_0x2a2;
                         field_0x34c[0].x = 2.0f * JMath::sincosTable_.sinShort(field_0x294[0]);
                         field_0x34c[0].y = 2.0f * JMath::sincosTable_.cosShort(field_0x294[0]);
@@ -223,7 +221,7 @@ void Bee_804AC600::update() {
     case 3:
         if (field_0x238 <= 0) {
             field_0x248 = findNearestBomb(this);
-            s32 serial = field_0x248;
+            serial = field_0x248;
             if (serial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (actor != NULL) {
@@ -232,7 +230,7 @@ void Bee_804AC600::update() {
                     diff.y = target.y - mPos.y;
                     steerPieces(this);
                     if (PSVECMag(&diff) > 16.0f) {
-                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * 10430.378f);
+                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         field_0x34c[0].x = 2.0f * JMath::sincosTable_.sinShort(field_0x294[0]);
                         field_0x34c[0].y = 2.0f * JMath::sincosTable_.cosShort(field_0x294[0]);
                         field_0x238 = 5;
@@ -263,7 +261,7 @@ void Bee_804AC600::update() {
                 if (field_0x244 >= 0) {
                     diff.x = getPlayerPos_8023E724(field_0x244)->x - mPos.x;
                     diff.y = getPlayerPos_8023E724(field_0x244)->y - mPos.y;
-                    field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * 10430.378f);
+                    field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 }
                 steerPieces(this);
             }
@@ -342,7 +340,6 @@ void Bee_804AC600::update() {
 }
 
 // 0x80343B48.
-// FIXME(shotgun): 97.66 %, scheduling+regalloc; behaviour clean.
 void Bee_804AC600::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x1d = -1;
@@ -358,7 +355,7 @@ void Bee_804AC600::draw() {
             if (mPos.z <= 0.0f) {
                 mPos.z = 0.1f;
             }
-            drawSprite_801F06F0("enemy_both2_sob.bin", field_0x240 + field_0x254[0] + 0x1CC, &params, 1, 1.0f, 1.0f);
+            drawSprite_801F06F0("enemy_both2_sob.bin", field_0x240 + 0x1CC + field_0x254[0], &params, 1, 1.0f, 1.0f);
         }
         mPos = field_0x2a4[0];
         if (field_0x274 == 2 && mPos.z <= 0.0f) {

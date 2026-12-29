@@ -82,8 +82,6 @@ void UnknownLNBM_804A4188::onFirstUpdate_0x54() {
     moveEmitter();
 }
 
-// The target loads mPos.x again for the first blockedAt probe (ours reuses the view test's load).
-// FIXME: 99.41 %, missing/extra; behaviour near.
 void UnknownLNBM_804A4188::update() {
     if (mFlags & FLAG_BURST) {
         releaseEmitter_801EE434(mEmitter2a8);
@@ -105,7 +103,7 @@ void UnknownLNBM_804A4188::update() {
     s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
     const JGeometry::TBox2f& box = layer < 8 ? view->mVisibleBox : view->field_0xdc;
-    if (!contains(box, mPos)) {
+    if (!contains(box, getPos())) {
         mFlags |= FLAG_BURST;
         return;
     }
@@ -118,12 +116,12 @@ void UnknownLNBM_804A4188::update() {
     }
 }
 
-// FIXME: 91.02 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.34 %, scheduling+regalloc; behaviour clean.
 // Same instructions as ActorBase_804A5770::isBlocked_0x4C (actor_base_801EE24C); only the saved
 // registers differ: the target keeps this in r31, the result in r30, layer in r29 and pos in r28
 // (this code: result r31, this r30, pos r29, layer r28), so the prologue stores and the argument
 // moves are ordered differently.
-bool UnknownLNBM_804A4188::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool UnknownLNBM_804A4188::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     switch (getTileCollisionCode_8022461C(pos, layer)) {
     case 3:
     case 0xD:
@@ -132,7 +130,7 @@ bool UnknownLNBM_804A4188::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* po
     }
     bool blocked = true;
     if (!fn_802265DC(pos, layer, false)) {
-        s32 serial = mSpawnParam_0x90;
+        int serial = getField_0x90();
         CollisionBoxes_8020D58C* boxes = fn_8020D58C();
         if (!boxes->mLists[boxes->field_0x1].containsPointOfOther_8020D6AC(layer, pos, serial, NULL)) {
             blocked = false;

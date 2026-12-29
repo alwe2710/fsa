@@ -16,10 +16,6 @@ s32 lbl_804A2B08[4] = {0, 1, 2, 1};
 
 s32 lbl_804C6330[4];
 
-static inline bool talk(s32 player, u32 msg, s32 serial, s32 layer, const JGeometry::TVec3f& pos, u32 flags) {
-    return openMessage_8038AD24(player, msg, serial, layer, pos, flags);
-}
-
 static inline void facePlayer(ShootingGallery_804A2B18* self, s32 player) {
     JGeometry::TVec3f diff;
     f32 dist;
@@ -37,6 +33,48 @@ static inline void facePlayer(ShootingGallery_804A2B18* self, s32 player) {
             self->mDir_0x98 = 0;
         }
     }
+}
+
+// The three player loops below were inlined: the original copies one zeroed register to the other (mr).
+// The names are ours.
+static inline s32 isAnyPlayerOnMainLayer() {
+    s32 result = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (isPlayerActive_8023F264(i) && getPlayerLayer_8023DE58(i) < 8) {
+            result = 1;
+        }
+    }
+    return result;
+}
+
+static inline s32 countFinishedPlayers() {
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        s32 slot = fn_8022F340(i);
+        if (lbl_804C6330[slot] >= 10) {
+            lbl_8053ABB8[i] = 1;
+        }
+        if (lbl_8053ABB8[i] == 1 || hasPlayerLeader_8022F514(i)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+static inline s32 countHalfwayPlayers() {
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (lbl_804C6330[i] >= 5 || hasPlayerLeader_8022F514(i)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// A random value in [0, 1). The original has this extra inline level: the union slots of the draws
+// come after the locals of the last facePlayer. The name is ours.
+static inline f32 randomUnit() {
+    return gGameRoot_8053AAF8->mRandom.get_ufloat_1();
 }
 
 static inline void setCameraScriptBox(const JGeometry::TBox2f& box) {
@@ -137,33 +175,33 @@ ShootingGallery_804A2B18::~ShootingGallery_804A2B18() {
     }
 }
 
-// FIXME: 97.96 %, missing/extra + reloc-name; behaviour drift.
-// The original reloads mPos.z for savedPos.z at the top (ours reuses the load made for pos), and in
-// case 3 it copies the zeroed loop counter into the flag/count register (mr) where ours loads 0 twice;
-// stack slots of the by-value position temporaries and the loop registers differ.
+// FIXME: 99.55 %, regalloc-only.
+// The loop counters and flags of the player loops use other saved registers (r26-r30), and the
+// position copies at the top use other float registers.
 void ShootingGallery_804A2B18::fn_8019F3AC() {
-    JGeometry::TVec3f pos = mPos;
+    JGeometry::TVec3f pos = getPos();
+    int i;
     pos.y -= 50.0f;
     JGeometry::TVec3f savedPos;
-    savedPos.x = mPos.x;
-    savedPos.y = mPos.y;
-    savedPos.z = mPos.z;
+    savedPos.x = getPos().x;
+    savedPos.y = getPos().y;
+    savedPos.z = getPos().z;
     // Unused copy of mPos at 0xa0(r1) (like camPos in act_digging_game.cpp).
-    JGeometry::TVec3f unusedPos = mPos;
+    JGeometry::TVec3f unusedPos = getPos();
     JGeometry::TBox2f box(mBox);
-    box.i.x += mPos.x;
-    box.i.y += mPos.y;
-    box.f.x += mPos.x;
-    box.f.y += mPos.y;
+    box.i.x += getPos().x;
+    box.i.y += getPos().y;
+    box.f.x += getPos().x;
+    box.f.y += getPos().y;
     JGeometry::TBox2f visibleBox;
 
     fn_80239914(&box, mLayer_0x4, mSerial);
 
     box = mBox2;
-    box.i.x += mPos.x;
-    box.i.y += mPos.y;
-    box.f.x += mPos.x;
-    box.f.y += mPos.y;
+    box.i.x += getPos().x;
+    box.i.y += getPos().y;
+    box.f.x += getPos().x;
+    box.f.y += getPos().y;
 
     switch (mState) {
     case 0: {
@@ -183,7 +221,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             if (!fn_802300EC(field_0x250)) {
                 break;
             }
-            if (!talk(field_0x250, 0x342, mSerial, mLayer_0x4, pos, 0)) {
+            if (!openMessage_8038AD24(field_0x250, 0x342, getSerial(), getField_0x4(), pos, 0)) {
                 break;
             }
             facePlayer(this, field_0x250 + 1);
@@ -194,7 +232,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             if (field_0x250 < 0) {
                 break;
             }
-            if (!talk(field_0x250, 0x334, mSerial, mLayer_0x4, pos, 0)) {
+            if (!openMessage_8038AD24(field_0x250, 0x334, getSerial(), getField_0x4(), pos, 0)) {
                 break;
             }
             facePlayer(this, field_0x250 + 1);
@@ -241,28 +279,22 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
         }
         break;
     case 3: {
-        savedPos.x = mPos.x;
-        savedPos.y = mPos.y;
-        savedPos.z = mPos.z;
+        savedPos.x = getPos().x;
+        savedPos.y = getPos().y;
+        savedPos.z = getPos().z;
         mPos.x = 128.0f;
         mPos.y = 138.0f;
         box = mBox2;
-        box.i.x += mPos.x;
-        box.i.y += mPos.y;
-        box.f.x += mPos.x;
-        box.f.y += mPos.y;
+        box.i.x += getPos().x;
+        box.i.y += getPos().y;
+        box.f.x += getPos().x;
+        box.f.y += getPos().y;
         fn_80239914(&box, mLayer_0x4, mSerial);
         mPos.x = savedPos.x;
         mPos.y = savedPos.y;
         mPos.z = savedPos.z;
 
-        s32 anyOnScreen = 0;
-        for (s32 i = 0; i < 4; i++) {
-            if (isPlayerActive_8023F264(i) && getPlayerLayer_8023DE58(i) < 8) {
-                anyOnScreen = 1;
-            }
-        }
-        if (anyOnScreen == 0) {
+        if (!isAnyPlayerOnMainLayer()) {
             visibleBox = getGameView_802D6A9C()->mVisibleBox;
             setCameraScriptBox(visibleBox);
             if (field_0x260 == 0) {
@@ -275,17 +307,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             }
         }
 
-        s32 doneCount = 0;
-        for (s32 i = 0; i < 4; i++) {
-            s32 slot = fn_8022F340(i);
-            if (lbl_804C6330[slot] >= 10) {
-                lbl_8053ABB8[i] = 1;
-            }
-            if (lbl_8053ABB8[i] == 1 || hasPlayerLeader_8022F514(i)) {
-                doneCount++;
-            }
-        }
-        if (doneCount >= 4) {
+        if (countFinishedPlayers() >= 4) {
             field_0x25c++;
             if (field_0x25c > 70) {
                 field_0x2ac = -1;
@@ -312,13 +334,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
         }
 
         if (field_0x258 == 0) {
-            s32 halfCount = 0;
-            for (s32 i = 0; i < 4; i++) {
-                if (lbl_804C6330[i] >= 5 || hasPlayerLeader_8022F514(i)) {
-                    halfCount++;
-                }
-            }
-            if (halfCount >= 4) {
+            if (countHalfwayPlayers() >= 4) {
                 playSe_801F0D20(0x3f);
                 gAudioMgr_8053AF80->fn_80458508(1);
                 field_0x258 = 1;
@@ -327,7 +343,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
 
         if (mTimers[1] == 0) {
             s32 dir;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomUnit() < 0.5f) {
                 savedPos.x = 360.0f;
                 dir = 1;
             } else {
@@ -359,7 +375,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             field_0x250++;
             if (field_0x250 >= 3) {
                 field_0x250 = 0;
-                mTimers[2] = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 90;
+                mTimers[2] = (s32)(30.0f * randomUnit()) + 90;
             }
         }
 
@@ -395,7 +411,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             }
             fn_8022FE80(field_0x2ac, getPlayerLayer_8023DE58(field_0x2ac), mSerial, false, false);
             if (field_0x2ac == fn_8022FD8C(mSerial)) {
-                talk(field_0x2ac, 0x337, mSerial, mLayer_0x4, pos, 2);
+                openMessage_8038AD24(field_0x2ac, 0x337, getSerial(), getField_0x4(), pos, 2);
                 mState = 5;
             }
         }
@@ -404,7 +420,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
         fn_8022FE80(field_0x2ac, getPlayerLayer_8023DE58(field_0x2ac), mSerial, false, false);
         if (stepMessageWindow_803865B8(field_0x2ac) && fn_80384C58(field_0x2ac, mSerial)) {
             getActorManager_801F856C()->fn_801F6884();
-            for (int i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (!hasPlayerLeader_8022F514(i)) {
                     fn_802372F8(i, field_0x26c[i], field_0x27c[i]);
                 }
@@ -424,7 +440,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
         if (!fn_802300EC(field_0x250)) {
             break;
         }
-        if (!talk(field_0x250, 0x338, mSerial, mLayer_0x4, pos, 0)) {
+        if (!openMessage_8038AD24(field_0x250, 0x338, getSerial(), getField_0x4(), pos, 0)) {
             break;
         }
         facePlayer(this, field_0x250 + 1);
@@ -459,13 +475,15 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
     }
 }
 
-// FIXME: 96.02 %, missing/extra; behaviour near.
+// FIXME: 96.57 %, missing/extra; behaviour near.
 // missing/extra: ours has 2 fewer instrs. The original stores p (0x24(r1)) before the box
 // copy is offset and reloads mPos.x/y for the addPos; ours adds in registers. Also gGameRoot_8053AAF8 and
 // 0x19660D swap r4/r5 in mRandom.get_ufloat_1(), and r29/r30 for this.
 void ShootingGallery_804A2B18::fn_8019EE74() {
     JGeometry::TBox2f box(mBox);
-    JGeometry::TVec2f p(mPos.x, mPos.y);
+    JGeometry::TVec2f p;
+    p.x = mPos.x;
+    p.y = mPos.y;
     box.i.x += mPos.x;
     box.f.x += mPos.x;
     box.i.y += mPos.y;
@@ -489,54 +507,53 @@ void ShootingGallery_804A2B18::fn_8019EE74() {
         field_0xb0 = 3;
         if (mTimers[2] == 1) {
             mAlive = false;
-        } else if (mTimers[2] == 0) {
-            if (fn_801A6108(mSerial, &box, &p)) {
-                field_0xb0 = 7;
-                field_0x248 = fn_8023AE34(&box, mLayer_0x4, &p);
-                if (field_0x268 == 1) {
-                    lbl_8053AED0->fn_8043D874(field_0x248, 300, 0);
-                    for (int i = 0; i < 20; i++) {
-                        JGeometry::TVec3f spawnPos;
-                        spawnPos.x = mPos.x;
-                        spawnPos.y = mPos.y;
-                        spawnPos.z = mPos.z;
-                        spawnPos.x += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                        spawnPos.y += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                        getActorManager_801F856C()->spawnActor_801F9484('SYKY', mLayer_0x4, &spawnPos, 4, -1, -1);
+        } else {
+            if (mTimers[2] == 0) {
+                if (fn_801A6108(mSerial, &box, &p)) {
+                    field_0xb0 = 7;
+                    field_0x248 = fn_8023AE34(&box, mLayer_0x4, &p);
+                    if (field_0x268 == 1) {
+                        lbl_8053AED0->fn_8043D874(field_0x248, 300, 0);
+                        for (int i = 0; i < 20; i++) {
+                            JGeometry::TVec3f spawnPos;
+                            spawnPos.x = mPos.x;
+                            spawnPos.y = mPos.y;
+                            spawnPos.z = mPos.z;
+                            spawnPos.x += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                            spawnPos.y += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                            getActorManager_801F856C()->spawnActor_801F9484('SYKY', mLayer_0x4, &spawnPos, 4, -1, -1);
+                        }
+                    } else {
+                        lbl_8053AED0->fn_8043D874(field_0x248, 20, 0);
+                    }
+                    mTimers[2] = 2;
+                    playSe_801F0D20(4);
+                    return;
+                }
+            }
+            if (field_0x268 == 1 && mTimers[1] != 0) {
+                if (mTimers[1] == 1) {
+                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.8f) {
+                        mDir_0x98 ^= 1;
+                        field_0x2a0 = 0.7f;
+                        if (mDir_0x98 != 0) {
+                            field_0x2a0 = -0.7f;
+                        }
+                    }
+                }
+            } else {
+                if (mDir_0x98 == 0) {
+                    if (mPos.x > 360.0f) {
+                        mAlive = false;
                     }
                 } else {
-                    lbl_8053AED0->fn_8043D874(field_0x248, 20, 0);
+                    if (mPos.x < 150.0f) {
+                        mAlive = false;
+                    }
                 }
-                mTimers[2] = 2;
-                playSe_801F0D20(4);
-                return;
             }
         }
         break;
-    }
-
-    if (field_0x268 == 1) {
-        if (mTimers[1] != 0) {
-            if (mTimers[1] == 1) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.8f) {
-                    mDir_0x98 ^= 1;
-                    field_0x2a0 = 0.7f;
-                    if (mDir_0x98 != 0) {
-                        field_0x2a0 = -0.7f;
-                    }
-                }
-            }
-        }
-    } else {
-        if (mDir_0x98 == 0) {
-            if (mPos.x > 360.0f) {
-                mAlive = false;
-            }
-        } else {
-            if (mPos.x < 150.0f) {
-                mAlive = false;
-            }
-        }
     }
 
     if (mTimers[0] == 0) {
@@ -694,8 +711,6 @@ void ShootingGallery_804A2B18::fn_8019E7A4() {
 }
 #pragma auto_inline reset
 
-// FIXME: 98.68 %, regalloc-only; behaviour clean.
-// regalloc-only: r30/r31 and f28-f31 in setRotScaleMtx.
 void ShootingGallery_804A2B18::fn_8019E480() {
     SpriteParams_801F5AE0 params;
     s32 frame = 0;
@@ -704,7 +719,7 @@ void ShootingGallery_804A2B18::fn_8019E480() {
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
     JGeometry::TVec3f rot(0.0f, field_0x294 / -10430.228f, 0.0f);
-    setRotScaleMtx(mtx, rot, field_0x290);
+    setRotScaleMtx(mtx, field_0x290, rot);
     params.mMtx = mtx;
 
     switch (field_0x268) {
@@ -722,10 +737,10 @@ void ShootingGallery_804A2B18::fn_8019E480() {
 
     params.field_0x10.a = field_0x298;
 
-    frame += field_0x264;
+    s32 spriteFrame = frame + field_0x264;
     if (mLayer_0x4 < 8) {
-        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
-        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, frame, &params, 1.0f, 1.0f);
+        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&mPos, res, spriteFrame, &params, 1.0f, 1.0f);
     }
 }
 

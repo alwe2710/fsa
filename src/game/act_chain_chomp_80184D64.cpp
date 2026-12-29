@@ -10,7 +10,6 @@
 #include "std/math.h"
 
 // 0x80186D24.
-// FIXME(shotgun): 99.84 %, regalloc-only; behaviour clean.
 void ChainChomp_804A18E0::init() {
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
@@ -28,7 +27,7 @@ void ChainChomp_804A18E0::init() {
     field_0x248 = 0;
     mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
     field_0x272 = dirToAngle_801F6874(mDir_0x98);
-    field_0x264 = mDir_0x98 * 2 + field_0x24c;
+    field_0x264 = (mDir_0x98 << 1) + field_0x24c;
     field_0x288[2] = 0.0f;
     field_0x288[1] = 0.0f;
     field_0x288[0] = 0.0f;
@@ -54,14 +53,12 @@ void ChainChomp_804A18E0::init() {
 }
 
 // 0x80184FC0.
-// FIXME(shotgun): 99.16 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.41 %, scheduling+regalloc; behaviour near.
 void ChainChomp_804A18E0::update() {
-    f32 box80_ix = mMapBox_0x80.i.x;
-    f32 box80_iy = mMapBox_0x80.i.y;
-    f32 box80_fx = mMapBox_0x80.f.x;
-    f32 box80_fy = mMapBox_0x80.f.y;
-    f32 posY = mPos.y;
-    f32 posX = mPos.x;
+    f32 dx;
+    f32 x0;
+    JGeometry::TBox2f box(mMapBox_0x80);
+    JGeometry::TVec2f pos(mPos.x, mPos.y);
     f32 outDist = 0.0f;
     s32 outDir = -1;
     JGeometry::TVec3f diff;
@@ -82,10 +79,10 @@ void ChainChomp_804A18E0::update() {
     for (int i = 0; i < 4; i++) {
         s32 hitPlayer = findOverlappingPlayer_801F285C(NULL, NULL, false, i);
         if (hitPlayer >= 0 && field_0x260 != hitPlayer) {
-            f32 y0 = mBox.i.y + mPos.y;
-            f32 y1 = mBox.f.y + mPos.y;
-            f32 x0 = mBox.i.x + mPos.x;
-            f32 x1 = mBox.f.x + mPos.x;
+            f32 y0 = getBox().i.y + mPos.y;
+            f32 y1 = getBox().f.y + mPos.y;
+            x0 = getBox().i.x + mPos.x;
+            f32 x1 = getBox().f.x + mPos.x;
             JGeometry::TVec2f center(0.5f * (x0 - x1) + x1, 0.5f * (y0 - y1) + y1);
             if (fn_80237948(hitPlayer, &center)) {
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x117, 0, 1, NULL, NULL, true, 1.0f);
@@ -144,7 +141,7 @@ void ChainChomp_804A18E0::update() {
         // fallthrough
     case 1: {
         f32 dy = mPos.y - field_0x384[1];
-        f32 dx = mPos.x - field_0x384[0];
+        dx = mPos.x - field_0x384[0];
         if (std::sqrtf(dx * dx + dy * dy) >= 48.0f) {
             mPos.x = field_0x294[9].x;
             mPos.y = field_0x294[9].y;
@@ -232,7 +229,7 @@ void ChainChomp_804A18E0::update() {
             mVel_0x3c.z = 0.0f;
         }
         f32 dy = mPos.y - field_0x384[1];
-        f32 dx = mPos.x - field_0x384[0];
+        dx = mPos.x - field_0x384[0];
         if (std::sqrtf(dx * dx + dy * dy) < 64.0f) {
             break;
         }
@@ -262,7 +259,7 @@ void ChainChomp_804A18E0::update() {
         field_0x230 = 5;
         // fallthrough
     case 5: {
-        f32 dx = mPos.x - field_0x384[0];
+        dx = mPos.x - field_0x384[0];
         f32 dy = mPos.y - field_0x384[1];
         field_0x272 = (s16)(JMath::atanTable_.atan2_(-dx, -dy) *
                             (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
@@ -283,7 +280,7 @@ void ChainChomp_804A18E0::update() {
         break;
     }
     case 6: {
-        f32 dx = mPos.x - field_0x384[0];
+        dx = mPos.x - field_0x384[0];
         f32 dy = mPos.y - field_0x384[1];
         field_0x272 = (s16)(JMath::atanTable_.atan2_(-dx, -dy) *
                             (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
@@ -319,10 +316,11 @@ void ChainChomp_804A18E0::update() {
             }
         }
         if (field_0x240 == 0 && field_0x25c == 0) {
+            s32 i;
             field_0x254 = getActorManager_801F856C()->fn_801F7664(&mPos, NULL);
             s32 serial = field_0x254;
             if (serial >= 0 &&
-                mLayer_0x4 == getActorManager_801F856C()->findActorBySerial_801F666C(serial)->mLayer_0x4) {
+                mLayer_0x4 == getActorManager_801F856C()->findActorBySerial_801F666C(serial)->getField_0x4()) {
                 field_0x258 = 1;
                 field_0x25c = 0;
                 field_0x238 = 0;
@@ -333,7 +331,7 @@ void ChainChomp_804A18E0::update() {
             }
             s32 end = getActorManager_801F856C()->getActorEnd();
             s32 found = 0;
-            for (s32 i = 0; i < end; i++) {
+            for (i = 0; i < end; i++) {
                 ActorBase_804A5770* act = getActorManager_801F856C()->mActors[i];
                 if (act != NULL && act->mLayer_0x4 == mLayer_0x4 && act->mParamDstr_0x1a8 == true) {
                     found = 1;
@@ -383,7 +381,7 @@ void ChainChomp_804A18E0::update() {
             } else {
                 ActorBase_804A5770* target = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x254);
                 if (target != NULL && target->mLife > 0) {
-                    f32 dx = mPos.x - target->mPos.x;
+                    dx = mPos.x - target->mPos.x;
                     f32 dy = mPos.y - target->mPos.y;
                     field_0x272 = (s16)(JMath::atanTable_.atan2_(-dx, -dy) *
                                         (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
@@ -417,14 +415,14 @@ void ChainChomp_804A18E0::update() {
         }
         break;
     case 9: {
-        f32 x0 = box80_ix + posX;
-        f32 x1 = box80_fx + posX;
-        f32 y0 = box80_iy + posY;
-        f32 y1 = box80_fy + posY;
+        box.i.x += pos.x;
+        box.f.x += pos.x;
+        box.i.y += pos.y;
+        box.f.y += pos.y;
         // getTileCollisionCodeAlt_802265FC reads only x and y: the original passes an 8-byte point.
         JGeometry::TVec2f center;
-        center.x = 0.5f * (x0 - x1) + x1;
-        center.y = 0.5f * (y0 - y1) + y1;
+        center.x = 0.5f * (box.i.x - box.f.x) + box.f.x;
+        center.y = 0.5f * (box.i.y - box.f.y) + box.f.y;
         if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&center, mLayer_0x4) == 0xC || isOutsideView_801F6758(-16.0f, &mPos, mLayer_0x4)) {
             if (field_0x258 == 0) {
                 field_0x258 = 1;
@@ -471,7 +469,7 @@ void ChainChomp_804A18E0::update() {
             if (mDir_0x98 == 3) {
                 field_0x24c = 0;
             }
-            field_0x264 = mDir_0x98 * 2 + field_0x24c;
+            field_0x264 = (mDir_0x98 << 1) + field_0x24c;
             field_0x24c++;
             field_0x24c &= 1;
             field_0x234 = 6;
@@ -485,7 +483,7 @@ void ChainChomp_804A18E0::update() {
         }
         if (mPos.z <= 0.0f) {
             mPos.z = 0.0f;
-            if ((mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) && field_0x23c == 0) {
+            if ((mVel_0x3c.x || mVel_0x3c.y) && field_0x23c == 0) {
                 if (field_0x230 == 7) {
                     mVel_0x3c.z = 3.0f;
                 } else {
@@ -494,13 +492,13 @@ void ChainChomp_804A18E0::update() {
                 }
             }
         }
-        if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+        if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x || mVel_0x3c.y)) {
             field_0x30c[9].x = mPos.x;
             field_0x30c[9].y = mPos.y;
         }
         field_0x30c[9].z = mPos.z;
         for (int i = 1; i < 9; i++) {
-            if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+            if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x || mVel_0x3c.y)) {
                 field_0x30c[i].x = field_0x30c[i + 1].x;
                 field_0x30c[i].y = field_0x30c[i + 1].y;
             }
@@ -535,7 +533,7 @@ void ChainChomp_804A18E0::update() {
             field_0x30c[i - 1].z = field_0x30c[i].z;
         }
         for (int i = 1; i < 9; i++) {
-            f32 dx = field_0x294[i - 1].x - field_0x30c[i + 1].x;
+            dx = field_0x294[i - 1].x - field_0x30c[i + 1].x;
             f32 dy = field_0x294[i - 1].y - field_0x30c[i + 1].y;
             s16 ang = (s16)(JMath::atanTable_.atan2_(-dx, -dy) *
                             (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));

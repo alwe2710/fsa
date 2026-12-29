@@ -38,7 +38,7 @@ inline void DroppedItem_804A8C80::talk(s32 layer, s32 serial, const JGeometry::T
     openMessage_8038AD24(field_0x25c, 0x151, serial, layer, pos, 4);
 }
 
-// FIXME: 98.33 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.84 %, scheduling+regalloc; behaviour clean.
 // Still differs: 0.0f is loaded before hit.x/hit.y in the `!= 0.0f` tests, and callee-saved registers.
 void DroppedItem_804A8C80::init() {
     field_0x238 = mSpawnParam_0x90 & 0x7F;
@@ -96,10 +96,10 @@ void DroppedItem_804A8C80::init() {
 
         JGeometry::TVec3f hit;
         if (sweepMapBox_801F2618(&hit, false)) {
-            if (hit.x != 0.0f) {
+            if (hit.x) {
                 mVel_0x3c.x *= -1.0f;
             }
-            if (hit.y != 0.0f) {
+            if (hit.y) {
                 mVel_0x3c.y *= -1.0f;
             }
         }
@@ -128,7 +128,7 @@ void DroppedItem_804A8C80::init() {
         }
     }
 
-    if (viewLayerFlag(mLayer_0x4) == 1) {
+    if (viewLayerFlag(getField_0x4()) == 1) {
         mPos.y -= mPos.z;
         mPos.z = 0.0f;
         mVel_0x3c.y -= mVel_0x3c.z;
@@ -148,9 +148,8 @@ void DroppedItem_804A8C80::vfunc_0x40() {
     field_0x250 = 1;
 }
 
-// FIXME: 99.42 %, scheduling+regalloc; behaviour clean.
-// FIXME: scheduling+regalloc (`hit.x != 0.0f` / `hit.y != 0.0f` load 0.0f before hit.x/hit.y, and v270/v264 swap r29/r31).
 void DroppedItem_804A8C80::update() {
+    u32 v264;
     JGeometry::TVec2<f32> p(mPos.x, mPos.y);
     JGeometry::TBox2f box(mBox);
     box.addPos(p);
@@ -184,10 +183,10 @@ void DroppedItem_804A8C80::update() {
                 mVel_0x3c.z -= 0.3f;
                 JGeometry::TVec3f hit(0.0f, 0.0f, 0.0f);
                 if (sweepMapBox_801F2618(&hit, false)) {
-                    if (hit.x != 0.0f) {
+                    if (hit.x) {
                         mVel_0x3c.x *= -1.0f;
                     }
-                    if (hit.y != 0.0f) {
+                    if (hit.y) {
                         mVel_0x3c.y *= -1.0f;
                     }
                 }
@@ -298,7 +297,7 @@ void DroppedItem_804A8C80::update() {
         } else {
             // Same load order as in fn_802BFF30: the original loads these two before the TVec2f argument copy.
             u32 v270 = field_0x270;
-            u32 v264 = field_0x264;
+            v264 = field_0x264;
             getGameView_802D6A9C()->fn_802D6F38(v264, field_0x268, v270, false);
         }
         break;
@@ -396,7 +395,7 @@ void DroppedItem_804A8C80::draw() {
     drawShadow(mLayer_0x4, &mPos, JUtility::TColor(0, 0, 0, 0x80), 32.0f);
 }
 
-// FIXME: 95.57 %, missing/extra; behaviour clean.
+// FIXME: 95.67 %, missing/extra; behaviour clean.
 // Still differs: the 0x30000000 addis comes after the (player << 26) add in the original, and registers.
 bool DroppedItem_804A8C80::fn_802BFF30(s32 player) {
     s32 leader = leaderOrSelf(player);
@@ -452,7 +451,7 @@ bool DroppedItem_804A8C80::fn_802BFF30(s32 player) {
     if (field_0x244 >= 0) {
         // The original loads these two before the TVec2f argument copy.
         u32 v270 = field_0x270;
-        u32 v264 = field_0x264;
+        u32 v264 = getField_0x264();
         getGameView_802D6A9C()->fn_802D6F38(v264, field_0x268, v270, false);
     }
     return true;

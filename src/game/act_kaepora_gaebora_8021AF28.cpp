@@ -47,7 +47,7 @@ void KaeporaGaebora_804A6550::fn_8021B548() {
     fn_801CB71C(&mEmitter, &mPos, 0, getShift());
 }
 
-// FIXME: 99.75 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.87 %, regalloc-only (sinA and cosA swap f5/f6); behaviour clean.
 void KaeporaGaebora_804A6550::fn_8021B1AC() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -64,15 +64,12 @@ void KaeporaGaebora_804A6550::fn_8021B1AC() {
     mtx[2][3] = 0.0f;
     f32 sinA = JMASSin(mHead.mAngle);
     f32 cosA = JMASCos(mHead.mAngle);
-    mtx[0][0] = cosA;
-    mtx[0][1] = 0.0f;
-    mtx[0][2] = sinA;
-    mtx[1][0] = 0.0f;
     mtx[1][1] = 1.0f;
-    mtx[1][2] = 0.0f;
+    mtx[0][2] = sinA;
+    mtx[0][0] = cosA;
     mtx[2][0] = -sinA;
-    mtx[2][1] = 0.0f;
     mtx[2][2] = cosA;
+    mtx[0][1] = mtx[1][0] = mtx[1][2] = mtx[2][1] = 0.0f;
     params.mMtx = mtx;
     mPos.y += -21.0f;
     drawSprite_801F06F0("enemy_gc_sob.bin", 0x27A, &params, -1, 1.0f, 1.0f);

@@ -251,7 +251,7 @@ void PanelRewriteNPC_804A8E40::vfunc_0x54(u8 arg) {
 
 // The original keeps `this` in r31 from entry and the layer temporary in r30;
 // ours rotates the callee-saved registers for this, the temporary, and other.
-// FIXME: 96.65 %, scheduling+regalloc; behaviour clean.
+// FIXME: 96.70 %, scheduling+regalloc; behaviour clean.
 bool PanelRewriteNPC_804A8E40::vfunc_0x58() {
     ActorBase_804A5770* other;
     s32 serial = -1;
@@ -267,7 +267,7 @@ bool PanelRewriteNPC_804A8E40::vfunc_0x58() {
             other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (other != NULL) {
                 JGeometry::TVec3f otherPos = other->mPos;
-                if (mLayer_0x4 == other->mLayer_0x4 &&
+                if (getField_0x4() == other->mLayer_0x4 &&
                     vfunc_0x5C(mPos.x + 8.0f, otherPos.x, 8.0f) &&
                     vfunc_0x5C(mPos.y + 8.0f, otherPos.y, 8.0f) &&
                     vfunc_0x5C(mPos.z, otherPos.z, 8.0f)) {

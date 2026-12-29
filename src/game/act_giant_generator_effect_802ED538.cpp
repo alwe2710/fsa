@@ -168,7 +168,7 @@ static inline void notifySlr4(s32 slot, u8 arg) {
     }
 }
 
-// FIXME(shotgun): 99.72 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.96 %, scheduling+regalloc; behaviour near.
 void GiantGeneratorEffect_804AA350::update() {
     switch (field_0x24c) {
     case 0:
@@ -265,10 +265,10 @@ void GiantGeneratorEffect_804AA350::update() {
             stopEmitter(mEmitter23c);
             if (gGameRoot_8053AAF8->field_0x7e == 1) {
                 gAudioMgr_8053AF80->setMusicSlow_8045815C(true);
-                field_0x279 = 1;
-            } else {
-                startSound_801F0E34(0x5005B, 0);
             }
+            field_0x279 = 1;
+        } else {
+            startSound_801F0E34(0x5005B, 0);
         }
         break;
     case 8:
@@ -277,9 +277,9 @@ void GiantGeneratorEffect_804AA350::update() {
         mEmitter238->mGlobalPrmClr.a = field_0x275;
         field_0x250--;
         if (field_0x250 <= 0) {
-            getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(mEmitter234);
+            getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(mEmitter234);
             mEmitter234 = NULL;
-            getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(mEmitter238);
+            getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(mEmitter238);
             mEmitter238 = NULL;
             field_0x275 = 0xFF;
             field_0x24c++;
@@ -318,7 +318,7 @@ void GiantGeneratorEffect_804AA350::update() {
         mEmitter230->mGlobalPrmClr.a = field_0x275;
         if (field_0x268.z >= 40.0f) {
             field_0x268.z = 40.0f;
-            getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(mEmitter230);
+            getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(mEmitter230);
             mEmitter230 = NULL;
             field_0x24c = 12;
         }
@@ -360,9 +360,9 @@ void GiantGeneratorEffect_804AA350::update() {
             setEmitterPos_8013CB44(mEmitter240, &field_0x268, 0, -1, false);
             setEmitterPos_8013CB44(mEmitter244, &field_0x268, 0, -1, false);
         } else {
-            getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(mEmitter240);
+            getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(mEmitter240);
             mEmitter240 = NULL;
-            getEffectSystem_8013C824()->mEmitterManager->forceDeleteEmitter(mEmitter244);
+            getEffectSystem_8013C824()->getEmitterManager()->forceDeleteEmitter(mEmitter244);
             mEmitter244 = NULL;
             field_0x24c = 16;
         }
@@ -407,7 +407,7 @@ void GiantGeneratorEffect_804AA350::fn_802ED7D8() {
     field_0x24c++;
 }
 
-// FIXME: 98.59 %, missing/extra; behaviour near.
+// FIXME: 98.90 %, missing/extra; behaviour near.
 // JMAFastSqrtNewton's frsqrte result gets an frsp the original does not have
 bool GiantGeneratorEffect_804AA350::fn_802ED538() {
     bool result = true;
@@ -416,14 +416,17 @@ bool GiantGeneratorEffect_804AA350::fn_802ED538() {
             if (!isPlayerDead_80236B50(p) && !fn_8023EA28(p) && !fn_80230188(p) && !fn_8022D534(p) &&
                 !field_0x27c[p].mActive && fn_802300EC(p)) {
                 const JGeometry::TVec3f* playerPos = getPlayerPos_8023E724(p);
-                JGeometry::TVec3f pos(playerPos->x, playerPos->y, playerPos->z);
+                JGeometry::TVec3f pos;
+                pos.x = playerPos->x;
+                pos.y = playerPos->y;
+                pos.z = playerPos->z;
                 if (pos.z == 0.0f) {
                     f32 dx = mPos.x - pos.x;
                     f32 dy = (32.0f + mPos.y) - pos.y;
                     field_0x27c[p].mPos = *getPlayerPos_8023E724(p);
                     f32 len = dx * dx + dy * dy;
                     field_0x27c[p].mDist = JMAFastSqrtNewton(len);
-                    field_0x27c[p].mAngle = (s16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+                    field_0x27c[p].mAngle = (s16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     field_0x27c[p].mActive = 1;
                     fn_80230AD4(p);
                     fn_8022CA6C(p, 5, false);

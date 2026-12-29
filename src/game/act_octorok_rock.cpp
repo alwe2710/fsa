@@ -86,8 +86,8 @@ bool OctorokRock_8049F5D8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* po
     return false;
 }
 
-// FIXME: 99.92 %, regalloc-only; behaviour clean.
 void OctorokRock_8049F5D8::update() {
+    s32 target;
     s32 facing;
     u8 blocked = 0;
     mPos += mVel_0x3c;
@@ -190,7 +190,7 @@ void OctorokRock_8049F5D8::update() {
     case 5:
     case 6: {
         field_0xb0 = 0;
-        s32 target = field_0x258;
+        target = field_0x258;
         if (target >= 0) {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(target);
             if (actor != NULL) {
@@ -245,13 +245,12 @@ void OctorokRock_8049F5D8::update() {
         if (field_0x230 == 0 || field_0x230 == 2) {
             field_0x24c = mDir_0x98;
         } else {
-            field_0x24c = lbl_8049F558[mDir_0x98 * 8 + field_0x240];
+            field_0x24c = lbl_8049F558[(mDir_0x98 << 3) + field_0x240];
         }
         break;
     }
 }
 
-// FIXME: 94.51 %, scheduling+regalloc; behaviour clean.
 void OctorokRock_8049F5D8::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x10.a = field_0x248;
@@ -263,7 +262,10 @@ void OctorokRock_8049F5D8::draw() {
             // Order of the box copy's loads and stores still differs.
             JGeometry::TBox2f box;
             box = view->mVisibleBox;
-            JGeometry::TVec3f pos(mPos.x, mPos.y, mPos.z);
+            JGeometry::TVec3f pos;
+            pos.x = mPos.x;
+            pos.y = mPos.y;
+            pos.z = mPos.z;
             pos.x += box.i.x;
             pos.y += box.i.y;
             drawSobSprite_801EF574("enemy_gc_sob.bin", 0x25, &pos, &params);

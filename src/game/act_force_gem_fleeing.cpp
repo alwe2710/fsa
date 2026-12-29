@@ -128,23 +128,23 @@ inline void bobForceGem(FleeingForceGem_804AB170* gem) {
     f32 amp;
     f32 step;
     if (gem->field_0x230 == 4) {
+        gem->field_0x26c += (s32)(592.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x500;
         amp = 3.0f;
         step = 0.2f;
-        gem->field_0x26c += (s32)(592.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x500;
     } else {
+        gem->field_0x26c += (s32)(256.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x200;
         amp = 1.5f;
         step = 0.1f;
-        gem->field_0x26c += (s32)(256.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x200;
     }
     addCalc2_801F71A4(&gem->field_0x294.z, 3.0f + amp * JMath::sincosTable_.sinShort(gem->field_0x26c), 0.1f, step);
 }
 
 // 0x8031C598.
-// FIXME(shotgun): 99.95 %, regalloc-only + reloc-name; behaviour near.
 void FleeingForceGem_804AB170::update() {
     s32 player = 0;
     u16 angle = 0;
     s32 dir = 0;
+    s32 layer;
     f32 dist = 0.0f;
     bool near = false;
     JGeometry::TVec2f pos2(mPos.x, mPos.y);
@@ -315,8 +315,9 @@ void FleeingForceGem_804AB170::update() {
         case 4:
             bobForceGem(this);
             if (mPos.z <= 0.0f && mVel_0x3c.z <= 0.0f) {
-                s32 layer = mLayer_0x4;
-                if (getGameView_802D6A9C()->field_0x131df[layer] == 0) {
+                layer = getField_0x4();
+                GameView_804A9950* gameView = getGameView_802D6A9C();
+                if (gameView->field_0x131df[layer] == 0) {
                     if (field_0x94 == 1) {
                         field_0x94 = 0;
                     }
@@ -324,10 +325,10 @@ void FleeingForceGem_804AB170::update() {
                     mVel_0x3c.z = 0.0f;
                     if (dist < 100.0f || field_0x240[4] != 0) {
                         field_0x274 = field_0x276;
-                        s32 curLayer = mLayer_0x4;
+                        layer = getField_0x4();
                         GameView_804A9950* view = getGameView_802D6A9C();
                         const JGeometry::TBox2f* boxPtr;
-                        if (curLayer < 8) {
+                        if (layer < 8) {
                             boxPtr = &view->mVisibleBox;
                         } else {
                             boxPtr = &view->field_0xdc;
@@ -517,7 +518,6 @@ void FleeingForceGem_804AB170::update() {
 }
 
 // 0x8031C0B0.
-// FIXME(shotgun): 99.39 %, regalloc-only; behaviour clean.
 void FleeingForceGem_804AB170::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x2d = 1;
@@ -530,7 +530,7 @@ void FleeingForceGem_804AB170::draw() {
         Mtx mtx;
         PSMTXIdentity(mtx);
         JGeometry::TVec3f rot(0.0f, field_0x23c, 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x238);
+        setRotScaleMtx(mtx, field_0x238, rot);
         params.mMtx = mtx;
         s32 frame = field_0x254 + lbl_804AB130[field_0x268];
         if (mLayer_0x4 < 8) {

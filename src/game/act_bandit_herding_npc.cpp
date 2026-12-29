@@ -20,7 +20,6 @@ void BanditHerdingNPC_804ACB40::init() {
     field_0x240.f.y += mPos.y;
 }
 
-// FIXME: 98.35 %, scheduling+regalloc; behaviour clean.
 void BanditHerdingNPC_804ACB40::update() {
     field_0x238 = 0;
     s32 serial = -1;
@@ -49,7 +48,8 @@ void BanditHerdingNPC_804ACB40::update() {
     }
     if (isCountReached() == true && !isScreenFlagSet_0x34()) {
         setScreenFlag_0x30(0xFF, true);
-        fn_80204638()->field_0x0 = 1;
+        cls_80204638* positions = fn_80204638();
+        positions->field_0x0 = 1;
     }
     s32 bit = field_0x23c;
     if (bit > 0 && getGameView_802D6A9C()->isScreenFlagSet_802D800C(bit) == true && isScreenFlagSet_0x34() == true) {

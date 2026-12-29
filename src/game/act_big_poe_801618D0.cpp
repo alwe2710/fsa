@@ -211,7 +211,7 @@ void BigPoe_804A0440::update() {
             f32 half = 10.0f * (f32)field_0x25c;
             mBox.set(-half, -half, half, half);
             if (checkPlayerAttacks_801F2FAC()) {
-                mVel_0x3c.set(0.0f, 0.0f, 0.0f);
+                mVel_0x3c.zero();
                 field_0x25c--;
                 getGameView_802D6A9C()->fn_802D7E34((mSpawnParam_0x90 >> 7) & 0x1F);
                 field_0x258 = 6;
@@ -552,7 +552,6 @@ void BigPoe_804A0440::update() {
 }
 
 // 0x80162208.
-// FIXME(shotgun): 99.28 %, regalloc-only; behaviour clean.
 void BigPoe_804A0440::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -604,7 +603,7 @@ void BigPoe_804A0440::draw() {
     }
     f32 angle = (u16)field_0x290 / -10430.228f;
     JGeometry::TVec3f rot(0.0f, angle, 0.0f);
-    setRotScaleMtx(mtx, rot, field_0x27c);
+    setRotScaleMtx(mtx, field_0x27c, rot);
     params.field_0x2d = 1;
     params.mMtx = mtx;
     fn_801618D0(&mPos, &params);

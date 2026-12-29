@@ -60,7 +60,7 @@ void Pengator_804A1888::checkPlayerContact_0x18() {
     ActorBase_804A5770::checkPlayerContact_0x18();
 }
 
-// FIXME: 99.82 %, regalloc-only; behaviour clean.
+// FIXME: 99.89 %, regalloc-only; behaviour clean.
 // What differs: register choices only (gGameRoot_8053AAF8 in the random
 // calls, the frame table index).
 void Pengator_804A1888::update() {
@@ -166,8 +166,8 @@ void Pengator_804A1888::update() {
             break;
         }
         if (field_0x234[0] == 0) {
-            field_0x24c = lbl_804A1808[mDir_0x98 * 4 + field_0x240];
-            field_0x234[0] = lbl_804A1848[mDir_0x98 * 4 + field_0x240];
+            field_0x24c = lbl_804A1808[(mDir_0x98 << 2) + field_0x240];
+            field_0x234[0] = lbl_804A1848[(mDir_0x98 << 2) + field_0x240];
             field_0x240++;
             field_0x240 &= 3;
         }
