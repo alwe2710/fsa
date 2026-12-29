@@ -51,6 +51,7 @@ python3 tools/scratch.py <unit> [--sym] [--src FILE] [--fn NAME]
 python3 tools/clones.py [--fn <unit> <function>]     # shared blocks / inlined helper copies
 python3 tools/hidden_diffs.py <unit> [<function>] [--src FILE]   # wrong types and wrong branch targets a good score hides
 python3 tools/report_delta.py <before.json>          # what got better or worse since a saved report
+python3 tools/regression_check.py <before folder>    # would publish refuse this because a function got worse
 python3 tools/dol_diff.py build/link_check/<name>.elf   # where a trial link differs from the original
 python3 tools/pool.py <unit> [--fix]                 # the literal pool: why loads read `lbl_` vs `@N` (reloc-name)
 build/tools/fnscore A.o B.o SYMBOL             # score 0: the function's code is the same in both

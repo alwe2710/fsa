@@ -215,6 +215,15 @@ and every relocation is at 100 %. `Matching` units are linked into
 missing outside a unit's splits, `.bss` sizes, or symbols the rest of the DOL
 expects. If the SHA-1 fails, `python3 tools/link_check.py` names the unit.
 
+A merge is refused when any function gets clearly worse, also when its
+percentage went up but it is no longer structurally matched. Run the same check
+before you submit:
+
+```sh
+mkdir -p build/before && cp build/G4SE01/{report_honest,structural}.json build/before/   # before your change, after ninja
+python3 tools/regression_check.py build/before                                           # with your change, after ninja
+```
+
 `tools/gate.py` must print `gate: ok`. It checks:
 
 - no inline asm, register binding, `#pragma` or `goto` the donor file doesn't

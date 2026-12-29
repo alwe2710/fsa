@@ -1341,15 +1341,20 @@ def integrate(wt, branch, unit):
         signal.signal(signal.SIGTERM, signal.SIG_IGN)  # never leave grind2 half-checked
         try:
             pre = head(INTEG)
-            before = report_map(INTEG) or {}
+            build = "python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1"
             try:
                 cbefore = credit_map(INTEG)
-            except ReportError as e:  # nothing to compare the merge with
-                return f"not merged: {e}"
+            except ReportError:  # a fresh or cleaned grind2 tree: build it, or no merge could ever start
+                sh(build, INTEG)
+                try:
+                    cbefore = credit_map(INTEG)
+                except ReportError as e:  # nothing to compare the merge with
+                    return f"not merged: {e}"
+            before = report_map(INTEG) or {}
             if sh(["git", "merge", "-q", "--no-edit", branch], INTEG).returncode:
                 sh(["git", "merge", "--abort"], INTEG)
                 return "merge conflict"
-            r = sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", INTEG)
+            r = sh(build, INTEG)
             why = "" if r.returncode == 0 else "build or SHA-1"
             if not why:
                 after = report_map(INTEG) or {}
@@ -1371,7 +1376,7 @@ def integrate(wt, branch, unit):
                     why = "gate: " + (g.strip().splitlines() or ["failed"])[-1][:200]
             if why:
                 sh(["git", "reset", "-q", "--hard", pre], INTEG)
-                sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", INTEG)
+                sh(build, INTEG)
                 notify("FSA grind: merge rejected", f"{unit}: {why}")
                 return f"rejected: {why}"
             return "merged"
