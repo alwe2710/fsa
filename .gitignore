@@ -52,3 +52,6 @@ decomp-research-ai/
 orig
 objdiff.json
 progress/claims.json
+
+# Python environment (pyproject.toml)
+.venv/

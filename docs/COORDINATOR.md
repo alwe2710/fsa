@@ -595,6 +595,29 @@ To list them, run `check_byte_arrays` over every tracked file.
   does not have them). System units need it on. Never per-unit flags: a
   directory split mirrors how the original build would have set it.
 
+**A unit that matches everywhere and does not link identical** (2026-12)
+
+`python3 tools/link_check.py --unit <unit>`, then `python3 tools/dol_diff.py` on the ELF it leaves in
+`build/link_check/`. Causes seen:
+- The next object starts at the wrong address: a texture or DMA buffer needs `ATTRIBUTE_ALIGN(32)`
+  (boot_loader_803FF2C4: `lbl_80479C60`, in the unit after it).
+- Two tables in the wrong order in the source (game_root_80134C04 `.rodata`).
+- One word of a vtable: an override under a wrong name, so the slot points at the base's function.
+- An empty virtual written in the class belongs in the .cpp, or a weak destructor needs `inline X::~X() {}`
+  after the class in the header to come last (tu_802144F0).
+- `symbols.txt`: one `lbl_` over several objects, or a last symbol whose size swallows the padding after it.
+  Also look here when functions match and data does not; it was the cheapest source of matched data.
+- `extab` order: 17 units (game_root_80134C04, tu_80379F84, act_sword_soldier, thp_read_thread_80427D2C, ...)
+  list the entries of some out-of-line helpers in the order of first use while their text sits at the end.
+  No `inline`, `static`, weak, pragma or flag variant gives that. Unsolved.
+
+A clean trial link is not enough for `Matching`: `gate.py` decides. One bad flip breaks the link and makes
+about 200 unrelated units fail; look for the "doesn't link" line first.
+
+Still counted by the honest report although the linker drops them, so these units link identical and stay
+NonMatching until the owner decides: `extab` entries of non-weak helpers (act_tower_collapse_effect,
+act_old_man) and a constant only a discarded weak copy uses (J3DAnmLoader, `J3DAnmCluster::getWeight`).
+
 ## Evaluated and rejected: J3D word-copy `operator=` (2026-11-02)
 
 Don't retry this. tp's release build copies `J3DTevOrderInfo`,

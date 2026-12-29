@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import tools.check_python  # noqa: F401  (first: stops on a wrong Python)
 from tools.project import (
     Object,
     ProgressCategory,

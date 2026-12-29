@@ -297,18 +297,29 @@ flowchart LR
 You need your own legally obtained copy of the game. Nothing from the disc is
 in this repository.
 
-1. Install Python 3.8+ and [ninja](https://github.com/ninja-build/ninja/releases).
+1. Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
+   [ninja](https://github.com/ninja-build/ninja/releases) (macOS:
+   `brew install uv ninja`).
 2. Clone the repository and extract the disc's system data so that
    `orig/sys/main.dol` exists, for example with `dtk disc extract` or
    Dolphin's *Export Partition Root*.
-3. Configure and build:
+3. Set up Python, then configure and build:
 
    ```sh
+   uv sync                      # Python 3.12+ and the pinned packages, in .venv/
+   . .venv/bin/activate         # in every new shell; Windows: .venv\Scripts\activate
    python3 configure.py
    ninja
    ```
 
-The compilers, dtk, objdiff-cli and (on Linux) wibo are downloaded into
+`pyproject.toml` declares the Python version and the packages. Without uv,
+use any Python 3.12+: `python3 -m venv --upgrade-deps .venv`, activate it, then
+`pip install --group dev`. ninja runs the Python that ran `configure.py`, and
+its path is part of nearly every build command, so `configure.py` refuses to
+switch a configured checkout to another one: that would download every tool
+again and recompile everything. To switch anyway, delete `build.ninja` first.
+
+The compilers, dtk, objdiff-cli and (on Linux and macOS) wibo are downloaded into
 `build/` on the first run. A plain `ninja` compiles every unit, writes the
 objdiff report, links `main.dol` and checks its SHA-1 against
 `config/G4SE01/build.sha1`. On Windows the compilers run natively.

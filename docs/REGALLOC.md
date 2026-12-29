@@ -24,6 +24,10 @@ inline accessor").
    member functions `this` gets r31 as if coloured first.)
    - A loop counter declared in the function is coloured AFTER the strength-reduced pointer of its
      loop; the counter of a loop that sits in an inlined helper is coloured BEFORE it.
+   - A value with at least as many neighbours (values live at the same time) as there are free registers
+     is held back to a later pass of `simplifygraph` and therefore coloured BEFORE the others, whatever
+     its number. In a big function check this first: functions that differ in registers only have such
+     values far more often than matched ones.
 3. **A value takes the lowest-numbered register free for it.** Free = not held by a value that is
    live at the same time. A value that lives across a call conflicts with every volatile register, so
    it chooses among the callee-saved registers already handed out; only when none of those is free
@@ -120,6 +124,17 @@ one more value to colour, in another place of the order. FileSelect's `restoreBu
 s32 i)` matched in the five functions whose loop counter is `s32 i` and not in `fn_803C1734`, whose
 counter was `int i`; with `s32 i` there too all six match. When one copy of a helper differs from
 the others in registers only, compare the types of what the callers pass.
+
+## Stack slots
+
+From `StackFrame.c` and `CInline.c`. Locals that live in memory (vectors, boxes, arrays) are placed by
+size class, small ones first; within a class the one created LAST gets the lowest address. Creation
+order is that of rule 1: the function's own locals while it is parsed, the locals of inlined functions
+after them, those of one inlined body in reverse declaration order.
+
+So two objects of one size in each other's slot are created in the other order, and moving the
+declarations rarely helps: a sweep that moved struct declarations to outer scopes in every open game
+function (2026-12) matched none. Making the block an inlined function, or taking a wrong one back, does.
 
 ## Not covered here
 

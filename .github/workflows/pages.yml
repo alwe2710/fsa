@@ -38,8 +38,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - run: pip install pyyaml==6.0.2
+          python-version-file: pyproject.toml
+      - run: pip install --group dev
       - run: python3 tools/readme_refresh.py
       - id: commit
         # Pushes made with GITHUB_TOKEN don't start new workflow runs, so this can't loop.

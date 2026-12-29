@@ -10,15 +10,19 @@ this repo in `../recomp/` (fsa-recomp and its worktrees). The live remote-play
 host still runs from `../fsa-host/`. Neither is part of this project; don't
 build, change or depend on them from here.
 
-## Build (Linux)
+## Build (Linux, macOS)
 
 ```sh
+uv sync && . .venv/bin/activate         # Python and packages (pyproject.toml); activate in every new shell
 python3 configure.py
 ninja build/G4SE01/report_honest.json   # compile every unit and write the (honest) objdiff report
 ```
 
 `orig/sys/main.dol` is the extracted original (never commit it). Tools (dtk,
 objdiff-cli, wibo, compilers) are downloaded into `build/` on the first run.
+In a git worktree, activate the main checkout's `.venv`. `configure.py` refuses
+another Python than the one in `build.ninja`, because the switch re-downloads
+every tool and recompiles everything (`tools/check_python.py`).
 
 A plain `ninja` also links every `Matching` unit's compiled object (all other
 code comes from dtk's split of the original) into `main.dol` and ends in
