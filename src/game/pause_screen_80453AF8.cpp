@@ -133,14 +133,14 @@ void PauseScreen_804B1DA8::fn_80454A00() {
     }
 }
 
-// FIXME(shotgun): 98.35 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.22 %, missing/extra; behaviour near.
 // (states 2-13 follow the asm incl. the 13 -> 7 -> 8 -> 9 fallthroughs; the
 // A/B-button chain of state 8 skips the rest on a mismatched flag in the original, ours does not)
 s32 PauseScreen_804B1DA8::fn_80453B14() {
     field_0x58 = 9;
     switch (field_0x1e) {
     case 2:
-        field_0x8->animateAlpha_80402628(lbl_8050DB0C.field_0x4c[32], 0, field_0x8->field_0x28);
+        field_0x8->animateAlpha_80402628(lbl_8050DB0C.field_0x4c[32], 0, field_0x8->getAlpha());
         if (field_0xc->animateMoveY_80402940(lbl_8050DB0C.field_0x4c[32], 0, -480.0f, (f32)lbl_8050DB0C.field_0x4c[34])) {
             field_0xc->field_0x22 = 0;
             field_0x1e = 3;
@@ -216,7 +216,7 @@ s32 PauseScreen_804B1DA8::fn_80453B14() {
         }
         break;
     case 12:
-        field_0x8->animateAlpha_80402628(lbl_8050DB0C.field_0x4c[36], field_0x8->field_0x28, 0);
+        field_0x8->animateAlpha_80402628(lbl_8050DB0C.field_0x4c[36], field_0x8->getAlpha(), 0);
         if (field_0xc->animateMoveY_80402940(lbl_8050DB0C.field_0x4c[36], 0, (f32)lbl_8050DB0C.field_0x4c[34], -480.0f)) {
             field_0x1e = 2;
             field_0xc->moveFromCentre_80402E08(0.0f, -480.0f);

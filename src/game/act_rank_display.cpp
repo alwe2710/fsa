@@ -73,9 +73,8 @@ void RankDisplay_804A8F74::init() {
     mUpdateWhilePaused_0x11f = 1;
 }
 
-// Register allocation only: the loop counters sit in other callee-saved registers.
-// FIXME: 99.67 %, regalloc-only; behaviour clean.
 void RankDisplay_804A8F74::update() {
+    s32 k;
     JGeometry::TVec3f* player = getPlayerPos_8023E724(0);
     mPos.x = player->x;
     mPos.y = player->y;
@@ -91,7 +90,7 @@ void RankDisplay_804A8F74::update() {
             for (i = 0; i < gGameRoot_8053AAF8->getPlayerCount_80138A30(); i++) {
                 times[i] = fn_80236100(i);
             }
-            for (i = 0; i < gGameRoot_8053AAF8->getPlayerCount_80138A30(); i++) {
+            for (s32 i = 0; i < gGameRoot_8053AAF8->getPlayerCount_80138A30(); i++) {
                 rank = 0;
                 s32 time = times[i];
                 for (j = 0; j < gGameRoot_8053AAF8->getPlayerCount_80138A30(); j++) {
@@ -166,7 +165,7 @@ void RankDisplay_804A8F74::update() {
         }
     }
 
-    for (s32 k = 0; k < 4; k++) {
+    for (k = 0; k < 4; k++) {
         field_0x274[k] = 0xFF;
         if (fn_8022D75C(k)) {
             field_0x274[k] = fn_8023BCD4(k);

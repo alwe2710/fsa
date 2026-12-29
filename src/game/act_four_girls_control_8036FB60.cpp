@@ -10,6 +10,7 @@
 #include "game/act/tu_801F9484.h"
 #include "game/act/act_four_girls_control_8036FB60.h"
 #include "game/cls_804AE9B0.h"
+#include "game/VectorArg.h"
 
 static const s32 lbl_80474ED0[4] = {0, 1, 0, 2};
 static const s32 lbl_80474EE0[4] = {0x391, 0x38B, 0x388, 0x38E};
@@ -326,7 +327,7 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
                 box.i.y += pos.y;
                 box.f.x += pos.x;
                 box.f.y += pos.y;
-                fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
+                fn_8022FEB8(&box, getField_0x4(), mSerial, true, false);
                 s32 player = fn_8022FD8C(mSerial);
                 if (player >= 0) {
                     if (fn_802300EC(player)) {
@@ -348,7 +349,7 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
             box.i.y += pos.y;
             box.f.x += pos.x;
             box.f.y += pos.y;
-            fn_8022FF8C(field_0x3a4, &box, mLayer_0x4, mSerial, true, false);
+            fn_8022FF8C(field_0x3a4, &box, getField_0x4(), mSerial, true, false);
             if (fn_80388CAC(field_0x3a4, mSerial)) {
                 field_0x3a4 = -1;
                 field_0x3a8 = 0;
@@ -361,8 +362,8 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
 }
 
 // Whether p lies in box (x, y; the far edges are outside).
-static inline bool contains(const JGeometry::TVec3f* p, JGeometry::TBox2f box) {
-    return p->x >= box.i.x && p->y >= box.i.y && p->x < box.f.x && p->y < box.f.y;
+static inline bool contains(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
+    return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 
 static inline void camRange(f32 x0, f32 y0, f32 x1, f32 y1) {
@@ -378,10 +379,11 @@ static inline void camRange(f32 x0, f32 y0, f32 x1, f32 y1) {
 }
 
 // The first state: the lanes finish sliding in; the player standing on the start tile starts it.
-// FIXME(shotgun): 98.95 %, operands; behaviour clean.
 void FourGirlsControl_804AE4B0::fn_803717CC() {
     fn_803721F4();
-    if (contains(&field_0x264[field_0x39c], JGeometry::TBox2f(2288.0f, 1712.0f, 2320.0f, 1728.0f))) {
+    JGeometry::TBox2f area;
+    area = JGeometry::TBox2f(2288.0f, 1712.0f, 2320.0f, 1728.0f);
+    if (contains(area, field_0x264[field_0x39c])) {
         for (s32 i = 0; i < 4; i++) {
             if (fn_8023ED8C(i)) {
                 fn_80230C6C(i);
@@ -406,7 +408,7 @@ void FourGirlsControl_804AE4B0::fn_803717CC() {
         field_0x254 = (1696.0f - field_0x248) / 60.0f;
         JGeometry::TBox2f view;
         view = gGameRoot2_8053AB10->field_0x24->mViewBox_0x164;
-        field_0x25c = view.getHeight() * 0.5f;
+        field_0x25c = view.getHeight() / 2.0f;
         field_0x260 = 144.0f - field_0x25c;
         camRange(field_0x244, field_0x248 - field_0x25c, field_0x244, field_0x248 + field_0x25c);
     }
@@ -463,7 +465,9 @@ void FourGirlsControl_804AE4B0::fn_8037100C() {
     fn_803703C8();
     fn_803721F4();
     fn_80370020();
-    if (contains(&field_0x264[field_0x39c], JGeometry::TBox2f(2208.0f, 1624.0f, 2288.0f, 1690.0f))) {
+    JGeometry::TBox2f area;
+    area = JGeometry::TBox2f(2208.0f, 1624.0f, 2288.0f, 1690.0f);
+    if (contains(area, field_0x264[field_0x39c])) {
         for (s32 i = 0; i < 4; i++) {
             if (!fn_802300EC(i)) {
                 return;
@@ -844,9 +848,9 @@ void FourGirlsControl_804AE4B0::pool_80542DD8() {
         }
         if (fn_80230188(i) || mState == 1) {
             if (fn_8023EFEC(i)) {
-                fn_80230498(i, &(field_0x264[field_0x39c] - JGeometry::TVec3f(0.0f, 0.3f, 0.0f)), 0x2CF + field_0x384[i], 0xFF, -0x80, -0x80, true);
+                fn_80230498(i, vectorArg(field_0x264[field_0x39c] - JGeometry::TVec3f(0.0f, 0.3f, 0.0f)), 0x2CF + field_0x384[i], 0xFF, -0x80, -0x80, true);
             } else {
-                fn_80230498(i, &(field_0x264[field_0x39c] - JGeometry::TVec3f(0.0f, 0.3f, 0.0f)), 0x18 + field_0x384[i], 0xFF, -0x80, -0x80, true);
+                fn_80230498(i, vectorArg(field_0x264[field_0x39c] - JGeometry::TVec3f(0.0f, 0.3f, 0.0f)), 0x18 + field_0x384[i], 0xFF, -0x80, -0x80, true);
             }
         }
     }

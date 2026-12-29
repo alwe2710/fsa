@@ -1,4 +1,5 @@
 #include "game/GameAudio.h"
+#include "game/ViewLayer.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/Effect.h"
@@ -331,7 +332,6 @@ static inline s32 findArrivedSlot(s32 player) {
     return -1;
 }
 
-// FIXME: 99.87 %, scheduling+regalloc; behaviour clean.
 void EscortBase_8049E0C8::vfunc_0x9C(s32 player, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     if (player < 0) {
         return;
@@ -360,10 +360,11 @@ void EscortBase_8049E0C8::vfunc_0x9C(s32 player, f32 arg2, f32 arg3, f32 arg4, f
     s32 who = 0;
     f32 dist = 0.0f;
     vfunc_0xA0(&angle, &dir, &dist, &who, player);
+    f32 range = arg6;
     if (gGameRoot_8053AAF8->getPlayerCount_80138A30() == 1 && fn_8022CAF8(player) == 5) {
-        arg6 = 2.0f * arg6;
+        range = 2.0f * range;
     }
-    if (dist >= arg6) {
+    if (dist >= range) {
         moveToward_801CD950(&field_0x380, arg4, arg2);
     } else {
         moveToward_801CD950(&field_0x380, 0.0f, arg3);
@@ -376,8 +377,7 @@ void EscortBase_8049E0C8::vfunc_0x9C(s32 player, f32 arg2, f32 arg3, f32 arg4, f
     if (field_0x37c >= 1.0f) {
         field_0x37c = 1.0f;
     }
-    s32 layer = mLayer_0x4;
-    if (getGameView_802D6A9C()->field_0x131df[layer]) {
+    if (viewLayerFlag(mLayer_0x4)) {
         s32 offset = 0;
         if (vfunc_0xC4()) {
             offset = 12;
@@ -389,8 +389,8 @@ void EscortBase_8049E0C8::vfunc_0x9C(s32 player, f32 arg2, f32 arg3, f32 arg4, f
         if (index >= 0x30) {
             index = 0x30;
         }
-        if (fn_8023EA28(player) && getTileCollisionCodeAlt_802265FC(&mPos, 0)) {
-            if (isPlayerHidden(player)) {
+        if (fn_8023EA28(player)) {
+            if (!getTileCollisionCodeAlt_802265FC(&mPos, 0) || isPlayerHidden(player)) {
                 mPos = *fn_8023E4E4(player, index);
             } else {
                 mPos.x = fn_8023E4E4(player, index)->x;
@@ -417,8 +417,8 @@ void EscortBase_8049E0C8::vfunc_0x9C(s32 player, f32 arg2, f32 arg3, f32 arg4, f
     }
 }
 
-// FIXME(shotgun): 98.87 %, scheduling+regalloc; behaviour clean.
-void EscortBase_8049E0C8::vfunc_0xA0(u16* outAngle, s32* outDir, f32* outDist, s32* outPlayer, s32 player) {
+// FIXME(shotgun): 99.55 %, scheduling+regalloc; behaviour clean.
+void EscortBase_8049E0C8::vfunc_0xA0(u16* outAngle, s32* outDir, f32* outDist, s32* outPlayer, const s32 player) {
     if (field_0x334) {
         findTargetPlayer_801EEC98(mSerial, outAngle, outDir, outDist, outPlayer, player, 2);
         field_0x334 = 0;

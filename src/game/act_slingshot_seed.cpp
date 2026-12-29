@@ -14,7 +14,7 @@
 static const u32 lbl_80471840[] = {'FLME', 'BLZ2', 'NULL'};
 
 // 0x80324AC4.
-// FIXME(shotgun): 99.63 %, regalloc-only; behaviour drift.
+// FIXME: 99.73 %, regalloc-only; r4/r5 swapped in the else branch's inlined mRandom.get_ufloat_1().
 void SlingshotSeed_804AB3A8::init() {
     mDir_0x98 = (mSpawnParam_0x90 >> 4) & 7;
     field_0x94 = (mSpawnParam_0x90 >> 8) & 3;
@@ -76,11 +76,9 @@ void SlingshotSeed_804AB3A8::init() {
     field_0x234 = 255.0f;
     field_0x240 = 500;
     field_0x274 = 0.0f;
-    s32 layer = mLayer_0x4;
-    field_0x278 = getGameView_802D6A9C()->field_0x131df[layer];
+    field_0x278 = viewLayerFlag(mLayer_0x4);
     if (field_0x94 == 1) {
-        s32 layer2 = mLayer_0x4;
-        if (getGameView_802D6A9C()->field_0x131df[layer2] == 0) {
+        if (viewLayerFlag(mLayer_0x4) == 0) {
             mVel_0x3c.z = 0.4f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.9f;
         } else {
             field_0x270 = 0.4f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.9f;
@@ -120,9 +118,7 @@ static inline void spawnHitEffect(s32 layer, const JGeometry::TVec3f* pos) {
     }
 }
 
-// Remaining: register order of layer/pos and the ids constants come from sdata2 in the original.
-// FIXME: 98.30 %, scheduling+regalloc + reloc-name; behaviour clean.
-bool SlingshotSeed_804AB3A8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool SlingshotSeed_804AB3A8::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     u32 ids[2] = {'TOMI', ACTOR_NULL};
     s32 serial = mSerial;
     CollisionBoxes_8020D58C* boxes = fn_8020D58C();

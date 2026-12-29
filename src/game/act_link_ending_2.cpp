@@ -17,13 +17,13 @@ static const u16 lbl_80474EC0[5] = {0x56E, 0x570, 0x56D, 0x571, 0x56F};
 Link2Ending_804AE338::~Link2Ending_804AE338() {
     for (s32 i = 0; i < 20; i++) {
         if (field_0x258[i] != NULL) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(field_0x258[i]);
             field_0x258[i] = NULL;
         }
     }
     if (field_0x2A8 != NULL) {
-        JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+        JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
         manager->forceDeleteEmitter(field_0x2A8);
         field_0x2A8 = NULL;
     }
@@ -103,7 +103,7 @@ void Link2Ending_804AE338::init() {
     }
 }
 
-// FIXME(shotgun): 98.05 %, scheduling+regalloc + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.06 %, scheduling+regalloc + reloc-name; behaviour drift.
 void Link2Ending_804AE338::update() {
     if (field_0x234 != 0) {
         field_0x234--;
@@ -118,13 +118,14 @@ void Link2Ending_804AE338::update() {
     JGeometry::TVec3f pos;
     s32 i;
     s32 live = 0;
-    JGeometry::TVec3f center((s32)JUTVideo::getManager()->getFbWidth() * 0.5f,
-                             (s32)JUTVideo::getManager()->getEfbHeight() * 0.5f, 0.0f);
+    s32 width = JUTVideo::getManager()->getFbWidth();
+    s32 height = JUTVideo::getManager()->getEfbHeight();
+    JGeometry::TVec3f center(width / 2.0f, height / 2.0f, 0.0f);
     for (i = 0; i < 20; i++) {
         if (field_0x258[i] != NULL) {
             live++;
             if (field_0x258[i]->isEnableDeleteEmitter()) {
-                JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+                JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
                 manager->forceDeleteEmitter(field_0x258[i]);
                 field_0x258[i] = NULL;
             }
@@ -222,13 +223,9 @@ void Link2Ending_804AE338::update() {
             box = sAreas[area];
             bool inside;
             do {
-                f32 y = randInt_801CD664(0x1A2);
-                f32 x = randInt_801CD664(0x242);
-                p.y = y;
-                p.z = 0.0f;
-                p.x = x;
+                p.set((f32)randInt_801CD664(0x242), (f32)randInt_801CD664(0x1A2), 0.0f);
                 inside = false;
-                if (x >= box.i.x && y >= box.i.y && x < box.f.x && y < box.f.y) {
+                if (p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y) {
                     inside = true;
                 }
             } while (!inside);
@@ -252,10 +249,11 @@ void Link2Ending_804AE338::update() {
 }
 
 inline bool Link2Ending_804AE338::spawnSparkles(JGeometry::TVec3f pos) {
+    s32 i;
     s32 slots[3];
     slots[0] = slots[1] = slots[2] = 0;
     s32 n = 0;
-    for (s32 i = 0; i < 20; i++) {
+    for (i = 0; i < 20; i++) {
         if (field_0x258[i] == NULL) {
             slots[n] = i;
             n++;
@@ -283,10 +281,11 @@ inline bool Link2Ending_804AE338::spawnSparkles(JGeometry::TVec3f pos) {
 }
 
 inline bool Link2Ending_804AE338::spawnSparkles2(JGeometry::TVec3f pos, s32 kind) {
+    s32 i;
     s32 slots[2];
     slots[0] = slots[1] = 0;
     s32 n = 0;
-    for (s32 i = 0; i < 20; i++) {
+    for (i = 0; i < 20; i++) {
         if (field_0x258[i] == NULL) {
             slots[n] = i;
             n++;
@@ -314,13 +313,13 @@ void Link2Ending_804AE338::draw() {}
 void Link2Ending_804AE338::fn_8036E544() {
     for (s32 i = 0; i < 20; i++) {
         if (field_0x258[i] != NULL) {
-            JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+            JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
             manager->forceDeleteEmitter(field_0x258[i]);
             field_0x258[i] = NULL;
         }
     }
     if (field_0x2A8 != NULL) {
-        JPAEmitterManager* manager = getEffectSystem_8013C824()->mEmitterManager;
+        JPAEmitterManager* manager = getEffectSystem_8013C824()->getEmitterManager();
         manager->forceDeleteEmitter(field_0x2A8);
         field_0x2A8 = NULL;
     }

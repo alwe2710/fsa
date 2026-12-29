@@ -181,7 +181,7 @@ void Wizzrobe_804A0EDC::init() {
     }
 }
 
-// FIXME(shotgun): 98.85 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 98.96 %, missing/extra; behaviour drift.
 void Wizzrobe_804A0EDC::update() {
     s32 dir = 0;
     s32 player = 0;
@@ -259,7 +259,7 @@ void Wizzrobe_804A0EDC::update() {
             while (0 < field_0x2c4 && count < 100 && idx >= 0) {
                 if (field_0x2c4 >= lbl_804A0EBC[idx]) {
                     field_0x2c4 -= lbl_804A0EBC[idx];
-                    s32 s = getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, mLayer_0x4, &mPos, idx | 0x220000);
+                    s32 s = getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, getField_0x4(), &mPos, idx | 0x220000);
                     if (s >= 0) {
                         ActorBase_804A5770* rupy = getActorManager_801F856C()->findActorBySerial_801F666C(s);
                         if (rupy != NULL) {
@@ -355,8 +355,8 @@ void Wizzrobe_804A0EDC::update() {
                         if (dir != -1) {
                             mDir_0x98 = dir;
                         }
-                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x50A, 0, 1, NULL, NULL, true, 1.0f);
-                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x50B, 0, 1, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x50A, 0, 1, NULL, NULL, true, 1.0f);
+                        spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x50B, 0, 1, NULL, NULL, true, 1.0f);
                         startSound_801F0E34(0x40077, 0);
                         setBox_80154590(&mMapBox_0x80, -8.0f, -8.0f, 8.0f, 8.0f);
                         return;
@@ -501,7 +501,7 @@ void Wizzrobe_804A0EDC::update() {
                 }
                 switch (kind) {
                 case 5: {
-                    s32 s = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BOIB, mLayer_0x4, &mPos, 0, -1, -1);
+                    s32 s = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BOIB, getField_0x4(), &mPos, 0, -1, -1);
                     if (s >= 0) {
                         ActorBase_804A5770* a = getActorManager_801F856C()->findActorBySerial_801F666C(s);
                         startSound_801F0E34(0x30035, 0);
@@ -522,7 +522,7 @@ void Wizzrobe_804A0EDC::update() {
                     spawnArg = 11;
                     // fallthrough
                 case 0: {
-                    s32 s = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_WIZR, mLayer_0x4, &mPos, spawnArg, -1, -1);
+                    s32 s = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_WIZR, getField_0x4(), &mPos, spawnArg, -1, -1);
                     if (s >= 0) {
                         ActorBase_804A5770* a = getActorManager_801F856C()->findActorBySerial_801F666C(s);
                         if (a != NULL) {
@@ -556,7 +556,7 @@ void Wizzrobe_804A0EDC::update() {
                     } else {
                         field_0x238 += 10;
                     }
-                    field_0x268 = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_WIZR, mLayer_0x4, &spawnPos, spawnArg2, -1, -1);
+                    field_0x268 = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_WIZR, getField_0x4(), &spawnPos, spawnArg2, -1, -1);
                     if (field_0x268 >= 0) {
                         if (field_0x270[0] < 0) {
                             field_0x270[0] = field_0x268;
@@ -636,11 +636,11 @@ void Wizzrobe_804A0EDC::update() {
         if (mEmitters[0] == NULL) {
             switch (field_0x94) {
             case 10:
-                mEmitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x50C, 1, 1, NULL, NULL, true, 1.0f);
+                mEmitters[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x50C, 1, 1, NULL, NULL, true, 1.0f);
                 break;
             case 11:
-                mEmitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x19B, 1, 1, NULL, NULL, true, 1.0f);
-                mEmitters[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x19B, 1, 1, NULL, NULL, true, 1.0f);
+                mEmitters[0] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x19B, 1, 1, NULL, NULL, true, 1.0f);
+                mEmitters[1] = spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x19B, 1, 1, NULL, NULL, true, 1.0f);
                 break;
             }
             if (mEmitters[0] != NULL) {
@@ -688,17 +688,17 @@ void Wizzrobe_804A0EDC::update() {
                     if ((mDir_0x98 & 2) == 0) {
                         p.y += 8.0f;
                     }
-                    getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BLZE, mLayer_0x4, &p, 0xE0C0, -1, -1);
+                    getActorManager_801F856C()->spawnActor_801F9484(ACTOR_BLZE, getField_0x4(), &p, 0xE0C0, -1, -1);
                     field_0x238 = 5;
                 }
             }
         }
         {
             u8 hitWall = sweepMapBox_801F2618(NULL, false);
-            if (field_0x240 == 0 || (field_0x23c == 0 && isOutsideView_801F6758(0.0f, &mPos, mLayer_0x4)) || hitWall) {
+            if (field_0x240 == 0 || (field_0x23c == 0 && isOutsideView_801F6758(0.0f, &mPos, getField_0x4())) || hitWall) {
                 mAlive = false;
                 if (field_0x94 == 11) {
-                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x19D, 1, 1, NULL, NULL, true, 1.0f);
+                    spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x19D, 1, 1, NULL, NULL, true, 1.0f);
                 }
                 if (mEmitters[0] != NULL) {
                     mEmitters[0]->becomeInvalidEmitter();
@@ -717,7 +717,7 @@ void Wizzrobe_804A0EDC::update() {
             if (mEmitters[1] != NULL) {
                 mEmitters[1]->becomeInvalidEmitter();
             }
-            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
+            spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
             mAlive = false;
         } else if (field_0x238 == 0) {
             findTargetPlayer_801EEC98(mSerial, &angle, &dir, NULL, &player, 0, 1);
@@ -733,7 +733,7 @@ void Wizzrobe_804A0EDC::update() {
                 if (mEmitters[1] != NULL) {
                     mEmitters[1]->becomeInvalidEmitter();
                 }
-                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
+                spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
                 mAlive = false;
             }
         }
@@ -753,7 +753,7 @@ void Wizzrobe_804A0EDC::update() {
             if (mEmitters[1] != NULL) {
                 mEmitters[1]->becomeInvalidEmitter();
             }
-            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
+            spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
             mAlive = false;
         } else {
             if (dir != -1) {
@@ -776,7 +776,7 @@ void Wizzrobe_804A0EDC::update() {
                     num = 20;
                 }
                 for (s32 i = 0; i < num; i++) {
-                    field_0x268 = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_WIZR, mLayer_0x4, &mPos, spawnArg, -1, -1);
+                    field_0x268 = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_WIZR, getField_0x4(), &mPos, spawnArg, -1, -1);
                     s32 s = field_0x268;
                     if (s >= 0) {
                         Wizzrobe_804A0EDC* a = (Wizzrobe_804A0EDC*)getActorManager_801F856C()->findActorBySerial_801F666C(s);
@@ -792,7 +792,7 @@ void Wizzrobe_804A0EDC::update() {
                 if (mEmitters[1] != NULL) {
                     mEmitters[1]->becomeInvalidEmitter();
                 }
-                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
+                spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
                 if (spawnArg == 22) {
                     s32 parentSerial = field_0x26c;
                     if (parentSerial >= 0) {
@@ -822,7 +822,7 @@ void Wizzrobe_804A0EDC::update() {
             JGeometry::TVec3f p;
             fn_80178F10(&p, &mPos);
             for (s32 i = 0; i < 4; i++) {
-                if (!sweepMapBox_801F2618(NULL, false) && !isOutsideView_801F6758(0.0f, &p, mLayer_0x4)) {
+                if (!sweepMapBox_801F2618(NULL, false) && !isOutsideView_801F6758(0.0f, &p, getField_0x4())) {
                     u32 spawnId = ACTOR_POPO;
                     s32 spawnArg = 1;
                     if (field_0x94 == 22) {
@@ -832,7 +832,7 @@ void Wizzrobe_804A0EDC::update() {
                         spawnId = ACTOR_POOH;
                         spawnArg = 0;
                     }
-                    field_0x268 = getActorManager_801F856C()->spawnActor_801F9484(spawnId, mLayer_0x4, &p, spawnArg, -1, -1);
+                    field_0x268 = getActorManager_801F856C()->spawnActor_801F9484(spawnId, getField_0x4(), &p, spawnArg, -1, -1);
                     if (field_0x268 >= 0) {
                         if (mEmitters[0] != NULL) {
                             mEmitters[0]->becomeInvalidEmitter();
@@ -840,7 +840,7 @@ void Wizzrobe_804A0EDC::update() {
                         if (mEmitters[1] != NULL) {
                             mEmitters[1]->becomeInvalidEmitter();
                         }
-                        spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
+                        spawnEmitter_8013CC50(getField_0x4(), &mPos, 0x509, 0, 1, NULL, NULL, true, field_0x2dc);
                         if (field_0x94 == 22) {
                             ActorBase_804A5770* a = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x268);
                             if (a != NULL) {
@@ -891,7 +891,7 @@ void Wizzrobe_804A0EDC::update() {
                 dist = -1.0f;
                 dir = -1;
                 for (s32 i = 0; i < 4; i++) {
-                    if (isPlayerActive_8023F264(i) && !fn_80230188(i) && !fn_8022DCD8(i) && mLayer_0x4 == getPlayerLayer_8023DE58(i) && !isPlayerDead_80236B50(i) && !fn_8022D534(i)) {
+                    if (isPlayerActive_8023F264(i) && !fn_80230188(i) && !fn_8022DCD8(i) && getField_0x4() == getPlayerLayer_8023DE58(i) && !isPlayerDead_80236B50(i) && !fn_8022D534(i)) {
                         f32 dx = mPos.x - getPlayerPos_8023E724(i)->x;
                         f32 dy = mPos.y - getPlayerPos_8023E724(i)->y;
                         if (-1.0f == dist || dist > sqrtf_80154378(dx * dx + dy * dy)) {
@@ -912,7 +912,7 @@ void Wizzrobe_804A0EDC::update() {
                 if (player >= 0 && fn_80236228(player) > 0) {
                     fn_802362C4(player, -1);
                     const JGeometry::TVec3f* pPos = getPlayerPos_8023E724(bestPlayer);
-                    s32 s = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, mLayer_0x4, pPos, 0x1B0000, -1, -1);
+                    s32 s = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, getField_0x4(), pPos, 0x1B0000, -1, -1);
                     if (s >= 0) {
                         Wizzrobe_804A0EDC* rupy = (Wizzrobe_804A0EDC*)getActorManager_801F856C()->findActorBySerial_801F666C(s);
                         if (rupy != NULL) {

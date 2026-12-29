@@ -13,6 +13,7 @@
 #include "game/SpriteParams.h"
 #include "game/act/act_boulder_800F46C0.h"
 #include "game/act/act_stone_arrghus_800F7FCC.h"
+#include "game/BoxTest.h"
 
 // Offsets (x, y) of the four tiles checked around a landing boulder.
 const f32 lbl_80463678[8] = {
@@ -102,9 +103,50 @@ void Boulder_8049C4C0::init() {
     }
 }
 
-// FIXME(shotgun): 99.17 %, operands + reloc-name; behaviour clean.
-// still differs: two vector stack slots are swapped and 8.0f is pooled before -0.5f; both go away when the k loop
-// is a plain function defined below this one (single call site, so not written that way).
+// The actor with this serial, or NULL. This file looks actors up through one inline helper, used at
+// all 3 sites: written out by hand, fn_800F5E08 differs more (docs/analysis/INLINE_LEADS.md).
+static inline ActorBase_804A5770* actorBySerial(s32 serial) {
+    return getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+}
+
+inline void Boulder_8049C4C0::breakFloor() {
+    for (s32 k = 0; k < 4; k++) {
+        JGeometry::TVec3f p = mPos;
+        p.x += lbl_80463678[k * 2];
+        p.y += lbl_80463678[k * 2 + 1];
+        s32 code = getTileCollisionCode_8022461C(&p, mLayer_0x4);
+        if ((code == 3 || code == 0xE || code == 2) && !isScreenFlagSet_0x34()) {
+            getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
+            spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x76, 0, 0, NULL, NULL, true, 0.8f);
+            field_0x240 = 1;
+            setScreenFlag_0x30(0xFF, true);
+            startSound_801F0E34(0x4002C, 0);
+            mPos = actorBySerial(getActorManager_801F856C()->fn_801F778C(ACTOR_BTIN, &mPos, NULL))->mPos;
+            mPos.z = 0.0f;
+            mPos.y += 8.0f;
+        }
+    }
+}
+
+// Hurts player `i` if one of their points is inside the boulder.
+static inline void hurtPlayer(Boulder_8049C4C0* a, s32 i) {
+    JGeometry::TBox2f box = a->mBox;
+    box.i.x += a->mPos.x;
+    box.i.y += a->mPos.y;
+    box.f.x += a->mPos.x;
+    box.f.y += a->mPos.y;
+    for (s32 j = 0; j < 8; j++) {
+        JGeometry::TVec3f p;
+        fn_8022E088(i, j, &p);
+        if (containsPoint(box, p)) {
+            fn_8022DF48(i);
+            break;
+        }
+    }
+}
+
+// FIXME: the layer's register differs, and breakFloor's 8.0f is pooled before -0.5f in the original. A plain breakFloor
+// below this function gives that order, but it has one call site and fails rule R2.
 void Boulder_8049C4C0::fn_800F5E08() {
     if (field_0x240 != 0) {
         field_0x244++;
@@ -122,22 +164,7 @@ void Boulder_8049C4C0::fn_800F5E08() {
         }
         for (s32 i = 0; i < 4; i++) {
             if (getPlayerLayer_8023DE58(i) == getField_0x4()) {
-                f32 x0 = mBox.i.x + mPos.x;
-                f32 y0 = mBox.i.y + mPos.y;
-                f32 x1 = mBox.f.x + mPos.x;
-                f32 y1 = mBox.f.y + mPos.y;
-                for (s32 j = 0; j < 8; j++) {
-                    JGeometry::TVec3f p;
-                    fn_8022E088(i, j, &p);
-                    bool inside = false;
-                    if (p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1) {
-                        inside = true;
-                    }
-                    if (inside) {
-                        fn_8022DF48(i);
-                        break;
-                    }
-                }
+                hurtPlayer(this, i);
             }
         }
         return;
@@ -151,7 +178,7 @@ void Boulder_8049C4C0::fn_800F5E08() {
     damagePlayersInBox_801F2B7C(2, -1, 6);
     s32 serial = findOverlappingActor_801F2718(ACTOR_OIWA);
     if (serial != -1) {
-        ActorBase_804A5770* other = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+        ActorBase_804A5770* other = actorBySerial(serial);
         JGeometry::TVec3f d;
         d.sub(mPos, other->mPos);
         if (d.x > 0.0f) {
@@ -176,24 +203,7 @@ void Boulder_8049C4C0::fn_800F5E08() {
             emitter->mDirSpeed = 0.0f;
         }
         if (field_0x230 == 4) {
-            for (s32 k = 0; k < 4; k++) {
-                JGeometry::TVec3f p = mPos;
-                p.x += lbl_80463678[k * 2];
-                p.y += lbl_80463678[k * 2 + 1];
-                s32 code = getTileCollisionCode_8022461C(&p, mLayer_0x4);
-                if ((code == 3 || code == 0xE || code == 2) && !isScreenFlagSet_0x34()) {
-                    getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
-                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x76, 0, 0, NULL, NULL, true, 0.8f);
-                    field_0x240 = 1;
-                    setScreenFlag_0x30(0xFF, true);
-                    startSound_801F0E34(0x4002C, 0);
-                    s32 btin = getActorManager_801F856C()->fn_801F778C(ACTOR_BTIN, &mPos, NULL);
-                    ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(btin);
-                    mPos = actor->mPos;
-                    mPos.z = 0.0f;
-                    mPos.y += 8.0f;
-                }
-            }
+            breakFloor();
         }
     }
     s32 layer = mLayer_0x4;
@@ -204,7 +214,37 @@ void Boulder_8049C4C0::fn_800F5E08() {
     }
 }
 
-// FIXME(shotgun): 99.47 %, missing/extra; behaviour clean.
+inline s32 Boulder_8049C4C0::push(s32 pushers) {
+    s32 dir = -1;
+    if (pushers >= 2) {
+        dir = fn_80238BC4(mSerial);
+        if (dir >= 0 && dir < 4) {
+            field_0x244++;
+            switch (dir) {
+            case 0:
+                field_0x254.x = 3.0f;
+                break;
+            case 1:
+                field_0x254.x = -3.0f;
+                break;
+            case 2:
+                field_0x254.y = 3.0f;
+                break;
+            case 3:
+                field_0x254.y = -3.0f;
+                break;
+            }
+        }
+    } else {
+        if (field_0x244 < 0x3C) {
+            field_0x244 = 0;
+        }
+        field_0x254.set(0.0f, 0.0f, 0.0f);
+    }
+    return dir;
+}
+
+// FIXME: 99.59 %, the original leaves the direction unset with fewer than two pushers.
 void Boulder_8049C4C0::fn_800F555C() {
     JGeometry::TBox2f box(mPos.x - 16.0f, mPos.y - 16.0f, mPos.x + 16.0f, mPos.y + 16.0f);
     s32 anyPlayer = 0;
@@ -216,32 +256,7 @@ void Boulder_8049C4C0::fn_800F555C() {
     if (field_0x240 == 0) {
         fn_80239914(&box, mLayer_0x4, mSerial);
         s32 pushers = fn_80239108(mSerial);
-        s32 dir;
-        if (pushers >= 2) {
-            dir = fn_80238BC4(mSerial);
-            if (dir >= 0 && dir < 4) {
-                field_0x244++;
-                switch (dir) {
-                case 0:
-                    field_0x254.x = 3.0f;
-                    break;
-                case 1:
-                    field_0x254.x = -3.0f;
-                    break;
-                case 2:
-                    field_0x254.y = 3.0f;
-                    break;
-                case 3:
-                    field_0x254.y = -3.0f;
-                    break;
-                }
-            }
-        } else {
-            if (field_0x244 < 0x3C) {
-                field_0x244 = 0;
-            }
-            field_0x254.set(0.0f, 0.0f, 0.0f);
-        }
+        s32 dir = push(pushers);
         if (field_0x244 >= 0x3C) {
             field_0x240 = 1;
             field_0x254.set(0.0f, 0.0f, 0.0f);
@@ -288,7 +303,8 @@ void Boulder_8049C4C0::fn_800F555C() {
         }
         s32 code = getTileCollisionCode_8022461C(&mPos, mLayer_0x4);
         if (code == 3 || code == 0xE || code == 2) {
-            fn_800F82CC(&mVel_0x3c, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 0.22f);
+            JGeometry::TVec3f zero(0.0f, 0.0f, 0.0f);
+            fn_800F82CC(&mVel_0x3c, zero, 0.22f);
             if (mVel_0x3c.x == 0.0f && mVel_0x3c.y == 0.0f) {
                 getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 4.0f, 0.0f, false);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3CF, 0, 0, NULL, NULL, true, 1.2f);
@@ -318,8 +334,8 @@ void Boulder_8049C4C0::fn_800F555C() {
             }
         }
         if (field_0x232 == -1 && mVel_0x3c.z == 0.0f) {
-            switch (field_0x234) {
-            case 1:
+            s32 pushDir = field_0x234;
+            if (pushDir == 1) {
                 switch (field_0x233) {
                 case 0:
                     field_0x232 = 3;
@@ -334,8 +350,7 @@ void Boulder_8049C4C0::fn_800F555C() {
                     field_0x232 = 1;
                     break;
                 }
-                break;
-            default:
+            } else {
                 switch (field_0x233) {
                 case 0:
                     field_0x232 = 2;
@@ -350,28 +365,12 @@ void Boulder_8049C4C0::fn_800F555C() {
                     field_0x232 = 0;
                     break;
                 }
-                break;
             }
         }
     } else {
         for (s32 i = 0; i < 4; i++) {
             if (getPlayerLayer_8023DE58(i) == getField_0x4()) {
-                f32 x0 = mBox.i.x + mPos.x;
-                f32 y0 = mBox.i.y + mPos.y;
-                f32 x1 = mBox.f.x + mPos.x;
-                f32 y1 = mBox.f.y + mPos.y;
-                for (s32 j = 0; j < 8; j++) {
-                    JGeometry::TVec3f p;
-                    fn_8022E088(i, j, &p);
-                    bool inside = false;
-                    if (p.x >= x0 && p.y >= y0 && p.x < x1 && p.y < y1) {
-                        inside = true;
-                    }
-                    if (inside) {
-                        fn_8022DF48(i);
-                        break;
-                    }
-                }
+                hurtPlayer(this, i);
             }
         }
         return;
@@ -465,8 +464,7 @@ void Boulder_8049C4C0::update() {
     }
 }
 
-// FIXME(shotgun): 91.96 %, scheduling+regalloc; behaviour clean.
-bool Boulder_8049C4C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
+bool Boulder_8049C4C0::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 code = getTileCollisionCode_8022461C(pos, layer);
     if (code == 3 || code == 0xE || code == 2) {
         return false;
@@ -474,7 +472,6 @@ bool Boulder_8049C4C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     return fn_802265DC(pos, layer, false);
 }
 
-// FIXME(shotgun): 99.51 %, regalloc-only; behaviour clean.
 void Boulder_8049C4C0::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -572,7 +569,7 @@ void Boulder_8049C4C0::draw() {
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
-        setRotScaleMtx(mtx, JGeometry::TVec3f(0.0f, (f32)field_0x244 / -10430.228f, 0.0f), 1.0f);
+        setRotScaleMtx(mtx, 1.0f, JGeometry::TVec3f(0.0f, (f32)field_0x244 / -10430.228f, 0.0f));
         params.mMtx = mtx;
         void* res = getBossArchiveResource_804032E8('TIMG', lbl_8049C458[field_0x240]);
         drawSpriteRes_801EFD34(res, &params, -1, 0.0f, 0.0f, 0.0f);
@@ -620,7 +617,7 @@ void BoulderSpawner_8049C46C::update() {
             pos = mPos;
             pos.z += 200.0f;
             s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_OIWA, mLayer_0x4, &pos, 1, -1, -1);
-            ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+            ActorBase_804A5770* actor = actorBySerial(serial);
             actor->mVel_0x3c = JGeometry::TVec3f(0.0f, -0.01f, 0.0f);
             field_0x234 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x96;
             break;

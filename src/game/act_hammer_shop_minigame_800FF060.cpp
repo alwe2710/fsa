@@ -87,7 +87,7 @@ inline void HammerShopMinigame_8049C858::facePlayer_inline() {
     f32 dist;
     getNearestPlayerDir_801EE558(&dir, &dist, field_0x240 + 1);
     if (dist < 100.0f) {
-        u32 angle = (u16)(s32)(10430.378f * JMath::atanTable_.atan2_(-dir.x, -dir.y));
+        u32 angle = (u16)(s32)(JMath::atanTable_.atan2_(-dir.x, -dir.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         if (!(angle >= 0x2000 && angle < 0xE000)) {
             field_0x235 = 3;
         } else if (angle >= 0x2000 && angle < 0x6000) {
@@ -100,7 +100,7 @@ inline void HammerShopMinigame_8049C858::facePlayer_inline() {
     }
 }
 
-// FIXME(shotgun): 99.79 %, regalloc-only; behaviour near.
+// FIXME(shotgun): 99.81 %, regalloc-only; behaviour near.
 void HammerShopMinigame_8049C858::update() {
     JGeometry::TVec3f msgPos = mPos;
     msgPos.y -= 50.0f;
