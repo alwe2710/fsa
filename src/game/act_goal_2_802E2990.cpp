@@ -284,8 +284,8 @@ Goal2_804A9C20::~Goal2_804A9C20() {
 }
 
 // 0x802E2C28.
-// FIXME(shotgun): 99.97 %, regalloc-only; behaviour clean.
 void Goal2_804A9C20::update() {
+    s32 j;
     if (field_0x230 < 1) {
         field_0x248++;
     }
@@ -401,7 +401,7 @@ void Goal2_804A9C20::update() {
                         }
                         break;
                     case 1:
-                        for (s32 j = 0; j < 3; j++) {
+                        for (j = 0; j < 3; j++) {
                             mBox.set(lbl_8046EDC0[i][j][0],
                                      lbl_8046EDC0[i][j][1],
                                      lbl_8046EDC0[i][j][2],
@@ -424,7 +424,7 @@ void Goal2_804A9C20::update() {
                     case 4:
                         if (i < 3) {
                             if (i != 1) {
-                                for (s32 j = 0; j < 3; j++) {
+                                for (j = 0; j < 3; j++) {
                                     mBox.set(lbl_8046EF40[i][j][0],
                                              lbl_8046EF40[i][j][1],
                                              lbl_8046EF40[i][j][2],

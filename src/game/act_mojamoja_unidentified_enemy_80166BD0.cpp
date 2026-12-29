@@ -47,7 +47,7 @@ void MojamojaUnidentifiedEnemy_804A0668::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99.76 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME: 99.84 %, scheduling+regalloc; behaviour clean.
 // FIXME: only the .sdata2 literals differ (lbl_ names vs @NNN, not split into this unit).
 void MojamojaUnidentifiedEnemy_804A0668::update() {
     if (mEmitter26c != NULL) {
@@ -113,7 +113,7 @@ void MojamojaUnidentifiedEnemy_804A0668::update() {
                 field_0x264 = JMath::sincosTable_.cosShort((s16)(s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
                 mVel_0x3c.z = 5.0f;
             } else {
-                if (field_0x260 != 0.0f || field_0x264 != 0.0f) {
+                if (field_0x260 || field_0x264) {
                     startSound_801F0E34(0x40018, 0);
                 }
                 field_0x260 = 0.0f;

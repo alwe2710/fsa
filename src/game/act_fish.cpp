@@ -132,7 +132,7 @@ s32 Fish_804AC658::fn_80346330() {
                 f32 dy = mPos.y - getPlayerPos_8023E724(p)->y;
                 if (std::sqrtf(dx * dx + dy * dy) < 32.0f) {
                     field_0x264 = std::sqrtf(dx * dx + dy * dy);
-                    field_0x268 = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+                    field_0x268 = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     field_0x270 = p;
                     field_0x26c = angleToDir_801F681C(field_0x268);
                     return true;
@@ -152,7 +152,7 @@ static inline void swimVelocity(Fish_804AC658* fish, f32 speed) {
     fish->mVel_0x3c.z = fish->field_0x25c;
 }
 
-// FIXME(shotgun): 99.43 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.46 %, regalloc-only; behaviour clean.
 // (states follow the asm's switch (0 falls into 1, 2 into 3); the hit-avoid branch of state 1 and the wall-bounce
 // heading draws of state 5 are the asm's, written with plain field stores; the original's vector-add temporaries are not matched)
 void Fish_804AC658::update() {
@@ -237,7 +237,7 @@ void Fish_804AC658::update() {
     case 5:
         if (hit && field_0x234 == 0) {
             field_0x250 = field_0x268 + 0x8000;
-            if (hitDir.x != 0.0f) {
+            if (hitDir.x) {
                 field_0x234 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 8;
                 if (field_0x244 == 0) {
                     field_0x240 = 1;
@@ -258,7 +258,7 @@ void Fish_804AC658::update() {
                     field_0x250 = field_0x268;
                     field_0x234 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14;
                 }
-            } else if (hitDir.y != 0.0f) {
+            } else if (hitDir.y) {
                 field_0x234 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 8;
                 if (field_0x240 == 0) {
                     field_0x244 = 1;

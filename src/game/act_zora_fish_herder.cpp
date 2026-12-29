@@ -134,7 +134,7 @@ inline void ZoraFishHerding_804A2E30::faceTalkingPlayer_801A68DC() {
     f32 dist;
     getNearestPlayerDir_801EE8F4(&delta, &dist, field_0x268 + 1);
     if (dist < 100.0f) {
-        u16 angle = (s32)(JMath::atanTable_.atan2_(-delta.x, -delta.y) * 10430.378f);
+        u16 angle = (s32)(JMath::atanTable_.atan2_(-delta.x, -delta.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         if (angle < 0x2000 || angle >= 0xE000) {
             mDir_0x98 = 3;
         } else if (angle >= 0x2000 && angle < 0x6000) {
@@ -147,7 +147,7 @@ inline void ZoraFishHerding_804A2E30::faceTalkingPlayer_801A68DC() {
     }
 }
 
-// FIXME(shotgun): 99.91 %, regalloc-only; behaviour near.
+// FIXME(shotgun): 99.92 %, regalloc-only; behaviour near.
 void ZoraFishHerding_804A2E30::fn_801A68DC() {
     JGeometry::TVec3f msgPos = mPos;
     f32 nearDist;

@@ -30,7 +30,6 @@ s32 lbl_804A2BD0[5] = {1, 5, 20, 50, 100};
 const char* lbl_804A2BE4[4] = {"obachan_1.bti", "obachan_2.bti", "obachan_3.bti", "obachan_4.bti"};
 
 // Remaining difference: register allocation of the lbl_804A2B90 index.
-// FIXME: 99.90 %, regalloc-only; behaviour clean.
 void TennisShop_804A2BF4::init() {
     field_0x248 = 0;
     for (s32 i = 0; i < 6; i++) {
@@ -86,7 +85,7 @@ void TennisShop_804A2BF4::init() {
     switch (field_0x274) {
     case 0:
         if (field_0x238[0] == 0) {
-            field_0x264 = lbl_804A2B90[mDir_0x98 * 4 + field_0x248];
+            field_0x264 = lbl_804A2B90[(mDir_0x98 << 2) + field_0x248];
             if ((field_0x248 & 1) == 0) {
                 field_0x238[0] = 12;
             } else {
@@ -736,8 +735,6 @@ static inline void bumpCount(s32* count) {
     }
 }
 
-// FIXME(shotgun): 98.53 %, scheduling+regalloc; behaviour clean.
-// (still differs: operand order of the 0.0f velocity compares and the mLayer load before getPlayerLayer)
 void TennisShop_804A2BF4::fn_801A0F90() {
     u8 dead = 0;
     mPos.add(mVel_0x3c);
@@ -746,7 +743,7 @@ void TennisShop_804A2BF4::fn_801A0F90() {
     case 0xE:
         field_0x230 = 0xF;
     case 0xF:
-        if (mVel_0x3c.x == 0.0f && mVel_0x3c.y == 0.0f) {
+        if (!mVel_0x3c.x && !mVel_0x3c.y) {
             if (mPos.z <= 0.0f) {
                 startSound_801F0E34(0x3004C, 0);
                 mPos.z = 0.0f;
@@ -807,7 +804,7 @@ void TennisShop_804A2BF4::fn_801A0F90() {
             fn_8023B6CC(field_0x278);
             fn_80230FD0(field_0x278, 0x2003F);
             if (field_0x248 < gGameRoot_8053AAF8->getPlayerCount_80138A30()) {
-                if (isPlayerActive_8023F264(field_0x264) && mLayer_0x4 == getPlayerLayer_8023DE58(field_0x264) && !fn_80230188(field_0x264)) {
+                if (isPlayerActive_8023F264(field_0x264) && getField_0x4() == getPlayerLayer_8023DE58(field_0x264) && !fn_80230188(field_0x264)) {
                     findTargetPlayer_801EEC98(mSerial, &angle, NULL, NULL, NULL, field_0x264, 2);
                     if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
                         angle -= 0x600;
@@ -844,7 +841,7 @@ void TennisShop_804A2BF4::fn_801A0F90() {
                         getPlayerPos_8023E724(0);
                         getPlayerPos_8023E724(0);
                         if (field_0x278 >= 0) {
-                            angle = (s32)(JMath::atanTable_.atan2_(shop->mPos.x - mPos.x, shop->mPos.y - mPos.y) * 10430.378f);
+                            angle = (s32)(JMath::atanTable_.atan2_(shop->mPos.x - mPos.x, shop->mPos.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                             mVel_0x3c.x = lbl_8053A0F8[0] * JMath::sincosTable_.sinShort(angle);
                             mVel_0x3c.y = lbl_8053A0F8[0] * JMath::sincosTable_.cosShort(angle);
                             field_0x230 = 0x10;
@@ -916,7 +913,6 @@ void TennisShop_804A2BF4::fn_801A0F90() {
     }
 }
 
-// FIXME(shotgun): 99.96 %, regalloc-only; behaviour clean.
 void TennisShop_804A2BF4::fn_801A0BE4() {
     mPos += mVel_0x3c;
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
@@ -949,7 +945,7 @@ void TennisShop_804A2BF4::fn_801A0BE4() {
                 f32 dy = mPos.y - getPlayerPos_8023E724(i)->y;
                 f32 dist = std::sqrtf(dx * dx + dy * dy);
                 if (dist > 16.0f) {
-                    s32 angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+                    s32 angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     mVel_0x3c.x = 10.0f * JMath::sincosTable_.sinShort(angle);
                     mVel_0x3c.y = 10.0f * JMath::sincosTable_.cosShort(angle);
                 } else {

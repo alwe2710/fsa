@@ -794,7 +794,7 @@ void addCalcAngle2_801F714C(u16* value, u16 target, u16 step, u16 maxStep) {
     }
 }
 
-// FIXME(shotgun): 97.89 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 97.96 %, scheduling+regalloc; behaviour clean.
 // The pairwise push pass over the actors fn_801F871C listed in mPushSerials_0x201c: each pair on the
 // same layer whose boxes overlap (and the second's 0xBC is not lower) records the other's
 // serial in field_0x9c. Kind 2 (0xB8) only records it; the others are pushed out of the overlap
@@ -843,16 +843,16 @@ void ActorManager_804A5800::fn_801F6A4C() {
                 f32 dx = a->mPos.x - b->mPos.x;
                 f32 dy = a->mPos.y - b->mPos.y;
                 boxA.set(a->mBox);
-                s32 angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f);
+                s32 angle = (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 angle += (s32)(8192.0f - 16384.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
                 pos.x += JMath::sincosTable_.sinShort(angle);
                 pos.y += JMath::sincosTable_.cosShort(angle);
                 if (b->mActorId == 'BOYO') {
                     f32 z = a->mVel_0x3c.z;
                     f32 c = JMath::sincosTable_.cosShort(
-                        (s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
+                        (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
                     f32 s = JMath::sincosTable_.sinShort(
-                        (s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
+                        (s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
                     JGeometry::TVec3f v(5.0f * s, 5.0f * c, z);
                     a->mVel_0x3c = v;
                     b->field_0x94 = 1;

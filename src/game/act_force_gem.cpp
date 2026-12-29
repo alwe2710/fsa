@@ -289,7 +289,7 @@ inline void ForceGem_804AB6D8::tickTimer() {
 }
 
 // 0x8032C664.
-// FIXME(shotgun): 99.94 %, regalloc-only; behaviour near.
+// FIXME: 99.95 %, same-text; behaviour near.
 void ForceGem_804AB6D8::update() {
     field_0x29c = mPos;
     if (field_0x230 != 0x11 && field_0x230 != 0xF && field_0x230 != 0x10) {
@@ -525,7 +525,7 @@ void ForceGem_804AB6D8::update() {
                 break;
             }
             addCalcAngle2_801F714C(&field_0x240,
-                                   field_0x242 + (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f), 1, 0x1000);
+                                   field_0x242 + (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())), 1, 0x1000);
             addCalcAngle2_801F714C(&field_0x242, 0, 1, 0x500);
             mVel_0x3c.x = 5.0f * JMath::sincosTable_.sinShort(field_0x240);
             mVel_0x3c.y = 5.0f * JMath::sincosTable_.cosShort(field_0x240);

@@ -115,8 +115,6 @@ void cls_804AA8D8::fn_8030B97C() {
     }
 }
 
-// Remaining difference: instruction scheduling of the d.set() operands only.
-// FIXME: 96.12 %, scheduling+regalloc; behaviour clean.
 void cls_804AA8D8::fn_8030B774() {
     if (!isPlayerActive_8023F264(field_0x288)) {
         return;
@@ -130,8 +128,9 @@ void cls_804AA8D8::fn_8030B774() {
     field_0x2b4 = fn_8030B570(&x, &y);
     if (field_0x2b4 != field_0x2b0) {
         JGeometry::TVec2f d;
-        d.set((f32)(y - field_0x294), (f32)(x - field_0x290));
-        // d is (dy, dx) so that the squared length sums in the order the target has
+        s32 dx = x - field_0x290;
+        s32 dy = y - field_0x294;
+        d.set(dx, dy);
         f32 len = d.length();
         if (len > 16.0f) {
             // Move 16 units a frame towards the target.
@@ -141,8 +140,8 @@ void cls_804AA8D8::fn_8030B774() {
                 d.x *= inv;
                 d.y *= inv;
             }
-            field_0x290 = (s32)((f32)field_0x290 + 16.0f * d.y);
-            field_0x294 = (s32)((f32)field_0x294 + 16.0f * d.x);
+            field_0x290 = (s32)((f32)field_0x290 + 16.0f * d.x);
+            field_0x294 = (s32)((f32)field_0x294 + 16.0f * d.y);
         } else {
             field_0x290 = x;
             field_0x294 = y;

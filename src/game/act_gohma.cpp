@@ -189,7 +189,7 @@ void Gohma_804A307C::vfunc_0x44() {
     field_0x230 = 5;
 }
 
-// FIXME: 99.02 %, missing/extra; behaviour drift.
+// FIXME: 99.27 %, missing/extra; behaviour drift.
 // FIXME: emitter stops also store 1 at emitter+0x24 right after the status-bit store
 // (JPAEmitter.h has no field there, same as act_force_gem_wooden).
 void Gohma_804A307C::fn_801AB6A8() {
@@ -223,7 +223,7 @@ void Gohma_804A307C::fn_801AB6A8() {
         f32 centerY = box.f.y + 0.5f * (box.i.y - box.f.y);
 
         for (s32 i = 0; i < 4; i++) {
-            s32 hitPlayer = findOverlappingPlayer_801F285C(NULL, NULL, false, i);
+            int hitPlayer = findOverlappingPlayer_801F285C(NULL, NULL, false, i);
             if (hitPlayer >= 0) {
                 u16 angle;
                 s32 dir;
@@ -304,7 +304,7 @@ void Gohma_804A307C::fn_801AB6A8() {
             u8 flag = 0;
             if (!viewLayerFlag(mLayer_0x4)) {
                 flag = 1;
-            } else if (vec.y != 0.0f) {
+            } else if (vec.y) {
                 if ((vec.x > 0.0f && mVel_0x3c.x < 0.0f) || (vec.x < 0.0f && mVel_0x3c.x > 0.0f)) {
                     flag = 1;
                 }
@@ -346,7 +346,7 @@ void Gohma_804A307C::fn_801AB6A8() {
             }
         }
         if (mTimers[0] == 0) {
-            field_0x250 = mDir_0x98 * 4 + field_0x244;
+            field_0x250 = (mDir_0x98 << 2) + field_0x244;
             mTimers[0] = 5;
             field_0x244++;
             field_0x244 &= 3;

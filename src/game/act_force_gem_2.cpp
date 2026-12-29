@@ -96,8 +96,6 @@ bool ForceGem2_804AB850::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos)
     return code != 0;
 }
 
-// FIXME: 99.75 %, scheduling+regalloc; behaviour drift.
-// Literal and jump-table labels (@NNN) and a few register picks.
 void ForceGem2_804AB850::update() {
     s32 player = 0;
     u16 angle = 0;
@@ -116,7 +114,7 @@ void ForceGem2_804AB850::update() {
         s32 idx = fn_8023AF14(&box, mLayer_0x4, false, mPos.z);
         if (mState != 0) {
             findTargetPlayer_801EEC98(mSerial, &angle, &dir, &dist, &player, 0, 0);
-            if (field_0x94 != 6 || mPos.z == 0.0f) {
+            if (field_0x94 != 6 || !mPos.z) {
                 moved = sweepMapBox_801F2618(NULL, false);
             }
         }
@@ -259,7 +257,7 @@ void ForceGem2_804AB850::update() {
     }
 }
 
-// FIXME: 99.25 %, regalloc-only; behaviour clean.
+// FIXME: 99.29 %, regalloc-only; behaviour clean.
 // Register allocation only: the original keeps the scale (field_0x238)
 // in f29 and the cos of the zero angle in f31; ours swap them, so the products and the
 // sin / cos results shift registers. Loading the scale before or after the rotation
@@ -290,7 +288,7 @@ void ForceGem2_804AB850::draw() {
             flags = 0;
         }
         params.field_0x1d = 1;
-        if (mPos.z != 0.0f) {
+        if (mPos.z) {
             params.field_0x1c = 1;
         }
         s32 frame = field_0x24c + lbl_804AB810[field_0x264];

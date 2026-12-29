@@ -241,7 +241,7 @@ void ShadowLink2_804A43E8::fn_801C50A8(int state) {
 }
 
 // 0x801C3B7C.
-// FIXME: 99.87 %, regalloc-only; behaviour near.
+// FIXME: 99.91 %, regalloc-only; behaviour near.
 // FIXME(shotgun): behaviour drift remains (see fingerprint).
 void ShadowLink2_804A43E8::setState_801C3B7C(int state) {
     fn_801C50A8(state);
@@ -312,7 +312,7 @@ void ShadowLink2_804A43E8::setState_801C3B7C(int state) {
                 field_0x340.setState_800FEB78(0);
             } else if (getShadowLinkFight_801C0D70()->field_0x0 & 4) {
                 mVel_0x3c.z = -lbl_8053EFB8 * (f32)field_0x250 * 0.5f;
-                field_0x33c = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * 10430.378f;
+                field_0x33c = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
                 field_0x340.setState_800FEB78(4);
             }
         }
@@ -426,7 +426,7 @@ void ShadowLink2_804A43E8::setState_801C3B7C(int state) {
         if (field_0x340.mState != 0) {
             field_0x340.setState_800FEB78(0);
         }
-        field_0x33c = JMath::atanTable_.atan2_(field_0x32c.x - mPos.x, field_0x32c.y - mPos.y) * 10430.378f;
+        field_0x33c = JMath::atanTable_.atan2_(field_0x32c.x - mPos.x, field_0x32c.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         mFlags &= ~0x20000;
         break;
     case 0x13:
@@ -446,7 +446,7 @@ void ShadowLink2_804A43E8::setState_801C3B7C(int state) {
         mMapBox_0x80.set(1.0f, 1.0f, -1.0f, -1.0f);
         mVel_0x3c.set((field_0x32c.x - mPos.x) * (1.0f / 60.0f), (field_0x32c.y - mPos.y) * (1.0f / 60.0f),
                       0.5f * (60.0f * -lbl_8053EFB8));
-        field_0x33c = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * 10430.378f;
+        field_0x33c = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         startSound_801F0E34(0x40036, 0);
         break;
     case 0x17:
@@ -548,7 +548,7 @@ void ShadowLink2_804A43E8::setState_801C3B7C(int state) {
         }
         mVel_0x3c.set((field_0x32c.x - mPos.x) * (1.0f / 60.0f), (field_0x32c.y - mPos.y) * (1.0f / 60.0f),
                       0.5f * (60.0f * -lbl_8053EFB8));
-        field_0x33c = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * 10430.378f;
+        field_0x33c = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         break;
     case 0x15:
     case 0x1F:
@@ -595,7 +595,7 @@ void ShadowLink2_804A43E8::setState_801C3B7C(int state) {
                 field_0x340.setState_800FEB78(0);
             }
         } else {
-            s16 ang = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * 10430.378f;
+            s16 ang = JMath::atanTable_.atan2_(mVel_0x3c.x, mVel_0x3c.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
             field_0x33c = ang - 0x8000;
             field_0x340.setState_800FEB78(5);
         }

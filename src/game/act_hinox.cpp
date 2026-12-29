@@ -126,7 +126,7 @@ inline s32 Hinox_8049F9B4::releasePlayer() {
     return 0;
 }
 
-// FIXME(shotgun): 99.28 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 99.39 %, scheduling+regalloc; behaviour drift.
 void Hinox_8049F9B4::update() {
     JGeometry::TVec3f pos = mPos;
     s32 playerDir = 0;
@@ -471,8 +471,8 @@ void Hinox_8049F9B4::update() {
             const JGeometry::TBox2f* boxp = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
             JGeometry::TBox2f box;
             box = *boxp;
-            pos.x = 0.5f * (box.i.x + box.f.x);
-            pos.y = 0.5f * (box.i.y + box.f.y);
+            pos.x = (box.i.x + box.f.x) / 2.0f;
+            pos.y = (box.i.y + box.f.y) / 2.0f;
             field_0x26e = (s16)(s32)(10430.378f * JMath::atanTable_.atan2_(pos.x - mPos.x, pos.y - mPos.y));
             field_0x27c = 15.0f * JMath::sincosTable_.sinShort(field_0x26e);
             field_0x280 = 15.0f * JMath::sincosTable_.cosShort(field_0x26e);
@@ -523,7 +523,7 @@ void Hinox_8049F9B4::update() {
                         if (gemSerial >= 0) {
                             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(gemSerial);
                             if (gem != NULL) {
-                                if (field_0x27c == 0.0f && field_0x280 == 0.0f) {
+                                if (!field_0x27c && !field_0x280) {
                                     vel.x *= JMath::sincosTable_.sinShort(dropAngle);
                                     vel.y *= JMath::sincosTable_.cosShort(dropAngle);
                                 } else {

@@ -1113,7 +1113,8 @@ u8 ActorBase_804A5770::checkActorHit_801F2DB4(u32 includeId, u32 excludeId, cons
 // on this layer, with hitPlayerGroup_80238548 at the box's centre (moved through
 // fn_801CD0D0 for a player below layer 8 while this is on 8); damage -100
 // means mParamAtcp_0x114 ("atcp"). Returns the bits of the players hit.
-// FIXME: 99.12 %, regalloc-only; behaviour clean.
+// FIXME: 99.47 %, regalloc-only; behaviour clean.
+// Follows getPlayersInBox_801F2740, which it inlines.
 u8 ActorBase_804A5770::damagePlayersInBox_801F2B7C(s32 damage, s32 skipPlayer, s32 arg) {
     u32 result = getPlayersInBox_801F2740(skipPlayer);
     if (result) {
@@ -1121,7 +1122,7 @@ u8 ActorBase_804A5770::damagePlayersInBox_801F2B7C(s32 damage, s32 skipPlayer, s
         toScreenBox(&screen, mBox, mPos);
         f32 cx = screen.f.x + (screen.i.x - screen.f.x) * 0.5f;
         f32 cy = screen.f.y + (screen.i.y - screen.f.y) * 0.5f;
-        for (s32 i = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             if (!(result & (1 << i))) {
                 continue;
             }
@@ -1228,12 +1229,10 @@ s32 ActorBase_804A5770::findOverlappingPlayer_801F285C(JGeometry::TVec2f* outXY,
 // on this layer, as bits; on a layer without the view's flag the player's z
 // must also be within 32 of mPos.z. damagePlayersInBox_801F2B7C inlines it.
 // FIXME: 99.15 %, different; behaviour near.
-// The target ends in clrlwi r3, r30, 24 where ours returns
-// hits with mr (the callers' raw use of r3 shows a u8 return; a bool local
-// gives that narrowing, as in checkPlayerAttacks_801F2FAC / sweepMapBox_801F2618, but a bitmask in a
-// bool is not written here; an s32 local drops the in-loop clrlwi instead).
+// The target ends in clrlwi r3, r30, 24 where ours returns hits with mr. `bool hits` gives that
+// narrowing and 100 %, but it must not be used: this is a bit per player, and in standard C++
+// `hits |= 1 << i` on a bool stores 1 for every player, so a port would report players 2-4 as player 1.
 // const: the box's first floats load before the register saves.
-// Besides, 32.0f is lbl_8053F748 once .sdata2 is in order.
 u8 ActorBase_804A5770::getPlayersInBox_801F2740(s32 skipPlayer) const {
     JGeometry::TBox2f box;
     toScreenBox(&box, mBox, mPos);

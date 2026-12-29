@@ -311,7 +311,7 @@ PhantomGanon_804A1318::~PhantomGanon_804A1318() {
 }
 
 // The 'FGAN' actor's update (vtable slot 0x14).
-// FIXME: 98.31 %, missing/extra; behaviour near.
+// FIXME: 98.43 %, missing/extra; behaviour near.
 void PhantomGanon_804A1318::update() {
     // The original calls the TBox2 copy ctor out of line here (0x801546F4); ours inlines it.
     JGeometry::TBox2f box(mBox);
@@ -369,7 +369,7 @@ void PhantomGanon_804A1318::update() {
             return;
         }
         if (checkPlayerAttacks_801F2FAC()) {
-            if (mPos.z == 0.0f && field_0x254 != 0) {
+            if (!mPos.z && field_0x254 != 0) {
                 field_0x268 = 0;
                 field_0x254 = 0;
                 field_0x270 += 10000 - mLife;
@@ -894,7 +894,7 @@ void PhantomGanon_804A1318::update() {
                 }
             }
         }
-        if (mVel_0x3c.x == 0.0f && mVel_0x3c.y == 0.0f) {
+        if (!mVel_0x3c.x && !mVel_0x3c.y) {
             break;
         }
         for (i = 0; i < 4; i++) {

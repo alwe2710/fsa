@@ -36,7 +36,7 @@ void HardhatBeetle_804A06C0::init() {
     mState = 0;
 }
 
-// FIXME(shotgun): 99.56 %, missing/extra; behaviour clean.
+// FIXME(shotgun): 99.58 %, missing/extra; behaviour clean.
 void HardhatBeetle_804A06C0::update() {
     u16 angle = 0;
     s32 outDir = 0;
@@ -104,7 +104,7 @@ void HardhatBeetle_804A06C0::update() {
             other = getActorManager_801F856C()->findActorBySerial_801F666C(target);
         }
         if (other != NULL) {
-            angle = (s32)(JMath::atanTable_.atan2_(other->mPos.x - mPos.x, other->mPos.y - mPos.y) * 10430.378f);
+            angle = (s32)(JMath::atanTable_.atan2_(other->mPos.x - mPos.x, other->mPos.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             mVel_0x3c.x = -2.0f * JMath::sincosTable_.sinShort(angle);
             mVel_0x3c.y = -2.0f * JMath::sincosTable_.cosShort(angle);
             field_0x26c.set(0.0f, 0.0f, 0.0f);

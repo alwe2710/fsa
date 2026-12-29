@@ -87,7 +87,7 @@ void MaidenCutscene_8049D740::vfunc_0x10() {
     }
 }
 
-// FIXME: 97.94 %, scheduling+regalloc; behaviour drift.
+// FIXME: 97.98 %, scheduling; behaviour drift.
 void MaidenCutscene_8049D740::update() {
     DemoActorBase_8049D140::update();
     JGeometry::TBox2f box = mBox;
@@ -205,7 +205,6 @@ u8 MaidenCutscene_8049D740::vfunc_0x5C() {
 
 // Not auto-inlined: update() calls fn_80112AE8 out of line in the original.
 #pragma auto_inline off
-// FIXME: lwz of field_0x244 and mMode are swapped.
 void MaidenCutscene_8049D740::fn_80112AE8() {
     s32 mode;
     field_0x248 += 0.01f;
@@ -410,7 +409,7 @@ bool MaidenCutscene_8049D740::moveToGoal() {
     field_0x248 += 0.04f;
     moveToward_801CD950(&field_0x24c, 2.0f, 0.05f);
     s16 angle = (s32)(JMath::atanTable_.atan2_(mGoalPos.x - mPos.x, mGoalPos.y - mPos.y) *
-                      10430.378f);
+                      (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
     mVel_0x3c.x = field_0x24c * JMath::sincosTable_.sinShort(angle);
     mVel_0x3c.y = field_0x24c * JMath::sincosTable_.cosShort(angle);
     s32 doneX = moveToward_801CD950(&mPos.x, mGoalPos.x, mVel_0x3c.x);

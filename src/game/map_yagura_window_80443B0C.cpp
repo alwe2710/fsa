@@ -244,7 +244,7 @@ void MapYaguraWindow_804B1B60::pool_80543D70() {
     field_0x48 = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
 }
 
-// FIXME(shotgun): 94.90 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 95.54 %, scheduling+regalloc; behaviour clean.
 void MapYaguraWindow_804B1B60::fn_80443B0C(char* dst, s32 msgId, s32 value) {
     MessageInf1_804AF070* inf1 =
         &static_cast<MessageFile_804AF070*>(gGameRoot_8053AAF8->mMsgArchive_0xa8->getResource('????', "gc_four_swords_text_e.bmg"))->inf1;
@@ -258,7 +258,7 @@ void MapYaguraWindow_804B1B60::fn_80443B0C(char* dst, s32 msgId, s32 value) {
             if (p[2] == 3) {
                 s8 c3 = p[3];
                 if ((c3 == 0 && p[4] == 3) || (c3 == 0 && p[4] == 4)) {
-                    s32 rem = value;
+                    int rem = value;
                     if (value >= 10000) {
                         dst[j++] = d10000 + '0';
                         rem %= 10000;

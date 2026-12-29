@@ -86,7 +86,7 @@ bool OctorokRock_8049F5D8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* po
     return false;
 }
 
-// FIXME: 99.92 %, regalloc-only; behaviour clean.
+// FIXME: 99.97 %, regalloc-only; behaviour clean.
 void OctorokRock_8049F5D8::update() {
     s32 facing;
     u8 blocked = 0;
@@ -245,7 +245,7 @@ void OctorokRock_8049F5D8::update() {
         if (field_0x230 == 0 || field_0x230 == 2) {
             field_0x24c = mDir_0x98;
         } else {
-            field_0x24c = lbl_8049F558[mDir_0x98 * 8 + field_0x240];
+            field_0x24c = lbl_8049F558[(mDir_0x98 << 3) + field_0x240];
         }
         break;
     }

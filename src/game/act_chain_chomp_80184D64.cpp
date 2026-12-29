@@ -10,7 +10,6 @@
 #include "std/math.h"
 
 // 0x80186D24.
-// FIXME(shotgun): 99.84 %, regalloc-only; behaviour clean.
 void ChainChomp_804A18E0::init() {
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
@@ -28,7 +27,7 @@ void ChainChomp_804A18E0::init() {
     field_0x248 = 0;
     mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
     field_0x272 = dirToAngle_801F6874(mDir_0x98);
-    field_0x264 = mDir_0x98 * 2 + field_0x24c;
+    field_0x264 = (mDir_0x98 << 1) + field_0x24c;
     field_0x288[2] = 0.0f;
     field_0x288[1] = 0.0f;
     field_0x288[0] = 0.0f;
@@ -54,7 +53,7 @@ void ChainChomp_804A18E0::init() {
 }
 
 // 0x80184FC0.
-// FIXME(shotgun): 99.16 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.28 %, scheduling+regalloc; behaviour near.
 void ChainChomp_804A18E0::update() {
     f32 box80_ix = mMapBox_0x80.i.x;
     f32 box80_iy = mMapBox_0x80.i.y;
@@ -471,7 +470,7 @@ void ChainChomp_804A18E0::update() {
             if (mDir_0x98 == 3) {
                 field_0x24c = 0;
             }
-            field_0x264 = mDir_0x98 * 2 + field_0x24c;
+            field_0x264 = (mDir_0x98 << 1) + field_0x24c;
             field_0x24c++;
             field_0x24c &= 1;
             field_0x234 = 6;
@@ -485,7 +484,7 @@ void ChainChomp_804A18E0::update() {
         }
         if (mPos.z <= 0.0f) {
             mPos.z = 0.0f;
-            if ((mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) && field_0x23c == 0) {
+            if ((mVel_0x3c.x || mVel_0x3c.y) && field_0x23c == 0) {
                 if (field_0x230 == 7) {
                     mVel_0x3c.z = 3.0f;
                 } else {
@@ -494,13 +493,13 @@ void ChainChomp_804A18E0::update() {
                 }
             }
         }
-        if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+        if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x || mVel_0x3c.y)) {
             field_0x30c[9].x = mPos.x;
             field_0x30c[9].y = mPos.y;
         }
         field_0x30c[9].z = mPos.z;
         for (int i = 1; i < 9; i++) {
-            if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+            if (field_0x244 == 0 && (field_0x230 != 7 || mVel_0x3c.x || mVel_0x3c.y)) {
                 field_0x30c[i].x = field_0x30c[i + 1].x;
                 field_0x30c[i].y = field_0x30c[i + 1].y;
             }

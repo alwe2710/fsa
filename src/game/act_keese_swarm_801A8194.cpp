@@ -214,11 +214,12 @@ void KeeseSwarm_804A2EC0::update() {
     }
 }
 
-// FIXME: 99.49 %, regalloc-only; behaviour clean.
-// FIXME(shotgun): missing/extra: the original keeps the saved position in f28-f30 and reloads it after the trail loop's stores; the instruction schedule differs
 void KeeseSwarm_804A2EC0::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
+    f32 savedX;
+    f32 savedY;
+    f32 savedZ;
     mtx[0][3] = 0.0f;
     mtx[1][3] = 0.0f;
     mtx[2][3] = 0.0f;
@@ -243,11 +244,11 @@ void KeeseSwarm_804A2EC0::draw() {
     s32 frame = field_0x260;
     params.field_0x0[4] = 5;
     params.field_0x1d = 1;
-    f32 savedX = mPos.x;
-    f32 savedY = mPos.y;
-    f32 savedZ = mPos.z;
+    savedX = mPos.x;
+    savedY = mPos.y;
+    savedZ = mPos.z;
     for (s32 i = 1; i < 40; i++) {
-        if (field_0x294[i].z != 0.0f) {
+        if (field_0x294[i].z) {
             scale *= 0.95f;
             if (scale < 0.5f) {
                 scale = 0.5f;

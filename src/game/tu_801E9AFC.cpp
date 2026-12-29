@@ -114,14 +114,13 @@ s32 cls_801E9B54::fn_801EA6D8(u8 arg0, s32 arg1) {
     return result;
 }
 
-// FIXME: 98.83 %, regalloc-only; behaviour clean.
-// Registers of `removed` and the loop index are swapped.
 void cls_801E9B54::fn_801EA594() {
+    s32 i;
     if (field_0x60 > 0) {
         bool removed;
         do {
             removed = false;
-            for (s32 i = 0; i < field_0x60; i++) {
+            for (i = 0; i < field_0x60; i++) {
                 if (field_0x0[i].value == -1) {
                     Slot_801E9B54* slot = &field_0x0[i];
                     if (slot->actor != NULL) {
@@ -141,7 +140,7 @@ void cls_801E9B54::fn_801EA594() {
         if (field_0x60 > 1) {
             qsort(field_0x0, field_0x60, sizeof(Slot_801E9B54), fn_801EA8C0);
         }
-        for (s32 i = 0; i < field_0x60; i++) {
+        for (i = 0; i < field_0x60; i++) {
             if (field_0x0[i].actor != NULL) {
                 field_0x0[i].actor->fn_801E8C74(field_0x0[i].value);
             }

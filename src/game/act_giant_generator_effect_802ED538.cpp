@@ -407,7 +407,7 @@ void GiantGeneratorEffect_804AA350::fn_802ED7D8() {
     field_0x24c++;
 }
 
-// FIXME: 98.59 %, missing/extra; behaviour near.
+// FIXME: 98.83 %, missing/extra; behaviour near.
 // JMAFastSqrtNewton's frsqrte result gets an frsp the original does not have
 bool GiantGeneratorEffect_804AA350::fn_802ED538() {
     bool result = true;
@@ -423,7 +423,7 @@ bool GiantGeneratorEffect_804AA350::fn_802ED538() {
                     field_0x27c[p].mPos = *getPlayerPos_8023E724(p);
                     f32 len = dx * dx + dy * dy;
                     field_0x27c[p].mDist = JMAFastSqrtNewton(len);
-                    field_0x27c[p].mAngle = (s16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+                    field_0x27c[p].mAngle = (s16)(s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     field_0x27c[p].mActive = 1;
                     fn_80230AD4(p);
                     fn_8022CA6C(p, 5, false);

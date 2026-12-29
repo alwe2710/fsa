@@ -140,7 +140,7 @@ inline void bobForceGem(FleeingForceGem_804AB170* gem) {
 }
 
 // 0x8031C598.
-// FIXME(shotgun): 99.95 %, regalloc-only + reloc-name; behaviour near.
+// FIXME(shotgun): 99.96 %, regalloc-only + reloc-name; behaviour near.
 void FleeingForceGem_804AB170::update() {
     s32 player = 0;
     u16 angle = 0;
@@ -315,7 +315,7 @@ void FleeingForceGem_804AB170::update() {
         case 4:
             bobForceGem(this);
             if (mPos.z <= 0.0f && mVel_0x3c.z <= 0.0f) {
-                s32 layer = mLayer_0x4;
+                s32 layer = getField_0x4();
                 if (getGameView_802D6A9C()->field_0x131df[layer] == 0) {
                     if (field_0x94 == 1) {
                         field_0x94 = 0;

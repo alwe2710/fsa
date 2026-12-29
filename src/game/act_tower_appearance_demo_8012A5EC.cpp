@@ -295,8 +295,9 @@ inline void TowerAppearanceDemo_8049E770::spawnEmitters() {
     }
 }
 
-// FIXME(shotgun): 98.89 %, operands; behaviour drift.
+// FIXME(shotgun): 98.92 %, operands; behaviour drift.
 void TowerAppearanceDemo_8049E770::fn_8012B218() {
+    s32 i;
     static JGeometry::TVec3f lbl_804BD7C0[4] = {
         JGeometry::TVec3f(-113.0f, 382.0f, 50.0f),
         JGeometry::TVec3f(109.0f, 300.0f, 50.0f),
@@ -306,7 +307,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
     fn_8012A5EC();
     switch (field_0x234) {
     case 0:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             field_0x2c8[i] += field_0x2f8[i];
         }
         if (field_0x2c8[0].z >= 50.0f) {
@@ -317,7 +318,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
     case 1:
         if (field_0x250 == 0) {
             field_0x234++;
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 field_0x2f8[i] = JGeometry::TVec3f(
                     (field_0x3f8 + lbl_804BD7C0[i].x - field_0x2c8[i].x) / 40.0f,
                     (field_0x3f4 + lbl_804BD7C0[i].y - field_0x2c8[i].y) / 40.0f,
@@ -327,11 +328,11 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
         }
         break;
     case 2:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             field_0x2c8[i] += field_0x2f8[i];
         }
         if (field_0x250 == 0) {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 field_0x2f8[i].zero();
                 field_0x2f8[i].z = -0.2f;
                 field_0x2c8[i] = lbl_804BD7C0[i] + JGeometry::TVec3f(field_0x3f8, field_0x3f4, 0.0f);
@@ -342,13 +343,13 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
         break;
     case 3:
         if (field_0x250 == 0) {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 field_0x2c8[i] += field_0x2f8[i];
             }
             if (field_0x2c8[0].z <= 32.0f) {
                 field_0x234++;
                 field_0x250 = 390;
-                for (s32 i = 0; i < 4; i++) {
+                for (i = 0; i < 4; i++) {
                     if (field_0x328[0][i] != NULL) {
                         field_0x328[0][i]->setStatus(0x100);
                         field_0x328[0][i] = NULL;
@@ -362,7 +363,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
                         field_0x328[2][i] = NULL;
                     }
                 }
-                for (s32 i = 0; i < 4; i++) {
+                for (i = 0; i < 4; i++) {
                     field_0x358[0][i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2c8[i], 0x3B4 + i * 3, 0, 0, NULL, NULL, true, 1.0f);
                     field_0x358[1][i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2c8[i], 0x3B4 + i * 3 + 1, 0, 0, NULL, NULL, true, 1.0f);
                     field_0x358[2][i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2c8[i], 0x3B4 + i * 3 + 2, 0, 0, NULL, NULL, true, 1.0f);
@@ -374,7 +375,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
         if (field_0x250 == 360) {
             fn_80119DD0()->startFade_80119998(150, 0, 2, 0, 1, 150, 0);
         } else if (field_0x250 == 210) {
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (field_0x358[0][i] != NULL) {
                     field_0x358[0][i]->setStatus(0x100);
                     field_0x358[0][i] = NULL;
@@ -388,7 +389,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
                     field_0x358[2][i] = NULL;
                 }
             }
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 field_0x388[0][i] = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x461 + i * 3, 1, 2, NULL, NULL, true, 1.0f);
                 field_0x388[1][i] = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x461 + i * 3 + 1, 1, 2, NULL, NULL, true, 1.0f);
                 field_0x388[2][i] = spawnEmitter_8013CC50(mLayer_0x4, &JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f), 0x461 + i * 3 + 2, 1, 2, NULL, NULL, true, 1.0f);
@@ -414,7 +415,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
         }
         break;
     }
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (field_0x328[0][i] != NULL) {
             setEmitterPos_8013CB44(field_0x328[0][i], &field_0x2c8[i], 0, 0, true);
         }

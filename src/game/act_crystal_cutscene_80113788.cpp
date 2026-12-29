@@ -171,8 +171,9 @@ inline bool CrystalCutscene_8049D83C::isSkipPressed() {
 }
 
 // 0x80114C98.
-// FIXME(shotgun): 99.53 %, regalloc-only; behaviour drift.
+// FIXME(shotgun): 99.70 %, regalloc-only; behaviour drift.
 void CrystalCutscene_8049D83C::update() {
+    s32 i;
     DemoActorBase_8049D140::update();
     updateCameraFocus();
     switch (field_0x23c) {
@@ -181,7 +182,7 @@ void CrystalCutscene_8049D83C::update() {
         vfunc_0x60(1);
         break;
     case 3:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             s32 level = fn_8023BCD4(i) - 2;
             if (level <= 0x1E) {
                 level = 0;
@@ -251,7 +252,7 @@ void CrystalCutscene_8049D83C::update() {
         }
         break;
     case 16:
-        for (s32 i = 0; i < 2; i++) {
+        for (i = 0; i < 2; i++) {
             if (field_0x2e8[i] != NULL) {
                 setEmitterPos_8013CB44(field_0x2e8[i], &mPos, 0, 0, true);
                 field_0x2e8[i]->setGlobalEnvColor(0x2D, 0x78, 0xFF);
@@ -347,7 +348,7 @@ void CrystalCutscene_8049D83C::vfunc_0x54() {
 // 0x80113EC4.
 // Still differs: `this` and the .rodata base take each other's register (r31 / r29), the loop
 // counters rotate with them, and case 6 zeroes field_0x233 from the loop counter's register.
-// FIXME(shotgun): 98.07 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 99.89 %, regalloc-only; behaviour drift.
 void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
     switch (arg) {
     case 2:
@@ -401,7 +402,7 @@ void CrystalCutscene_8049D83C::vfunc_0x60(s32 arg) {
         pos.z = 0.0f;
         pos.y += -16.0f;
         fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, lbl_80464850[field_0x238], mLayer_0x4, pos, 0x62)) {
+        if (fn_8038BD08(0, lbl_80464850[field_0x238], getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
         break;

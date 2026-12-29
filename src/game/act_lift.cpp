@@ -31,15 +31,17 @@ static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scale) {
     m[2][2] = scale * (cx * cy);
 }
 
-// r3/r4 swapped for res and res->mSizeX in mBox.set.
-// FIXME: 99.74 %, regalloc-only; behaviour clean.
+// Centres the box on the actor, sized as the image.
+static inline void setBoxFromImage(JGeometry::TBox2f& box, const ResTIMG* res) {
+    box.set(-res->mSizeX / 2, -res->mSizeY / 2, res->mSizeX / 2, res->mSizeY / 2);
+}
+
 void Lift_804A6F6C::init() {
     if (((getField_0x90() >> 17) & 0x1F) == 0) {
         mSpawnParam_0x90 |= 0x20000;
     }
     field_0x23c = gGameRoot_8053AAF8->field_0xa4->getResource(0x3F3F3F3F /* "????": a char constant would be a trigraph */, lbl_804A6F48[getMode()]);
-    ResTIMG* res = static_cast<ResTIMG*>(field_0x23c);
-    mBox.set(-res->mSizeX / 2, -res->mSizeY / 2, res->mSizeX / 2, res->mSizeY / 2);
+    setBoxFromImage(mBox, static_cast<ResTIMG*>(field_0x23c));
     mLife = 0;
     field_0x230 = 0;
     field_0x238 = 0;

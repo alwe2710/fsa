@@ -290,7 +290,7 @@ Bomb_8049F784::~Bomb_8049F784() {
     }
 }
 
-// FIXME(shotgun): 98.95 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.71 %, scheduling+regalloc; behaviour near.
 void Bomb_8049F784::update() {
     JGeometry::TBox2f box(mBox);
     JGeometry::TVec2f pos(mPos.x, mPos.y);
@@ -337,7 +337,7 @@ void Bomb_8049F784::update() {
         if (mEmitters[2] == NULL) {
             mEmitters[2] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x67, 0, 0, NULL, NULL, false, field_0x274);
         }
-        if (mVel_0x3c.x == 0.0f && mVel_0x3c.y == 0.0f && mVel_0x3c.z == 0.0f) {
+        if (!mVel_0x3c.x && !mVel_0x3c.y && !mVel_0x3c.z) {
             break;
         }
         if (viewLayerFlag(mLayer_0x4)) {
@@ -462,7 +462,7 @@ void Bomb_8049F784::update() {
             if (!field_0xc4 && fn_8014D6DC()) {
                 break;
             }
-            if ((mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f || mVel_0x3c.z != 0.0f) && getField_0x90() != 6 && field_0x230 != 10) {
+            if ((mVel_0x3c.x || mVel_0x3c.y || mVel_0x3c.z) && getField_0x90() != 6 && field_0x230 != 10) {
                 sweepMapBox_801F2618(NULL, false);
             }
         } else {
@@ -474,7 +474,7 @@ void Bomb_8049F784::update() {
             if (sweepMapBox_801F2618(&hit, false)) {
                 if (__fabsf(hit.y - -1.0f) < 0.001f) {
                     mVel_0x3c.zero();
-                } else if (hit.x != 0.0f) {
+                } else if (hit.x) {
                     mVel_0x3c.x = 0.0f;
                 }
             }
@@ -536,7 +536,7 @@ void Bomb_8049F784::update() {
             if (!(mPos.z < 0.0f) || !(mVel_0x3c.z < 0.0f)) {
                 break;
             }
-            if (field_0x26c == 0 && mPos.z < 2.0f && (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+            if (field_0x26c == 0 && mPos.z < 2.0f && (mVel_0x3c.x || mVel_0x3c.y)) {
                 if (getTileCollisionCodeAlt_802265FC((const JGeometry::TVec3f*)&mid, mLayer_0x4) == 0x50) {
                     field_0x26c = 1;
                 }
@@ -589,7 +589,7 @@ void Bomb_8049F784::update() {
                 field_0x258 = 1;
                 mVel_0x3c.zero();
                 field_0x230 = 2;
-            } else if (hit.x != 0.0f) {
+            } else if (hit.x) {
                 mVel_0x3c.x = 0.0f;
             }
         }
@@ -645,7 +645,7 @@ void Bomb_8049F784::update() {
             if (mSpawnParam_0x90 == 8) {
                 field_0x27c = 1.32f;
             }
-            if (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) {
+            if (mVel_0x3c.x || mVel_0x3c.y) {
                 mEmitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3D4, 1, 1, NULL, NULL, true, field_0x27c);
                 startSound_801F0E34(0x30022, 0);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x4F3, -1, 1, NULL, NULL, true, field_0x27c);
@@ -747,7 +747,7 @@ void Bomb_8049F784::update() {
     u8 hit = 0;
     if (!field_0xc4 && field_0x230 != 5 &&
         ((field_0x230 == 1 || field_0x230 == 2 || field_0x230 == 3) || (field_0x230 == 10 && field_0x258 == 1))) {
-        if (((mPos.z != 0.0f && getField_0x90() != 6) || (mPos.z != 0.0f && mPos.z < 8.0f && getField_0x90() == 6)) && field_0x240 == 0 &&
+        if (((mPos.z && getField_0x90() != 6) || (mPos.z && mPos.z < 8.0f && getField_0x90() == 6)) && field_0x240 == 0 &&
             field_0x244 == 0) {
             u8 mask = getPlayersInBox_801F2740(-1);
             bool other = false;
@@ -791,16 +791,16 @@ void Bomb_8049F784::update() {
                     if (serial >= 0) {
                         ActorBase_804A5770* bomb = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                         if (bomb != NULL) {
-                            if (bomb->field_0x94 != 0 || (bomb->mSpawnParam_0x90 != 1 && bomb->mPos.z == 0.0f && mPos.z != 0.0f)) {
+                            if (bomb->field_0x94 != 0 || (bomb->mSpawnParam_0x90 != 1 && !bomb->mPos.z && mPos.z)) {
                                 hit = 2;
-                            } else if (bomb->mPos.z == 0.0f && mPos.z == 0.0f && checkActorHit_801F2DB4('NULL', 'HBMB', NULL)) {
+                            } else if (!bomb->mPos.z && !mPos.z && checkActorHit_801F2DB4('NULL', 'HBMB', NULL)) {
                                 hit = 2;
                             }
                             mBox.set(-3.0f, -3.0f, 3.0f, 3.0f);
                         }
                     } else if (checkActorHit_801F2DB4('NULL', 'NULL', NULL)) {
                         hit = 2;
-                    } else if (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f || mVel_0x3c.z != 0.0f) {
+                    } else if (mVel_0x3c.x || mVel_0x3c.y || mVel_0x3c.z) {
                         if (fn_801F2B20(0)) {
                             hit = 2;
                         }

@@ -14,8 +14,6 @@ static const char* lbl_804A34F8[] = {
     "e_igol_yoko_toji.bti", "e_igol_yoko_toji.bti", "e_igol_mae_toji.bti", "e_igol_ushiro_0.bti",
 };
 
-// FIXME: 99.12 %. Only the .sdata2 literal names differ: lbl_8053E8C0,
-// lbl_8053E8C4, ... are @NNN in ours (the unit's .sdata2 split doesn't cover them).
 void Eyegore_804A3548::init() {
     mBox.i.x = -12.0f;
     mBox.i.y = -22.0f;
@@ -74,7 +72,8 @@ void Eyegore_804A3548::vfunc_0x44() {
     }
 }
 
-// FIXME: 99.71 %. The .sdata2 literals (lbl_8053E898 and the others after it)
+// FIXME: 99.93 %, regalloc-only; behaviour clean.
+// The .sdata2 literals (lbl_8053E898 and the others after it)
 // are @NNN here: the unit's .sdata2 split doesn't cover them. In the else
 // branch of case 5 the original has the zero in r4 and the mRandom pointer in
 // r5; ours the other way round (regalloc-only, as in vfunc_0x44).
@@ -299,7 +298,7 @@ void Eyegore_804A3548::update() {
                 field_0x230 = 0;
             } else {
                 if (mTimers[0] == 0) {
-                    field_0x250 = mDir_0x98 * 4 + field_0x244;
+                    field_0x250 = (mDir_0x98 << 2) + field_0x244;
                     mTimers[0] = 6;
                     field_0x244++;
                     field_0x244 &= 3;

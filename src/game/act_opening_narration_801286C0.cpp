@@ -159,7 +159,7 @@ static inline void setCenter(JGeometry::TVec3f& pos, JGeometry::TBox2f box) {
     pos.z = 0.0f;
 }
 
-// FIXME(shotgun): 96.45 %, different; behaviour drift.
+// FIXME(shotgun): 99.81 %, operands; behaviour drift.
 // case 4's locals sit lower in the frame in the original; cases 5 / 7 schedule the by-value copy of pos differently.
 void OpeningNarration_8049E500::fn_80128728(int state) {
     switch (state) {
@@ -189,9 +189,9 @@ void OpeningNarration_8049E500::fn_80128728(int state) {
         JUTVideo* video = JUTVideo::getManager();
         s32 height = video->getEfbHeight();
         s32 width = video->getFbWidth();
-        JGeometry::TVec3f pos(0.5f * width, 0.5f * height - 40.0f, 0.0f);
+        JGeometry::TVec3f pos(width / 2.0f, height / 2.0f - 40.0f, 0.0f);
         fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, 0x231, mLayer_0x4, pos, 0x62)) {
+        if (fn_8038BD08(0, 0x231, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
         break;
@@ -204,9 +204,9 @@ void OpeningNarration_8049E500::fn_80128728(int state) {
         JUTVideo* video = JUTVideo::getManager();
         s32 height = video->getEfbHeight();
         s32 width = video->getFbWidth();
-        JGeometry::TVec3f pos(0.5f * width, 0.5f * height - 40.0f, 0.0f);
+        JGeometry::TVec3f pos(width / 2.0f, height / 2.0f - 40.0f, 0.0f);
         fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-        if (fn_8038BD08(0, 0x23C, mLayer_0x4, pos, 0x62)) {
+        if (fn_8038BD08(0, 0x23C, getField_0x4(), pos, 0x62)) {
             fn_8011921C()->fn_80118454();
         }
         break;

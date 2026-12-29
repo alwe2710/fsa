@@ -7,14 +7,14 @@
 #include "game/act/act_bee_80343A70.h"
 
 // 0x803450AC.
-// FIXME(shotgun): 98.45 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 98.52 %, regalloc-only; behaviour clean.
 void Bee_804AC600::init() {
     field_0x270 = mSpawnParam_0x90 & 1;
     mLife = 1;
     for (s32 i = 0; i < 7; i++) {
-        field_0x2a4[i].set(0.0f, 0.0f, 0.0f);
-        field_0x2f8[i].set(0.0f, 0.0f, 0.0f);
-        field_0x34c[i].set(0.0f, 0.0f, 0.0f);
+        field_0x2a4[i].zero();
+        field_0x2f8[i].zero();
+        field_0x34c[i].zero();
         field_0x278[i] = 2.0f + gGameRoot_8053AAF8->mRandom.get_ufloat_1();
         field_0x254[i] = 0;
         field_0x294[i] = 0;
@@ -63,7 +63,7 @@ static inline void steerPieces(Bee_804AC600* self) {
                 x = 12.0f * JMath::sincosTable_.sinShort(self->field_0x294[i]) + -self->field_0x2a4[i].x;
                 y = 12.0f * JMath::sincosTable_.cosShort(self->field_0x294[i]) + -self->field_0x2a4[i].y;
             }
-            self->field_0x294[i] = (s32)(JMath::atanTable_.atan2_(x, y) * 10430.378f);
+            self->field_0x294[i] = (s32)(JMath::atanTable_.atan2_(x, y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         }
         self->field_0x34c[i].x = self->field_0x278[i] * JMath::sincosTable_.sinShort(self->field_0x294[i]);
         self->field_0x34c[i].y = self->field_0x278[i] * JMath::sincosTable_.cosShort(self->field_0x294[i]);
@@ -91,7 +91,7 @@ static inline s32 findNearestBomb(Bee_804AC600* self) {
 }
 
 // 0x80343D90.
-// FIXME(shotgun): 99.01 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.72 %, regalloc-only; behaviour clean.
 void Bee_804AC600::update() {
     JGeometry::TVec3f diff;
     diff.x = diff.y = diff.z = 0.0f;
@@ -131,7 +131,7 @@ void Bee_804AC600::update() {
                         mLife = 1;
                         diff.x = field_0x2a4[0].x - getPlayerPos_8023E724(field_0x24c)->x;
                         diff.y = field_0x2a4[0].y - getPlayerPos_8023E724(field_0x24c)->y;
-                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * 10430.378f);
+                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         field_0x294[0] = field_0x2a2;
                         field_0x34c[0].x = 2.0f * JMath::sincosTable_.sinShort(field_0x294[0]);
                         field_0x34c[0].y = 2.0f * JMath::sincosTable_.cosShort(field_0x294[0]);
@@ -232,7 +232,7 @@ void Bee_804AC600::update() {
                     diff.y = target.y - mPos.y;
                     steerPieces(this);
                     if (PSVECMag(&diff) > 16.0f) {
-                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * 10430.378f);
+                        field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                         field_0x34c[0].x = 2.0f * JMath::sincosTable_.sinShort(field_0x294[0]);
                         field_0x34c[0].y = 2.0f * JMath::sincosTable_.cosShort(field_0x294[0]);
                         field_0x238 = 5;
@@ -263,7 +263,7 @@ void Bee_804AC600::update() {
                 if (field_0x244 >= 0) {
                     diff.x = getPlayerPos_8023E724(field_0x244)->x - mPos.x;
                     diff.y = getPlayerPos_8023E724(field_0x244)->y - mPos.y;
-                    field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * 10430.378f);
+                    field_0x2a2 = (s32)(JMath::atanTable_.atan2_(diff.x, diff.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 }
                 steerPieces(this);
             }

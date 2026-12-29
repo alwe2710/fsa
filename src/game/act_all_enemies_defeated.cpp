@@ -80,13 +80,11 @@ AllEnemiesDefeated_804A2AB0::~AllEnemiesDefeated_804A2AB0() {
     }
 }
 
-// FIXME: 97.80 %, regalloc-only. The original keeps count in r31, the i*4 offset in r29 and
-// the actor in r30; ours uses r24, r31 and r22 and shifts the array-base registers to match.
 void AllEnemiesDefeated_804A2AB0::fn_8019DC5C() {
     s32 count = getActorManager_801F856C()->getActorEnd();
 
     for (s32 i = 0; i < count; i++) {
-        ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
+        ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
         if (actor == NULL) {
             continue;
         }
@@ -202,7 +200,8 @@ void AllEnemiesDefeated_804A2AB0::fn_8019D958() {
     }
 }
 
-// FIXME: 98.90 %, scheduling+regalloc. The original allocates this to r29 and actor
+// FIXME: 99.86 %, scheduling+regalloc; behaviour clean.
+// The original allocates this to r29 and actor
 // to r28; ours swaps this to r28 and actor to r29.
 void AllEnemiesDefeated_804A2AB0::fn_8019D2AC() {
     JGeometry::TVec3f pos;
@@ -256,7 +255,7 @@ void AllEnemiesDefeated_804A2AB0::fn_8019D2AC() {
             if (mField_0x258 < mField_0x250) {
                 for (s32 i = 0; i < mField_0x254; i++) {
                     if (lbl_804C5E30[i] == 1) {
-                        ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
+                        ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
                         if (actor != NULL) {
                             if (lbl_804C4E30[i] == 4) {
                                 pos.x = lbl_804C1E30[i].x;

@@ -92,7 +92,7 @@ s32 fn_801A6108(s32 serial, const JGeometry::TBox2f* box, JGeometry::TVec2f* pos
 
 // 0x801A5400.
 // Case 6 is the Octorok rock (the only actor with field_0xb0 == 6, act_octorok_rock.cpp).
-// FIXME: 98.49 %, missing/extra; behaviour drift.
+// FIXME: 98.85 %, missing/extra; behaviour drift.
 s32 ActorBase_804A5770::fn_801A5400(const JGeometry::TBox2f* box, JGeometry::TVec2f* pos) {
     if ((field_0xb0 & 0xFF) == 0) {
         return 0;
@@ -128,7 +128,7 @@ s32 ActorBase_804A5770::fn_801A5400(const JGeometry::TBox2f* box, JGeometry::TVe
             f32 dx = mPos.x - getPlayerPos_8023E724(player)->x;
             f32 angle = JMath::atanTable_.atan2_(-dx, -(mPos.y - getPlayerPos_8023E724(player)->y));
             s32 face = mDir_0x98;
-            if (face != angleToDir_801F681C((s32)(angle * 10430.378f))) {
+            if (face != angleToDir_801F681C((s32)(angle * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())))) {
                 kind = 5;
             }
             if (field_0xa4 != 0) {
@@ -139,7 +139,7 @@ s32 ActorBase_804A5770::fn_801A5400(const JGeometry::TBox2f* box, JGeometry::TVe
             f32 dx = mPos.x - getPlayerPos_8023E724(player)->x;
             f32 angle = JMath::atanTable_.atan2_(-dx, -(mPos.y - getPlayerPos_8023E724(player)->y));
             s32 face = mDir_0x98;
-            if (face != angleToDir_801F681C((s32)(angle * 10430.378f))) {
+            if (face != angleToDir_801F681C((s32)(angle * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())))) {
                 kind = 4;
             }
         }
@@ -168,7 +168,7 @@ s32 ActorBase_804A5770::fn_801A5400(const JGeometry::TBox2f* box, JGeometry::TVe
                 result = 0xFF;
                 break;
             }
-            if (kind == 8 && (mPos.z != 0.0f || mVel_0x3c.z != 0.0f)) {
+            if (kind == 8 && (mPos.z || mVel_0x3c.z)) {
                 field_0xa0 = -1;
                 result = 0xFF;
                 break;
@@ -377,7 +377,7 @@ s32 ActorBase_804A5770::fn_801A5400(const JGeometry::TBox2f* box, JGeometry::TVe
                 break;
             }
             case 8:
-                if (field_0xc4 || mPos.z != 0.0f || mVel_0x3c.z != 0.0f) {
+                if (field_0xc4 || mPos.z || mVel_0x3c.z) {
                     field_0xa0 = -1;
                     result = 0xFF;
                     break;
@@ -554,7 +554,7 @@ s32 fn_801A4D1C(s32 serial, const JGeometry::TBox2f* box, JGeometry::TVec2f* pos
 } // extern "C"
 
 // 0x801A4754.
-// FIXME: 99.23 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.58 %, regalloc-only; behaviour drift.
 s32 ActorBase_804A5770::fn_801A4754(const JGeometry::TBox2f* box, JGeometry::TVec2f* pos) {
     s32 kind = (field_0xb0 >> 16) & 0xFF;
     if (kind == 0) {
@@ -614,7 +614,7 @@ s32 ActorBase_804A5770::fn_801A4754(const JGeometry::TBox2f* box, JGeometry::TVe
         kind = 4;
         f32 rad = JMath::atanTable_.atan2_(-(mPos.x - other->mPos.x), -(mPos.y - other->mPos.y));
         s32 face = mDir_0x98;
-        if ((face ^ 1) != angleToDir_801F681C((s32)(rad * 10430.378f))) {
+        if ((face ^ 1) != angleToDir_801F681C((s32)(rad * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())))) {
             turned = true;
         }
         if (other != NULL && static_cast<UnknownBOME_804A0738*>(other)->field_0x254 != 0) {
@@ -647,7 +647,7 @@ s32 ActorBase_804A5770::fn_801A4754(const JGeometry::TBox2f* box, JGeometry::TVe
     case 5:
         result = 0xFF;
         if (kind == 1) {
-            if (mPos.z == 0.0f) {
+            if (!mPos.z) {
                 mVel_0x3c = JGeometry::TVec3f(mVel_0x3c.x, mVel_0x3c.y,
                                                4.0f + (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
                 mPos = JGeometry::TVec3f(mPos.x, mPos.y, mPos.z + mVel_0x3c.z);
@@ -716,7 +716,7 @@ s32 fn_801A46FC(s32 serial, const JGeometry::TBox2f* box, JGeometry::TVec2f* pos
 } // extern "C"
 
 // 0x801A41D8.
-// FIXME(shotgun): 99.15 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 99.57 %, regalloc-only; behaviour drift.
 s32 ActorBase_804A5770::fn_801A41D8(const JGeometry::TBox2f* box, JGeometry::TVec2f* pos) {
     ActorBase_804A5770* weapon;
     s32 player = fn_8023AD54(box, mLayer_0x4, pos);
@@ -752,7 +752,7 @@ s32 ActorBase_804A5770::fn_801A41D8(const JGeometry::TBox2f* box, JGeometry::TVe
             kind = 4;
             f32 angle = JMath::atanTable_.atan2_(-(mPos.x - weapon->mPos.x), -(mPos.y - weapon->mPos.y));
             s32 face = mDir_0x98;
-            if ((face ^ 1) != angleToDir_801F681C((s32)(angle * 10430.378f))) {
+            if ((face ^ 1) != angleToDir_801F681C((s32)(angle * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())))) {
                 turned = true;
             }
             if (!turned) {
@@ -782,7 +782,7 @@ s32 ActorBase_804A5770::fn_801A41D8(const JGeometry::TBox2f* box, JGeometry::TVe
             result = 0xFF;
             break;
         case 1:
-            if (mPos.z == 0.0f) {
+            if (!mPos.z) {
                 mVel_0x3c = JGeometry::TVec3f(mVel_0x3c.x, mVel_0x3c.y,
                                                4.0f + (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
                 mPos = JGeometry::TVec3f(mPos.x, mPos.y, mPos.z + mVel_0x3c.z);
@@ -812,7 +812,7 @@ s32 ActorBase_804A5770::fn_801A41D8(const JGeometry::TBox2f* box, JGeometry::TVe
             f32 dx = mPos.x - getPlayerPos_8023E724(player)->x;
             f32 angle = JMath::atanTable_.atan2_(-dx, -(mPos.y - getPlayerPos_8023E724(player)->y));
             s32 face = mDir_0x98;
-            if (face != angleToDir_801F681C((s32)(angle * 10430.378f))) {
+            if (face != angleToDir_801F681C((s32)(angle * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())))) {
                 kind = 5;
             }
         }

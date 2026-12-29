@@ -67,7 +67,7 @@ void Armos_8049F260::init() {
 }
 
 
-// FIXME(shotgun): 99.38 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.75 %, missing/extra; behaviour near.
 // Still differs: the original tests `away` with cmplwi 1 and null-checks the collected actor twice.
 void Armos_8049F260::update() {
     JGeometry::TBox2f box = mBox;
@@ -248,7 +248,7 @@ void Armos_8049F260::update() {
             field_0x300 = 8;
             return;
         }
-        if ((mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) && sweepMapBox_801F2618(NULL, false)) {
+        if ((mVel_0x3c.x || mVel_0x3c.y) && sweepMapBox_801F2618(NULL, false)) {
             mPos.x = (f32)((((s32)mPos.x + 4) / 8) * 8);
             mPos.y = (f32)((((s32)mPos.y + 4) / 8) * 8);
             field_0x320 = mPos;
@@ -279,7 +279,7 @@ void Armos_8049F260::update() {
             mid.set(0.5f * (box.i.x - box.f.x) + box.f.x, 0.5f * (box.i.y - box.f.y) + box.f.y);
             if (fn_802265DC(&mPos, mLayer_0x4, false) == 1 || getRawTile_80226850(&mPos, mLayer_0x4) == 0x8F) {
                 mVel_0x3c.zero();
-            } else if (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f) {
+            } else if (mVel_0x3c.x || mVel_0x3c.y) {
                 ActorBase_804A5770* actors[1024];
                 s32 count = getActorManager_801F856C()->collectActorsById_801F7818('AMOS', mLayer_0x4, actors, -1);
                 for (s32 i = 0; i < count; i++) {
@@ -297,7 +297,7 @@ void Armos_8049F260::update() {
             mPos.set(savedPos);
             mPos += mVel_0x3c;
         }
-        if (field_0x30c < 2 && (mVel_0x3c.x != 0.0f || mVel_0x3c.y != 0.0f)) {
+        if (field_0x30c < 2 && (mVel_0x3c.x || mVel_0x3c.y)) {
             field_0x30c++;
             if (field_0x30c == 2) {
                 startSound_801F0E34(0x30004, 0);

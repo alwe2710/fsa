@@ -110,12 +110,13 @@ void FourSwordCutscene_8049DA0C::init() {
     mEmitter2a8 = spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33e, 0, 0, NULL, NULL, true, 1.0f);
 }
 
-// FIXME: 98.48 %, missing/extra; behaviour drift.
+// FIXME: 98.70 %, missing/extra; behaviour drift.
 // Same length. Differences: fn_8038BD08's result is converted from a byte in the original
 // (clrlwi / neg / or / srwi.; the shared declaration returns bool); the box corner adds store in another
 // order; case 2's camera setup reloads mPos.x / mPos.y where the original reuses registers; the loop
 // counters and base pointers of cases 5 and 8 sit in other saved registers.
 void FourSwordCutscene_8049DA0C::update() {
+    s32 i;
     DemoActorBase_8049D140::update();
     JGeometry::TBox2f box(mBox);
     box.i.x += mPos.x;
@@ -149,7 +150,7 @@ void FourSwordCutscene_8049DA0C::update() {
             switch (fn_8037EFB4(0)) {
             case 0:
                 fn_80388CAC(0, mSerial);
-                for (s32 i = 0; i < 4; i++) {
+                for (i = 0; i < 4; i++) {
                     setPlayerFacing_80230BF4(i, 3);
                     fn_80230498(i, getPlayerPos_8023E724(i), 0x3f, 0xff, -128, -128, true);
                 }
@@ -174,7 +175,7 @@ void FourSwordCutscene_8049DA0C::update() {
             field_0x244.y = mPos.y;
             field_0x244.z = mPos.z;
             field_0x244.y += 32.0f;
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 setPlayerFacing_80230BF4(i, 2);
                 fn_80230498(i, &field_0x244, 0x31a, 0xff, -128, -128, true);
             }
@@ -205,7 +206,7 @@ void FourSwordCutscene_8049DA0C::update() {
         break;
     }
     case 8:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             fn_80230498(i, getPlayerPos_8023E724(i), mAnim250.mCel, 0xff, -128, -128, true);
             if (mAnim250.mCel == 0xdc) {
                 fn_80230FD0(i, 0x10001);

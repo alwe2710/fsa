@@ -62,7 +62,7 @@ static inline u32 pairParam(u32 param, s32 enc, s32 dx, s32 dy, u32 kind) {
 // 0x80228B60. Decodes the spawn parameter (mSpawnParam_0x90: kind in the low 7 bits, layer, a 6-bit cell
 // offset to the destination), sets the destination (field_0x238) and the trigger box, and for the
 // paired kinds 0x19-0x1C spawns the other warp and turns this one into the matching kind.
-// FIXME(shotgun): 99.24 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.27 %, scheduling+regalloc; behaviour clean.
 void Warp_804A6DC8::init() {
     field_0x256 = 0;
     field_0x278 = 0;
@@ -145,7 +145,7 @@ void Warp_804A6DC8::init() {
     } else if (kind == 0x16) {
         mBox.set(-24.0f, -8.0f, 24.0f, 8.0f);
     } else if (kind == 0x15) {
-        if (viewLayerFlag(mLayer_0x4)) {
+        if (viewLayerFlag(getField_0x4())) {
             mBox.set(-4.0f, -4.0f, 4.0f, 4.0f);
         } else if (mLayer_0x4 >= 8) {
             mBox.set(-4.0f, -4.0f, 4.0f, 20.0f);
@@ -153,7 +153,7 @@ void Warp_804A6DC8::init() {
             mBox.set(-4.0f, -20.0f, 4.0f, 4.0f);
         }
     } else if (kind == 0x23) {
-        if (viewLayerFlag(mLayer_0x4)) {
+        if (viewLayerFlag(getField_0x4())) {
             mBox.set(-4.0f, -4.0f, 4.0f, 4.0f);
         } else if (mLayer_0x4 >= 8) {
             mBox.set(-4.0f, -20.0f, 4.0f, 4.0f);

@@ -281,7 +281,7 @@ void ShadowLink2_804A43E8::fn_801C887C() {
     }
 }
 
-// FIXME(shotgun): 98.91 %, missing/extra; behaviour near.
+// FIXME(shotgun): 98.94 %, missing/extra; behaviour near.
 void ShadowLink2_804A43E8::fn_801C844C() {
     JGeometry::TVec3f pos = mPos;
     field_0x358.fn_80214244()->fn_800FE2E4(&pos, mLayer_0x4);
@@ -295,7 +295,7 @@ void ShadowLink2_804A43E8::fn_801C844C() {
     if (mFlags & 0x200000) {
         return;
     }
-    if (viewLayerFlag(mLayer_0x4)) {
+    if (viewLayerFlag(getField_0x4())) {
         fn_801C887C();
         return;
     }

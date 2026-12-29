@@ -10,10 +10,6 @@ static const f32 lbl_804721C8[3] = {-5.0f, -2.5f, 0.0f};
 static const s32 lbl_804721D4[15] = {30, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 10, 1};
 
 
-// FIXME: 99.88 %, scheduling; behaviour clean.
-// The zeroing loop's store order differs (the original stores
-// each field_0x254 vector as z, y, x, this build x, y, z).
-// 0x8034EAB4.
 void FourPersonSwitch_804AC9A8::init() {
     mMapBox_0x80.set(-15.0f, -15.0f, 15.0f, 15.0f);
     mBox.set(-15.0f, -15.0f, 15.0f, 15.0f);
@@ -25,7 +21,7 @@ void FourPersonSwitch_804AC9A8::init() {
     for (s32 i = 0; i < 4; i++) {
         field_0x24c[i] = 0;
         field_0x250[i] = 0;
-        field_0x254[i].set(0.0f, 0.0f, 0.0f);
+        field_0x254[i].zero();
     }
     field_0x230 = 0;
     if (field_0x234 == 1 && isScreenFlagSet_0x34() == true) {

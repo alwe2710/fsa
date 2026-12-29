@@ -78,7 +78,7 @@ void FrostareChildFrosteye_804A4EE8::init() {
     }
 }
 
-// FIXME(shotgun): 85.21 %, missing/extra; behaviour near.
+// FIXME(shotgun): 85.26 %, missing/extra; behaviour near.
 void FrostareChildFrosteye_804A4EE8::fn_801DB9CC() {
     if (randInt_801CD664(2) == 0) {
         mFlags &= ~0x2000;
@@ -112,7 +112,7 @@ void FrostareChildFrosteye_804A4EE8::fn_801DB9CC() {
                 ry = -ry;
                 mFlags ^= 0x2000;
             }
-            mAngle = (s32)(JMath::atanTable_.atan2_(rx, ry) * 10430.378f);
+            mAngle = (s32)(JMath::atanTable_.atan2_(rx, ry) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             mAngleSpeed = (s32)(0.015915494f * (65536.0f * JGeometry::TUtilf::sqrt(square(field_0x2b4) + square(field_0x2b8))));
         }
     }

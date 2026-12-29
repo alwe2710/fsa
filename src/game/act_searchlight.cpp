@@ -110,7 +110,6 @@ void Searchlight_804A0FF8::init() {
 }
 
 // 0x80179388.
-// FIXME: 99.89 %, regalloc-only; behaviour near.
 void Searchlight_804A0FF8::update() {
     s32 player = 0;
     f32 dist = 0.0f;
@@ -180,8 +179,8 @@ void Searchlight_804A0FF8::update() {
             f32 dx = getPlayerPos_8023E724(lbl_80539F80)->x - mPos.x;
             f32 dy = getPlayerPos_8023E724(lbl_80539F80)->y - mPos.y;
             if (std::sqrtf(dx * dx + dy * dy) > 5.0f) {
-                field_0x370.x = 5.0f * JMath::sincosTable_.sinShort((s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
-                field_0x370.y = 5.0f * JMath::sincosTable_.cosShort((s32)(JMath::atanTable_.atan2_(dx, dy) * 10430.378f));
+                field_0x370.x = 5.0f * JMath::sincosTable_.sinShort((s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
+                field_0x370.y = 5.0f * JMath::sincosTable_.cosShort((s32)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
             } else {
                 JGeometry::TVec3f* target = getPlayerPos_8023E724(lbl_80539F80);
                 mPos.x = target->x;
@@ -221,7 +220,7 @@ void Searchlight_804A0FF8::update() {
         if (lbl_80539F84 >= 0 && lbl_8053AB68 == mLayer_0x4) {
             f32 dx = mPos.x - lbl_804C0EA0[0];
             f32 dy = mPos.y - lbl_804C0EA0[1];
-            s32 angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+            s32 angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             field_0x370.x = 5.0f * JMath::sincosTable_.sinShort(angle);
             field_0x370.y = 5.0f * JMath::sincosTable_.cosShort(angle);
             if (std::sqrtf(dx * dx + dy * dy) < 10.0f) {
@@ -234,7 +233,7 @@ void Searchlight_804A0FF8::update() {
                 field_0x31c++;
             }
         }
-        if (field_0x31c > 60 || (lbl_804C0EA0[0] == 0.0f && lbl_804C0EA0[1] == 0.0f)) {
+        if (field_0x31c > 60 || (!lbl_804C0EA0[0] && !lbl_804C0EA0[1])) {
             lbl_80539F84 = -1;
             lbl_804C0EA0[2] = 0.0f;
             lbl_804C0EA0[1] = 0.0f;
@@ -252,7 +251,7 @@ void Searchlight_804A0FF8::update() {
     case 8: {
         f32 dx = mPos.x - field_0x364.x;
         f32 dy = mPos.y - field_0x364.y;
-        s32 angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * 10430.378f);
+        s32 angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         field_0x370.x = 5.0f * JMath::sincosTable_.sinShort(angle);
         field_0x370.y = 5.0f * JMath::sincosTable_.cosShort(angle);
         if (std::sqrtf(dx * dx + dy * dy) < 10.0f) {
@@ -292,7 +291,7 @@ void Searchlight_804A0FF8::update() {
             }
             field_0x2f8 = 6;
         } else if (field_0x2f8 != 7 && field_0x2f8 != 8 && lbl_8053AB68 == mLayer_0x4 &&
-                   (lbl_80539F84 >= 0 || lbl_804C0EA0[0] != 0.0f || lbl_804C0EA0[1] != 0.0f)) {
+                   (lbl_80539F84 >= 0 || lbl_804C0EA0[0] || lbl_804C0EA0[1])) {
             lbl_80539F84 = 1;
             field_0x364.x = mPos.x;
             field_0x364.y = mPos.y;

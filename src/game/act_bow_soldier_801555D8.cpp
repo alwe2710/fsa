@@ -333,7 +333,7 @@ void BowSoldier_804A00C8::update() {
                     Bomb_8049F784* bomb = static_cast<Bomb_8049F784*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
                     if (bomb != NULL) {
                         if (bomb->field_0x238 != 0 && bomb->field_0x94 == 0) {
-                            mDir_0x98 = angleToDir_801F681C((s32)(JMath::atanTable_.atan2_(bomb->mPos.x - mPos.x, bomb->mPos.y - mPos.y) * 10430.378f));
+                            mDir_0x98 = angleToDir_801F681C((s32)(JMath::atanTable_.atan2_(bomb->mPos.x - mPos.x, bomb->mPos.y - mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())));
                             fn_801583E4(&pos, &mPos);
                             pos.x += lbl_8049FDA8[mDir_0x98][0];
                             pos.z += lbl_8049FDA8[mDir_0x98][1];
@@ -1097,7 +1097,7 @@ void BowSoldier_804A00C8::update() {
     }
 }
 
-// FIXME(shotgun): 99.09 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.43 %, scheduling+regalloc; behaviour clean.
 void BowSoldier_804A00C8::draw() {
     if (field_0x94 == 2) {
         return;
@@ -1118,7 +1118,7 @@ void BowSoldier_804A00C8::draw() {
         params.mMtx = mtx;
         if (mSpawnParam_0x90 == 2) {
             drawSprite_801F06F0("enemy_gc_sob.bin", field_0x274 + 0x114, &params, 0, 1.0f, 1.0f);
-        } else if (field_0x29c == 0.0f) {
+        } else if (!field_0x29c) {
             s32 frame = field_0x274 + 0x4F;
             if (mLayer_0x4 < 8) {
                 void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");

@@ -217,8 +217,8 @@ void FourGirlsControl_804AE4B0::fn_803721F4() {
 #pragma auto_inline reset
 
 // Starts the next lane pattern `arg` (0-3): the four sprites slide in from their start offsets.
-// FIXME(shotgun): 97.29 %, missing/extra; behaviour drift.
 void FourGirlsControl_804AE4B0::fn_80371D50(s32 arg) {
+    s32 i;
     mTimer = 0x80;
     field_0x398 = 0;
     switch (arg) {
@@ -229,7 +229,7 @@ void FourGirlsControl_804AE4B0::fn_80371D50(s32 arg) {
             JGeometry::TVec3f(16.0f, 16.0f, 0.0f),
             JGeometry::TVec3f(0.0f, 32.0f, 0.0f),
         };
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             field_0x2c4[i] = mPos + offsets[i];
             field_0x2f4[i] = JGeometry::TVec3f((field_0x2c4[i].x - field_0x294[i].x) / 10.0f,
                                                (field_0x2c4[i].y - field_0x294[i].y) / 10.0f, 0.0f);
@@ -239,7 +239,7 @@ void FourGirlsControl_804AE4B0::fn_80371D50(s32 arg) {
         break;
     }
     case 1:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             field_0x2c4[i] = mPos + JGeometry::TVec3f(16.0f * (f32)i, 0.0f, 0.0f);
             field_0x2f4[i] = JGeometry::TVec3f((field_0x2c4[i].x - field_0x294[i].x) / 10.0f,
                                                (field_0x2c4[i].y - field_0x294[i].y) / 10.0f, 0.0f);
@@ -248,7 +248,7 @@ void FourGirlsControl_804AE4B0::fn_80371D50(s32 arg) {
         }
         break;
     case 2:
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             field_0x2c4[i] = mPos + JGeometry::TVec3f(0.0f, 16.0f * (f32)i, 0.0f);
             field_0x2f4[i] = JGeometry::TVec3f((field_0x2c4[i].x - field_0x294[i].x) / 10.0f,
                                                (field_0x2c4[i].y - field_0x294[i].y) / 10.0f, 0.0f);
@@ -263,7 +263,7 @@ void FourGirlsControl_804AE4B0::fn_80371D50(s32 arg) {
             JGeometry::TVec3f(0.0f, 16.0f, 0.0f),
             JGeometry::TVec3f(16.0f, 16.0f, 0.0f),
         };
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             field_0x2c4[i] = mPos + offsets[i];
             field_0x2f4[i] = JGeometry::TVec3f((field_0x2c4[i].x - field_0x294[i].x) / 10.0f,
                                                (field_0x2c4[i].y - field_0x294[i].y) / 10.0f, 0.0f);
@@ -276,7 +276,7 @@ void FourGirlsControl_804AE4B0::fn_80371D50(s32 arg) {
 }
 
 // Turns the sprites towards the nearest player, and lets the player pick one up.
-// FIXME(shotgun): 94.40 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 99.75 %, regalloc-only; behaviour clean.
 void FourGirlsControl_804AE4B0::fn_80371A2C() {
     f32 nearest[4];
     for (s32 i = 0; i < 4; i++) {
@@ -290,7 +290,7 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
                     nearest[i] = dist;
                     u16 angle = (s32)(JMath::atanTable_.atan2_(field_0x264[j].y - field_0x294[i].y,
                                                               field_0x264[j].x - field_0x294[i].x) *
-                                      10430.378f);
+                                      (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     s32 sprite;
                     s32 dir;
                     if (angle >= 0x2000 && angle < 0x6000) {
@@ -330,7 +330,7 @@ void FourGirlsControl_804AE4B0::fn_80371A2C() {
                 s32 player = fn_8022FD8C(mSerial);
                 if (player >= 0) {
                     if (fn_802300EC(player)) {
-                        if (fn_8038BD08(player, lbl_80474F00[idx], mLayer_0x4, pos, 0x22)) {
+                        if (fn_8038BD08(player, lbl_80474F00[idx], getField_0x4(), pos, 0x22)) {
                             field_0x3a4 = player;
                             field_0x3a8 = 1;
                             field_0x3a0 = idx;
@@ -731,7 +731,6 @@ void FourGirlsControl_804AE4B0::guidePlayer_80370764() {
     }
 }
 
-// FIXME: 99.96 %, reloc-name; behaviour clean.
 s32 FourGirlsControl_804AE4B0::fn_80370200() {
     s32 i;
     s32 idx = field_0x39c;

@@ -502,7 +502,7 @@ bool UnknownENDM_804AA0FC::fn_802E9884(JGeometry::TVec3f pos) {
 
 // Follows the target focus: closes in on (field_0x244, field_0x248) by easing, keeps the camera box inside the limits, eases the zoom to its target and hands both to the camera.
 // Still differs: register choice and instruction order only.
-// FIXME: 99.06 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.10 %, scheduling+regalloc; behaviour clean.
 void UnknownENDM_804AA0FC::fn_802E94F4() {
     f32 ty = field_0x244.y;
     f32 tx = field_0x244.x;
@@ -526,7 +526,7 @@ void UnknownENDM_804AA0FC::fn_802E94F4() {
             field_0x250.x = 0.1f * (field_0x244.x - field_0x250.x) + field_0x250.x;
             field_0x250.y = 0.1f * (field_0x244.y - field_0x250.y) + field_0x250.y;
         } else {
-            s32 angle = (s32)(JMath::atanTable_.atan2_(field_0x244.y - field_0x250.y, field_0x244.x - field_0x250.x) * 10430.378f);
+            s32 angle = (s32)(JMath::atanTable_.atan2_(field_0x244.y - field_0x250.y, field_0x244.x - field_0x250.x) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
             field_0x250.x = 2.5f * JMath::sincosTable_.cosShort(angle) + field_0x250.x;
             field_0x250.y = 2.5f * JMath::sincosTable_.sinShort(angle) + field_0x250.y;
         }

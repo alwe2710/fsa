@@ -41,12 +41,13 @@ void Rope_804A3A68::init() {
     mAnim.setRandomFrame_801D1D60();
 }
 
-// FIXME: 97.84 %, different; behaviour clean.
+// FIXME: 97.88 %, different; behaviour clean.
 // Only the integer registers of the target search differ: the
 // original keeps found in r27, dir in r28 and i in r29 (the zeros copied with
 // mr from r27, and found = dir = 1 as li/mr in the last branch); ours puts
 // found in r29 and i in r27.
 void Rope_804A3A68::updateState_0x90(u8 mapHit) {
+    s32 i;
     switch (mState) {
     case 0:
     case 1: {
@@ -54,7 +55,7 @@ void Rope_804A3A68::updateState_0x90(u8 mapHit) {
         if (mStateTimer >= 30) {
             s32 dir = 0;
             f32 best = FLT_MAX;
-            for (s32 i = 0; i < 4; i++) {
+            for (i = 0; i < 4; i++) {
                 if (canTargetPlayer_801D0B44(i)) {
                     f32 dx = __fabsf(mPos.x - getPlayerPos_8023E724(i)->x);
                     f32 dy = __fabsf(mPos.y - getPlayerPos_8023E724(i)->y);

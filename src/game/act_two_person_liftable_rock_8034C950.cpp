@@ -112,7 +112,7 @@ void TwoPersonLiftableRock_804AC950::vfunc_0x10() {
     }
 }
 
-// FIXME(shotgun): 99.42 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.45 %, scheduling+regalloc; behaviour clean.
 void TwoPersonLiftableRock_804AC950::update() {
     JGeometry::TBox2f box(mMapBox_0x80);
     f32 x0 = -16.0f;
@@ -130,7 +130,7 @@ void TwoPersonLiftableRock_804AC950::update() {
     switch (field_0x230) {
     case 0: {
         fn_80239914(&box, mLayer_0x4, mSerial);
-        fn_8020D58C()->addBox(&box, mLayer_0x4, mSerial);
+        fn_8020D58C()->addBox(&box, getField_0x4(), mSerial);
         field_0x234[0] = -1;
         field_0x234[1] = -1;
         field_0x234[2] = -1;

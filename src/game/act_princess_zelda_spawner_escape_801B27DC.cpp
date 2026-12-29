@@ -65,9 +65,10 @@ void PrincessZeldaSpawnerEscape_804A3698::init() {
 }
 
 // 0x801B29EC.
-// FIXME(shotgun): 99.62 %, different; behaviour near.
+// FIXME(shotgun): 99.80 %, operands; behaviour near.
 // Still differs: the actor loop's second zero is a register copy (mr) in the original, and registers and stack slots.
 void PrincessZeldaSpawnerEscape_804A3698::update() {
+    s32 i;
     s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
     JGeometry::TBox2f* src;
@@ -82,7 +83,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
     JGeometry::TVec3f step(0.0f, 0.0f, 0.0f);
     s32 railLayer = mLayer_0x4;
     getGameView_802D6A9C()->fn_802D79E8(mLayer_0x4, 1.0f, 0.0f, false);
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         if (isPlayerActive_8023F264(i)) {
             getGameView_802D6A9C()->fn_802D79A4(i, 2.0f, 1.0f, 1.0f);
         }
@@ -110,7 +111,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
             if (field_0x314 == 0) {
                 s32 count = getActorManager_801F856C()->getActorEnd();
                 field_0x32c = 0;
-                for (s32 i = 0; i < count; i++) {
+                for (i = 0; i < count; i++) {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
                     if (actor == NULL || actor->mParamDstr_0x1a8 != 1) {
                         continue;
@@ -234,7 +235,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         }
         field_0x338 = 3.0f;
         field_0x334 = step.x;
-        if (step.x != 0.0f) {
+        if (step.x) {
             if (std::fabsf(mPos.x - mPrevPos.x) <= 0.7f) {
                 field_0x31c++;
                 if (field_0x31c > 10) {
@@ -354,7 +355,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
             field_0x320 = mDir_0x98 << 3;
         }
         s32 near = 0;
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (isPlayerActive_8023F264(i) && getField_0x4() == getPlayerLayer_8023DE58(i) &&
                 getRepresentativePlayer_8022EA0C(i) == i && !fn_80230188(i) && !fn_8022DCD8(i) &&
                 !isPlayerDead_80236B50(i) && !fn_8022D534(i)) {
@@ -455,7 +456,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         field_0x304 = 0;
         field_0x308 = 0;
         startSound_801F0E34(0x400B7, 0);
-        for (s32 i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             if (mDir_0x98 == lbl_804A3660[i]) {
                 field_0x30c = i;
                 field_0x300 = 8;
