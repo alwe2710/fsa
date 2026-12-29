@@ -291,12 +291,11 @@ void BeeFormation_804AC7B8::update() {
     }
 }
 
-// FIXME(shotgun): 97.29 %, scheduling+regalloc; behaviour clean.
 void BeeFormation_804AC7B8::draw() {
     SpriteParams_801F5AE0 params;
-    params.field_0x1c = 1;
     params.field_0x1d = 1;
-    drawSprite_801F06F0("enemy_gc_sob.bin", field_0x23c + field_0x248 + 0x2C5, &params, 1, 1.0f, 1.0f);
+    params.field_0x1c = 1;
+    drawSprite_801F06F0("enemy_gc_sob.bin", 0x2C5 + field_0x23c + field_0x248, &params, 1, 1.0f, 1.0f);
 }
 
 BeeFormation_804AC7B8::~BeeFormation_804AC7B8() {}

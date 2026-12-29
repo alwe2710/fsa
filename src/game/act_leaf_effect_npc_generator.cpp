@@ -46,15 +46,13 @@ void LeafEffectNPCGenerator_804AE288::update() {}
 
 void LeafEffectNPCGenerator_804AE288::draw() {}
 
-// FIXME: 98%. Regalloc only: the original keeps the end in r31, the index in
-// r28, the byte offset in r29 and the actor in r30 (ours r30, r29, r31, r28).
 void LeafEffectNPCGenerator_804AE288::fn_8036D858(JGeometry::TVec3f pos) {
     s32 end = getActorManager_801F856C()->getActorEnd();
     for (s32 i = 0; i < end; i++) {
-        ActorBase_804A5770* actor = getActorManager_801F856C()->mActors[i];
+        ActorBase_804A5770* actor = getActorManager_801F856C()->getActor(i);
         if (actor != NULL && actor->mActorId == ACTOR_LEAF && actor->mAlive == 1 &&
-            PSVECDistance(&pos, &actor->mPos) <= 57.0f &&
-            __fabsf(actor->mPos.x - pos.x) <= 42.0f) {
+        PSVECDistance(&pos, &actor->mPos) <= 57.0f &&
+        __fabsf(actor->mPos.x - pos.x) <= 42.0f) {
             static_cast<LeafEffectNPC_804AE2E0*>(actor)->field_0x230 = 1;
             break;
         }

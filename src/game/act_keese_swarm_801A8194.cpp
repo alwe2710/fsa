@@ -74,10 +74,9 @@ void KeeseSwarm_804A2EC0::init() {
     field_0x230 = 0;
 }
 
-// FIXME(shotgun): 99.86 %, scheduling+regalloc; behaviour clean.
-// sqrtf expansion and trail-collision loop
 void KeeseSwarm_804A2EC0::update() {
     s32 player = -1;
+    s32 i;
     if (field_0x258 == 0 && (mSpawnParam_0x90 >> 27) != 0) {
         if (!isScreenFlagSet_0x34()) {
             return;
@@ -95,7 +94,7 @@ void KeeseSwarm_804A2EC0::update() {
     findTargetPlayer_801EEC98(mSerial, NULL, NULL, NULL, &player, 0, 1);
     if (field_0x230 == 1 && field_0x234[1] == 0) {
         field_0x294[0] = mPos;
-        for (s32 i = 39; i > 0; i--) {
+        for (i = 39; i > 0; i--) {
             field_0x294[i].x = field_0x294[i - 1].x;
             field_0x294[i].y = field_0x294[i - 1].y;
             field_0x294[i].z = field_0x294[i - 1].z;
@@ -110,7 +109,7 @@ void KeeseSwarm_804A2EC0::update() {
         mBox.i.y = -2.0f;
         mBox.f.x = 2.0f;
         mBox.f.y = 2.0f;
-        for (s32 i = 39; i > 0; i--) {
+        for (i = 39; i > 0; i--) {
             if (player >= 0) {
                 f32 dx = getPlayerPos_8023E724(player)->x - field_0x294[i].x;
                 f32 dy = getPlayerPos_8023E724(player)->y - (field_0x294[i].y - field_0x294[i].z);
@@ -165,49 +164,49 @@ void KeeseSwarm_804A2EC0::update() {
         addCalc2_801F71A4(&mPos.x, field_0x27c.x, 1.0f, field_0x278);
         addCalc2_801F71A4(&mPos.y, field_0x27c.y, 1.0f, field_0x278);
         addCalc2_801F71A4(&field_0x278, 10.0f, 0.3f, 1.0f);
-        addCalc2_801F71A4(&mPos.z, field_0x27c.z, 0.3f, 1.0f);
-        field_0x27c.z = 16.0f;
-        damagePlayersInBox_801F2B7C(-100, -1, 1);
-        startSound_801F0E34(0x400EC, 0);
-        switch (field_0x230) {
-        case 0:
-            startSound_801F0E34(0x4000F, 0);
-            startSound_801F0E34(0x400A9, 0);
-            if (player >= 0) {
-                findTargetPlayer_801EEC98(mSerial, &field_0x268, NULL, NULL, NULL, player, 2);
-                field_0x268 += 0x8000;
-            }
-            field_0x230 = 1;
-            // fall through
-        case 1:
-            if (player >= 0) {
-                field_0x27c.x = getPlayerPos_8023E724(player)->x + field_0x270 * JMath::sincosTable_.sinShort(field_0x268);
-                field_0x27c.y = getPlayerPos_8023E724(player)->y + field_0x270 * JMath::sincosTable_.cosShort(field_0x268);
-            } else {
-                field_0x27c.x = field_0x288.x + field_0x270 * JMath::sincosTable_.sinShort(field_0x268);
-                field_0x27c.y = field_0x288.y + field_0x270 * JMath::sincosTable_.cosShort(field_0x268);
-            }
-            field_0x27c.y += 16.0f;
-            field_0x268 += 0x200;
-            if (field_0x234[0] <= 0) {
-                field_0x260++;
-                if (field_0x260 > 2) {
-                    field_0x260 = 0;
-                }
-                field_0x234[0] = 6;
-            }
-            break;
-        case 2:
-            if (field_0x274 < 1.0f) {
-                for (s32 i = 0; i < 40; i++) {
-                    getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, mLayer_0x4, &field_0x294[i], 0);
-                }
-                die_0x24();
-            }
-            break;
-        }
     }
-    for (s32 i = 0; i < 3; i++) {
+    addCalc2_801F71A4(&mPos.z, field_0x27c.z, 0.3f, 1.0f);
+    field_0x27c.z = 16.0f;
+    damagePlayersInBox_801F2B7C(-100, -1, 1);
+    startSound_801F0E34(0x400EC, 0);
+    switch (field_0x230) {
+    case 0:
+        startSound_801F0E34(0x4000F, 0);
+        startSound_801F0E34(0x400A9, 0);
+        if (player >= 0) {
+            findTargetPlayer_801EEC98(mSerial, &field_0x268, NULL, NULL, NULL, player, 2);
+            field_0x268 += 0x8000;
+        }
+        field_0x230 = 1;
+        // fall through
+    case 1:
+        if (player >= 0) {
+            field_0x27c.x = getPlayerPos_8023E724(player)->x + field_0x270 * JMath::sincosTable_.sinShort(field_0x268);
+            field_0x27c.y = getPlayerPos_8023E724(player)->y + field_0x270 * JMath::sincosTable_.cosShort(field_0x268);
+        } else {
+            field_0x27c.x = field_0x288.x + field_0x270 * JMath::sincosTable_.sinShort(field_0x268);
+            field_0x27c.y = field_0x288.y + field_0x270 * JMath::sincosTable_.cosShort(field_0x268);
+        }
+        field_0x27c.y += 16.0f;
+        field_0x268 += 0x200;
+        if (field_0x234[0] <= 0) {
+            field_0x260++;
+            if (field_0x260 > 2) {
+                field_0x260 = 0;
+            }
+            field_0x234[0] = 6;
+        }
+        break;
+    case 2:
+        if (field_0x274 < 1.0f) {
+            for (i = 0; i < 40; i++) {
+                getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, mLayer_0x4, &field_0x294[i], 0);
+            }
+            die_0x24();
+        }
+        break;
+    }
+    for (i = 0; i < 3; i++) {
         if (field_0x234[i] > 0) {
             field_0x234[i]--;
         }

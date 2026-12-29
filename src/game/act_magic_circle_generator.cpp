@@ -264,8 +264,6 @@ void MagicCircleGenerator_804A9FB0::fn_802E80A0() {
     }
 }
 
-// FIXME: 99.19 %, regalloc-only; behaviour clean.
-// FIXME: f0-f3 shifted by 1 in keyBox.addPos/intersect, and fcmpu operand order on pos.z != 0.0f.
 bool MagicCircleGenerator_804A9FB0::fn_802E7DB8() {
     JGeometry::TVec2<f32> myPos(mPos.x, mPos.y);
     mBox.set(-20.0f, -20.0f, 20.0f, 20.0f);
@@ -293,9 +291,11 @@ bool MagicCircleGenerator_804A9FB0::fn_802E7DB8() {
         if (pos.z) {
             continue;
         }
-        JGeometry::TBox2<f32> keyBox;
-        keyBox.set(key->mBox);
-        keyBox.addPos(pos.x, pos.y);
+        JGeometry::TBox2<f32> keyBox = key->mBox;
+        keyBox.i.x += pos.x;
+        keyBox.i.y += pos.y;
+        keyBox.f.x += pos.x;
+        keyBox.f.y += pos.y;
         if (!keyBox.intersect(myBox)) {
             continue;
         }
