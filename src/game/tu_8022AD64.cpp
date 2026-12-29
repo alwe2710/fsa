@@ -648,9 +648,6 @@ u16 fn_8023D21C(s32 player, s32 viewer) {
 // The screen y (y - z) of player `player` in its layer's view box, relative to
 // `viewer`'s fn_8023CD74; 0xE0 outside [-0x30, 0xD0) or without either player, 0
 // without the manager.
-// FIXME: 99.84 %, regalloc-only; behaviour clean.
-// regalloc only: the box lives in r30 and the first position in r31
-// in the original (swapped in ours).
 u16 fn_8023CEAC(s32 player, s32 viewer) {
     if (gPlayerManager_8053AC90 == NULL) {
         return 0;
@@ -661,7 +658,8 @@ u16 fn_8023CEAC(s32 player, s32 viewer) {
     if (!isPlayerActive_8023F264(viewer)) {
         return 0xE0;
     }
-    JGeometry::TBox2f* box = layerBox(getPlayerLayer_8023DE58(player));
+    s32 layer = getPlayerLayer_8023DE58(player);
+    JGeometry::TBox2f* box = layerBox(layer);
     s32 y = (s32)(getPlayerPos_8023E724(player)->y - getPlayerPos_8023E724(player)->z - box->i.y) -
             fn_8023CD74(viewer);
     if (y >= -0x30 && y < 0xD0) {
@@ -2571,6 +2569,14 @@ static inline JGeometry::TVec3f negated(const JGeometry::TVec3f& v) {
     return result;
 }
 
+// The 2D form, for the offsets fn_80232A0C moves its boxes by.
+static inline JGeometry::TVec2f negated(const JGeometry::TVec2f& v) {
+    JGeometry::TVec2f result;
+    result.x = -v.x;
+    result.y = -v.y;
+    return result;
+}
+
 // Out-of-line copy of TVec3<f32>::operator-: a copy of a, then sub(b).
 // Returned through the hidden pointer like any struct value.
 // Not auto-inlined: fn_80232A0C calls fn_80233BC4 out of line in the original
@@ -2596,10 +2602,8 @@ void fn_80233BA0(JGeometry::TBox2f* dst, const JGeometry::TBox2f* src) {
 // inline budget it also calls the unit's small queries out of line.
 // The three pushes of j by -dir pass the address of negated(dir)'s value (the
 // original's two stack TVec3fs: the negation, then the copy, z through frsp).
-// FIXME: 99.40 %, scheduling+regalloc; behaviour clean.
-// Float registers and load order only: the moves of boxA / boxB
-// by their view corner (addPos) load i.y before i.x in ours (x first in the
-// original); the rest is float register numbering.
+// FIXME: 99.65 %, regalloc-only; behaviour clean.
+// Float register numbering only.
 void fn_80232A0C() {
     for (int n = 0; n < 4; n++) {
         Player_804A6F38* p = gPlayerManager_8053AC90->mPlayers[n];
@@ -2628,7 +2632,7 @@ void fn_80232A0C() {
         }
         JGeometry::TBox2f boxA(a->field_0x4c0);
         JGeometry::TBox2f* viewA = layerBox(getPlayerLayer_8023DE58(i));
-        boxA.addPos(JGeometry::TVec2f(-viewA->i.x, -viewA->i.y));
+        boxA.addPos(negated(viewA->i));
 
         for (s32 j = i + 1; j < 4; j++) {
             Player_804A6F38* b = gPlayerManager_8053AC90->mPlayers[j];
@@ -2659,7 +2663,7 @@ void fn_80232A0C() {
             }
             JGeometry::TBox2f boxB(b->field_0x4c0);
             JGeometry::TBox2f* viewB = layerBox(getPlayerLayer_8023DE58(j));
-            boxB.addPos(JGeometry::TVec2f(-viewB->i.x, -viewB->i.y));
+            boxB.addPos(negated(viewB->i));
 
             for (s32 tries = 0;; tries++) {
                 if (getPlayerLayer_8023DE58(i) != getPlayerLayer_8023DE58(j)) {
@@ -2708,7 +2712,7 @@ void fn_80232A0C() {
 
                 if (fn_8022CCAC(i)) {
                     fn_8023DFF4(j, &negated(dir));
-                    boxB.addPos(JGeometry::TVec2f(-dir.x, -dir.y));
+                    boxB.addPos(negated(JGeometry::TVec2f(dir.x, dir.y)));
                     b->field_0xafc = 1;
                 } else if (fn_8022CCAC(j)) {
                     fn_8023DFF4(i, &dir);
@@ -2722,7 +2726,7 @@ void fn_80232A0C() {
                     }
                     if (fn_80234004(j) != j) {
                         fn_8023DFF4(j, &negated(dir));
-                        boxB.addPos(JGeometry::TVec2f(-dir.x, -dir.y));
+                        boxB.addPos(negated(JGeometry::TVec2f(dir.x, dir.y)));
                         b->field_0xafc = 1;
                     }
                 } else {
@@ -2733,7 +2737,7 @@ void fn_80232A0C() {
                     }
                     if (!b->isPushing_80250D30()) {
                         fn_8023DFF4(j, &negated(dir));
-                        boxB.addPos(JGeometry::TVec2f(-dir.x, -dir.y));
+                        boxB.addPos(negated(JGeometry::TVec2f(dir.x, dir.y)));
                         b->field_0xafc = 1;
                     }
                 }

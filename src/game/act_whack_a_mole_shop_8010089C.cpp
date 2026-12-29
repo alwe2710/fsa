@@ -105,7 +105,7 @@ static inline void faceTowards(WhackAMoleShop_8049C8EC* shop, s32 player) {
     f32 dist;
     shop->getNearestPlayerDir_801EE558(&dir, &dist, player + 1);
     if (dist < 100.0f) {
-        u32 angle = (u16)(s32)(10430.378f * JMath::atanTable_.atan2_(-dir.x, -dir.y));
+        u32 angle = (u16)(s32)(JMath::atanTable_.atan2_(-dir.x, -dir.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         if (!(angle >= 0x2000 && angle < 0xE000)) {
             shop->field_0x247 = 3;
         } else if (angle >= 0x2000 && angle < 0x6000) {
@@ -114,6 +114,40 @@ static inline void faceTowards(WhackAMoleShop_8049C8EC* shop, s32 player) {
             shop->field_0x247 = 2;
         } else {
             shop->field_0x247 = 0;
+        }
+    }
+}
+
+static inline void savePlayerItems(WhackAMoleShop_8049C8EC* shop) {
+    for (s32 i = 0; i < 4; i++) {
+        shop->field_0x270[i] = fn_802373EC(i);
+        shop->field_0x280[i] = fn_8023725C(i);
+        fn_802372F8(i, 5, 1);
+    }
+}
+
+static inline void restorePlayerItems(WhackAMoleShop_8049C8EC* shop) {
+    for (s32 i = 0; i < 4; i++) {
+        if (!hasPlayerLeader_8022F514(i)) {
+            fn_802372F8(i, shop->field_0x270[i], shop->field_0x280[i]);
+        }
+    }
+}
+
+static inline void reportWinners(WhackAMoleShop_8049C8EC* shop) {
+    s32 best = -1;
+    for (s32 i = 0; i < shop->field_0x244; i++) {
+        if (best < shop->field_0x268[i]) {
+            best = shop->field_0x268[i];
+        }
+    }
+    if (best != 0) {
+        for (s32 i = 0; i < shop->field_0x244; i++) {
+            if (best == shop->field_0x268[i]) {
+                getGameView_802D6A9C()->fn_802D7844(1, i);
+            } else {
+                getGameView_802D6A9C()->fn_802D7844(0, i);
+            }
         }
     }
 }
@@ -149,7 +183,7 @@ void WhackAMoleShop_8049C8EC::draw() {
     }
 }
 
-// FIXME(shotgun): 97.89 %, scheduling+regalloc + reloc-name; behaviour near.
+// FIXME: 99.91 %, register allocation in the inlined spawnMole only; behaviour near.
 void WhackAMoleShop_8049C8EC::fn_80100D28() {
     JGeometry::TVec3f msgPos = mPos;
     msgPos.y -= 50.0f;
@@ -173,7 +207,7 @@ void WhackAMoleShop_8049C8EC::fn_80100D28() {
         fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         field_0x238 = fn_8022FD8C(mSerial);
         if (field_0x238 >= 0 && fn_802300EC(field_0x238)) {
-            if (openMessage_8038AD24(field_0x238, field_0x244 == 1 ? 0x328 : 0x31F, mSerial, mLayer_0x4, msgPos, 0)) {
+            if (openMessage_8038AD24(field_0x238, field_0x244 == 1 ? 0x328 : 0x31F, getSerial(), getField_0x4(), msgPos, 0)) {
                 for (s32 i = 0; i < 4; i++) {
                     fn_802308E0(i);
                 }
@@ -193,11 +227,7 @@ void WhackAMoleShop_8049C8EC::fn_80100D28() {
             switch (fn_8037EFB4(field_0x238)) {
             case 0: {
                 fn_8038470C(field_0x238, field_0x244 == 1 ? 0x329 : 0x320);
-                for (s32 i = 0; i < 4; i++) {
-                    field_0x270[i] = fn_802373EC(i);
-                    field_0x280[i] = fn_8023725C(i);
-                    fn_802372F8(i, 5, 1);
-                }
+                savePlayerItems(this);
                 field_0x230 = 3;
                 field_0x234 = 0;
                 break;
@@ -289,7 +319,7 @@ void WhackAMoleShop_8049C8EC::fn_80100D28() {
             field_0x238 = getRepresentativePlayer_8022EA0C(field_0x238);
             fn_8022FE80(field_0x238, getPlayerLayer_8023DE58(field_0x238), mSerial, false, false);
             if (fn_8022FD8C(mSerial) >= 0) {
-                openMessage_8038AD24(field_0x238, 0x322, mSerial, mLayer_0x4, msgPos, 2);
+                openMessage_8038AD24(field_0x238, 0x322, getSerial(), getField_0x4(), msgPos, 2);
                 field_0x230 = 7;
                 field_0x234 = 0;
                 fn_8022B214();
@@ -335,31 +365,13 @@ void WhackAMoleShop_8049C8EC::fn_80100D28() {
             field_0x230 = 9;
             field_0x234 = 0;
             getActorManager_801F856C()->fn_801F6884();
-            for (s32 i = 0; i < 4; i++) {
-                if (!hasPlayerLeader_8022F514(i)) {
-                    fn_802372F8(i, field_0x270[i], field_0x280[i]);
-                }
-            }
+            restorePlayerItems(this);
             if (field_0x244 == 1) {
                 if (field_0x25c[0] == 1) {
                     fn_802362C4(0, 500);
                 }
             } else {
-                s32 best = -1;
-                for (s32 i = 0; i < field_0x244; i++) {
-                    if (best < field_0x268[i]) {
-                        best = field_0x268[i];
-                    }
-                }
-                if (best != 0) {
-                    for (s32 i = 0; i < field_0x244; i++) {
-                        if (best == field_0x268[i]) {
-                            getGameView_802D6A9C()->fn_802D7844(1, i);
-                        } else {
-                            getGameView_802D6A9C()->fn_802D7844(0, i);
-                        }
-                    }
-                }
+                reportWinners(this);
             }
             setScreenFlag_0x30(0xFF, true);
         }
@@ -367,7 +379,7 @@ void WhackAMoleShop_8049C8EC::fn_80100D28() {
     case 9:
         fn_8022FEB8(&box, mLayer_0x4, mSerial, true, false);
         field_0x238 = fn_8022FD8C(mSerial);
-        if (field_0x238 >= 0 && openMessage_8038AD24(field_0x238, 0x328, mSerial, mLayer_0x4, msgPos, 0)) {
+        if (field_0x238 >= 0 && openMessage_8038AD24(field_0x238, 0x328, getSerial(), getField_0x4(), msgPos, 0)) {
             field_0x230 = 10;
             field_0x234 = 0;
             faceTowards(this, field_0x238);
@@ -469,7 +481,11 @@ void WhackAMoleShop_8049C8EC::fn_80100A90() {
     pool_8053C140();
 }
 
-// FIXME(shotgun): 99.80 %, regalloc-only; behaviour clean.
+static inline void addScore(WhackAMoleShop_8049C8EC* shop, s32 player, s32 hits, s32 total) {
+    shop->field_0x260[player] += hits;
+    shop->field_0x268[player] += total;
+}
+
 void WhackAMoleShop_8049C8EC::vfunc_0x44() {
     s32 player = mLastAttacker_0x10c;
     if (player < 0) {
@@ -496,9 +512,7 @@ void WhackAMoleShop_8049C8EC::vfunc_0x44() {
         } else if (field_0x244 != 0) {
             total = 1;
         }
-        WhackAMoleShop_8049C8EC* shop = field_0x290;
-        shop->field_0x260[player] += hits;
-        shop->field_0x268[player] += total;
+        addScore(field_0x290, player, hits, total);
     }
 }
 

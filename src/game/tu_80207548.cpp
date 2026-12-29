@@ -9,16 +9,6 @@
 // Frames before the actor starts, indexed by the number of players - 1.
 static const u8 lbl_8053F8C8[4] = {2, 30, 30, 30};
 
-static inline void normalize(JGeometry::TVec2f& v) {
-    f32 sq = v.x * v.x + v.y * v.y;
-    if (sq <= 32.0f * FLT_EPSILON) {
-        return;
-    }
-    f32 norm = JGeometry::TUtil<f32>::inv_sqrt(sq);
-    v.x *= norm;
-    v.y *= norm;
-}
-
 cls_804A5B28::Slot::Slot() {
     mSerial = -1;
     mUsed = false;
@@ -132,7 +122,7 @@ static inline void pushSpawnedTowardPlayer(cls_804A5B28* self, u16 slot, JGeomet
                 ActorBase_804A5770* b = getActorManager_801F856C()->findActorBySerial_801F666C(handle);
                 if (b) {
                     JGeometry::TVec2f d(getPlayerPos_8023E724(player)->x - pos.x, getPlayerPos_8023E724(player)->y - pos.y);
-                    normalize(d);
+                    d.normalize();
                     d.scale(2.0f);
                     v.set(d.x, d.y, b->mVel_0x3c.z);
                     b->mVel_0x3c = v;

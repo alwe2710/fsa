@@ -95,10 +95,10 @@ static inline bool behind(cls_804A51E4* a, f32 x) {
 static inline void enterFromEdge(cls_804A51E4* a) {
     a->mFlags |= 0x4000;
     a->field_0x2c4.y = a->mPos.y;
-    JGeometry::TBox2f* box = layerBox(a->mLayer_0x4);
+    JGeometry::TBox2f* box = layerBox(a->getField_0x4());
     f32 right = 30.0f + box->f.x;
     f32 left = box->i.x - 30.0f;
-    if (inLeftHalf(a->mLayer_0x4, a->mPos.x) && left < a->mPos.x) {
+    if (inLeftHalf(a->getField_0x4(), a->mPos.x) && left < a->mPos.x) {
         a->field_0x2c4.x = right;
     } else {
         a->field_0x2c4.x = left;
@@ -197,8 +197,9 @@ static inline void followPlayer(cls_804A51E4* a, s32 player) {
     } else {
         s32 count = 0;
         s32 layers[4];
+        s32 layer;
         for (s32 i = 0; i < 4; i++) {
-            s32 layer = getPlayerLayer_8023DE58(i);
+            layer = getPlayerLayer_8023DE58(i);
             if (isUpperLayer_801CD2F8(layer) && layer != 8 && !fn_801E3250(layer, false)) {
                 if (getActorManager_801F856C()->fn_801F750C(layer, -1) >= 0 ||
                     getActorManager_801F856C()->fn_801F7464(layer, -1) >= 0) {
@@ -465,7 +466,6 @@ bool cls_804A51E4::fn_801E1CF8() const {
     return result;
 }
 
-// FIXME(shotgun): 98.24 %, regalloc-only; behaviour clean.
 void cls_804A51E4::fn_801E1AB4(bool arg) {
     bool found = false;
     u32 kind;
@@ -478,7 +478,7 @@ void cls_804A51E4::fn_801E1AB4(bool arg) {
         pos.z = mPos.z;
     } else {
         ActorBase_804A5770* target = NULL;
-        s32 serial = field_0x2ac;
+        s32 serial = getField_0x2ac();
         if (serial >= 0) {
             target = actorBySerial(serial);
         }
@@ -498,7 +498,7 @@ void cls_804A51E4::fn_801E1AB4(bool arg) {
         pos.x = gem->mPos.x;
         pos.y = gem->mPos.y;
         pos.z = gem->mPos.z;
-        s32 state = gem->field_0x230;
+        s32 state = gem->getField_0x230();
         kind = gem->mSpawnParam_0x90;
         if (state == 0 || (u32)(state - 0xF) <= 1 || (u32)(state - 1) <= 1 || state == 9 || state == 0xD) {
             gem->markDead_801F3668();
@@ -726,7 +726,32 @@ void cls_804A51E4::fn_801E1300() {
 }
 #pragma auto_inline reset
 
-// FIXME(shotgun): 99.53 %, regalloc-only; behaviour clean.
+inline bool cls_804A51E4::canStartState7() {
+    bool start = false;
+    switch (mState) {
+    case 0:
+    case 7:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+        break;
+    default:
+        if (!(mFlags & 0x4000) && field_0x2cc == 0 && fn_801E1DB4()) {
+            if (mFlags & 0x20000) {
+                if (mFlags & 0x100000) {
+                    start = true;
+                }
+            } else if (mTargetSerial < 0) {
+                start = true;
+            }
+        }
+        break;
+    }
+    return start;
+}
+
+// FIXME(shotgun): 99.96 %, regalloc-only; behaviour clean.
 void cls_804A51E4::fn_801E0CF4() {
     if (mState == 0) {
         followPlayer(this, -1);
@@ -764,28 +789,7 @@ void cls_804A51E4::fn_801E0CF4() {
             case 1:
             case 6:
                 if (field_0x2a8 >= 0 && field_0x2a8 != -1) {
-                    bool start = false;
-                    switch (mState) {
-                    case 0:
-                    case 7:
-                    case 15:
-                    case 16:
-                    case 17:
-                    case 18:
-                        break;
-                    default:
-                        if (!(mFlags & 0x4000) && field_0x2cc == 0 && fn_801E1DB4()) {
-                            if (mFlags & 0x20000) {
-                                if (mFlags & 0x100000) {
-                                    start = true;
-                                }
-                            } else if (mTargetSerial < 0) {
-                                start = true;
-                            }
-                        }
-                        break;
-                    }
-                    if (start) {
+                    if (canStartState7()) {
                         field_0x2a8 = -1;
                         setState_801E1594(7);
                     }
@@ -925,7 +929,7 @@ void cls_804A51E4::fn_801E002C(ActorBase_804A5770* target) {
     }
 }
 
-// FIXME(shotgun): 99.94 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.98 %, regalloc-only; behaviour clean.
 void cls_804A51E4::fn_801DF9D8(ActorBase_804A5770* target) {
     if (mStateTimer < field_0x250) {
         return;
