@@ -154,8 +154,6 @@ static inline void setCameraRange(f32 x0, f32 y0, f32 x1, f32 y1) {
     }
 }
 
-// FIXME: 99.68 %, regalloc-only; behaviour clean.
-// FIXME: regalloc-only: i/serial, zeldaSerial/link
 void EnemyForEndingControl_804AD48C::fn_8035BE24() {
     gGameRoot_8053AAF8->fn_801365C8(0);
     gGameRoot2_8053AB10->field_0x24->field_0x179 = 1;
@@ -171,10 +169,12 @@ void EnemyForEndingControl_804AD48C::fn_8035BE24() {
         actor->field_0x23c = mSerial;
     }
 
+    s32 serial;
+    s32 link;
     for (s32 i = 0; i < 6; i++) {
         mActors[i + 1] = getActorManager_801F856C()->spawnActor_801F9484(
             ACTOR_EMIK, mLayer_0x4, &mPos, i, -1, -1);
-        s32 serial = mActors[i + 1];
+        serial = mActors[i + 1];
         if (serial >= 0) {
             EndingActorBase_804A5958* maiden =
                 static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
@@ -182,10 +182,10 @@ void EnemyForEndingControl_804AD48C::fn_8035BE24() {
         }
     }
 
-    s32 zeldaSerial = mActors[0];
+    s32 zeldaSerial = getZeldaSerial();
     mActors[7] = getActorManager_801F856C()->spawnActor_801F9484(
         ACTOR_ELNK, mLayer_0x4, &(mPos + JGeometry::TVec3f(-48.0f, 200.0f, 0.0f)), zeldaSerial, -1, -1);
-    s32 link = mActors[7];
+    link = mActors[7];
     if (link >= 0) {
         EndingActorBase_804A5958* actor =
             static_cast<EndingActorBase_804A5958*>(getActorManager_801F856C()->findActorBySerial_801F666C(link));

@@ -185,8 +185,6 @@ void Terrorpin_804A3B10::setState_801B91A8(s32 state) {
     mState = state;
 }
 
-// FIXME: 98.89 %, missing/extra; behaviour near.
-// try.py class missing/extra: the original copies the u8 mPlayersHit into its own register (one clrlwi r5, r0, 24) before the unrolled first-hit-player loop, we test the lbz result directly; the registers of mPlayersHit, the loop shift counts and the -1 initial player (li r30) differ accordingly.
 void Terrorpin_804A3B10::updateState_0x90(u8 mapHit) {
     // Declared in this order: MWCC gives the later aggregate the lower stack
     // slot (normal at sp+0x20, box at sp+0x10, out at sp+0x8).
@@ -261,8 +259,8 @@ void Terrorpin_804A3B10::updateState_0x90(u8 mapHit) {
         if (mapHit) {
             fn_801CC350(&mMapHitDir, &mVel_0x3c);
             startSound_801F0E34(0x4003C, 0);
-        } else if (mPlayersHit != 0) {
-            s32 player = firstHitPlayer(mPlayersHit);
+        } else if (getPlayersHit() != 0) {
+            s32 player = firstHitPlayer(getPlayersHit());
             normal.set(mPos.x - getPlayerPos_8023E724(player)->x,
                        mPos.y - getPlayerPos_8023E724(player)->y, 0.0f);
             fn_801CC350(&normal, &mVel_0x3c);

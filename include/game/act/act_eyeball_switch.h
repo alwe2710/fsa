@@ -21,6 +21,7 @@ public:
     // Not in the binary: a plain function that update inlines.
     void pool_80542F20();
 
+    bool getField_0x244() const { return field_0x244; }
     /* 0x230 */ JPABaseEmitter* mEmitter;
     /* 0x234 */ s32 field_0x234; // state: 0 idle, 1 closing, 2 just switched
     /* 0x238 */ s32 field_0x238; // countdown

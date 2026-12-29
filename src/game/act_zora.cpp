@@ -73,8 +73,36 @@ void ZoraEnemy_804A3D7C::init() {
     vfunc_0xA4();
 }
 
-// FIXME: 99.44 %, regalloc-only; behaviour clean.
-// Minor register allocation differences in tile search loop (r22/r23/r24/r25/r27).
+inline void ZoraEnemy_804A3D7C::moveToRandomWater() {
+    JGeometry::TVec3f spawnPos = mSpawnPos;
+    s32 dx, dy;
+    JGeometry::TVec3f probePos;
+    s32 range = mSpawnParam_0x90;
+    if (mSpawnParam_0x90 != 0) {
+        s32 count = 0;
+        cls_801BB1A8 tiles[961];
+        for (dx = -range; dx <= range; dx++) {
+            for (dy = -range; dy <= range; dy++) {
+                probePos.set(mSpawnPos);
+                probePos.x += dx * 16.0f;
+                probePos.y += dy * 16.0f;
+                if (getTileCollisionCode_8022461C(&probePos, mLayer_0x4) == 0xD) {
+                    tiles[count].x = dx;
+                    tiles[count].y = dy;
+                    count++;
+                }
+            }
+        }
+        if (count > 0) {
+            s32 pick = randInt_801CD664(count);
+            spawnPos.x += tiles[pick].x * 16.0f;
+            spawnPos.y += tiles[pick].y * 16.0f;
+        }
+    }
+    mPos = spawnPos;
+    mPrevPos = spawnPos;
+}
+
 void ZoraEnemy_804A3D7C::setState_801BACE8(s32 state) {
     switch (state) {
     case 0:
@@ -85,32 +113,7 @@ void ZoraEnemy_804A3D7C::setState_801BACE8(s32 state) {
         field_0x250 = randInt_801CD664(121) + 60;
         mAnim.startAnim_801D22DC(0, 2, false);
         if (mActorId == 'ZORA') {
-            JGeometry::TVec3f probePos;
-            JGeometry::TVec3f spawnPos = mSpawnPos;
-            s32 range = mSpawnParam_0x90;
-            if (mSpawnParam_0x90 != 0) {
-                s32 count = 0;
-                cls_801BB1A8 tiles[961];
-                for (s32 dx = -range; dx <= range; dx++) {
-                    for (s32 dy = -range; dy <= range; dy++) {
-                        probePos.set(mSpawnPos);
-                        probePos.x += dx * 16.0f;
-                        probePos.y += dy * 16.0f;
-                        if (getTileCollisionCode_8022461C(&probePos, mLayer_0x4) == 0xD) {
-                            tiles[count].x = dx;
-                            tiles[count].y = dy;
-                            count++;
-                        }
-                    }
-                }
-                if (count > 0) {
-                    s32 pick = randInt_801CD664(count);
-                    spawnPos.x += tiles[pick].x * 16.0f;
-                    spawnPos.y += tiles[pick].y * 16.0f;
-                }
-            }
-            mPos = spawnPos;
-            mPrevPos = spawnPos;
+            moveToRandomWater();
         }
         field_0x54.set(0.0f, 0.0f, 0.0f);
         field_0x2a8 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x555, -1, NULL, NULL, NULL, true, 1.0f);
@@ -273,9 +276,6 @@ void ZoraEnemy_804A3D7C::vfunc_0xA0() {
     }
 }
 
-// FIXME: 98.21 %, missing/extra; behaviour near.
-// The original materialises isZero()'s result as a bool before testing it
-// (mfcr; extrwi.; bne); ours branches on the compare (beq).
 void ZoraEnemy_804A3D7C::draw() {
     switch (mState) {
     case 0:
@@ -284,28 +284,27 @@ void ZoraEnemy_804A3D7C::draw() {
     default:
         break;
     }
-    if (field_0x54.isZero()) {
-        return;
+    if (field_0x54.isZero() == false) {
+        SpriteParams_801F5AE0 params;
+        Mtx mtx;
+        mtx[0][3] = 0.0f;
+        mtx[1][3] = 0.0f;
+        mtx[2][3] = 0.0f;
+        setScaleMtx(mtx, field_0x54);
+        params.mMtx = mtx;
+        switch (mAnim.mCel) {
+        case 9:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 14:
+        case 15:
+            params.field_0x1c = -1;
+            break;
+        }
+        drawSprite_801F06F0("enemy_gc_sob.bin", mAnim.mCel + 0xD5, &params, -1, 1.0f, 1.0f);
     }
-    SpriteParams_801F5AE0 params;
-    Mtx mtx;
-    mtx[0][3] = 0.0f;
-    mtx[1][3] = 0.0f;
-    mtx[2][3] = 0.0f;
-    setScaleMtx(mtx, field_0x54);
-    params.mMtx = mtx;
-    switch (mAnim.mCel) {
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-        params.field_0x1c = -1;
-        break;
-    }
-    drawSprite_801F06F0("enemy_gc_sob.bin", mAnim.mCel + 0xD5, &params, -1, 1.0f, 1.0f);
 }
 
 void ZoraEnemy_804A3D7C::vfunc_0xA4() {}

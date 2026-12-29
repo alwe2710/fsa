@@ -29,7 +29,18 @@
 #include "JSystem/JUtility/JUTGamePad.h"
 
 void fn_80139958();
-void fn_80139D70(); // game/game_root_sub_04_80139BE8.cpp
+
+// The stage music (sequence IDs) by GameView_804A9950::field_0x34
+// (startStageMusic_80138B7C).
+static const u32 lbl_804652F0[39] = {
+    0x01000000, 0x01000003, 0x0100000B, 0x0100000E, 0x01000010, 0x01000014,
+    0x0100000A, 0x01000009, 0x01000008, 0x01000012, 0x01000011, 0x01000015,
+    0x01000018, 0x01000016, 0x01000013, 0x0100000C, 0x01000004, 0x01000004,
+    0x0100001B, 0x0100001C, 0x01000023, 0x01000025, 0x01000007, 0x01000017,
+    0x01000021, 0x01000019, 0x01000024, 0x01000002, 0x0100000D, 0x01000008,
+    0x01000001, 0x01000029, 0x01000009, 0x01000026, 0x01000018, 0x0100000A,
+    0x0100002A, 0x0100002E, 0x01000030,
+};
 
 // The boss archive names (by lbl_80529DEC's mStage_0x118 / mLevel_0x11c;
 // fn_80135A04) and the pad rumble patterns.
@@ -75,18 +86,6 @@ static u8 lbl_8049EF00[0x10] = {
 
 static u8 lbl_8049EF10[0x10] = {
     0x00, 0x5B, 0x00, 0x10, 0x92, 0x4A, 0x52, 0x94, 0xA4, 0x88, 0x84, 0x10, 0x00, 0x40, 0x00, 0x00,
-};
-
-// The stage music (sequence IDs) by GameView_804A9950::field_0x34
-// (startStageMusic_80138B7C).
-static const u32 lbl_804652F0[39] = {
-    0x01000000, 0x01000003, 0x0100000B, 0x0100000E, 0x01000010, 0x01000014,
-    0x0100000A, 0x01000009, 0x01000008, 0x01000012, 0x01000011, 0x01000015,
-    0x01000018, 0x01000016, 0x01000013, 0x0100000C, 0x01000004, 0x01000004,
-    0x0100001B, 0x0100001C, 0x01000023, 0x01000025, 0x01000007, 0x01000017,
-    0x01000021, 0x01000019, 0x01000024, 0x01000002, 0x0100000D, 0x01000008,
-    0x01000001, 0x01000029, 0x01000009, 0x01000026, 0x01000018, 0x0100000A,
-    0x0100002A, 0x0100002E, 0x01000030,
 };
 
 // Forward declarations.
@@ -356,9 +355,6 @@ s32 GameRoot_8049EF20::getPlayerCount_80138A30() {
 
 // The per-frame update (the counterpart of draw_80136828): polls the pads, then runs the screen of the current
 // mode (field_0x4c) and, once it asks for another one (field_0x50), the fade and load sequence of field_0x58.
-//
-// FIXME(shotgun): 99.76 %, missing/extra; behaviour drift.
-// (the target loads field_0x4 into r3 before each fn_80139D70 call and narrows fn_8045959C's result to a byte).
 void GameRoot_8049EF20::fn_80137300() {
     field_0x5c++;
     field_0x8->pollInputs_8030A43C();
@@ -635,7 +631,7 @@ void GameRoot_8049EF20::fn_80137300() {
             }
             gGameRoot2_8053AB10->fn_8013BBE0();
             field_0x4->fn_80139D9C();
-            fn_80139D70();
+            field_0x4->fn_80139D70();
             break;
         case 9:
             lbl_8053AD70->fn_8037AEAC();
@@ -694,7 +690,7 @@ void GameRoot_8049EF20::fn_80137300() {
         case 11: {
             gGameRoot2_8053AB10->fn_8013BBE0();
             field_0x4->fn_80139D9C();
-            fn_80139D70();
+            field_0x4->fn_80139D70();
             lbl_8053AED0->fn_8043D644();
             s32 overState = lbl_8053AEC8->fn_80438E94();
             if (overState == 7) {
@@ -934,7 +930,7 @@ void GameRoot_8049EF20::fn_80137300() {
                 field_0x60 = 0;
                 field_0x64 = 0;
                 field_0x58 = 2;
-                getEffectSystem_8013C824()->mEmitterManager->forceDeleteAllEmitter();
+                getEffectSystem_8013C824()->getEmitterManager()->forceDeleteAllEmitter();
                 lbl_8053ACA8->fn_802B1DE8();
                 JUTGamePad::C3ButtonReset::sResetOccurred = false;
                 JUTGamePad::C3ButtonReset::sCallback = fn_80139994;
@@ -1383,7 +1379,7 @@ void GameRoot_8049EF20::fn_80135A04(s32 mode) {
         }
         break;
     case 12:
-        getEffectSystem_8013C824()->mEmitterManager->forceDeleteAllEmitter();
+        getEffectSystem_8013C824()->getEmitterManager()->forceDeleteAllEmitter();
         deleteModeScreen_801352F4(1);
         deleteModeScreen_801352F4(2);
         deleteModeScreen_801352F4(3);

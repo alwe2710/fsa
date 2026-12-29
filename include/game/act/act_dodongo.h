@@ -17,6 +17,8 @@ public:
     /* 0x20 */ virtual void draw();
 
     void fn_801AC930();
+    // Inlined in fn_801ACCF0: once per breath, spawns BLZE actors on the burnable tiles of mBox.
+    void spawnFlames();
     void fn_801ACCF0();
     void fn_801ACFF4();
     void fn_801AE5AC();
@@ -48,6 +50,8 @@ public:
         }
     }
 
+    s32 getField_0x264() const { return field_0x264; }
+    s32 getTargetSerial() const { return mTargetSerial; }
     /* 0x230 */ s32 field_0x230;
     /* 0x234 */ s32 field_0x234;
     /* 0x238 */ s32 mTimers[5];

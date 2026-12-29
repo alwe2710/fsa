@@ -7,6 +7,7 @@
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/Map.h"
+#include "game/BoxCenter.h"
 #include "game/act/act_wind_environment.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 
@@ -32,14 +33,6 @@ inline bool WindEnvironment_8049CC98::shouldBlow() {
     }
 }
 
-// The visible box is passed by value: that is what makes the original copy it to
-// the stack (lwz/stw) before reading it with lfs.
-static inline void setCenter(JGeometry::TVec3f& pos, JGeometry::TBox2f box) {
-    pos.x = box.f.x + 0.5f * (box.i.x - box.f.x);
-    pos.y = box.f.y + 0.5f * (box.i.y - box.f.y);
-    pos.z = 0.0f;
-}
-
 WindEnvironment_8049CC98::WindEnvironment_8049CC98() {
     mState = 0;
     mKind = 3;
@@ -59,9 +52,6 @@ WindEnvironment_8049CC98::~WindEnvironment_8049CC98() {
     }
 }
 
-// FIXME: 99.74 %, regalloc-only; behaviour clean.
-// regalloc only: the centre's x and y are computed into f2 and
-// f0 where the original has f0 and f1 (the box copy, with its stack slot, matches).
 void WindEnvironment_8049CC98::init() {
     ActorBase_804A5770::init();
     mKind = mSpawnParam_0x90 & 0xF;

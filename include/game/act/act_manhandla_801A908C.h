@@ -49,6 +49,8 @@ public:
         }
     }
 
+    s32 getField_0x250() const { return field_0x250; }
+    s32 getField_0x268() const { return field_0x268; }
     /* 0x230 */ s32 field_0x230; // substate
     /* 0x234 */ s32 field_0x234[3]; // countdowns (update)
     /* 0x240 */ s32 field_0x240; // fn_801AA8F4's frame step (0..3)

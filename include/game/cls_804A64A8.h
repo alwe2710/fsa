@@ -15,11 +15,13 @@
 class cls_804A64A8 : public JPAParticleCallBack {
 public:
     cls_804A64A8() : field_0x10(0) {}
-    virtual ~cls_804A64A8() {}
+    virtual ~cls_804A64A8();
     virtual void execute(JPABaseEmitter*, JPABaseParticle*);
 
     /* 0x04 */ JGeometry::TVec3f field_0x4;
     /* 0x10 */ u8 field_0x10;
 }; // Size: 0x14
+
+inline cls_804A64A8::~cls_804A64A8() {}
 
 #endif

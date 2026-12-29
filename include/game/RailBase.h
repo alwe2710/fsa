@@ -93,6 +93,12 @@ public:
     /* 0x04 */ ActorBase_804A5770* field_0x4[0x31]; // the rail points (fn_801F71E8 fills them)
 }; // Size: 0xC8
 
+// Step from a copy of the actor position with the usual turning limit.
+static inline s32 stepAlongRail(cls_800FE3EC& rail, JGeometry::TVec3f pos, f32 speed,
+                                JGeometry::TVec3f* step, s32* layer, u16* angle) {
+    return rail.stepAlongRail_800FDEA0(&pos, speed, step, layer, angle, 0x200);
+}
+
 extern "C" {
 // game/RailBase.cpp: *out = the position of entry
 // `index` (0xFF: the current one, entry field_0x3) of the buffer, read from

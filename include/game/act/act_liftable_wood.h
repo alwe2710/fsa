@@ -16,6 +16,9 @@ public:
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
     /* 0x24 */ virtual void die_0x24();
+
+    s32 getField_0x244() const { return field_0x244; }
+
     /* 0x230 */ JPABaseEmitter* mEmitter230; // released by the destructor
     /* 0x234 */ s32 mState;
     /* 0x238 */ s32 field_0x238;

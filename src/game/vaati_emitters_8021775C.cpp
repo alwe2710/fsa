@@ -40,11 +40,9 @@ VaatiEmitters_80217F80::~VaatiEmitters_80217F80() {
     mEmitters[5] = NULL;
 }
 
-// FIXME: 98.95 %, regalloc-only; behaviour clean.
-// Register allocation only.
 void VaatiEmitters_80217F80::fn_80217ED4() {
     VaatiBoss_804A4958* owner = mOwner;
-    const JGeometry::TVec3f* pos = &owner->mPos;
+    const JGeometry::TVec3f* pos = &owner->getPos();
     for (s32 i = 0; i < 6; i++) {
         JPABaseEmitter* emitter =
             spawnEmitter_8013CC50(owner->mLayer_0x4, pos, lbl_8046A5A0[i], 1, 1, NULL, NULL, true, 1.0f);
@@ -58,9 +56,9 @@ void VaatiEmitters_80217F80::fn_80217ED4() {
 // FIXME: 96.61 %, scheduling; behaviour clean.
 void VaatiEmitters_80217F80::fn_80217DE8() {
     JPABaseEmitter* emitter =
-        spawnEmitter_8013CC50(mOwner->mLayer_0x4, mOwner->getPos(), 0x231, 1, 1, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mOwner->mLayer_0x4, &mOwner->getPos(), 0x231, 1, 1, NULL, NULL, true, 1.0f);
     JPABaseEmitter* emitter2 =
-        spawnEmitter_8013CC50(mOwner->mLayer_0x4, mOwner->getPos(), 0x232, 1, 1, NULL, NULL, true, 1.0f);
+        spawnEmitter_8013CC50(mOwner->mLayer_0x4, &mOwner->getPos(), 0x232, 1, 1, NULL, NULL, true, 1.0f);
     if (emitter != NULL) {
         emitter->setGlobalScale(lbl_804CD838);
     }
@@ -71,13 +69,13 @@ void VaatiEmitters_80217F80::fn_80217DE8() {
 
 void VaatiEmitters_80217F80::fn_80217CD8() {
     if (mEmitters[0] == NULL) {
-        mEmitters[0] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, mOwner->getPos(), 0x228, 1, 1, NULL, NULL, true, 1.0f);
+        mEmitters[0] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, &mOwner->getPos(), 0x228, 1, 1, NULL, NULL, true, 1.0f);
         if (mEmitters[0] != NULL) {
             mEmitters[0]->setGlobalScale(lbl_804CD838);
         }
     }
     if (mEmitters[1] == NULL) {
-        mEmitters[1] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, mOwner->getPos(), 0x229, 1, 1, NULL, NULL, true, 1.0f);
+        mEmitters[1] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, &mOwner->getPos(), 0x229, 1, 1, NULL, NULL, true, 1.0f);
         if (mEmitters[1] != NULL) {
             mEmitters[1]->setGlobalScale(lbl_804CD838);
         }
@@ -86,13 +84,13 @@ void VaatiEmitters_80217F80::fn_80217CD8() {
 
 void VaatiEmitters_80217F80::fn_80217BC8() {
     if (mEmitters[2] == NULL) {
-        mEmitters[2] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, mOwner->getPos(), 0x22F, 1, 1, NULL, NULL, true, 1.0f);
+        mEmitters[2] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, &mOwner->getPos(), 0x22F, 1, 1, NULL, NULL, true, 1.0f);
         if (mEmitters[2] != NULL) {
             mEmitters[2]->setGlobalScale(lbl_804CD838);
         }
     }
     if (mEmitters[3] == NULL) {
-        mEmitters[3] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, mOwner->getPos(), 0x230, 1, 1, NULL, NULL, true, 1.0f);
+        mEmitters[3] = spawnEmitter_8013CC50(mOwner->mLayer_0x4, &mOwner->getPos(), 0x230, 1, 1, NULL, NULL, true, 1.0f);
         if (mEmitters[3] != NULL) {
             mEmitters[3]->setGlobalScale(lbl_804CD838);
         }

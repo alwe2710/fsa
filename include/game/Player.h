@@ -64,10 +64,10 @@ public:
     // every read in that unit, they flip those 8 sites and change nothing else.
     s32 getIndex() const { return mPlayerNo_0x4; }
     s32 getLayer() const { return mLayer_0x3b4; }
-    // &mPos, the same getter as ActorBase::getPos. Evidence: tu_802684A4 fn_80269574
+    // mPos, the same getter as ActorBase::getPos. Evidence: tu_802684A4 fn_80269574
     // computes `addi rX, owner, 8` into a saved register before getLeader_80240644 at
     // all three fn_8022BC38 / fn_802348C4 calls, as MWCC does for an inlined call only.
-    JGeometry::TVec3f* getPos() { return &mPos; }
+    const JGeometry::TVec3f& getPos() { return mPos; }
     // The facing (0x3DC, 0-3: +x, -x, +y, -y), the same kind of getter. Evidence: tu_802684A4's
     // block pushes (fn_8026EE60, fn_8026EC88, and inlined in fn_8026F000-F54C) load it into a
     // saved register ahead of getActorManager_801F856C, and canPush's `field_0x1c ==
@@ -430,6 +430,8 @@ public:
     // call, in address order; tables in docs/PLAYER.md. Not written yet.
     void fn_802586D0(); void fn_80258890(); void fn_80258BE8(); void fn_80259830();
     void fn_8025A15C(); void fn_8025AB00(); void fn_8025AED0(); void fn_8025B22C();
+    // Inlined in fn_8025BEB0: spawns slingshot seed i, and the two at its sides with spread.
+    void shootSlingshotSeed(int i, bool spread);
     void fn_8025B3F0(); void fn_8025BEB0(); void fn_8025C894(); void fn_8025D6AC();
     void fn_8025D7E4(); void fn_8025D9FC(); void fn_8025DACC(); void fn_8025E79C();
     void fn_8025D0B0(); // player_80256C74; the step of state 0x39's update fn_8025DACC (pad-driven slide)

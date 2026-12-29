@@ -16,6 +16,10 @@ public:
     /* 0x0C */ virtual void init();
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
+    s32 getField_0x234() const { return field_0x234; }
+    s32 getField_0x238() const { return field_0x238; }
+    s32 getField_0x254() const { return field_0x254; }
+
     // mState indexes update()'s switch (0..10). init() sets it from mKind.
     /* 0x230 */ s32 mState;
     /* 0x234 */ s32 field_0x234;

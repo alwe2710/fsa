@@ -245,8 +245,15 @@ void ForceGem_804AB6D8::vfunc_0x10() {
     }
 }
 
+static inline bool isTileBlocked(s32 layer, const JGeometry::TVec3f* pos) {
+    s32 code = getTileCollisionCode_8022461C(pos, layer);
+    if (code == 0x3B || code == 0x23) {
+        return false;
+    }
+    return fn_802265DC(pos, layer, false);
+}
+
 // 0x8032D578.
-// FIXME(shotgun): 98.19 %, missing/extra + reloc-name; behaviour near.
 bool ForceGem_804AB6D8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     u32 skipIds[2] = {'TOMI', 'NULL'};
     s32 serial = mSerial;
@@ -254,13 +261,7 @@ bool ForceGem_804AB6D8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) 
     if (boxes->mLists[boxes->field_0x1].containsPointOfOther_8020D6AC(layer, pos, serial, skipIds) == 1) {
         return true;
     }
-    bool result;
-    s32 code = getTileCollisionCode_8022461C(pos, layer);
-    if (code == 0x3B || code == 0x23) {
-        result = false;
-    } else {
-        result = fn_802265DC(pos, layer, false);
-    }
+    const bool result = isTileBlocked(layer, pos);
     if (!result) {
         field_0x283 = 0;
     }
@@ -289,7 +290,6 @@ inline void ForceGem_804AB6D8::tickTimer() {
 }
 
 // 0x8032C664.
-// FIXME: 99.95 %, same-text; behaviour near.
 void ForceGem_804AB6D8::update() {
     field_0x29c = mPos;
     if (field_0x230 != 0x11 && field_0x230 != 0xF && field_0x230 != 0x10) {
@@ -568,8 +568,6 @@ void ForceGem_804AB6D8::update() {
 }
 
 // 0x8032BFB0.
-// FIXME(shotgun): 99.56 %, regalloc-only; behaviour clean.
-// literal table offsets, register order.
 void ForceGem_804AB6D8::draw() {
     s32 state = field_0x230;
     if (state == 7) {
@@ -607,7 +605,7 @@ void ForceGem_804AB6D8::draw() {
     Mtx mtx;
     PSMTXIdentity(mtx);
     JGeometry::TVec3f rot(0.0f, field_0x23c, 0.0f);
-    setRotScaleMtx(mtx, rot, scale);
+    setRotScaleMtx(mtx, scale, rot);
     params.mMtx = mtx;
     params.field_0x2d = 1;
     params.field_0x20 = 0;
@@ -672,18 +670,18 @@ void ForceGem_804AB6D8::draw() {
     mPos = saved;
 }
 
-// FIXME(shotgun): 98.98 %, scheduling+regalloc; behaviour clean.
 void ForceGem_804AB6D8::fn_8032BB90() {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023A51C(i) == true && getField_0x4() == getPlayerLayer_8023DE58(i)) {
             JGeometry::TVec3f* p = fn_8023A478(i);
-            f32 dx = p->x - mPos.x;
-            f32 dy = p->y - mPos.y;
-            if (!(square(dx) + square(dy) > 6400.0f) && gGameRoot2_8053AB10->field_0x24->isOnScreen_8030C2A8(&mPos) == true) {
+            const JGeometry::TVec3f* pos = &mPos;
+            f32 dx = p->x - pos->x;
+            f32 dy = p->y - pos->y;
+            if (!(square(dx) + square(dy) > 6400.0f) && gGameRoot2_8053AB10->field_0x24->isOnScreen_8030C2A8(pos) == true) {
                 mPos.z = 5.0f;
                 if (field_0x230 == 7 || field_0x248 != 0) {
-                    u32 id = ACTOR_RUPY;
                     s32 dir;
+                    u32 id = ACTOR_RUPY;
                     if (field_0x248 != 0) {
                         id = ACTOR_ESRY;
                         field_0x268 |= mSpawnParam_0x90 & 0xF8000000;

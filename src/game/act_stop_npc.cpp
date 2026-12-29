@@ -19,6 +19,10 @@ StopNPC_804AA2D8::~StopNPC_804AA2D8() {
     fn_802ED140();
 }
 
+void StopNPC_804AA2D8::update() {}
+
+void StopNPC_804AA2D8::draw() {}
+
 void StopNPC_804AA2D8::fn_802ED140() {
     s32 end = getActorManager_801F856C()->getActorEnd();
     for (s32 i = 0; i < end; i++) {

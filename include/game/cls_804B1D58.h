@@ -36,6 +36,8 @@ public:
     void fn_8044CB08(int arg); // 0x8044CB08
     u8 fn_8044D290(); // 0x8044D290: field_0x140
     void fn_8044D298(int arg); // 0x8044D298
+    // Inlined in fn_8044D894: how much field_0x11c is short of 2000.
+    s32 getMissingScore();
     void fn_8044D894(); // 0x8044D894
     void setDigits(s32 value); // inline in game/collect_screen_8044C7F0.cpp (fn_8044D894, twice)
     s32 fn_8044F680(); // 0x8044F680

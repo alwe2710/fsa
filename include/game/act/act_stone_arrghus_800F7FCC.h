@@ -42,6 +42,7 @@ public:
     void fn_800F8BAC();
     void fn_800F9170();
     void fn_800F953C();
+    u8 getSoundTimer() const { return mSoundTimer; }
     /* 0x230 */ s32 mFrame;   // update() calls so far
     /* 0x234 */ s32 mState;   // 0 wait, 1 fn_800F953C, 2 fn_800F9170 (vfunc_0x40 sets 2)
     /* 0x238 */ s32 mStep;    // wait counter while mState == 0

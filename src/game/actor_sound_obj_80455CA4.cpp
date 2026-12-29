@@ -30,7 +30,7 @@ ActorSoundObj_804578F4::ActorSoundObj_804578F4(JGeometry::TVec3f* pos, JKRHeap* 
 
 ActorSoundObj_804578F4::~ActorSoundObj_804578F4() {}
 
-void ActorSoundObj_804578F4::fn_80457840(JGeometry::TVec3f* pos) {
+void ActorSoundObj_804578F4::fn_80457840(const JGeometry::TVec3f* pos) {
     field_0x34 = pos;
     if (pos != NULL) {
         field_0x38.x = pos->x;
@@ -144,7 +144,7 @@ JAISoundHandle* ActorSoundObj_804578F4::startSound_80456334(JAISoundID id, u32 f
         gAudioMgr_8053AF80->field_0x6b = 3;
         break;
     case 0x3002F: {
-        JGeometry::TVec3f* pos = field_0x34;
+        const JGeometry::TVec3f* pos = field_0x34;
         if (pos != NULL) {
             field_0x38.x = pos->x;
             field_0x38.y = pos->y;
@@ -276,7 +276,7 @@ JAISoundHandle* ActorSoundObj_804578F4::startSound_80456334(JAISoundID id, u32 f
         startSound(JAISoundID(0x50020));
         break;
     }
-    JGeometry::TVec3f* pos = field_0x34;
+    const JGeometry::TVec3f* pos = field_0x34;
     if (pos != NULL) {
         field_0x38.x = pos->x;
         field_0x38.y = pos->y;
@@ -520,7 +520,7 @@ void ActorSoundObj_804578F4::fn_804561D8(JAISoundID id, u8 a, u32 fade, u8 c) {
 }
 
 void ActorSoundObj_804578F4::fn_80456154() {
-    JGeometry::TVec3f* pos = field_0x34;
+    const JGeometry::TVec3f* pos = field_0x34;
     if (pos != NULL) {
         field_0x38.x = pos->x;
         field_0x38.y = pos->y;

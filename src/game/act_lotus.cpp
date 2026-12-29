@@ -20,10 +20,9 @@ inline bool Lotus_804AC330::outlineInBox(s32 i) {
         f32 rad = JMath::atanTable_.atan2_(point.y, point.x);
         s16 angle = rad * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180());
         f32 dist = JGeometry::TUtil<f32>::sqrt(point.x * point.x + point.y * point.y);
-        point.z = 0.0f;
-        point.y = dist * JMath::sincosTable_.sinShort(angle);
-        point.x = dist * JMath::sincosTable_.cosShort(angle);
-        if (contains(point.x, point.y, mBox.i.x, mBox.i.y, mBox.f.x, mBox.f.y)) {
+        point.set(dist * JMath::sincosTable_.cosShort(angle), dist * JMath::sincosTable_.sinShort(angle), 0.0f);
+        JGeometry::TBox2f box(mBox);
+        if (contains(point.x, point.y, box.i.x, box.i.y, box.f.x, box.f.y)) {
             fn_8022DF48(i);
             return true;
         }
@@ -65,8 +64,6 @@ void Lotus_804AC330::init() {
     }
 }
 
-// Float register allocation and load order still differ.
-// FIXME: 99.51 %, scheduling+regalloc; behaviour clean.
 void Lotus_804AC330::update() {
     if (field_0x230 == 1) {
         mPos += mVel_0x3c;
@@ -76,19 +73,19 @@ void Lotus_804AC330::update() {
     }
     switch (field_0x230) {
     case 0:
-        if (field_0x248 != 0 && field_0x24c <= 0) {
+        if (getField_0x248() != 0 && field_0x24c <= 0) {
             switch (field_0x254) {
             case 0:
-                mVel_0x3c.set(0.5f * (f32)field_0x248, 0.0f, 0.0f);
+                mVel_0x3c.set(0.5f * (f32)getField_0x248(), 0.0f, 0.0f);
                 break;
             case 1:
-                mVel_0x3c.set(0.5f * -(f32)field_0x248, 0.0f, 0.0f);
+                mVel_0x3c.set(0.5f * -(f32)getField_0x248(), 0.0f, 0.0f);
                 break;
             case 2:
-                mVel_0x3c.set(0.0f, 0.5f * (f32)field_0x248, 0.0f);
+                mVel_0x3c.set(0.0f, 0.5f * (f32)getField_0x248(), 0.0f);
                 break;
             case 3:
-                mVel_0x3c.set(0.0f, 0.5f * -(f32)field_0x248, 0.0f);
+                mVel_0x3c.set(0.0f, 0.5f * -(f32)getField_0x248(), 0.0f);
                 break;
             }
             field_0x24c = 1;
@@ -161,8 +158,6 @@ void Lotus_804AC330::update() {
     }
 }
 
-// FIXME: 98.22 %, regalloc-only; behaviour clean.
-// (regalloc-only). Float register allocation in setRotScaleMtx (f26/f28/f29/f31).
 void Lotus_804AC330::draw() {
     if (field_0x240 <= 0.0f) {
         return;
@@ -172,13 +167,17 @@ void Lotus_804AC330::draw() {
     PSMTXIdentity(mtx);
     if (field_0x244 == 0) {
         JGeometry::TVec3f rot(0.0f, 2.0f * (3.14f * (1.0f - field_0x240)), 0.0f);
-        setRotScaleMtx(mtx, rot, 1.4f * field_0x240);
+        f32 scale = 1.4f * field_0x240;
+        setRotScaleMtx(mtx, scale, rot);
     } else {
-        JGeometry::TVec3f rot(0.0f, 2.0f * (3.14f * (1.0f - field_0x240)), 0.0f);
-        setRotScaleMtx(mtx, rot, field_0x240);
+        JGeometry::TVec3f rot;
+        rot.x = 0.0f;
+        rot.y = 2.0f * (3.14f * (1.0f - field_0x240));
+        rot.z = 0.0f;
+        setRotScaleMtx(mtx, field_0x240, rot);
     }
-    params.mMtx = mtx;
     params.field_0x20 = 0;
+    params.mMtx = mtx;
     params.field_0x21 = 1;
     params.field_0x1c = 0;
     params.field_0x1d = -3;
