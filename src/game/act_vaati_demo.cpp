@@ -365,9 +365,6 @@ void VaatiCutscene_8049D940::fn_80115D8C(const JGeometry::TVec3f* pos, JGeometry
 }
 #pragma auto_inline reset
 
-// Not auto-inlined: fn_80115A7C calls fn_80115BC4 out of line in the original (docs/INLINING.md, pragma
-// rule 1).
-#pragma auto_inline off
 // Where value lies between from and to, clamped to 0..1.
 static inline f32 ratio(f32 value, f32 from, f32 to) {
     f32 t = (value - from) * (1.0f / (to - from));
@@ -379,6 +376,9 @@ static inline f32 ratio(f32 value, f32 from, f32 to) {
     return t;
 }
 
+// Not auto-inlined: fn_80115A7C calls fn_80115BC4 out of line in the original (docs/INLINING.md, pragma
+// rule 1).
+#pragma auto_inline off
 // FIXME: 98.29 %, missing/extra; behaviour near.
 // one extra frsp after the __fsel
 // (the intrinsic returns a double; the original scales by the fsel result directly),

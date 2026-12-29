@@ -134,8 +134,8 @@ void HammerBulge_804A88E8::update() {
                                             5.0f + 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
                                         );
                                     }
-                                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x291, 0, 0, NULL, NULL, true, 0.4f);
-                                spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5c, 0, 0, NULL, NULL, true, 0.5f);
+                                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x291, 0, 0, NULL, NULL, true, 0.4f);
+                                    spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x5c, 0, 0, NULL, NULL, true, 0.5f);
                                 }
                             }
 

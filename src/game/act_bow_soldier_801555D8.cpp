@@ -249,7 +249,20 @@ BOOL BowSoldier_804A00C8::vfunc_0x54() {
     return FALSE;
 }
 
-// FIXME(shotgun): 99.98 %, stack slots of the TVec3f locals and one r0/r3 swap; behaviour near.
+// Turns to `dir`, unless it is -1 (no direction). The names of this and throwActor are ours.
+static inline void setDir(BowSoldier_804A00C8* self, s32 dir) {
+    if (dir != -1) {
+        self->mDir_0x98 = dir;
+    }
+}
+
+// Throws `actor` (the soldier's bomb) with the velocity (x, y, z).
+static inline void throwActor(ActorBase_804A5770* actor, f32 x, f32 y, f32 z) {
+    JGeometry::TVec3f vel;
+    fn_801583D4(&vel, x, y, z);
+    actor->mVel_0x3c = vel;
+}
+
 void BowSoldier_804A00C8::update() {
     JGeometry::TVec3f pos = mPos;
     u8 moved = 0;
@@ -337,9 +350,7 @@ void BowSoldier_804A00C8::update() {
                             fn_801583E4(&pos, &mPos);
                             pos.x += lbl_8049FDA8[mDir_0x98][0];
                             pos.z += lbl_8049FDA8[mDir_0x98][1];
-                            JGeometry::TVec3f zeroVec;
-                            fn_801583D4(&zeroVec, 0.0f, 0.0f, 0.0f);
-                            bomb->mVel_0x3c = zeroVec;
+                            throwActor(bomb, 0.0f, 0.0f, 0.0f);
                             bomb->mPos = pos;
                             bomb->mSpawnParam_0x90 = 6;
                             bomb->field_0x24c = 0;
@@ -382,9 +393,7 @@ void BowSoldier_804A00C8::update() {
                     if (serial >= 0) {
                         ActorBase_804A5770* bomb = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                         if (bomb != NULL) {
-                            JGeometry::TVec3f dropVel;
-                            fn_801583D4(&dropVel, 0.0f, 0.0f, 5.0f);
-                            bomb->mVel_0x3c = dropVel;
+                            throwActor(bomb, 0.0f, 0.0f, 5.0f);
                         }
                         field_0x284 = -1;
                     }
@@ -587,9 +596,7 @@ void BowSoldier_804A00C8::update() {
             field_0x264 &= 0xF000;
         }
         if (field_0x250 == 0 && field_0x268 >= 0 && isPlayerActive_8023F264(field_0x268)) {
-            if (dir != -1) {
-                mDir_0x98 = dir;
-            }
+            setDir(this, dir);
             f32 s = JMath::sincosTable_.sinShort(field_0x264);
             f32 px = getPlayerPos_8023E724(field_0x268)->x + 70.0f * s;
             f32 dx = mPos.x - px;
@@ -598,9 +605,7 @@ void BowSoldier_804A00C8::update() {
             f32 dy = mPos.y - py;
             dist = sqrtf_80154378(dx * dx + dy * dy);
             angle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
-            if (dir != -1) {
-                mDir_0x98 = dir;
-            }
+            setDir(this, dir);
             s32 leaderSerial = field_0x280;
             if (leaderSerial >= 0 && field_0x288 == 1) {
                 ActorBase_804A5770* leader = getActorManager_801F856C()->findActorBySerial_801F666C(leaderSerial);
@@ -987,30 +992,18 @@ void BowSoldier_804A00C8::update() {
                             bomb->mVel_0x3c = vel;
                         } else {
                             switch (mDir_0x98) {
-                            case 0: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, speed, 0.0f, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 0:
+                                throwActor(bomb, speed, 0.0f, 3.0f);
                                 break;
-                            }
-                            case 1: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, -speed, 0.0f, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 1:
+                                throwActor(bomb, -speed, 0.0f, 3.0f);
                                 break;
-                            }
-                            case 2: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, 0.0f, speed, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 2:
+                                throwActor(bomb, 0.0f, speed, 3.0f);
                                 break;
-                            }
-                            case 3: {
-                                JGeometry::TVec3f vel;
-                                fn_801583D4(&vel, 0.0f, -speed, 3.0f);
-                                bomb->mVel_0x3c = vel;
+                            case 3:
+                                throwActor(bomb, 0.0f, -speed, 3.0f);
                                 break;
-                            }
                             }
                         }
                         startSound_801F0E34(0x40086, 0);
