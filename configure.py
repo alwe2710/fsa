@@ -1354,7 +1354,7 @@ config.libs = [
         Object(NonMatching, "game/act_four_switch_monitor.cpp"),
         Object(Matching, "game/act_shutter.cpp"),
         Object(Matching, "game/act_spike_floor_check.cpp"),
-        Object(NonMatching, "game/act_point_check_npc.cpp"),
+        Object(Matching, "game/act_point_check_npc.cpp"),
         Object(Matching, "game/act_enemy_count_wipe_out_check.cpp"),
         Object(Matching, "game/act_item_pedestal.cpp"),
         Object(Matching, "game/act_player_start_position.cpp"),
