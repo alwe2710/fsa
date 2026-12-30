@@ -92,7 +92,25 @@ void Log_804ACD70::init() {
     mEmitter2e0 = NULL;
 }
 
-// FIXME: 99.95 %, regalloc only: f30/f31 are swapped in the second and third isMotionless() tests.
+// Matching-only: this block of update() (move by mVel_0x3c, then stop when field_0x2d4 is motionless) is
+// an inline helper so its isMotionless() copy is expanded one level deeper, which gives the original's
+// f30/f31 order for the two later isMotionless() copies. No evidence for a helper of this name in the
+// original.
+static inline void moveByVel(Log_804ACD70* self) {
+    self->mPos.add(self->mVel_0x3c);
+    self->field_0x2d4.sub(self->mVel_0x3c);
+    if (self->isMotionless() == true) {
+        self->mVel_0x3c.zero();
+        if (self->mEmitter2e0 != NULL) {
+            self->mEmitter2e0->becomeInvalidEmitter();
+            self->mEmitter2e0 = NULL;
+        }
+        self->field_0x2cc = 1;
+    } else if (self->mEmitter2e0 != NULL) {
+        setEmitterPos_8013CB44(self->mEmitter2e0, &self->mPos, 0, -2, true);
+    }
+}
+
 void Log_804ACD70::update() {
     JGeometry::TBox2f box(mMapBox_0x80);
     box.i.x += mPos.x;
@@ -106,18 +124,7 @@ void Log_804ACD70::update() {
         fn_8020D58C()->addBox(&box, getField_0x4(), mSerial);
         fn_80354FE8();
         if (isMotionless() == false) {
-            mPos.add(mVel_0x3c);
-            field_0x2d4.sub(mVel_0x3c);
-            if (isMotionless() == true) {
-                mVel_0x3c.zero();
-                if (mEmitter2e0 != NULL) {
-                    mEmitter2e0->becomeInvalidEmitter();
-                    mEmitter2e0 = NULL;
-                }
-                field_0x2cc = 1;
-            } else if (mEmitter2e0 != NULL) {
-                setEmitterPos_8013CB44(mEmitter2e0, &mPos, 0, -2, true);
-            }
+            moveByVel(this);
         }
         if (isMotionless() != false && field_0x2c8 == 0) {
             for (s32 i = 0; i < 4; i++) {
