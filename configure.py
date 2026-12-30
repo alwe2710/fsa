@@ -1495,7 +1495,7 @@ config.libs = [
         Object(Matching, "game/act_bee_manager.cpp"),
         Object(Matching, "game/act_unknown_htmk_8034A6B0.cpp"),
         Object(NonMatching, "game/act_cucco_herding_npc_8034AA40.cpp"),
-        Object(NonMatching, "game/act_two_person_liftable_rock_8034C950.cpp"),
+        Object(Matching, "game/act_two_person_liftable_rock_8034C950.cpp"),
         Object(Matching, "game/act_four_person_switch_8034DFF0.cpp"),
         Object(NonMatching, "game/act_obj_lift.cpp"),
         Object(Matching, "game/act_bandit_herding_npc.cpp"),
