@@ -494,13 +494,14 @@ dolphin/os/OSMessage.c:
 
 dolphin/os/OSMemory.c:
 	.text       start:0x80043F1C end:0x800442B8
-	.data       start:0x804B2D58 end:0x804B2DB8
+	.data       start:0x804B2D58 end:0x804B2D68
 
 dolphin/os/OSMutex.c:
 	.text       start:0x800442B8 end:0x800446D4
 
 dolphin/os/OSReset.c:
 	.text       start:0x80044764 end:0x80044BF8
+	.data       start:0x804B2D68 end:0x804B2DB8
 	.sbss       start:0x805577A0 end:0x805577B0
 
 dolphin/os/OSResetSW.c:

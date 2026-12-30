@@ -58,6 +58,7 @@ JSystem/JAudio/Interface/JAIStream.cpp
 JSystem/JAudio/Interface/JAIStreamDataMgr.cpp
 JSystem/JAudio/Interface/JAIStreamMgr.cpp
 JSystem/JAudio/System/JASAiCtrl.cpp
+JSystem/JAudio/System/JASAramStream.cpp
 JSystem/JAudio/System/JASAudioReseter.cpp
 JSystem/JAudio/System/JASBank.cpp
 JSystem/JAudio/System/JASBasicBank.cpp
@@ -316,6 +317,7 @@ dolphin/os/OSAlloc.c
 dolphin/os/OSAudioSystem.c
 dolphin/os/OSCache.c
 dolphin/os/OSLink.c
+dolphin/os/OSMemory.cpp
 dolphin/os/OSMessage.c
 dolphin/os/OSMutex.c
 dolphin/os/OSResetSW.c
