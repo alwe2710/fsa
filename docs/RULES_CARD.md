@@ -472,10 +472,10 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   0xCE9 (cmplwi / bne there, neg / or / srwi here; fn_80246F28 94.8 %). Under
   deferred inlining fn_802413F0 can be the plain function in its unit
   (player_8023FBF0); follow-up.
-- UNPROVEN (no 100 % example): sin x/y/z, cos x/y/z (bl sin; frsp) into a
-  stack Mtx times a scale: `TVec3f rot(x, y, z); setRotScaleMtx(mtx, rot, scale)`
-  (game/RotMatrix.h; scalar 0.0f angles become lfd doubles). act_manhandla_801A908C
-  fn_801A90D4 and act_hardhat_beetle's draw: 99.0 %, regalloc only.
+- sin x/y/z, cos x/y/z (bl sin; frsp) into a stack Mtx times a scale:
+  `TVec3f rot(x, y, z); setRotScaleMtx(mtx, scale, rot)` (game/RotMatrix.h; scalar
+  0.0f angles become lfd doubles). act_manhandla_801A908C fn_801A90D4 and
+  act_hardhat_beetle's draw (both 100 %).
 - frsqrte + three double Newton steps + NaN/fpclassify tail: `std::sqrtf(x)`
   (std/math.h). Not a counted match: act_sword_soldier sqrtf_80154378 is 99.74 %,
   instructions identical, only its .sdata2 relocations differ.
