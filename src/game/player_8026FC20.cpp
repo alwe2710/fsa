@@ -1705,8 +1705,6 @@ void Player_804A6F38::fn_802790C0() {
 // up and returns to state 0 healed to 4 below the maximum; otherwise it slides by 0xD78 and can
 // grab a partner within the box (fn_8023B0F4) to be dragged along (0xD08). fn_8027057C then
 // handles the revive.
-// FIXME: 99.95 %, regalloc-only; behaviour clean.
-// Registers only: the view-corner offset's float temporaries (as in player_8025EB18 fn_8025FDD0).
 void Player_804A6F38::fn_80277F98() {
     u16 tile = getTileCollisionCode_8022461C(&mPos, mLayer_0x3b4);
     if (gGameRoot_8053AAF8->field_0x4c != 11 && field_0xcfc == 1 && !isGrabbing_8025F448() &&
@@ -1873,9 +1871,10 @@ void Player_804A6F38::fn_80277F98() {
         f32 x = box->i.x;
         f32 y = box->i.y;
         box = layerBox(mLayer_0x3b4);
-        JGeometry::TVec2f offset(box->i.x - x, box->i.y - y);
-        mPos.x += offset.x;
-        mPos.y += offset.y;
+        f32 x2 = box->i.x;
+        f32 y2 = box->i.y;
+        mPos.x += x2 - x;
+        mPos.y += y2 - y;
         mPos.y += 2.0f;
         mPos.z += 2.0f;
         s32 dir = getPlayerFacing_80230CFC(mHeldPlayer_0xd70);
