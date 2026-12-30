@@ -34,7 +34,6 @@ void fn_801CB4A4(s32 layer, const JGeometry::TVec3f* pos, s32 a, s32 b);
 // The contact checks of the shadow's body: a player touching the hit box (or a side box in the
 // wall states) knocks the player back and starts the matching reaction state; a player touching
 // the body box when the actor is not locked starts state 0x21.
-// FIXME(shotgun): 99.93 %, regalloc-only; behaviour drift.
 u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
     switch (mState) {
     case 0x0:
@@ -66,8 +65,7 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
     bool locked = fn_801C53C4();
     JGeometry::TVec2f where;
     s32 p;
-    f32 hitX;
-    f32 hitY;
+    JGeometry::TVec2f hitPos;
     if (mHitBox.mBox.f.x - mHitBox.mBox.i.x > 0.0f && mHitBox.mBox.f.y - mHitBox.mBox.i.y > 0.0f) {
         f32 savedX0 = mBox.i.x;
         f32 savedY0 = mBox.i.y;
@@ -78,8 +76,8 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
         for (p = 0; p < 4; p++) {
             if (p == findOverlappingPlayer_801F285C(&where, NULL, true, p)) {
                 if (!fn_801CAED4(p)) {
-                    hitX = where.x;
-                    hitY = where.y;
+                    hitPos.x = where.x;
+                    hitPos.y = where.y;
                     hit = true;
                     field_0x338 = p;
                     fn_8023B6CC(p);
@@ -97,17 +95,15 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
             mVel_0x3c.y = d.y;
             if (field_0x1dc.startTimer_801EAC20(player)) {
                 fn_80230FD0(player, 0x20002);
-                fn_801CB4A4(mLayer_0x4, &JGeometry::TVec3f(hitX, hitY, 0.0f), 0, 0);
+                fn_801CB4A4(mLayer_0x4, &JGeometry::TVec3f(hitPos.x, hitPos.y, 0.0f), 0, 0);
             }
             setState_801C3B7C(0x20);
             mFlags |= 0x80000;
             return false;
         }
     }
-    f32 x0;
-    f32 y0;
-    f32 x1;
-    f32 y1;
+    JGeometry::TVec2f min;
+    JGeometry::TVec2f max;
     switch (mState) {
     case 0xE:
     case 0xF:
@@ -123,45 +119,45 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
     case 0x28:
         switch (mDir_0x98) {
         case 0:
-            x0 = 7.0f;
-            y0 = -8.0f;
-            x1 = 9.0f;
-            y1 = 8.0f;
+            min.x = 7.0f;
+            min.y = -8.0f;
+            max.x = 9.0f;
+            max.y = 8.0f;
             break;
         case 1:
-            x0 = -9.0f;
-            y0 = -8.0f;
-            x1 = -7.0f;
-            y1 = 8.0f;
+            min.x = -9.0f;
+            min.y = -8.0f;
+            max.x = -7.0f;
+            max.y = 8.0f;
             break;
         case 2:
-            x0 = -8.0f;
-            y0 = 7.0f;
-            x1 = 8.0f;
-            y1 = 9.0f;
+            min.x = -8.0f;
+            min.y = 7.0f;
+            max.x = 8.0f;
+            max.y = 9.0f;
             break;
         case 3:
-            x0 = -8.0f;
-            y0 = -9.0f;
-            x1 = 8.0f;
-            y1 = -7.0f;
+            min.x = -8.0f;
+            min.y = -9.0f;
+            max.x = 8.0f;
+            max.y = -7.0f;
             break;
         }
         break;
     default:
-        x0 = 1.0f;
-        x1 = -1.0f;
-        y0 = x0;
-        y1 = x1;
+        min.x = 1.0f;
+        max.x = -1.0f;
+        min.y = min.x;
+        max.y = max.x;
         break;
     }
-    if (x1 - x0 > 0.0f && y1 - y0 > 0.0f) {
+    if (max.x - min.x > 0.0f && max.y - min.y > 0.0f) {
         f32 savedX0 = mBox.i.x;
         f32 savedY0 = mBox.i.y;
         f32 savedX1 = mBox.f.x;
         f32 savedY1 = mBox.f.y;
         bool hit = false;
-        mBox.set(x0, y0, x1, y1);
+        mBox.set(min.x, min.y, max.x, max.y);
         for (p = 0; p < 4; p++) {
             if (p == findOverlappingPlayer_801F285C(&where, NULL, true, p)) {
                 s32 dir = fn_801D0020(&mPos, p, false);
@@ -170,8 +166,8 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
                         fn_8023B6CC(p);
                         fn_80237948(p, (const JGeometry::TVec2f*)&mPos);
                     } else if (!fn_801CAED4(p)) {
-                        hitX = where.x;
-                        hitY = where.y;
+                        hitPos.x = where.x;
+                        hitPos.y = where.y;
                         hit = true;
                         field_0x338 = p;
                         fn_8023B6CC(p);
@@ -184,16 +180,16 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
         if (hit) {
             switch (mDir_0x98) {
             case 0:
-                hitX = 8.0f + mPos.x;
+                hitPos.x = 8.0f + mPos.x;
                 break;
             case 1:
-                hitX = mPos.x - 8.0f;
+                hitPos.x = mPos.x - 8.0f;
                 break;
             case 2:
-                hitY = 8.0f + mPos.y;
+                hitPos.y = 8.0f + mPos.y;
                 break;
             case 3:
-                hitY = mPos.y - 8.0f;
+                hitPos.y = mPos.y - 8.0f;
                 break;
             }
             s32 player = getField_0x338();
@@ -204,7 +200,7 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
             mVel_0x3c.y = d.y;
             if (field_0x1dc.startTimer_801EAC20(player)) {
                 startSound_801F0E34(0x400D1, 0);
-                fn_801CB4A4(mLayer_0x4, &JGeometry::TVec3f(hitX, hitY, 0.0f), 0, 0);
+                fn_801CB4A4(mLayer_0x4, &JGeometry::TVec3f(hitPos.x, hitPos.y, 0.0f), 0, 0);
             }
             setState_801C3B7C(0x20);
             return false;
