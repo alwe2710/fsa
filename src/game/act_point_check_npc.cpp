@@ -18,9 +18,6 @@ void PointCheckNPC_804A81C8::init() {
     }
 }
 
-// Left: registers and load order (setTile_802F9974 argument loads).
-// FIXME: 99.97 %, regalloc-only; behaviour drift.
-// The halfword at 0x240 goes to r0 instead of r4 and the masked value stays in r3.
 void PointCheckNPC_804A81C8::update() {
     JGeometry::TVec2<f32> p(mPos.x + 4.0f, mPos.y + 4.0f);
     JGeometry::TBox2f box(mBox);
@@ -50,8 +47,8 @@ void PointCheckNPC_804A81C8::update() {
         break;
     }
     case 1: {
-        u16 tile = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(mLayer_0x4, field_0x23c) & 0x3FF;
-        if (tile == getField_0x240()) {
+        u32 tile = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(mLayer_0x4, field_0x23c);
+        if (field_0x240 == (tile & 0x3FF)) {
             break;
         }
         switch (field_0x234) {

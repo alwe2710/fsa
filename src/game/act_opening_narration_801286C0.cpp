@@ -17,10 +17,11 @@
 // `bl`s. The callers that need it: draw calls fn_80128C58 (4 instructions) out of line.
 #pragma auto_inline off
 
-const char* lbl_80539F38 = "kk_black.bti";
-
 // Thresholds that the value at fn_8011921C()->field_0x8 is matched against.
 const s32 lbl_80464FC0[11] = {0, 60, 60, 60, 150, 280, 340, 610, 670, 820, 880};
+
+const char* lbl_80539F38 = "kk_black.bti";
+
 void OpeningNarration_8049E500::init() {
     DemoActorBase_8049D140::init();
     // '????' (escaped: "??'" would be a trigraph).
@@ -151,15 +152,20 @@ u8 OpeningNarration_8049E500::vfunc_0x5C() {
     return field_0x230 == 10;
 }
 
+// Matching-only: setCenter copies the box by value; that copy is created one inline level
+// deeper than `pos` (the original frame has the copy below pos). This wrapper only provides
+// that extra level.
+static inline void setViewCenter(JGeometry::TVec3f& pos) {
+    setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
+}
+
 inline void OpeningNarration_8049E500::spawnCenterEffects() {
     JGeometry::TVec3f pos;
-    setCenter(pos, getGameView_802D6A9C()->mVisibleBox);
+    setViewCenter(pos);
     spawnEmitter_8013CC50(getField_0x4(), &pos, 0x33C, 1, 2, NULL, NULL, true, 1.0f);
     spawnEmitter_8013CC50(getField_0x4(), &pos, 0x33D, 1, 2, NULL, NULL, true, 1.0f);
 }
 
-// FIXME(shotgun): 99.95 %, different; behaviour drift.
-// case 4's locals sit lower in the frame in the original; cases 5 / 7 schedule the by-value copy of pos differently.
 void OpeningNarration_8049E500::fn_80128728(int state) {
     switch (state) {
     case 0:

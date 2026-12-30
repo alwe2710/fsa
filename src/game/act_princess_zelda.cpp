@@ -593,8 +593,13 @@ void PrincessZelda_8049CEE0::stepSpeed(f32 dist) {
     }
 }
 
-// FIXME: 99.98 %, operands; behaviour drift.
-// missing/extra + reloc-name: ours has 1 more instr (263 vs 262): an extra clrlwi r4,r4,24 before a call, and some instructions are scheduled differently.
+// Matching-only: the same emitter spawn as pool_8053C3E4, but taking the position by value. The by-value
+// parameter is the vector's stack copy; with a local copy as in pool_8053C3E4, it sits in another stack slot.
+inline void PrincessZelda_8049CEE0::spawnEmitterAtOffset(JGeometry::TVec3f pos) {
+    pos.y += -24.0f;
+    spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33A, 0, 0, NULL, NULL, true, 1.0f);
+}
+
 bool PrincessZelda_8049CEE0::setState_801096C8(s32 state) {
     s32 limtSerial;
     field_0x32c = field_0x328;
@@ -681,9 +686,7 @@ bool PrincessZelda_8049CEE0::setState_801096C8(s32 state) {
             mRail.fn_800FE3EC(field_0x2fc, mPos, mLayer_0x4);
         }
         fn_8023077C();
-        JGeometry::TVec3f pos(mPos);
-        pos.y += -24.0f;
-        spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x33A, 0, 0, NULL, NULL, true, 1.0f);
+        spawnEmitterAtOffset(mPos);
         break;
     }
     case 16:
