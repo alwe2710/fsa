@@ -3281,9 +3281,6 @@ void cls_804AF6E4::fn_80398A34(s32 number) {
     addCharWidth(ratio, number + '0');
 }
 
-// FIXME: 98.66 %, scheduling; behaviour drift.
-// Scheduling only: the original increments and compares the
-// loop index right after getWidthEntry, ours at the end of the body.
 void cls_804AF6E4::fn_80398700(u8 noun, s32 count) {
     f32 ratio = field_0x48 / field_0x38->getCellWidth();
     char text[15];
@@ -3355,12 +3352,13 @@ void cls_804AF6E4::fn_80398700(u8 noun, s32 count) {
         }
         break;
     }
-    for (int i = 0; i < 15 && text[i] != 0; i++) {
-        JUTFont::TWidth width;
-        field_0x38->getWidthEntry(text[i], &width);
-        field_0x4c[field_0x201] += ratio * (field_0x44 * (s32)width.w1);
-        field_0xf4[field_0x201] += 3.0f;
-        field_0x22d[field_0x201]++;
+    int i = 0;
+    while (text[i] != 0) {
+        addCharWidth(ratio, text[i]);
+        i++;
+        if (i >= 15) {
+            break;
+        }
     }
 }
 

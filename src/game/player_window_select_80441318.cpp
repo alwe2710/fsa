@@ -114,9 +114,6 @@ void PlayerWindowSelect_804B19E0::fn_804413F0() {
     }
 }
 
-// FIXME: 99.07 %. Two registers are swapped in the inlined setWindow at the
-// end: the window index and the map object are r8 / r9 here, r9 / r8 in the
-// target.
 void PlayerWindowSelect_804B19E0::fn_80441318() {
     s32 player = fn_80231A50();
     if (player < 0) {
@@ -129,8 +126,8 @@ void PlayerWindowSelect_804B19E0::fn_80441318() {
         field_0x4 = fn_8022F340(player);
         field_0x8 = 0;
     }
-    if (field_0x4 >= 0) {
-        setWindow(field_0x4, 0);
+    if (getField_0x4() >= 0) {
+        setWindow(getField_0x4(), 0);
     } else {
         mState = 1;
     }

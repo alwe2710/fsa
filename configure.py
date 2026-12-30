@@ -1584,7 +1584,7 @@ config.libs = [
         Object(Matching, "game/game_over_screen_80438C68.cpp"),
         Object(NonMatching, "game/hud_mgr_8043A0E8.cpp"),
         Object(Matching, "game/button_icons_80440BF4.cpp"),
-        Object(NonMatching, "game/player_window_select_80441318.cpp"),
+        Object(Matching, "game/player_window_select_80441318.cpp"),
         Object(NonMatching, "game/gba_connect_error_window_80441A1C.cpp"),
         Object(Matching, "game/audio_res_loader_80442810.cpp"),
         Object(Matching, "game/act_dummy_conversation.cpp"),
