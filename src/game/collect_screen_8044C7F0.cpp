@@ -6,6 +6,7 @@
 #include "game/Unk_8045A080.h"
 #include "game/GameView.h"
 #include "game/Player.h"
+#include "game/PaneCtrl.h"
 #include "game/Message.h"
 #include "game/save_data_803B8C74.h"
 #include "game/tu_80379F84.h"
@@ -60,16 +61,11 @@ void setWindowContentsColor_80453884(J2DWindow* window, WindowCornerColors_80453
     window->setContentsColor(colors.field_0x0, colors.field_0x4, colors.field_0x8, colors.field_0xc);
 }
 
-// Not auto-inlined: fn_8044F680, its only caller, calls it out of line in the original
-// (docs/INLINING.md, pragma rule 1).
-#pragma auto_inline off
-JGeometry::TVec3f* fn_80453874(JGeometry::TVec3f* vec, f32 x, f32 y, f32 z) {
-    vec->x = x;
-    vec->y = y;
-    vec->z = z;
-    return vec;
+// The unit's own copy of the TVec3<f32>(x, y, z) ctor, a non-inline explicit specialization as in
+// act_ganon.cpp: an implicit instance would follow fn_8044F680.
+template <> template <> JGeometry::TVec3f::TVec3(f32 x, f32 y, f32 z) {
+    set(x, y, z);
 }
-#pragma auto_inline reset
 
 // Out-of-line copy of JPABaseEmitter::isEnableDeleteEmitter().
 bool fn_80453848(JPABaseEmitter* emitter) {
@@ -328,12 +324,10 @@ void CollectScreen_804B1D58::fn_804522C8() {
 // Steps the screen's states (field_0xfa): slides the tabs and data panes in and out, moves the
 // cursor between the three tabs, runs the yes/no window, plays the two row-clear sequences;
 // then blinks 'Pswbli' / 'Pcul01', runs the animations and keeps the emitters on their panes.
-// FIXME: 99.03 %, missing/extra; behaviour drift.
 s32 CollectScreen_804B1D58::fn_8044F680() {
-    s32 i;
     field_0x184 = 9;
-    s16 start = lbl_8050DB0C.field_0x4c[(0x238 - 0x4C) / 2];
     u8 done = 0;
+    s16 start = lbl_8050DB0C.field_0x4c[(0x238 - 0x4C) / 2];
     s16 frames = lbl_8050DB0C.field_0x4c[(0x23C - 0x4C) / 2];
     s16 step = lbl_8050DB0C.field_0x4c[(0x23A - 0x4C) / 2];
     if (field_0xfa == 2 || field_0xfa == 3) {
@@ -355,8 +349,7 @@ s32 CollectScreen_804B1D58::fn_8044F680() {
                         field_0x54[i]->animateAlpha_80402628(frames, 0, field_0x54[i]->getAlpha());
                         field_0x60[i]->animateAlpha_80402628(frames, 0, field_0x60[i]->getAlpha());
                         if (i == field_0xf8) {
-                            f32 x = field_0x48[i]->mPane->getBounds()->i.x;
-                            mScreen->search('Pcul01')->move(field_0x114 + (x - field_0x48[i]->field_0x8),
+                            mScreen->search('Pcul01')->move(field_0x114 + (field_0x48[i]->getPaneX() - field_0x48[i]->getX()),
                                                             field_0x118 + field_0x108[field_0xf8]);
                         }
                     }
@@ -612,12 +605,11 @@ s32 CollectScreen_804B1D58::fn_8044F680() {
                     }
                 }
                 u8 row = field_0x138;
-                s32 length = field_0xd8[row]->getFrameMax() * 2;
-                if (field_0x134 == length + lbl_8050DB0C.field_0x4c[(0x2EA - 0x4C) / 2] + 80) {
+                if (field_0x134 == 80 + field_0xd8[field_0x138]->getFrameMax() * 2 + lbl_8050DB0C.field_0x4c[(0x2EA - 0x4C) / 2]) {
                     getGameView_802D6A9C()->field_0x131f7 |= (u8)(1 << row);
                     field_0xfa = 12;
                     field_0x8->field_0x26 = 0;
-                } else if (field_0x134 == length + 80) {
+                } else if (field_0x134 == 80 + field_0xd8[row]->getFrameMax() * 2) {
                     field_0xb0[field_0x138]->clearStatus(1);
                     field_0xb0[field_0x138]->clearStatus(2);
                     field_0xb0[field_0x138]->clearStatus(4);
@@ -879,61 +871,56 @@ s32 CollectScreen_804B1D58::fn_8044F680() {
 
     for (s32 i = 0; i < 3; i++) {
         if (field_0xa4[i] != NULL) {
-            f32 h = mScreen->search(lbl_804911D8[field_0x138])->getHeight();
-            f32 w = mScreen->search(lbl_804911D8[field_0x138])->getWidth();
-            JGeometry::TVec3f pos;
-            fn_80178EB8(field_0xa4[i], fn_80453874(&pos,
-                            w / 2.0f + (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[field_0x138])->getBounds()->i.x),
-                            h / 2.0f + (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[field_0x138])->getBounds()->i.y),
-                            0.0f));
+            fn_80178EB8(field_0xa4[i], &JGeometry::TVec3f(
+                mScreen->search(lbl_804911D8[field_0x138])->getWidth() / 2.0f +
+                    (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[field_0x138])->getBounds()->i.x),
+                mScreen->search(lbl_804911D8[field_0x138])->getHeight() / 2.0f +
+                    (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[field_0x138])->getBounds()->i.y),
+                0.0f));
         }
         if (field_0xc0[i] != NULL) {
-            f32 h = mScreen->search(lbl_80491230[field_0x138])->getHeight();
-            f32 w = mScreen->search(lbl_80491230[field_0x138])->getWidth();
-            JGeometry::TVec3f pos;
-            fn_80178EB8(field_0xc0[i], fn_80453874(&pos,
-                            w / 2.0f + (mScreen->search(lbl_80491230[field_0x138])->getBounds()->i.x +
-                                        (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[field_0x138])->getBounds()->i.x)),
-                            h / 2.0f + (mScreen->search(lbl_80491230[field_0x138])->getBounds()->i.y +
-                                        (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[field_0x138])->getBounds()->i.y)),
-                            0.0f));
+            fn_80178EB8(field_0xc0[i], &JGeometry::TVec3f(
+                mScreen->search(lbl_80491230[field_0x138])->getWidth() / 2.0f +
+                    (mScreen->search(lbl_80491230[field_0x138])->getBounds()->i.x +
+                     (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[field_0x138])->getBounds()->i.x)),
+                mScreen->search(lbl_80491230[field_0x138])->getHeight() / 2.0f +
+                    (mScreen->search(lbl_80491230[field_0x138])->getBounds()->i.y +
+                     (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[field_0x138])->getBounds()->i.y)),
+                0.0f));
         }
     }
 
-    for (i = 0; i < 7; i++) {
+    for (s32 i = 0; i < 7; i++) {
         if (field_0x88[i] != NULL) {
-            f32 h = mScreen->search(lbl_804911D8[i])->getHeight();
-            f32 w = mScreen->search(lbl_804911D8[i])->getWidth();
-            JGeometry::TVec3f pos;
-            fn_80178EB8(field_0x88[i], fn_80453874(&pos,
-                            w / 2.0f + (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[i])->getBounds()->i.x),
-                            h / 2.0f + (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[i])->getBounds()->i.y),
-                            0.0f));
+            fn_80178EB8(field_0x88[i], &JGeometry::TVec3f(
+                mScreen->search(lbl_804911D8[i])->getWidth() / 2.0f +
+                    (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[i])->getBounds()->i.x),
+                mScreen->search(lbl_804911D8[i])->getHeight() / 2.0f +
+                    (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[i])->getBounds()->i.y),
+                0.0f));
             field_0x88[i]->setGlobalAlpha(mScreen->search(lbl_80491168[i])->getAlpha());
         }
         if (field_0x6c[i] != NULL) {
-            f32 h = mScreen->search(lbl_804911D8[i])->getHeight();
-            f32 w = mScreen->search(lbl_804911D8[i])->getWidth();
-            JGeometry::TVec3f pos;
-            fn_80178EB8(field_0x6c[i], fn_80453874(&pos,
-                            w / 2.0f + (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[i])->getBounds()->i.x),
-                            h / 2.0f + (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[i])->getBounds()->i.y),
-                            0.0f));
+            fn_80178EB8(field_0x6c[i], &JGeometry::TVec3f(
+                mScreen->search(lbl_804911D8[i])->getWidth() / 2.0f +
+                    (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[i])->getBounds()->i.x),
+                mScreen->search(lbl_804911D8[i])->getHeight() / 2.0f +
+                    (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[i])->getBounds()->i.y),
+                0.0f));
             field_0x6c[i]->setGlobalAlpha(mScreen->search(lbl_80491168[i])->getAlpha());
         }
     }
 
     for (s32 i = 0; i < 4; i++) {
         if (field_0xb0[i] != NULL) {
-            f32 h = mScreen->search(lbl_80491230[i])->getHeight();
-            f32 w = mScreen->search(lbl_80491230[i])->getWidth();
-            JGeometry::TVec3f pos;
-            fn_80178EB8(field_0xb0[i], fn_80453874(&pos,
-                            w / 2.0f + (mScreen->search(lbl_80491230[i])->getBounds()->i.x +
-                                        (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[i])->getBounds()->i.x)),
-                            h / 2.0f + (mScreen->search(lbl_80491230[i])->getBounds()->i.y +
-                                        (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[i])->getBounds()->i.y)),
-                            0.0f));
+            fn_80178EB8(field_0xb0[i], &JGeometry::TVec3f(
+                mScreen->search(lbl_80491230[i])->getWidth() / 2.0f +
+                    (mScreen->search(lbl_80491230[i])->getBounds()->i.x +
+                     (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[i])->getBounds()->i.x)),
+                mScreen->search(lbl_80491230[i])->getHeight() / 2.0f +
+                    (mScreen->search(lbl_80491230[i])->getBounds()->i.y +
+                     (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[i])->getBounds()->i.y)),
+                0.0f));
             field_0xb0[i]->setGlobalAlpha(mScreen->search(lbl_80491230[i])->getAlpha());
         }
     }
