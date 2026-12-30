@@ -121,11 +121,8 @@ void MgOniScreen_804B1BE8::fn_80446D68() {
 }
 
 void MgOniScreen_804B1BE8::fn_804465B8() {
-    s32 minutes;
     s32 secTens;
-    s32 secOnes;
     s32 centiTens;
-    s32 centiOnes;
     for (s32 i = 0; i < 4; i++) {
         if (i < 2) {
             field_0x8[i]->moveFromCentre_80402E08(0.0f, lbl_8053AED0->fn_8043D514());
@@ -170,11 +167,11 @@ void MgOniScreen_804B1BE8::fn_804465B8() {
             if (field_0x28[i] >= 100) {
                 field_0x28[i] = 99;
             }
-            minutes = field_0x2c[i] / 60;
+            s32 minutes = field_0x2c[i] / 60;
             secTens = (field_0x2c[i] % 60) / 10;
-            secOnes = (field_0x2c[i] % 60) % 10;
+            s32 secOnes = (field_0x2c[i] % 60) % 10;
             centiTens = field_0x28[i] / 10;
-            centiOnes = field_0x28[i] % 10;
+            s32 centiOnes = field_0x28[i] % 10;
             const ResTIMG* res = static_cast<const ResTIMG*>(getMain2DResource_804030C4('TIMG', lbl_804B1BC0[minutes]));
             static_cast<J2DPicture*>(mScreen->search(lbl_80490038[i][13]))->changeTexture(res, 0);
             static_cast<J2DPicture*>(mScreen->search(lbl_80490038[i][14]))->changeTexture(res, 0);
