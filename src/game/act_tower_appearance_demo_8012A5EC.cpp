@@ -146,25 +146,25 @@ void TowerAppearanceDemo_8049E770::draw() {
 
 // An inline of its own: its loop registers are handed out before the destructor's
 // (docs/REGALLOC.md, rule 4).
-static inline void deleteEmitters(TowerAppearanceDemo_8049E770* self) {
+static inline void deleteEmitters(JPABaseEmitter* (*emitters)[4]) {
     for (s32 i = 0; i < 4; i++) {
-        if (self->field_0x388[0][i] != NULL) {
-            self->field_0x388[0][i]->setStatus(JPAEMIT_ForceDelete);
-            self->field_0x388[0][i] = NULL;
+        if (emitters[0][i] != NULL) {
+            emitters[0][i]->setStatus(JPAEMIT_ForceDelete);
+            emitters[0][i] = NULL;
         }
-        if (self->field_0x388[1][i] != NULL) {
-            self->field_0x388[1][i]->setStatus(JPAEMIT_ForceDelete);
-            self->field_0x388[1][i] = NULL;
+        if (emitters[1][i] != NULL) {
+            emitters[1][i]->setStatus(JPAEMIT_ForceDelete);
+            emitters[1][i] = NULL;
         }
-        if (self->field_0x388[2][i] != NULL) {
-            self->field_0x388[2][i]->setStatus(JPAEMIT_ForceDelete);
-            self->field_0x388[2][i] = NULL;
+        if (emitters[2][i] != NULL) {
+            emitters[2][i]->setStatus(JPAEMIT_ForceDelete);
+            emitters[2][i] = NULL;
         }
     }
 }
 
 TowerAppearanceDemo_8049E770::~TowerAppearanceDemo_8049E770() {
-    deleteEmitters(this);
+    deleteEmitters(field_0x388);
 }
 
 void TowerAppearanceDemo_8049E770::fn_8012C334() {
@@ -296,45 +296,11 @@ inline void TowerAppearanceDemo_8049E770::spawnEmitters() {
     }
 }
 
-static inline void stopEmitters_0x328(TowerAppearanceDemo_8049E770* self) {
-    for (s32 i = 0; i < 4; i++) {
-        if (self->field_0x328[0][i] != NULL) {
-            self->field_0x328[0][i]->setStatus(0x100);
-            self->field_0x328[0][i] = NULL;
-        }
-        if (self->field_0x328[1][i] != NULL) {
-            self->field_0x328[1][i]->setStatus(0x100);
-            self->field_0x328[1][i] = NULL;
-        }
-        if (self->field_0x328[2][i] != NULL) {
-            self->field_0x328[2][i]->setStatus(0x100);
-            self->field_0x328[2][i] = NULL;
-        }
-    }
-}
-
 static inline void spawnEmitters_0x358(TowerAppearanceDemo_8049E770* self) {
     for (s32 i = 0; i < 4; i++) {
         self->field_0x358[0][i] = spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x2c8[i], 0x3B4 + i * 3, 0, 0, NULL, NULL, true, 1.0f);
         self->field_0x358[1][i] = spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x2c8[i], 0x3B4 + i * 3 + 1, 0, 0, NULL, NULL, true, 1.0f);
         self->field_0x358[2][i] = spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x2c8[i], 0x3B4 + i * 3 + 2, 0, 0, NULL, NULL, true, 1.0f);
-    }
-}
-
-static inline void stopEmitters_0x358(TowerAppearanceDemo_8049E770* self) {
-    for (s32 i = 0; i < 4; i++) {
-        if (self->field_0x358[0][i] != NULL) {
-            self->field_0x358[0][i]->setStatus(0x100);
-            self->field_0x358[0][i] = NULL;
-        }
-        if (self->field_0x358[1][i] != NULL) {
-            self->field_0x358[1][i]->setStatus(0x100);
-            self->field_0x358[1][i] = NULL;
-        }
-        if (self->field_0x358[2][i] != NULL) {
-            self->field_0x358[2][i]->setStatus(0x100);
-            self->field_0x358[2][i] = NULL;
-        }
     }
 }
 
@@ -413,7 +379,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
             if (field_0x2c8[0].z <= 32.0f) {
                 field_0x234++;
                 field_0x250 = 390;
-                stopEmitters_0x328(this);
+                deleteEmitters(field_0x328);
                 spawnEmitters_0x358(this);
             }
         }
@@ -422,7 +388,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
         if (field_0x250 == 360) {
             fn_80119DD0()->startFade_80119998(150, 0, 2, 0, 1, 150, 0);
         } else if (field_0x250 == 210) {
-            stopEmitters_0x358(this);
+            deleteEmitters(field_0x358);
             spawnEmitters_0x388(this);
         } else if (field_0x250 == 30) {
             field_0x2c0 = 10;
