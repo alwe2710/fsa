@@ -111,9 +111,12 @@ inline void SlimeManager_804A5BD8::calcCenter(f32* outX, f32* outY) {
 }
 
 inline s32 SlimeManager_804A5BD8::chooseDir() {
-    JGeometry::TVec3f center;
+    // Matching-only: center is a TVec2f (only x and y are set, and the callees read only x and
+    // y), handed to the TVec3f* parameters through a cast. A TVec3f local takes a 12-byte
+    // stack slot, and setState_80208244 then places center, pos and step in the wrong slots.
+    JGeometry::TVec2f center;
     calcCenter(&center.x, &center.y);
-    s32 player = findNearestPlayer_801D05F8(&center, 0.0f);
+    s32 player = findNearestPlayer_801D05F8(reinterpret_cast<const JGeometry::TVec3f*>(&center), 0.0f);
     if (player < 0) {
         return randInt_801CD664(4);
     }
@@ -121,7 +124,7 @@ inline s32 SlimeManager_804A5BD8::chooseDir() {
     if (randomFloat() < 0.1f) {
         turn = true;
     }
-    return fn_801D0020(&center, player, turn);
+    return fn_801D0020(reinterpret_cast<const JGeometry::TVec3f*>(&center), player, turn);
 }
 
 SlimeManager_804A5BD8::SlimeManager_804A5BD8() {
@@ -231,8 +234,6 @@ void SlimeManager_804A5BD8::fn_80208520(JGeometry::TVec2f* outPos, JGeometry::TV
     outPos->set(center.x + offset.x - 1.5f * outStep->x, center.y + offset.y - 1.5f * outStep->y);
 }
 
-// FIXME: 99.93 %, operands; behaviour clean.
-// Stack offset swap (0xc vs 0x1c) between chooseDir's center and case 4's pos.
 void SlimeManager_804A5BD8::setState_80208244(int state) {
     switch (state) {
     case 1:
@@ -255,8 +256,8 @@ void SlimeManager_804A5BD8::setState_80208244(int state) {
         break;
     }
     case 4: {
-        JGeometry::TVec2f step;
         JGeometry::TVec2f pos;
+        JGeometry::TVec2f step;
         fn_80208520(&pos, &step);
         for (s32 i = 0; i < 4; i++) {
             if (!mSlots[i].mUsed && !mSlots[i].mDone) {
