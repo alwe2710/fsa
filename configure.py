@@ -1393,7 +1393,7 @@ config.libs = [
         Object(Matching, "game/act_on_off_switch.cpp"),
         Object(Matching, "game/act_red_blue_switch.cpp"),
         Object(Matching, "game/act_falling_floor.cpp"),
-        Object(NonMatching, "game/act_bti_npc.cpp"),
+        Object(Matching, "game/act_bti_npc.cpp"),
         Object(NonMatching, "game/act_grass.cpp"),
         Object(Matching, "game/act_spawner.cpp"),
         Object(Matching, "game/act_stone.cpp"),
