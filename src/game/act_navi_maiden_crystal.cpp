@@ -38,7 +38,6 @@ void Navi54MaidenCrystalCutscene_804ADFE8::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99.94 %, regalloc-only.
 void Navi54MaidenCrystalCutscene_804ADFE8::update() {
     TVec3f pos;
     TVec3f offset;
@@ -139,9 +138,8 @@ void Navi54MaidenCrystalCutscene_804ADFE8::update() {
                        0.0f);
         } else {
             mPos.z -= 0.8f;
-            f32 radius = __fabsf(30.0f - field_0x23c);
-            offset.set(JMath::sincosTable_.cosShort(field_0x240) * radius,
-                       JMath::sincosTable_.sinShort(field_0x240) * radius,
+            offset.set(JMath::sincosTable_.cosShort(field_0x240) * JMAAbs(30.0f - field_0x23c),
+                       JMath::sincosTable_.sinShort(field_0x240) * JMAAbs(30.0f - field_0x23c),
                        0.0f);
             if (field_0x23c >= 30.0f) {
                 CrystalCutscene5464_804AE088* dcr2 = field_0x254;

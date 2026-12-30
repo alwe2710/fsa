@@ -1515,7 +1515,7 @@ config.libs = [
         Object(Matching, "game/act_link_ending.cpp"),
         Object(NonMatching, "game/act_kaepora_gaebora_ending.cpp"),
         Object(NonMatching, "game/act_other_characters_ending_80362634.cpp"),
-        Object(NonMatching, "game/act_navi_maiden_crystal.cpp"),
+        Object(Matching, "game/act_navi_maiden_crystal.cpp"),
         Object(NonMatching, "game/act_crystal_demo_2.cpp"),
         Object(NonMatching, "game/act_four_person_pull_switch.cpp"),
         Object(Matching, "game/act_leaf_effect_npc_generator.cpp"),
