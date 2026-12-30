@@ -11,23 +11,6 @@
 #include "JSystem/JMath/JMath.h"
 #include <float.h>
 
-// States 1 and 2 turn toward the last player position seen (field_0x260), or away from
-// a wall (sweepMapBox_801F2618) for 10 frames.
-static inline void steer(IronBallHoming_804AB9C0* self, u8 hitWall, const s32& player) {
-    if (self->field_0x254 == 0 && player >= 0) {
-        if (hitWall) {
-            self->field_0x26c += 0x2000;
-            self->field_0x254 = 10;
-        }
-    } else if (epsilonEquals(self->field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {
-        self->field_0x26c = 0;
-    } else {
-        self->field_0x26c = (s32)(JMath::atanTable_.atan2_(self->field_0x260.x - self->mPos.x,
-                                                           self->field_0x260.y - self->mPos.y) *
-                                  (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
-    }
-}
-
 // 0x8033571C.
 void IronBallHoming_804AB9C0::init() {
     mLife = 0x80;
@@ -88,8 +71,9 @@ void IronBallHoming_804AB9C0::update() {
     JGeometry::TVec3f pos;
     JGeometry::TVec3f offset;
     mPos.add(mVel_0x3c);
-    // Breaks the 'SBAL' tiles ahead of the ball along three angles. The offset is built
-    // without ever setting its z, so pos.z gets whatever the stack slot holds.
+    // Breaks the 'SBAL' tiles ahead of the ball along three angles. The original never sets
+    // offset.z: 0x80334A78 reads it (psq_l f0, 0x18(r1)) and nothing in update writes
+    // sp+0x18. Harmless, because fn_802A1688 only uses x and y.
     if (mSpawnParam_0x90 & 1) {
         pos = mPos;
         offset.x = 25.0f * JMath::sincosTable_.sinShort(field_0x26c);
@@ -151,7 +135,18 @@ void IronBallHoming_804AB9C0::update() {
         break;
     case 1:
         angle = 0;
-        steer(this, hitWall, player);
+        // Turn toward the last player position seen, or away from a wall for 10 frames.
+        if (field_0x254 == 0 && player >= 0) {
+            if (hitWall) {
+                field_0x26c += 0x2000;
+                field_0x254 = 10;
+            }
+        } else if (epsilonEquals(field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {
+            field_0x26c = 0;
+        } else {
+            field_0x26c = (s32)(JMath::atanTable_.atan2_(field_0x260.x - mPos.x, field_0x260.y - mPos.y) *
+                                (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+        }
         field_0x254--;
         field_0x244++;
         field_0x23c = (f32)(field_0x244 * field_0x244) / 25.0f;
@@ -170,7 +165,17 @@ void IronBallHoming_804AB9C0::update() {
         break;
     case 2:
         angle = 0;
-        steer(this, hitWall, player);
+        if (field_0x254 == 0 && player >= 0) {
+            if (hitWall) {
+                field_0x26c += 0x2000;
+                field_0x254 = 10;
+            }
+        } else if (epsilonEquals(field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {
+            field_0x26c = 0;
+        } else {
+            field_0x26c = (s32)(JMath::atanTable_.atan2_(field_0x260.x - mPos.x, field_0x260.y - mPos.y) *
+                                (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+        }
         field_0x254--;
         if (player >= 0 ||
             !epsilonEquals(field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {
