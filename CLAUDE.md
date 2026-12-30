@@ -167,7 +167,7 @@ lacks), `.bss` (split weak `memPool_` copies yourself, see
 docs/COORDINATOR.md) and kept weak copies are diffed as compiled.
 
 <!-- status:start -->
-Status (2026-12-30, honest report, written by `tools/site_data.py`): 10,917 of 11,557 functions, 3,408,020 of 4,442,032 bytes of code (76.72 %); weighted 94.97 % (4,218,663 bytes, honest plus partial credit for 549 structurally matched functions). Game code 6,197 / 6,789 functions (71.4 %; Player 90.7 %, Enemies & bosses 62.1 %, NPCs 71.4 %, Objects & gimmicks 70.6 %, Stage & world 41.1 %, Menus & screens 75.9 %, Game core 84.9 %, Media & link 58.0 %); JSystem 3,654 / 3,702 functions (98.1 %); Dolphin SDK 610 / 610 functions (100 %); GX 172 / 172 functions (100 %); MSL, Runtime, TRK 284 / 284 functions (100 %). 588 of 904 split units are Matching; `ninja` ends in SHA-1 OK.
+Status (2026-12-30, honest report, written by `tools/site_data.py`): 10,963 of 11,557 functions, 3,469,516 of 4,442,032 bytes of code (78.11 %); weighted 95.10 % (4,224,457 bytes, honest plus partial credit for 506 structurally matched functions). Game code 6,243 / 6,789 functions (73.1 %; Player 90.7 %, Enemies & bosses 67.0 %, NPCs 74.0 %, Objects & gimmicks 72.1 %, Stage & world 41.1 %, Menus & screens 76.7 %, Game core 84.9 %, Media & link 58.0 %); JSystem 3,654 / 3,702 functions (98.1 %); Dolphin SDK 610 / 610 functions (100 %); GX 172 / 172 functions (100 %); MSL, Runtime, TRK 284 / 284 functions (100 %). 605 of 904 split units are Matching; `ninja` ends in SHA-1 OK.
 <!-- status:end -->
 
 ## Layout
