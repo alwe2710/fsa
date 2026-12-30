@@ -151,7 +151,8 @@ class MergeCheck(unittest.TestCase):
         self.assertIn("not as this ref changes it: src/a.c", out)
         self.assertNotIn("src/b.c", out)
         self.git("config", "diff.relative", "true")
-        os.chdir("src")
+        os.mkdir("elsewhere")  # with diff.relative, git diff shows nothing from here
+        os.chdir("elsewhere")
         self.addCleanup(os.chdir, "..")
         with mock.patch.object(sys, "argv", ["x", "--onto", "matching", "--parent", "one", "two"]), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(MC.main(), 1)
