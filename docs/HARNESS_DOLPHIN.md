@@ -8,7 +8,7 @@ port can be diffed by symbol and field with the port's
 
 Pieces:
 
-- Dolphin fork (`../dolphin`, branch `fsa-harness`):
+- Dolphin fork (https://github.com/sh1ftmaker/dolphin, branch `fsa-harness`):
   `Source/Core/Core/HLE/HLE_FsaHarness.cpp`, a fixed HLE hook (`FsaHarnessPad`)
   at the instruction after `bl PADRead` in `JUTGamePad::read`, i.e. PADRead's
   return before PADClamp. It is off unless `FSA_HARNESS=<spec file>` is set.
@@ -18,20 +18,88 @@ Pieces:
   address comes from the spec; the format is in the file's header comment.
 - `tools/harness_dolphin.py`: resolves the symbols (A: `config/G4SE01/symbols.txt`;
   B: `build/G4SE01/fsa_game_code.elf.MAP`), finds the hook by scanning
-  `JUTGamePad::read` for the `bl PADRead`, writes the spec, runs Dolphin under
-  `sbg`, collects the streams. Its state tables (`GLOBALS`, `ACTOR_FIELDS`,
+  `JUTGamePad::read` for the `bl PADRead`, writes the spec, runs Dolphin,
+  collects the streams. Its state tables (`GLOBALS`, `ACTOR_FIELDS`,
   `PLAYER_FIELDS`; the file select screen `lbl_8053ADB0` rows included) mirror the port's `game/src/port/harness_state.cpp` row for
   row, with offsets from `include/game` (big-endian reads from emulated RAM;
   a null pointer on the way gives `null`, as in the port).
+
+## Setup
+
+Linux only: the fork's headless program uses POSIX calls that Windows lacks,
+and macOS is untested. A graphics card is optional (see "Graphics" below). You
+need your own copy of the game as a disc image, and four things side by side in
+one folder:
+
+    work/
+      fsa/            this repo, built once (README "Building"), .venv active
+      dolphin/        the Dolphin fork
+      fsaport/        the port, for its compare script
+      harness-disc/   made by the first run: the extracted disc (300 MB)
+
+1. Build this repo as the README describes (`python3 configure.py`, `ninja`).
+   That also downloads dtk, which extracts the disc.
+2. Get Dolphin's build dependencies
+   (https://github.com/dolphin-emu/dolphin/wiki/Building-for-Linux; Qt is not
+   needed), then clone and build the fork, about 1,100 files:
+
+       cd work
+       git clone --depth 1 -b fsa-harness https://github.com/sh1ftmaker/dolphin.git
+       cd dolphin
+       git -c submodule.Externals/Qt.update=none -c submodule.Externals/FFmpeg-bin.update=none \
+           submodule update --init --recursive --depth 1 --jobs 8
+       cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_NOGUI=ON -DENABLE_QT=OFF -DENABLE_TESTS=OFF
+       ninja -C build dolphin-nogui
+       ln -s ../../Data/Sys build/Binaries/Sys
+
+   The program is `build/Binaries/dolphin-emu-nogui`; it finds its data files
+   through the `Sys` link next to it.
+3. Clone the port: `git clone --depth 1 https://github.com/sh1ftmaker/fsaport.git`.
+   Only its `tools/harness_compare.py` is used; it needs no build.
+4. Check it, in `work/fsa`:
+
+       export FSA_DISC=/path/to/your/disc.rvz        # or another image format dtk reads
+       S="--script tools/harness_scripts/opening.json --reads 3000"
+       python3 tools/harness_dolphin.py run --dol A $S -o build/runs/a1
+       python3 tools/harness_dolphin.py build-b
+       python3 tools/harness_dolphin.py run --dol B $S -o build/runs/b1
+       python3 tools/harness_dolphin.py compare build/runs/a1 build/runs/b1 --anchor scene
+       python3 configure.py && ninja                 # back to the matching build
+
+   Expect 20 matched anchors and no differences. Each run takes 10 to 15
+   seconds with a graphics card.
+
+`build-b` leaves the checkout building B, hence the last line; a separate
+worktree for the harness avoids switching back and forth. Paths given to `run`
+must not contain spaces (the image's may).
+
+Environment, for another layout: `FSA_DISC` (the disc image), `FSA_DOLPHIN`
+(default `../dolphin/build/Binaries/dolphin-emu-nogui`), `FSA_PORT` (default
+`../fsaport`), `FSA_DISC_DIR` (default `../harness-disc`), `FSA_DTK` (default
+this repo's `build/tools/dtk`).
+
+**Graphics.** Dolphin draws with OpenGL through EGL, without a display. With
+the NVIDIA driver loaded, the script points EGL at it
+(`__EGL_VENDOR_LIBRARY_FILENAMES`); anywhere else it asks Mesa for its
+surfaceless platform (`EGL_PLATFORM`). Both variables, when already set, are
+left alone. `LIBGL_ALWAYS_SOFTWARE=1` runs without a graphics card, about five
+times slower. Checked on 2026-12-29 with `opening.json`: an NVIDIA card, an AMD
+one (Mesa) and Mesa's software renderer give the same sync and state streams.
+
+**Processes.** Dolphin runs as a child of the script and stops by itself at the
+last read, or is stopped at `--timeout`. Where `sbg` (a wrapper that ties
+background programs to a session) is installed, Dolphin runs under that.
+Several `run`s can go in parallel, except the first one, which extracts the
+disc.
 
 ## Usage
 
 Scripted (closed-loop) runs, the way to compare with the port:
 
-    python3 tools/harness_dolphin.py run --dol A --script tools/harness_scripts/opening.json --reads 3000 -o runs/a1
-    python3 tools/harness_dolphin.py run --dol B --script tools/harness_scripts/opening.json --reads 3000 -o runs/b1
-    python3 tools/harness_dolphin.py compare runs/a1 runs/b1 --anchor scene
-    python3 tools/harness_dolphin.py compare runs/a1 <fsaport logs/diag/<run>> --anchor scene
+    python3 tools/harness_dolphin.py run --dol A --script tools/harness_scripts/opening.json --reads 3000 -o build/runs/a1
+    python3 tools/harness_dolphin.py run --dol B --script tools/harness_scripts/opening.json --reads 3000 -o build/runs/b1
+    python3 tools/harness_dolphin.py compare build/runs/a1 build/runs/b1 --anchor scene
+    python3 tools/harness_dolphin.py compare build/runs/a1 <fsaport logs/diag/<run>> --anchor scene
 
 The script format and its rules are fsaport `docs/HARNESS.md` "Scripted
 input"; `tools/harness_scripts/opening.json` is a copy of the port's. The
@@ -47,10 +115,10 @@ in `dolphin.log`.
 Per-read input files (fixed timings; fine for A vs B, not for the port):
 
     python3 tools/harness_dolphin.py inputs --script opening --reads 8000 -o in.jsonl
-    python3 tools/harness_dolphin.py run --dol A --inputs in.jsonl --reads 8000 -o runs/a1
-    python3 tools/harness_dolphin.py build-b --tools ../g2/build     # link B (see below)
-    python3 tools/harness_dolphin.py run --dol B --inputs in.jsonl --reads 8000 -o runs/b1
-    python3 tools/harness_dolphin.py compare runs/a1 runs/b1          # fsaport tools/harness_compare.py
+    python3 tools/harness_dolphin.py run --dol A --inputs in.jsonl --reads 8000 -o build/runs/a1
+    python3 tools/harness_dolphin.py build-b                         # link B (see below)
+    python3 tools/harness_dolphin.py run --dol B --inputs in.jsonl --reads 8000 -o build/runs/b1
+    python3 tools/harness_dolphin.py compare build/runs/a1 build/runs/b1          # fsaport tools/harness_compare.py
 
 `run` options: `--reads N` stops after read N-1 (Dolphin exits by itself);
 `--tick 1` writes a state record every read instead of every 60th (a full
@@ -64,11 +132,6 @@ A run of 8000 reads takes about 20 s (unlimited speed, single core, JIT).
 / right / up / down). `opening` is a preset: title, main menu, Hyrulean
 Adventure, "create a file?" Yes, then A every 120 reads; it reaches the
 adventure's opening narration (mode 7, stage 8, level 3) at read 1920.
-
-Environment: `FSA_DOLPHIN` (default `../dolphin/build/Binaries/dolphin-emu-nogui`
-next to the worktrees), `FSA_DISC` (the .rvz), `FSA_DISC_DIR` (default
-`harness-disc/` in the project dir, outside every repo), `FSA_DTK`,
-`FSA_PORT` (the fsaport checkout, for `compare`).
 
 ## Scripted opening (2026-11-24, `opening.json`)
 
@@ -102,7 +165,7 @@ timer are identical at every offset; only the seed differs.
 - **Fresh user dir per run** (`OUT/user`, removed afterwards unless
   `--keep-user`): an empty memory card, the same SRAM, single-core CPU, DSP
   HLE, no audio output, custom RTC 2026-01-01 00:00:00 (the port's virtual
-  epoch), unlimited speed, OpenGL through EGL on the NVIDIA GPU.
+  epoch), unlimited speed, OpenGL through EGL ("Graphics" above).
 - **Port 0 "Always Connected".** The emulated controller has no input device;
   without that option Dolphin reports port 0 unplugged and the game never
   leaves the title screen, whatever is injected into `PADStatus` (the game
@@ -167,7 +230,26 @@ timer are identical at every offset; only the seed differs.
   the scene/step anchors, with the ActorId of each differing actor. Use runs
   made with `--tick 1` for read precision.
 
-### Results (2026-11-24, B = 386 of 387 NonMatching game units from C)
+### Results (2026-12-29, f840e797f, B = 292 of 293 NonMatching game units from C)
+
+All 12 scripts are identical to the original, with no invalid memory access:
+
+| Script | reads | anchors | sync | state |
+|---|---|---|---|---|
+| opening | 3,000 | 20/20 | 62/62 | 61/61 |
+| castle | 30,000 | 43/43 | 522/522 | 521/521 |
+| stage_1_0, 1_1, 3_0, 4_0, 5_0, 5_1, 6_0 | 25,000 each | 716/716 | 809/809 | 809/809 |
+| stage_2_0 | 25,000 | 812/812 | 905/905 | 905/905 |
+| stage_3_1 | 25,000 | 788/788 | 881/881 | 881/881 |
+| stage_7_0 | 25,000 | 816/816 | 909/909 | 909/909 |
+
+B ran in a fresh clone set up as in "Setup". The scripts cover only what they
+reach, and the streams hold game state, not picture or sound.
+
+### First results (2026-11-24, B = 386 of 387 NonMatching game units from C)
+
+The bug these runs found was fixed the same day (5270417ab): the pane name is
+`'Ndata01'` now, and stage_2_0, stage_3_1 and stage_7_0 get past the game over.
 
 | Script | reads | A vs B (`--anchor scene`) |
 |---|---|---|
@@ -175,15 +257,15 @@ timer are identical at every offset; only the seed differs.
 | castle.json | 30,000 | 43/43 anchors, state 519/519 identical |
 | stage_1_0 / 3_0 / 4_0 / 5_0 / 6_0 | 25,000 each | 716 anchors each, state 809/809 identical |
 | stage_1_1 / 5_1 | 25,000 each | state 809/809 identical |
-| stage_2_0, stage_3_1, stage_7_0 | 25,000 each | identical until Link's game over leads to the map select (reads 18541 / 11453 / 3480), then B stays in mode 12: the same bug (below) |
+| stage_2_0, stage_3_1, stage_7_0 | 25,000 each | identical until Link's game over leads to the map select (reads 18541 / 11453 / 3480), then B stayed in mode 12: one bug (below), since fixed |
 
 Stage 2: Link dies (life 0) at read ~17430: game over (mode 11, then 12);
 the script's A presses choose the option that requests mode 6 (map select);
-A switches to mode 6 at read 18542, B never does. At read 18541 B makes 25
+A switched to mode 6 at read 18542, B never did. At read 18541 B made 25
 invalid reads under `MapYaguraWindow_804B1B60::MapYaguraWindow_804B1B60`
 (game/map_yagura_window_80443B0C.cpp, structural 92.27 % missing/extra):
-`mScreen->search('Nda01')` returns NULL and `PaneCtrl_804AF86C::setPane_80402F04`
-/ `moveFromCentre_80402E08` dereference it. The original searches
+`mScreen->search('Nda01')` returned NULL and `PaneCtrl_804AF86C::setPane_80402F04`
+/ `moveFromCentre_80402E08` dereferenced it. The original searches
 `'Ndata01'` (`lis r4,0x4e; addi r5,r4,0x6461` / `lis r5,0x7461; addi r6,r5,0x3031`
 at 0x80444C00). Call chain: `fn_80137300` < `applyRequestedMode_80135494` <
 `createModeScreen_80135020(6)` < `cls_804AF480` ctor < `MapScreen_804B1288` ctor.
@@ -195,9 +277,9 @@ none, so it gives the original DOL back. `build-b` instead runs configure.py
 with `NonMatching` objects linked under `--non-matching` (a patched copy in
 `build/harness_configure.py`; configure.py itself is untouched) and links.
 A unit whose object breaks the link goes back to asm and the link is retried:
-the owner (from a matching build's map, `--owner-map`) of an undefined symbol
-the C does not define, a unit with a multiply-defined symbol, and the
-referencing unit of an undefined name nobody owns (a C++-mangled call to an
+the owner (from the map of a matching build, which `build-b` links first, or
+`--owner-map`) of an undefined symbol the C does not define, a unit with a
+multiply-defined symbol, and the referencing unit of an undefined name nobody owns (a C++-mangled call to an
 asm function). The excluded units go to `build/harness_b_excluded.txt`.
 
 `build.ninja` regenerates itself with the plain configure.py whenever dtk's
@@ -205,7 +287,11 @@ asm function). The excluded units go to `build/harness_b_excluded.txt`.
 objects again (B then equals A byte for byte). `build-b` brings `config.json`
 up to date first, checks that the link step lists every included unit's
 `build/G4SE01/src/game/*.o`, and refuses a B identical to the original DOL.
-After a `git merge` run `build-b` again before any B run.
+After a `git merge` run `build-b` again before any B run. `--tools DIR` takes
+the compilers and tools from another checkout's `build/`.
+
+2026-12-29: 292 of 293 link from C; act_fire_rod_fire is still the one that
+goes back to asm.
 
 2026-11-24 (later, after the grind2 merge): 386 of 387 link from C; only
 act_fire_rod_fire goes back to asm (`lbl_8046CB88` undefined).

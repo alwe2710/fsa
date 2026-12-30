@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Behaviour harness, Dolphin side (docs/HARNESS_DOLPHIN.md).
 
-Runs a DOL in headless Dolphin (the fsa-harness branch of the Dolphin fork),
+Runs a DOL in headless Dolphin (the fsa-harness branch of
+https://github.com/sh1ftmaker/dolphin; setup in docs/HARNESS_DOLPHIN.md),
 replays a per-pad-read inputs file and collects the sync and state streams in
 the port's format (fsaport docs/HARNESS.md), so runs of the original DOL (A),
 of a DOL built from the decomp (B) and of the port can be diffed with the
@@ -23,7 +24,7 @@ the DOL under test.
 The state tables below mirror fsaport game/src/port/harness_state.cpp:
 same names, same order; the offsets are the decomp headers' (include/game).
 """
-import argparse, json, os, re, shutil, struct, subprocess, sys, time
+import argparse, filecmp, json, os, re, shutil, struct, subprocess, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJ = os.path.dirname(os.path.dirname(ROOT)) if os.path.basename(os.path.dirname(ROOT)) == 'fsa-wt' else os.path.dirname(ROOT)
@@ -33,7 +34,12 @@ DISC = os.environ.get('FSA_DISC', os.path.join(PROJ, 'LoZ- FSA.rvz'))
 # gets a tree whose sys/main.dol is that DOL and whose files/ links to A's.
 DISC_DIR = os.environ.get('FSA_DISC_DIR', os.path.join(PROJ, 'harness-disc'))
 DTK = os.environ.get('FSA_DTK', os.path.join(ROOT, 'build', 'tools', 'dtk'))
-PORT = os.environ.get('FSA_PORT', os.path.join(os.path.dirname(PROJ), 'fsaport'))
+PORT = os.environ.get('FSA_PORT') or next(
+    (p for p in (os.path.join(PROJ, 'fsaport'), os.path.join(os.path.dirname(PROJ), 'fsaport')) if os.path.isdir(p)),
+    os.path.join(PROJ, 'fsaport'))
+# OpenGL without a display: with the NVIDIA driver loaded, EGL is pointed at it; anywhere else it is
+# Mesa's surfaceless platform. __EGL_VENDOR_LIBRARY_FILENAMES and EGL_PLATFORM in the environment win.
+NVIDIA_EGL = '/usr/share/glvnd/egl_vendor.d/10_nvidia.json'
 
 A_DOL = os.path.join(ROOT, 'orig', 'sys', 'main.dol')
 A_SYMS = os.path.join(ROOT, 'config', 'G4SE01', 'symbols.txt')
@@ -308,13 +314,26 @@ def invalid_accesses(log, syms):
     return out
 
 
+def put_file(src, dst):
+    """Copy unless dst is the same already, in one step: another run may be booting from it."""
+    if os.path.exists(dst) and filecmp.cmp(src, dst, shallow=False):
+        return
+    tmp = f'{dst}.{os.getpid()}'
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, dst)
+
+
 def disc_tree(dol, tag):
     """A Dolphin DirectoryBlob tree (sys/ + files/) whose main.dol is `dol`. Booting a bare DOL
     with the disc as Core.DefaultISO hangs before the first pad read; a tree boots like the disc."""
     a = os.path.join(DISC_DIR, 'A')
     if not os.path.exists(os.path.join(a, 'sys', 'main.dol')):
-        os.makedirs(a, exist_ok=True)
         dtk = DTK if os.path.exists(DTK) else shutil.which('dtk')
+        if not dtk:
+            raise SystemExit(f'harness_dolphin: no dtk at {DTK}: build the repo once (ninja), or set FSA_DTK')
+        if not os.path.exists(DISC):
+            raise SystemExit(f'harness_dolphin: no disc image at {DISC}: set FSA_DISC to your copy of the game')
+        os.makedirs(a, exist_ok=True)
         subprocess.run([dtk, 'vfs', 'cp', '-q', DISC + ':', a + '/'], check=True)
     if tag == 'A':
         return os.path.join(a, 'sys', 'main.dol')
@@ -322,8 +341,8 @@ def disc_tree(dol, tag):
     os.makedirs(os.path.join(t, 'sys'), exist_ok=True)
     for f in os.listdir(os.path.join(a, 'sys')):
         if f != 'main.dol':
-            shutil.copyfile(os.path.join(a, 'sys', f), os.path.join(t, 'sys', f))
-    shutil.copyfile(dol, os.path.join(t, 'sys', 'main.dol'))
+            put_file(os.path.join(a, 'sys', f), os.path.join(t, 'sys', f))
+    put_file(dol, os.path.join(t, 'sys', 'main.dol'))
     if not os.path.exists(os.path.join(t, 'files')):
         os.symlink(os.path.join(a, 'files'), os.path.join(t, 'files'))
     return os.path.join(t, 'sys', 'main.dol')
@@ -334,7 +353,61 @@ def sbg_running(name):
     return any(f' sbg {name} ' in l and 'running' in l for l in out.splitlines())
 
 
+def dolphin_env(spec):
+    """Variables to set and to remove for a headless Dolphin."""
+    add = {'FSA_HARNESS': spec}
+    vendor = os.environ.get('__EGL_VENDOR_LIBRARY_FILENAMES')
+    if vendor is None and os.path.exists(NVIDIA_EGL) and os.path.exists('/proc/driver/nvidia/version'):
+        vendor = NVIDIA_EGL
+    if vendor is not None:
+        add['__EGL_VENDOR_LIBRARY_FILENAMES'] = vendor
+    if 'nvidia' not in (vendor or ''):
+        add['EGL_PLATFORM'] = os.environ.get('EGL_PLATFORM', 'surfaceless')  # Mesa without a display
+    return add, ('DISPLAY', 'WAYLAND_DISPLAY')
+
+
+def run_dolphin(cmd, spec, log, name, timeout):
+    """Run Dolphin until it exits (it stops itself at the last read) or the timeout. With `sbg`
+    (a wrapper that ties background programs to a session) on PATH it runs under that, else as a
+    plain child process."""
+    add, remove = dolphin_env(spec)
+    late = f'harness_dolphin: timeout after {timeout}s'
+    if shutil.which('sbg'):
+        env = ['env'] + [x for k in remove for x in ('-u', k)] + [f'{k}={v}' for k, v in add.items()]
+        subprocess.run(['sbg', 'start', name, '--', 'sh', '-c', 'exec "$@" > "$0" 2>&1', log] + env + cmd, check=True)
+        t0 = time.time()
+        try:
+            time.sleep(2)
+            while sbg_running(name):
+                if time.time() - t0 > timeout:
+                    print(late, file=sys.stderr)
+                    break
+                time.sleep(1)
+        finally:
+            subprocess.run(['sbg', 'stop', name], capture_output=True)
+        return
+    env = {k: v for k, v in os.environ.items() if k not in remove}
+    env.update(add)
+    with open(log, 'w') as f:
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, env=env)
+        try:
+            proc.wait(timeout)
+        except subprocess.TimeoutExpired:
+            print(late, file=sys.stderr)
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait()
+
+
 def run(args):
+    if not os.path.exists(DOLPHIN):
+        raise SystemExit(f'harness_dolphin: no Dolphin at {DOLPHIN}: build the fork (docs/HARNESS_DOLPHIN.md, '
+                         'Setup) or set FSA_DOLPHIN')
     if args.dol == 'A':
         dol, syms = A_DOL, load_symbols(A_SYMS)
     elif args.dol == 'B':
@@ -342,6 +415,9 @@ def run(args):
     else:
         dol, syms = args.dol, load_symbols(args.symbols)
     out = os.path.abspath(args.out)
+    for p in (out, args.script, args.inputs):
+        if p and re.search(r'\s', os.path.abspath(p)):
+            raise SystemExit(f'harness_dolphin: the Dolphin side cannot read a path with spaces: {os.path.abspath(p)}')
     if os.path.exists(out):
         shutil.rmtree(out)
     user = os.path.join(out, 'user')  # a fresh user dir each run: empty memory card, same SRAM
@@ -368,27 +444,15 @@ def run(args):
                args.watch.split(',') if args.watch else (), args.log_reads)
     name = args.name or 'hd-' + os.path.basename(out)
     log = os.path.join(out, 'dolphin.log')
-    env = ['env', '-u', 'DISPLAY', '-u', 'WAYLAND_DISPLAY',
-           '__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json',
-           f'FSA_HARNESS={spec}']
-    cmd = ['sh', '-c', 'exec "$@" > "$0" 2>&1', log] + env + [DOLPHIN, '-u', user, '-p', 'headless', '-v', 'OGL', '-e', boot]
-    subprocess.run(['sbg', 'start', name, '--'] + cmd, check=True)
     t0 = time.time()
-    try:
-        time.sleep(2)
-        while sbg_running(name):
-            if time.time() - t0 > args.timeout:
-                print(f'harness_dolphin: timeout after {args.timeout}s', file=sys.stderr)
-                break
-            time.sleep(1)
-    finally:
-        subprocess.run(['sbg', 'stop', name], capture_output=True)
-    reads = 0
+    run_dolphin([DOLPHIN, '-u', user, '-p', 'headless', '-v', 'OGL', '-e', boot], spec, log, name, args.timeout)
+    reads = -1
     try:
         with open(os.path.join(out, 'sync.jsonl')) as f:
             for line in f:
                 o = json.loads(line)
-                reads = max(reads, o.get('n', 0))
+                if o.get('sync') != 'start':
+                    reads = max(reads, o.get('n', 0))
     except FileNotFoundError:
         pass
     shotdir = os.path.join(user, 'ScreenShots')
@@ -406,12 +470,17 @@ def run(args):
                 ends.append(line.strip())
     except FileNotFoundError:
         pass
+    if reads < 0:
+        tail = open(log, errors='replace').read().splitlines()[-15:] if os.path.exists(log) else []
+        print(f'harness_dolphin: the game never read the pads; the end of {log}:\n  ' + '\n  '.join(tail), file=sys.stderr)
+        return 1
     bad = invalid_accesses(log, syms)
     if bad:
         with open(os.path.join(out, 'invalid.txt'), 'w') as f:
             f.write('\n'.join(bad) + '\n')
     print(f'{out}: last sync at read {reads}, {time.time() - t0:.0f}s {" ".join(ends)}'
           + (f'; {len(bad)} invalid accesses (OUT/invalid.txt), first: {bad[0]}' if bad else ''))
+    return 0
 
 
 # --- inputs -----------------------------------------------------------------------------------------
@@ -446,14 +515,40 @@ def make_inputs(args):
 
 
 # --- B build ---------------------------------------------------------------------------------------
+def owner_map(args):
+    """The .MAP of a matching build, which says what unit owns each symbol: --owner-map, or this
+    tree's own matching link, made first."""
+    if args.owner_map:
+        return args.owner_map
+    conf = [sys.executable, 'configure.py', '--map'] + tool_args(args)
+    subprocess.run(conf, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    r = subprocess.run(['ninja', '-j', str(args.jobs), 'build/G4SE01/fsa_game_code.dol'], cwd=ROOT,
+                       capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit('harness_dolphin: the matching build fails:\n' + (r.stdout + r.stderr)[-2000:])
+    if open(B_DOL, 'rb').read() != open(A_DOL, 'rb').read():
+        raise SystemExit('harness_dolphin: the matching build is not the original DOL; fix that first')
+    dst = os.path.join(ROOT, 'build', 'harness_owners.MAP')
+    shutil.copyfile(B_MAP, dst)
+    return dst
+
+
+def tool_args(args):
+    if not args.tools:
+        return []
+    g = os.path.realpath(args.tools)
+    return ['--binutils', f'{g}/binutils', '--compilers', f'{g}/compilers', '--dtk', f'{g}/tools/dtk',
+            '--wrapper', f'{g}/tools/wibo', '--sjiswrap', f'{g}/tools/sjiswrap.exe',
+            '--objdiff', f'{g}/tools/objdiff-cli']
+
+
 def build_b(args):
     """Link every NonMatching unit's C object (configure.py --non-matching links only Equivalent
     ones); units whose objects break the link (undefined: the C does not define a symbol the unit
     owns; multiply-defined) are put back to asm, iteratively. Writes build/harness_b_excluded.txt."""
-    g = os.path.realpath(args.tools) if args.tools else os.path.join(ROOT, 'build')
     owners = {}
     rx = re.compile(r'^\s+[0-9a-f]{8} [0-9a-f]{6} [0-9a-f]{8}\s+\d+ (\S+)\s+(\S+)\.o')
-    for line in open(args.owner_map, errors='replace'):
+    for line in open(owner_map(args), errors='replace'):
         m = rx.match(line)
         if m:
             owners.setdefault(m.group(1), m.group(2))
@@ -467,11 +562,7 @@ def build_b(args):
         conf = os.path.join(ROOT, 'build', 'harness_configure.py')
         os.makedirs(os.path.dirname(conf), exist_ok=True)
         open(conf, 'w').write(s)
-        cargs = ['--non-matching', '--map']
-        if args.tools:
-            cargs += ['--binutils', f'{g}/binutils', '--compilers', f'{g}/compilers', '--dtk', f'{g}/tools/dtk',
-                      '--wrapper', f'{g}/tools/wibo', '--sjiswrap', f'{g}/tools/sjiswrap.exe',
-                      '--objdiff', f'{g}/tools/objdiff-cli']
+        cargs = ['--non-matching', '--map'] + tool_args(args)
         boot = ('import sys,os;sys.path.insert(0,os.getcwd());sys.argv=["configure.py"]+sys.argv[1:];'
                 f'exec(compile(open({conf!r}).read(),"configure.py","exec"),'
                 '{"__name__":"__main__","__file__":os.path.abspath("configure.py")})')
@@ -526,13 +617,22 @@ def build_b(args):
         return 1
     print(f'B linked: {len(units) - len(excluded)} of {len(units)} NonMatching game units from C; '
           f'excluded {len(excluded)} (build/harness_b_excluded.txt)')
+    print('this tree now builds B; `python3 configure.py` and `ninja` bring the matching build back')
     return 0
+
+
+def compare_tool():
+    tool = os.path.join(PORT, 'tools', 'harness_compare.py')
+    if not os.path.exists(tool):
+        raise SystemExit(f'harness_dolphin: no {tool}: clone https://github.com/sh1ftmaker/fsaport next to this '
+                         'repo or set FSA_PORT')
+    return tool
 
 
 def first_diff(args):
     """The first state record (by anchor order, then offset) where two runs differ, with each
     differing field and, for actors, the ActorId and slot. Run with --tick 1 for read precision."""
-    sys.path.insert(0, os.path.join(PORT, 'tools'))
+    sys.path.insert(0, os.path.dirname(compare_tool()))
     from harness_compare import diff
 
     def load(run):
@@ -579,7 +679,7 @@ def first_diff(args):
 
 
 def compare(args):
-    tool = os.path.join(PORT, 'tools', 'harness_compare.py')
+    tool = compare_tool()
     extra = ['--upto', str(args.upto)] if args.upto is not None else []
     if args.anchor:
         extra += ['--anchor', args.anchor]
@@ -596,7 +696,7 @@ def main():
     r.add_argument('--script', help='input script (fsaport docs/HARNESS.md "Scripted input"), e.g. tools/harness_scripts/opening.json')
     r.add_argument('--reads', type=int, required=True, help='stop after this many pad reads')
     r.add_argument('-o', '--out', required=True)
-    r.add_argument('--name', help='sbg process name')
+    r.add_argument('--name', help='process name under sbg, where that is installed')
     r.add_argument('--timeout', type=int, default=1800)
     r.add_argument('--overclock', type=float, help='emulated CPU clock factor (e.g. 4): CPU-bound loads take the same frames in A and B')
     r.add_argument('--disc-timing', action='store_true',
@@ -612,11 +712,11 @@ def main():
     i.add_argument('-o', '--out', required=True)
     b = sub.add_parser('build-b', help='link B: NonMatching units from C where they link')
     b.add_argument('--tools', help='a build dir with binutils/, compilers/, tools/ to reuse')
-    b.add_argument('--owner-map', default=os.path.join(PROJ, 'fsa-decomp', 'build', 'G4SE01', 'fsa_game_code.elf.MAP'),
-                   help="a matching build's .MAP (which unit owns each symbol)")
+    b.add_argument('--owner-map', help="a matching build's .MAP (which unit owns each symbol); "
+                                       'default: make this tree\'s matching build first and use its map')
     b.add_argument('--exclude', help='units (game/<unit>.cpp names, no extension) to keep as asm')
     b.add_argument('--max-iter', type=int, default=20)
-    b.add_argument('--jobs', type=int, default=16)
+    b.add_argument('--jobs', type=int, default=min(16, os.cpu_count() or 4))
     c = sub.add_parser('compare', help="the port's tools/harness_compare.py")
     c.add_argument('a')
     c.add_argument('b')
@@ -629,7 +729,7 @@ def main():
     f.add_argument('--show', type=int, default=20)
     args = ap.parse_args()
     if args.cmd == 'run':
-        run(args)
+        sys.exit(run(args))
     elif args.cmd == 'inputs':
         make_inputs(args)
     elif args.cmd == 'build-b':

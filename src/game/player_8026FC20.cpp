@@ -248,17 +248,18 @@ static inline void setSpinCenter(Player_804A6F38* player) {
     }
 }
 
-// BgRewrite fn_802A20F0 at the eight probe points (fn_8024B298) pushed twice as far from the
-// player (fn_8027A1E0, fn_8027AAD0).
-static inline void rewriteProbes(Player_804A6F38* player) {
-    for (s32 i = 0; i < 8; i++) {
-        JGeometry::TVec3f pos;
-        player->fn_8024B298(i, &pos);
-        pos.sub(player->mPos);
-        pos.scale(2.0f);
-        pos.add(player->mPos);
-        gBgRewrite_8053AC98->fn_802A20F0(&pos, player->mPlayerNo_0x4, player->mLayer_0x3b4, 0, 1);
-    }
+// A direction table's entry (Vec) into a TVec3f.
+static inline void setVec(JGeometry::TVec3f& to, const Vec& from) {
+    to.x = from.x;
+    to.y = from.y;
+    to.z = from.z;
+}
+
+// Move `pos` by a direction table's entry.
+static inline void addStep(JGeometry::TVec3f& pos, const Vec& dir) {
+    JGeometry::TVec3f step;
+    setVec(step, dir);
+    pos.add(step);
 }
 
 // Group spin (fn_802486A0() == 3): walk 6 a frame toward this player's spot (getFollowTargetPos_8027FA08),
@@ -1073,10 +1074,6 @@ void Player_804A6F38::fn_8027B304() {
 // 0x3E8. BgRewrite runs at 0x30C (twice) and the probe points; sound 0x20029; the emitter 0x12B8
 // follows the player and 0x12BC circles it at 20 by the angle 0x11C0 (depths by fn_8024EE0C,
 // heights by fn_8024EE14); the step emitters 0x1378 (tile 0x39) / 0x1374.
-// FIXME: 99.92 %, scheduling+regalloc; behaviour clean.
-// The frame shows the walk-to-spot and probe vectors as locals of this function (0xE0, 0xD4,
-// 0xC8, above the emitter's 0xBC) and the tile-test vectors as temporaries (0xB0 down to 0x2C).
-// Left: the direction step loads y before x.
 void Player_804A6F38::fn_8027AAD0() {
     fn_80274728();
     updateFacing_8027EB04();
@@ -1121,8 +1118,7 @@ void Player_804A6F38::fn_8027AAD0() {
             }
         }
     } else {
-        const Vec& dirStep = lbl_8046BBD8[mMoveDir_0x3e8];
-        mPos.add(JGeometry::TVec3f(dirStep.x, dirStep.y, dirStep.z));
+        addStep(mPos, lbl_8046BBD8[mMoveDir_0x3e8]);
     }
     fn_802709C8();
     fn_802709C8();
@@ -1202,10 +1198,6 @@ void Player_804A6F38::fn_8027A908() {
 // sound 0x20010, a view shake, 0x344 = 2.5 against the facing, z 2) or, under fn_8022AF5C's
 // alternative, hands the facing on to the group (setPlayerFacing_80230BF4). Pose 2 falls with 0x344 until
 // it lands.
-// FIXME: 98.30 %, scheduling+regalloc; behaviour clean.
-// Scheduling and registers only: the original stores the three step floats to
-// the stack before scaling (ours scales z first), and keeps `this` in r30 / the old facing in
-// r31 (ours swaps them).
 void Player_804A6F38::fn_8027A1E0() {
     s32 dir = mFacing_0x3dc;
     fn_8027439C();
@@ -1213,13 +1205,9 @@ void Player_804A6F38::fn_8027A1E0() {
         updateFacing_8027EB04();
     }
     if (mSubPose_0x3fd == 1) {
-        f32 speed = field_0xbbc;
-        const Vec& dirStep = lbl_8046BC38[mMoveDir_0x3e8];
         JGeometry::TVec3f step;
-        step.x = dirStep.x;
-        step.y = dirStep.y;
-        step.z = dirStep.z;
-        step.scale(speed);
+        setVec(step, lbl_8046BC38[mMoveDir_0x3e8]);
+        step.scale(field_0xbbc);
         if (mPos.z > 0.0f) {
             step.scale(0.7f);
         }
@@ -1284,7 +1272,14 @@ void Player_804A6F38::fn_8027A1E0() {
     }
     fn_802685D4();
     if (mSubPose_0x3fd == 1) {
-        rewriteProbes(this);
+        for (s32 i = 0; i < 8; i++) {
+            JGeometry::TVec3f pos;
+            fn_8024B298(i, &pos);
+            pos.sub(mPos);
+            pos.scale(2.0f);
+            pos.add(mPos);
+            gBgRewrite_8053AC98->fn_802A20F0(&pos, mPlayerNo_0x4, mLayer_0x3b4, 0, 1);
+        }
         if (mPos.z <= 0.0f && fn_8025196C(mFacing_0x3dc)) {
             if (fn_8022AF5C()) {
                 mSubPose_0x3fd = 2;
@@ -1705,8 +1700,6 @@ void Player_804A6F38::fn_802790C0() {
 // up and returns to state 0 healed to 4 below the maximum; otherwise it slides by 0xD78 and can
 // grab a partner within the box (fn_8023B0F4) to be dragged along (0xD08). fn_8027057C then
 // handles the revive.
-// FIXME: 99.95 %, regalloc-only; behaviour clean.
-// Registers only: the view-corner offset's float temporaries (as in player_8025EB18 fn_8025FDD0).
 void Player_804A6F38::fn_80277F98() {
     u16 tile = getTileCollisionCode_8022461C(&mPos, mLayer_0x3b4);
     if (gGameRoot_8053AAF8->field_0x4c != 11 && field_0xcfc == 1 && !isGrabbing_8025F448() &&
@@ -1873,9 +1866,10 @@ void Player_804A6F38::fn_80277F98() {
         f32 x = box->i.x;
         f32 y = box->i.y;
         box = layerBox(mLayer_0x3b4);
-        JGeometry::TVec2f offset(box->i.x - x, box->i.y - y);
-        mPos.x += offset.x;
-        mPos.y += offset.y;
+        f32 x2 = box->i.x;
+        f32 y2 = box->i.y;
+        mPos.x += x2 - x;
+        mPos.y += y2 - y;
         mPos.y += 2.0f;
         mPos.z += 2.0f;
         s32 dir = getPlayerFacing_80230CFC(mHeldPlayer_0xd70);
@@ -2059,15 +2053,18 @@ static inline void tingleHeal(Player_804A6F38* player) {
 // Update of state 0x34 (Tingle revives the player): from frame 60 his effects, at 420 the heal,
 // at 480 back to state 0. Outside GameRoot 0x7E it waits for a 'TNGL' actor's 0x251 first.
 // The second hasLeader_80240808() call is in the original (an inline's own test, source unknown).
-// FIXME: 99.77 %, missing/extra; behaviour near.
-// One instruction missing: after the actor's null test the original has a second,
-// dead `beq` to the function's end (cmplwi r3, 0 / beq / beq / lbz 0x251).
 void Player_804A6F38::fn_8027776C() {
     if (!gGameRoot_8053AAF8->field_0x7e) {
         s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08('TNGL');
         Tingle_804B0478* tingle = static_cast<Tingle_804B0478*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
-        if (tingle != NULL && !tingle->field_0x251) {
-            return;
+        if (tingle != NULL) {
+            // The original tests the pointer again, as act_enemy_generator_2_802E2074 does.
+            if (tingle == NULL) {
+                return;
+            }
+            if (!tingle->field_0x251) {
+                return;
+            }
         }
         if (field_0xd30 < 60) {
             field_0xd30 = 60;
@@ -3622,10 +3619,6 @@ u8 Player_804A6F38::hitOwnGroup_80272160(s32 damage, const JGeometry::TVec2f* po
     return hitPlayerGroup_80238548(mPlayerNo_0x4, damage, pos, arg);
 }
 
-// FIXME: 99.72 %, regalloc-only; behaviour clean.
-// What differs is register allocation and stack slots
-// (damage r30 / kind r28 / pos r27 there, r27 / r29 / r28 here; the scale constants in f29,
-// here f31).
 bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVec2f* pos, s32 kind) {
     s32 amount = damage;
     if (fn_80240B5C()) {
@@ -3735,7 +3728,7 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
     if (kind == 0x18) {
         if (requestState_80251AEC(0x51)) {
             s16 angle = hitAngle(this, pos);
-            if (viewLayerFlag(mLayer_0x3b4)) {
+            if (viewLayerFlag(getLayer())) {
                 if (angle < -0x4000) {
                     mFacing_0x3dc = 1;
                     mMoveDir_0x3e8 = 1;
@@ -3788,43 +3781,43 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
     }
     JGeometry::TVec3f knockback(dir.x, dir.y, 0.0f);
     if (kind == 1 || kind == 0x19 || kind == 0x1c) {
-        knockback.scale(1.5f);
+        knockback *= 1.5f;
         if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 2 || kind == 0x17) {
-        knockback.scale(3.0f);
+        knockback *= 3.0f;
         if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 3) {
-        knockback.scale(6.0f);
+        knockback *= 6.0f;
         if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 4 || kind == 7) {
-        knockback.scale(0.75f);
+        knockback *= 0.75f;
         knockback.z = 4.0f;
     } else if (kind == 5 || kind == 8) {
-        knockback.scale(1.0f);
+        knockback *= 1.0f;
         knockback.z = 4.0f;
     } else if (kind == 6 || kind == 9 || kind == 0x13) {
-        knockback.scale(1.5f);
+        knockback *= 1.5f;
         knockback.z = 4.0f;
     } else if (kind == 0x14 || kind == 0x15) {
         knockback.set(0.0f, 0.0f, 0.0f);
     } else if (kind == 0x1b) {
-        knockback.scale(6.0f);
+        knockback *= 6.0f;
     } else if (kind == 0xb || kind == 0xc) {
         knockback.set(0.0f, 0.0f, 0.0f);
     } else if (kind == 0x1a) {
-        knockback.scale(0.5f);
+        knockback *= 0.5f;
         knockback.z = 2.0f;
     }
 
@@ -3872,7 +3865,7 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
             requestState_80251AEC(2);
         }
     } else if (kind == 0x10) {
-        knockback.scale(0.25f);
+        knockback *= 0.25f;
         requested = requestState_80251AEC(0x37);
     } else if (kind == 0x12) {
         field_0x464 = 0;
@@ -3920,7 +3913,7 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
         kind == 9 || kind == 0x13 || kind == 0x14 || kind == 0x15 || kind == 0x1a || kind == 0x1b || kind == 0x1c) {
         spawnEmitter_8013CC50(mLayer_0x3b4, &mPos, 0x24a, 1, 1, NULL, NULL, true, 1.0f);
         spawnEmitter_8013CC50(mLayer_0x3b4, &mPos, 0x24b, 1, 1, NULL, NULL, true, 1.0f);
-        s32 layer = mLayer_0x3b4;
+        s32 layer = getLayer();
         if (layer >= 8) {
             getActorManager_801F856C()->spawnActor_801F9484('PEFF', layer, &mPos, (mPlayerNo_0x4 & 3) | 0x28, -1, mPlayerNo_0x4);
         }

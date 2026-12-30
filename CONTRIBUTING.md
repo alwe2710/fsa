@@ -257,6 +257,9 @@ address (`&template=<file>` if there is a `?` already), or copy the file.
 
 If work needs both a shared interface and units, send the shared part first.
 
+Every unit of a batch is reviewed and gets its own ACCEPT. If some don't, take
+them out into another pull request, and the rest can merge.
+
 For a unit:
 
 1. Work on a branch named after the unit, `unit/<path with / as __>` (for
@@ -280,6 +283,10 @@ For a unit:
 
    The parent is the commit your branch starts from. If your branch is stacked on
    another pull request, it is that branch, so that the numbers show only your step.
+   Open such a pull request against that branch too, so that the review covers the
+   same step, and retarget it to `matching` once the other is merged. If GitHub
+   doesn't offer the branch (it is in someone else's fork), name it in the
+   description.
 
    CI then checks what it can without the game: the configuration, the
    sources and the generated files. It can't build or measure anything, so

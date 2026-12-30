@@ -48,6 +48,11 @@ static inline void setRotMtx(Mtx m, f32 x, f32 y, f32 z) {
     m[2][2] = cx * cy;
 }
 
+// The rotation part of m about the y axis.
+static inline void setRotYMtx(Mtx m, f32 y) {
+    setRotMtx(m, 0.0f, y, 0.0f);
+}
+
 // Draws the 'SMP ' sprite `name` at pos with the floor's params, below layer 8.
 static inline void drawSmp(TrickFloor2_804AA628* self, const JGeometry::TVec3f* pos, const char* name,
                            SpriteParams_801F5AE0* params) {
@@ -425,7 +430,6 @@ void TrickFloor2_804AA628::update() {
     }
 }
 
-// FIXME: 99.84 %, regalloc-only (the sines and cosines of the inlined setRotMtx).
 // The hole picture "otosiana_bg_s.bti" under the floor (scaled per type), then the floor's two
 // halves tilted by field_0x248 (the left one about its edge, the right one mirrored); types 4 / 5
 // draw the ground or the house instead while falling.
@@ -448,7 +452,7 @@ void TrickFloor2_804AA628::draw() {
     m[0][3] = 0.0f;
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;
-    setRotMtx(m, 0.0f, field_0x248, 0.0f);
+    setRotYMtx(m, field_0x248);
     sp.field_0x1c = -1;
     sp.field_0x1d = -1;
     sp.field_0x21 = 1;
@@ -480,9 +484,9 @@ void TrickFloor2_804AA628::draw() {
     m[1][3] = 0.0f;
     m[2][3] = 0.0f;
     if (mType == 3 || mType == 4 || mType == 5) {
-        setRotMtx(m, 0.0f, 3.1415927f - field_0x248, 0.0f);
+        setRotYMtx(m, 3.1415927f - field_0x248);
     } else {
-        setRotMtx(m, 0.0f, -field_0x248, 0.0f);
+        setRotYMtx(m, -field_0x248);
     }
     sp.mMtx = m;
     switch (mType) {

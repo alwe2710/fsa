@@ -14,6 +14,7 @@ Exit status 0 when nothing would be refused, 1 when something would, 2 when the 
 """
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -29,9 +30,14 @@ class ReportError(Exception):
 
 def _read(path):
     try:
-        return json.loads(path.read_text())
+        return path.read_bytes()
     except OSError as e:
         raise ReportError(f"{path}: {e.strerror or e} (run ninja)")
+
+
+def _parse(path, data):
+    try:
+        return json.loads(data)
     except ValueError as e:
         raise ReportError(f"{path}: not valid JSON ({e})")
 
@@ -42,8 +48,8 @@ def built(checkout):
 
 
 def _check_age(folder):
-    """Refuse a structural.json older than the honest report it is made from: tools/gate.py rebuilds only that
-    one, and the credit in the other is then out of date."""
+    """For a structural.json that doesn't say which honest report it was made from (before 2026-12-30): refuse one
+    that is older than the report."""
     try:
         honest, structural = ((folder / name).stat().st_mtime_ns for name in REPORTS)
     except OSError as e:
@@ -53,13 +59,25 @@ def _check_age(folder):
 
 
 def credit_map(folder):
-    """{address: (credited bytes, match %, size, name)}, or (unit, name) as the key where the report has no
-    address: a 100 % function's credit is its size, a structurally matched one's its partial credit
-    (structural.json weighted_fns), else 0. For a checkout, pass built(checkout)."""
-    _check_age(Path(folder))
-    rep, st = (_read(Path(folder) / name) for name in REPORTS)
+    """The credits of the two reports in `folder`; see _credits(). For a checkout, pass built(checkout)."""
+    return load(folder)[0]
+
+
+def load(folder):
+    """(credits, report_honest.json, structural.json), or ReportError. tools/gate.py rebuilds only the first
+    report; the credit in the other is then out of date, which its report_sha256 shows."""
+    return _load(folder, [_read(Path(folder) / name) for name in REPORTS])
+
+
+def _load(folder, data):
+    rep, st = (_parse(Path(folder) / name, d) for name, d in zip(REPORTS, data))
     try:
-        return _credits(rep, st)
+        made_from = st.get("report_sha256")
+        if not made_from:
+            _check_age(Path(folder))
+        elif made_from != hashlib.sha256(data[0]).hexdigest():
+            raise ReportError("structural.json was made from another report_honest.json (run ninja)")
+        return _credits(rep, st), rep, st
     except ReportError as e:
         raise ReportError(f"{folder}: {e}")
     except (AttributeError, KeyError, OverflowError, TypeError, ValueError) as e:
@@ -67,6 +85,9 @@ def credit_map(folder):
 
 
 def _credits(rep, st):
+    """{address: (credited bytes, match %, size, name)}, or (unit, name) as the key where the report has no
+    address: a 100 % function's credit is its size, a structurally matched one's its partial credit
+    (structural.json weighted_fns), else 0."""
     m, wf = rep["measures"], st["weighted_fns"]
     totals = (int(m.get("matched_functions", 0)), int(m.get("matched_code", 0)), int(m["total_functions"]), int(m["total_code"]))
     if totals != (st["honest"]["functions"], st["honest"]["code"], st["total_functions"], st["total_code"]):
@@ -153,10 +174,11 @@ def main():
     try:
         if args.save:
             folder = built(".")
-            credit_map(folder)
+            data = [_read(folder / name) for name in REPORTS]
+            _load(folder, data)
             args.save.mkdir(parents=True, exist_ok=True)
-            for name in REPORTS:
-                shutil.copy2(folder / name, args.save)
+            for name, d in zip(REPORTS, data):  # what was checked, even if a build is replacing it
+                (args.save / name).write_bytes(d)
             shutil.copy2("objdiff.json", args.save)  # which units are Matching, for tools/pr_numbers.py
             print(f"regression check: saved the reports to {args.save}")
             return 0

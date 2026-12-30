@@ -234,11 +234,69 @@ static inline u8 fadeAlpha(u8 alpha, f32 rate) {
     return alpha * rate;
 }
 
+// Fades `count` panes of field_0xc to `rate` of their full alphas.
+static inline void fadeConPanes(AdvEntryScreen_804B0B00* self, const u64* tags, const u8* alphas, int count, f32 rate) {
+    for (int i = 0; i < count; i++) {
+        self->field_0xc->search(tags[i])->setAlpha(fadeAlpha(alphas[i], rate));
+    }
+}
+
+// Fades `count` panes of field_0x8 to `rate` of their full alphas.
+static inline void fadeEntryPanes(AdvEntryScreen_804B0B00* self, const u64* tags, const u8* alphas, int count, f32 rate) {
+    for (int i = 0; i < count; i++) {
+        self->field_0x8->search(tags[i])->setAlpha(fadeAlpha(alphas[i], rate));
+    }
+}
+
+// Fades `count` panes of mScreen to `rate` of their full alphas.
+static inline void fadeScreenPanes(AdvEntryScreen_804B0B00* self, const u64* tags, const u8* alphas, int count, f32 rate) {
+    for (int i = 0; i < count; i++) {
+        self->mScreen->search(tags[i])->setAlpha(fadeAlpha(alphas[i], rate));
+    }
+}
+
+// Linear opacity, clamped to the interval [0, 1].
+static inline f32 fadeRatio(s32 frames, s32 length) {
+    f32 rate = (f32)frames / length;
+    if (rate < 0.0f) {
+        rate = 0.0f;
+    } else if (rate > 1.0f) {
+        rate = 1.0f;
+    }
+    return rate;
+}
+
+static inline f32 fadeInRatio(s32 frame, s32 start, s32 length) {
+    return fadeRatio(frame - start, length);
+}
+
+static inline f32 fadeOutRatio(s32 frame, s32 start, s32 length) {
+    return fadeRatio(length - (frame - start), length);
+}
+
 // Sets the 2-bit field `player` of root->field_0x83 to `kind` (as in
 // game/connect_screen_803F0A54.cpp).
 static inline void setPlayerKind(GameRoot_8049EF20* root, s32 player, u8 kind) {
     root->field_0x83 &= ~(u8)(3 << (2 * player));
     root->field_0x83 |= (u8)(kind << (2 * player));
+}
+
+// How far a move that takes `length` frames from frame `start` on still has to
+// go: from 1 down to 0, slowing down towards the end.
+static inline f32 easeOutRatio(s32 frame, s32 start, s32 length) {
+    return (f32)((length - (frame - start)) * (length - (frame - start))) / (length * length);
+}
+
+// Makes a layer of `width` x `height` the ortho projection.
+static inline void setLayerOrtho(f32 width, f32 height) {
+    JGeometry::TBox2f box(0.0f, 0.0f, width, height);
+    gGameRoot2_8053AB10->fn_8013B414(&box, true);
+}
+
+// Draws frame `frame` of player_sob.bin (as in game/result_screen_803A8DFC.cpp).
+static inline void drawPlayerSprite(const JGeometry::TVec3f* pos, s32 frame, SpriteParams_801F5AE0* params) {
+    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+    gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, 1.0f, 1.0f);
 }
 
 static inline s16 nextUnconnected(s16 start, s32 count) {
@@ -420,9 +478,6 @@ static inline f32 toEffectY(f32 y) {
     return 168.0f * (8.0f + y) / (s32)JUTVideo::getManager()->getRenderMode()->efbHeight;
 }
 
-// FIXME: 99.55 %, regalloc-only; behaviour clean.
-// Registers only in the pane-tag loops (e.g. the first loop's
-// array pointers are r24 / r26 in the original, r26 / r27 here).
 AdvEntryScreen_804B0B00::AdvEntryScreen_804B0B00() {
     field_0x1b4 = 0;
     field_0x1bc = lbl_80529DEC.field_0x23c;
@@ -500,20 +555,12 @@ AdvEntryScreen_804B0B00::AdvEntryScreen_804B0B00() {
     for (int i = 0; i < 22; i++) {
         field_0x2b5[i] = mScreen->search(lbl_80477C58[i])->getAlpha();
     }
-    for (int i = 0; i < 17; i++) {
-        mScreen->search(lbl_80477A28[i])->setAlpha(fadeAlpha(field_0x26f[i], 0.0f));
-    }
+    fadeScreenPanes(this, lbl_80477A28, field_0x26f, 17, 0.0f);
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 6; j++) {
-            mScreen->search(lbl_80477AB0[i][j])->setAlpha(fadeAlpha(field_0x280[i][j], 0.0f));
-        }
+        fadeScreenPanes(this, lbl_80477AB0[i], field_0x280[i], 6, 0.0f);
     }
-    for (int i = 0; i < 29; i++) {
-        mScreen->search(lbl_80477B70[i])->setAlpha(fadeAlpha(field_0x298[i], 0.0f));
-    }
-    for (int i = 0; i < 22; i++) {
-        mScreen->search(lbl_80477C58[i])->setAlpha(fadeAlpha(field_0x2b5[i], 0.0f));
-    }
+    fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, 0.0f);
+    fadeScreenPanes(this, lbl_80477C58, field_0x2b5, 22, 0.0f);
     field_0x268 = 156;
     field_0x19c = mScreen->search('Pscuro02')->getBounds()->i.x;
     field_0x1a0 = mScreen->search('Pscuro02')->getBounds()->i.y;
@@ -566,28 +613,16 @@ AdvEntryScreen_804B0B00::AdvEntryScreen_804B0B00() {
     field_0x265 = field_0x8->search(lbl_804781B0[0])->getAlpha();
     field_0x266 = field_0x8->search(lbl_804781D0[0])->getAlpha();
     field_0x267 = field_0x8->search(lbl_804781F0[0])->getAlpha();
-    for (int i = 0; i < 11; i++) {
-        field_0x8->search(lbl_80477D08[i])->setAlpha(fadeAlpha(field_0x2cb[i], 0.0f));
-    }
-    for (int i = 0; i < 6; i++) {
-        field_0x8->search(lbl_80477D60[i])->setAlpha(fadeAlpha(field_0x2d6[i], 0.0f));
-    }
-    for (int i = 0; i < 34; i++) {
-        field_0x8->search(lbl_80477D90[i])->setAlpha(fadeAlpha(field_0x2dc[i], 0.0f));
-    }
+    fadeEntryPanes(this, lbl_80477D08, field_0x2cb, 11, 0.0f);
+    fadeEntryPanes(this, lbl_80477D60, field_0x2d6, 6, 0.0f);
+    fadeEntryPanes(this, lbl_80477D90, field_0x2dc, 34, 0.0f);
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 9; j++) {
-            field_0x8->search(lbl_80477EA0[i][j])->setAlpha(fadeAlpha(field_0x2fe[i][j], 0.0f));
-        }
+        fadeEntryPanes(this, lbl_80477EA0[i], field_0x2fe[i], 9, 0.0f);
     }
-    JUTResFont* font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x8->search('Tten02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x8->search('Tten01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x8->search('Ttkg02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x8->search('Ttkg01'))->setFont(font);
+    static_cast<J2DTextBox*>(field_0x8->search('Tten02'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0x8->search('Tten01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0x8->search('Ttkg02'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0x8->search('Ttkg01'))->setFont(lbl_8053AD78->getFont());
     getMessageText_803832BC(static_cast<J2DTextBox*>(field_0x8->search('Tten02'))->getStringPtr(), 0xA6, 0, NULL, NULL);
     getMessageText_803832BC(static_cast<J2DTextBox*>(field_0x8->search('Tten01'))->getStringPtr(), 0xA6, 0, NULL, NULL);
     field_0x98 = field_0x8->search('Ndata03')->getBounds()->i.x;
@@ -625,17 +660,11 @@ AdvEntryScreen_804B0B00::AdvEntryScreen_804B0B00() {
     for (int i = 0; i < 26; i++) {
         field_0x342[i] = field_0xc->search(lbl_804780C0[i])->getAlpha();
     }
-    for (int i = 0; i < 17; i++) {
-        field_0xc->search(lbl_80477FC0[i])->setAlpha(fadeAlpha(field_0x322[i], 0.0f));
-    }
+    fadeConPanes(this, lbl_80477FC0, field_0x322, 17, 0.0f);
     for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 5; j++) {
-            field_0xc->search(lbl_80478048[i][j])->setAlpha(fadeAlpha(field_0x333[i][j], 0.0f));
-        }
+        fadeConPanes(this, lbl_80478048[i], field_0x333[i], 5, 0.0f);
     }
-    for (int i = 0; i < 26; i++) {
-        field_0xc->search(lbl_804780C0[i])->setAlpha(fadeAlpha(field_0x342[i], 0.0f));
-    }
+    fadeConPanes(this, lbl_804780C0, field_0x342, 26, 0.0f);
     field_0x15c = field_0xc->search('Pmadbb07')->getBounds()->i.x;
     field_0x160 = field_0xc->search('Pmadbb07')->getBounds()->i.y;
     field_0x164 = 0.0f;
@@ -658,12 +687,9 @@ AdvEntryScreen_804B0B00::AdvEntryScreen_804B0B00() {
     field_0x150[0] = field_0xc->search('Pstab04')->getBounds()->i.y;
     field_0x150[1] = field_0xc->search('Phanb04')->getBounds()->i.y;
     field_0x150[2] = field_0xc->search('Prub04')->getBounds()->i.y;
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0xc->search('Trule01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0xc->search('Than01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0xc->search('Tsta01'))->setFont(font);
+    static_cast<J2DTextBox*>(field_0xc->search('Trule01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0xc->search('Than01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0xc->search('Tsta01'))->setFont(lbl_8053AD78->getFont());
     field_0xc->search('P1pli01')->hide();
     field_0xc->search('P2pli01')->hide();
     field_0xc->search('P2pli02')->hide();
@@ -677,14 +703,10 @@ AdvEntryScreen_804B0B00::AdvEntryScreen_804B0B00() {
 
     // field_0x10 (the handicap screen).
     field_0x10->search('Ndatab01')->hide();
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x10->search('Tstr01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x10->search('Tstr02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x10->search('Tstr03'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(field_0x10->search('Tstr04'))->setFont(font);
+    static_cast<J2DTextBox*>(field_0x10->search('Tstr01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0x10->search('Tstr02'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0x10->search('Tstr03'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(field_0x10->search('Tstr04'))->setFont(lbl_8053AD78->getFont());
     getMessageText_803832BC(static_cast<J2DTextBox*>(field_0x10->search('Tstr01'))->getStringPtr(), 0xF5, 0, NULL, NULL);
     getMessageText_803832BC(static_cast<J2DTextBox*>(field_0x10->search('Tstr02'))->getStringPtr(), 0xF5, 0, NULL, NULL);
     getMessageText_803832BC(static_cast<J2DTextBox*>(field_0x10->search('Tstr03'))->getStringPtr(), 0xF5, 0, NULL, NULL);
@@ -889,34 +911,24 @@ void AdvEntryScreen_804B0B00::fn_803ED5B4() {
     gAudioMgr_8053AF80->playSystemSound_80458880(11, -1);
 }
 
-// FIXME: 98.88 %, missing/extra; behaviour drift.
-// The inner loops swap their counter and pointer registers.
+// FIXME: 99.98 %, regalloc-only; behaviour clean.
+// Left: the last `y` sits in f31 in the original, f30 here.
 void AdvEntryScreen_804B0B00::fn_803ECC64() {
     field_0x254[0]++;
-    int i;
     s32 frame = field_0x254[0];
     if (frame > 0) {
         if (frame < 25) {
-            field_0xf8 = -150.0f * ((f32)((25 - frame) * (25 - frame)) / 625.0f);
-            f32 alpha = (f32)field_0x254[0] / 25.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < 17; i++) {
-                mScreen->search(lbl_80477A28[i])->setAlpha(fadeAlpha(field_0x26f[i], alpha));
-            }
+            f32 rate = easeOutRatio(frame, 0, 25);
+            field_0xf8 = -150.0f * rate;
+            fadeScreenPanes(this, lbl_80477A28, field_0x26f, 17, fadeInRatio(field_0x254[0], 0, 25));
         } else {
             field_0xf8 = 0.0f;
-            for (int i = 0; i < 17; i++) {
-                mScreen->search(lbl_80477A28[i])->setAlpha(fadeAlpha(field_0x26f[i], 1.0f));
-            }
+            fadeScreenPanes(this, lbl_80477A28, field_0x26f, 17, 1.0f);
         }
     }
     if (field_0x254[0] > 25) {
         if (field_0x254[0] < 45) {
-            field_0xfc = -200.0f * ((f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f);
+            field_0xfc = -200.0f * easeOutRatio(field_0x254[0], 25, 20);
         } else {
             field_0xfc = 0.0f;
         }
@@ -924,48 +936,27 @@ void AdvEntryScreen_804B0B00::fn_803ECC64() {
     for (int i = 0; i < 4; i++) {
         if (field_0x254[0] > i * 5) {
             if (field_0x254[0] < i * 5 + 10) {
-                field_0x120[i] = -350.0f * ((f32)((10 - (field_0x254[0] - rowStart(i, 5))) * (10 - (field_0x254[0] - rowStart(i, 5)))) / 100.0f);
-                f32 alpha = (f32)(field_0x254[0] - rowStart(i, 5)) / 10.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
-                }
-                for (int j = 0; j < 6; j++) {
-                    mScreen->search(lbl_80477AB0[i][j])->setAlpha(fadeAlpha(field_0x280[i][j], alpha));
-                }
+                f32 rate = easeOutRatio(field_0x254[0], rowStart(i, 5), 10);
+                field_0x120[i] = -350.0f * rate;
+                fadeScreenPanes(this, lbl_80477AB0[i], field_0x280[i], 6, fadeInRatio(field_0x254[0], rowStart(i, 5), 10));
             } else {
                 field_0x120[i] = 0.0f;
-                for (int j = 0; j < 6; j++) {
-                    mScreen->search(lbl_80477AB0[i][j])->setAlpha(fadeAlpha(field_0x280[i][j], 1.0f));
-                }
+                fadeScreenPanes(this, lbl_80477AB0[i], field_0x280[i], 6, 1.0f);
             }
         }
     }
     frame = field_0x254[0];
     if (frame > 0) {
         if (frame < 15) {
-            field_0x138 = field_0x14c = 400.0f * ((f32)((15 - frame) * (15 - frame)) / 225.0f);
-            f32 alpha = (f32)field_0x254[0] / 15.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (i = 0; i < 29; i++) {
-                mScreen->search(lbl_80477B70[i])->setAlpha(fadeAlpha(field_0x298[i], alpha));
-            }
-            for (int i = 0; i < 22; i++) {
-                mScreen->search(lbl_80477C58[i])->setAlpha(fadeAlpha(field_0x2b5[i], alpha));
-            }
+            f32 rate = easeOutRatio(frame, 0, 15);
+            field_0x138 = field_0x14c = 400.0f * rate;
+            f32 fade = fadeInRatio(field_0x254[0], 0, 15);
+            fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, fade);
+            fadeScreenPanes(this, lbl_80477C58, field_0x2b5, 22, fade);
         } else {
             field_0x138 = field_0x14c = 0.0f;
-            for (int i = 0; i < 29; i++) {
-                mScreen->search(lbl_80477B70[i])->setAlpha(fadeAlpha(field_0x298[i], 1.0f));
-            }
-            for (int i = 0; i < 22; i++) {
-                mScreen->search(lbl_80477C58[i])->setAlpha(fadeAlpha(field_0x2b5[i], 1.0f));
-            }
+            fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, 1.0f);
+            fadeScreenPanes(this, lbl_80477C58, field_0x2b5, 22, 1.0f);
         }
     }
     if (field_0x254[0] >= 75) {
@@ -1195,81 +1186,44 @@ void AdvEntryScreen_804B0B00::fn_803EBAA8() {
     mScreen->search('Pscuro02')->move(field_0x19c + field_0x120[field_0x1bc], y);
 }
 
-// FIXME: 99.15 %, missing/extra; behaviour near.
-// The inner loops swap their counter and pointer registers.
 void AdvEntryScreen_804B0B00::fn_803EAEC8() {
     field_0x254[0]++;
     s32 frame = field_0x254[0];
     if (frame > 0) {
         if (frame < 25) {
-            field_0xa0 = -300.0f * ((f32)((25 - frame) * (25 - frame)) / 625.0f);
-            field_0xac = -100.0f * ((f32)((25 - field_0x254[0]) * (25 - field_0x254[0])) / 625.0f);
-            f32 alpha = (f32)field_0x254[0] / 25.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < 34; i++) {
-                field_0x8->search(lbl_80477D90[i])->setAlpha(fadeAlpha(field_0x2dc[i], alpha));
-            }
-            alpha = (f32)field_0x254[0] / 25.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < 11; i++) {
-                field_0x8->search(lbl_80477D08[i])->setAlpha(fadeAlpha(field_0x2cb[i], alpha));
-            }
+            f32 rate = easeOutRatio(frame, 0, 25);
+            field_0xa0 = -300.0f * rate;
+            rate = easeOutRatio(field_0x254[0], 0, 25);
+            field_0xac = -100.0f * rate;
+            fadeEntryPanes(this, lbl_80477D90, field_0x2dc, 34, fadeInRatio(field_0x254[0], 0, 25));
+            fadeEntryPanes(this, lbl_80477D08, field_0x2cb, 11, fadeInRatio(field_0x254[0], 0, 25));
         } else {
             field_0xa0 = field_0xac = 0.0f;
-            for (int i = 0; i < 34; i++) {
-                field_0x8->search(lbl_80477D90[i])->setAlpha(fadeAlpha(field_0x2dc[i], 1.0f));
-            }
-            for (int i = 0; i < 11; i++) {
-                field_0x8->search(lbl_80477D08[i])->setAlpha(fadeAlpha(field_0x2cb[i], 1.0f));
-            }
+            fadeEntryPanes(this, lbl_80477D90, field_0x2dc, 34, 1.0f);
+            fadeEntryPanes(this, lbl_80477D08, field_0x2cb, 11, 1.0f);
         }
     }
     if (field_0x254[0] > 25) {
         if (field_0x254[0] < 45) {
-            field_0xb8 = -200.0f * ((f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f);
-            field_0xbc = -200.0f * ((f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f);
-            f32 alpha = (f32)(field_0x254[0] - 25) / 20.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < 6; i++) {
-                field_0x8->search(lbl_80477D60[i])->setAlpha(fadeAlpha(field_0x2d6[i], alpha));
-            }
+            f32 rate = easeOutRatio(field_0x254[0], 25, 20);
+            field_0xb8 = -200.0f * rate;
+            rate = easeOutRatio(field_0x254[0], 25, 20);
+            field_0xbc = -200.0f * rate;
+            fadeEntryPanes(this, lbl_80477D60, field_0x2d6, 6, fadeInRatio(field_0x254[0], 25, 20));
         } else {
             field_0xb8 = field_0xbc = 0.0f;
-            for (int i = 0; i < 6; i++) {
-                field_0x8->search(lbl_80477D60[i])->setAlpha(fadeAlpha(field_0x2d6[i], 1.0f));
-            }
+            fadeEntryPanes(this, lbl_80477D60, field_0x2d6, 6, 1.0f);
         }
     }
     for (int i = 0; i < 4; i++) {
         if (field_0x254[0] > i * 5) {
             if (field_0x254[0] < i * 5 + 15) {
-                field_0xe0[i] = 200.0f * ((f32)((15 - (field_0x254[0] - rowStart(i, 5))) * (15 - (field_0x254[0] - rowStart(i, 5)))) / 225.0f);
-                f32 alpha = (f32)(field_0x254[0] - rowStart(i, 5)) / 15.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
-                }
-                for (int j = 0; j < 9; j++) {
-                    field_0x8->search(lbl_80477EA0[i][j])->setAlpha(fadeAlpha(field_0x2fe[i][j], alpha));
-                }
+                f32 rate = easeOutRatio(field_0x254[0], rowStart(i, 5), 15);
+                field_0xe0[i] = 200.0f * rate;
+                fadeEntryPanes(this, lbl_80477EA0[i], field_0x2fe[i], 9, fadeInRatio(field_0x254[0], rowStart(i, 5), 15));
             } else {
                 field_0xe0[i] = 0.0f;
-                for (int j = 0; j < 9; j++) {
-                    field_0x8->search(lbl_80477EA0[i][j])->setAlpha(fadeAlpha(field_0x2fe[i][j], 1.0f));
-                }
+                fadeEntryPanes(this, lbl_80477EA0[i], field_0x2fe[i], 9, 1.0f);
             }
         }
     }
@@ -1566,36 +1520,26 @@ void AdvEntryScreen_804B0B00::fn_803E9A20() {
 
 static inline void fadeInSlide(AdvEntryScreen_804B0B00* self, s32 start, s32 duration, f32 dist, f32* pos,
                                const u64* tags, const u8* alphas, s32 count) {
-    if (self->field_0x254[0] > start) {
-        if (self->field_0x254[0] < start + duration) {
-            s32 d = duration - (self->field_0x254[0] - start);
-            *pos = dist * ((f32)(d * d) / (f32)(duration * duration));
-            f32 alpha = (f32)(self->field_0x254[0] - start) / (f32)duration;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < count; i++) {
-                self->field_0xc->search(tags[i])->setAlpha(fadeAlpha(alphas[i], alpha));
-            }
+    s32 frame = self->field_0x254[0];
+    if (frame > start) {
+        if (frame < start + duration) {
+            *pos = dist * easeOutRatio(frame, start, duration);
+            fadeConPanes(self, tags, alphas, count, fadeInRatio(self->field_0x254[0], start, duration));
         } else {
             *pos = 0.0f;
-            for (int i = 0; i < count; i++) {
-                self->field_0xc->search(tags[i])->setAlpha(fadeAlpha(alphas[i], 1.0f));
-            }
+            fadeConPanes(self, tags, alphas, count, 1.0f);
         }
     }
 }
 
-// FIXME: 96.97 %, missing/extra; behaviour near.
+// FIXME: 97.49 %, missing/extra. The original advances two row offsets by 10
+// (r28 and r30). Here both use r30, losing the copy and one addi per iteration.
 void AdvEntryScreen_804B0B00::fn_803E926C() {
     field_0x254[0]++;
     fadeInSlide(this, 0, 25, -200.0f, &field_0x164, lbl_80477FC0, field_0x322, 17);
     if (field_0x254[0] > 25) {
         if (field_0x254[0] < 45) {
-            s32 d = 20 - (field_0x254[0] - 25);
-            field_0x168 = -200.0f * ((f32)(d * d) / 400.0f);
+            field_0x168 = -200.0f * easeOutRatio(field_0x254[0], 25, 20);
         } else {
             field_0x168 = 0.0f;
         }
@@ -1660,8 +1604,9 @@ void AdvEntryScreen_804B0B00::fn_803E9034() {
     }
 }
 
-// Callee-saved register rotation (r19/r20/r21) remains.
-// FIXME: 98.76 %, different; behaviour near.
+// FIXME: 99.47 %, different. The original keeps &others[0] (r1 + 8) in r29. Here the
+// first sth uses 8(r1) directly and the loop recomputes the address in r27.
+// Row start/end use r25/r26 instead of r26/r27, and the last y uses f30 instead of f31.
 void AdvEntryScreen_804B0B00::fn_803E831C() {
     if (field_0x1bc != 3) {
         if (field_0x220[0] < 100) {
@@ -1681,20 +1626,10 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
     if (field_0x254[0] > 20) {
         if (field_0x254[0] < 28) {
             field_0x164 = -200.0f * ((f32)((field_0x254[0] - 20) * (field_0x254[0] - 20)) / 64.0f);
-            f32 alpha = (f32)(8 - (field_0x254[0] - 20)) / 8.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < 17; i++) {
-                field_0xc->search(lbl_80477FC0[i])->setAlpha(fadeAlpha(field_0x322[i], alpha));
-            }
+            fadeConPanes(this, lbl_80477FC0, field_0x322, 17, fadeOutRatio(field_0x254[0], 20, 8));
         } else {
             field_0x164 = -200.0f;
-            for (int i = 0; i < 17; i++) {
-                field_0xc->search(lbl_80477FC0[i])->setAlpha(fadeAlpha(field_0x322[i], 0.0f));
-            }
+            fadeConPanes(this, lbl_80477FC0, field_0x322, 17, 0.0f);
         }
     }
     int timer = field_0x254[0];
@@ -1717,20 +1652,10 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
             if (field_0x254[0] > i * 10) {
                 if (field_0x254[0] < i * 10 + 10) {
                     field_0x184[i] = 300.0f * ((f32)((field_0x254[0] - i * 10) * (field_0x254[0] - i * 10)) / 100.0f);
-                    f32 alpha = (f32)(10 - (field_0x254[0] - i * 30)) / 10.0f;
-                    if (alpha < 0.0f) {
-                        alpha = 0.0f;
-                    } else if (alpha > 1.0f) {
-                        alpha = 1.0f;
-                    }
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[i][j])->setAlpha(fadeAlpha(field_0x333[i][j], alpha));
-                    }
+                    fadeConPanes(this, lbl_80478048[i], field_0x333[i], 5, fadeOutRatio(field_0x254[0], i * 30, 10));
                 } else {
                     field_0x184[i] = 300.0f;
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[i][j])->setAlpha(fadeAlpha(field_0x333[i][j], 0.0f));
-                    }
+                    fadeConPanes(this, lbl_80478048[i], field_0x333[i], 5, 0.0f);
                 }
             }
         }
@@ -1740,21 +1665,11 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
                 if (field_0x254[0] < i * 10 + 10) {
                     s16 idx = others[i];
                     field_0x184[idx] = 300.0f * ((f32)((field_0x254[0] - i * 10) * (field_0x254[0] - i * 10)) / 100.0f);
-                    f32 alpha = (f32)(10 - (field_0x254[0] - i * 30)) / 10.0f;
-                    if (alpha < 0.0f) {
-                        alpha = 0.0f;
-                    } else if (alpha > 1.0f) {
-                        alpha = 1.0f;
-                    }
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[idx][j])->setAlpha(fadeAlpha(field_0x333[idx][j], alpha));
-                    }
+                    fadeConPanes(this, lbl_80478048[idx], field_0x333[idx], 5, fadeOutRatio(field_0x254[0], i * 30, 10));
                 } else {
                     s16 idx = others[i];
                     field_0x184[idx] = 300.0f;
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[idx][j])->setAlpha(fadeAlpha(field_0x333[idx][j], 0.0f));
-                    }
+                    fadeConPanes(this, lbl_80478048[idx], field_0x333[idx], 5, 0.0f);
                 }
             }
         }
@@ -1762,41 +1677,21 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
             if (field_0x254[0] < 23) {
                 field_0x184[field_0x1b8] = 300.0f * ((f32)((field_0x254[0] - 15) * (field_0x254[0] - 15)) / 64.0f);
                 s32 row = field_0x1b8;
-                f32 alpha = (f32)(8 - (field_0x254[0] - 15)) / 8.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
-                }
-                for (int j = 0; j < 5; j++) {
-                    field_0xc->search(lbl_80478048[row][j])->setAlpha(fadeAlpha(field_0x333[row][j], alpha));
-                }
+                fadeConPanes(this, lbl_80478048[row], field_0x333[row], 5, fadeOutRatio(field_0x254[0], 15, 8));
             } else {
                 field_0x184[field_0x1b8] = 300.0f;
                 s32 row = field_0x1b8;
-                for (int j = 0; j < 5; j++) {
-                    field_0xc->search(lbl_80478048[row][j])->setAlpha(fadeAlpha(field_0x333[row][j], 0.0f));
-                }
+                fadeConPanes(this, lbl_80478048[row], field_0x333[row], 5, 0.0f);
             }
         }
     }
     if (field_0x254[0] > 15) {
         if (field_0x254[0] < 23) {
             field_0x198 = -450.0f * ((f32)((field_0x254[0] - 15) * (field_0x254[0] - 15)) / 64.0f);
-            f32 alpha = (f32)(8 - (field_0x254[0] - 15)) / 8.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < 26; i++) {
-                field_0xc->search(lbl_804780C0[i])->setAlpha(fadeAlpha(field_0x342[i], alpha));
-            }
+            fadeConPanes(this, lbl_804780C0, field_0x342, 26, fadeOutRatio(field_0x254[0], 15, 8));
         } else {
             field_0x198 = -450.0f;
-            for (int i = 0; i < 26; i++) {
-                field_0xc->search(lbl_804780C0[i])->setAlpha(fadeAlpha(field_0x342[i], 0.0f));
-            }
+            fadeConPanes(this, lbl_804780C0, field_0x342, 26, 0.0f);
         }
     }
     if (field_0x254[0] >= 48) {
@@ -2103,9 +1998,6 @@ void AdvEntryScreen_804B0B00::fn_803E64A0() {
     lbl_8053AED8->draw_80440EE8();
 }
 
-// FIXME: 98.83 %, different; behaviour clean.
-// Left: the else value of `t` goes through f0 (fmr f24) in the original, and
-// the argument registers of the (count - 10) / 2 drawSobSprite call.
 void AdvEntryScreen_804B0B00::fn_803E51C4() {
     for (s32 i = 0; i < 4; i++) {
         if (isPlayerBitSet(gGameRoot_8053AAF8, i + 4) != 0) {
@@ -2123,7 +2015,7 @@ void AdvEntryScreen_804B0B00::fn_803E51C4() {
                     if (field_0x25e < 50) {
                         alpha = 105.0f * ((f32)(field_0x25e * field_0x25e) / 2500.0f) + 150.0f;
                     } else {
-                        alpha = 105.0f * ((f32)((50 - (field_0x25e - 50)) * (50 - (field_0x25e - 50))) / 2500.0f) + 150.0f;
+                        alpha = 105.0f * easeOutRatio(field_0x25e, 50, 50) + 150.0f;
                     }
                 } else {
                     alpha = 150;
@@ -2147,7 +2039,7 @@ void AdvEntryScreen_804B0B00::fn_803E51C4() {
                     if (field_0x25c < 50) {
                         t = (f32)(field_0x25c * field_0x25c) / 2500.0f;
                     } else {
-                        t = (f32)((50 - (field_0x25c - 50)) * (50 - (field_0x25c - 50))) / 2500.0f;
+                        t = easeOutRatio(field_0x25c, 50, 50);
                     }
                     field_0x8->search(lbl_804781B0[i])->setAlpha(field_0x265 * t);
                     field_0x8->search(lbl_804781D0[i])->setAlpha(field_0x266 * t);
@@ -2213,30 +2105,28 @@ void AdvEntryScreen_804B0B00::fn_803E51C4() {
         }
         f32 w1 = field_0x18[i]->search('NULL_001')->getWidth();
         J2DPane* pane = field_0x8->search(lbl_804782D0[i]);
-        f32 x = field_0x8->search('NULL_001')->getBounds()->i.x +
-                field_0x8->search(lbl_804782D0[i])->getBounds()->i.x;
-        x += (pane->getWidth() - w1) / 2;
+        f32 baseX = field_0x8->search('NULL_001')->getBounds()->i.x +
+                    field_0x8->search(lbl_804782D0[i])->getBounds()->i.x;
+        f32 x = baseX + (pane->getWidth() - w1) / 2;
         f32 h1 = field_0x18[i]->search('NULL_001')->getHeight();
         pane = field_0x8->search(lbl_804782D0[i]);
-        f32 y = field_0x8->search('NULL_001')->getBounds()->i.y +
-                field_0x8->search(lbl_804782D0[i])->getBounds()->i.y;
-        y += (pane->getHeight() - h1) / 2;
+        f32 baseY = field_0x8->search('NULL_001')->getBounds()->i.y +
+                    field_0x8->search(lbl_804782D0[i])->getBounds()->i.y;
+        f32 y = baseY + (pane->getHeight() - h1) / 2;
         field_0x18[i]->search('NULL_001')->move(x, y);
-        f32 x2 = field_0x8->search('Ndata03')->getBounds()->i.x +
-                 field_0x8->search(lbl_804782F0[i])->getBounds()->i.x;
-        f32 y0 = field_0x28[i]->search('Pccaa00')->getBounds()->i.y;
-        f32 y2 = field_0x8->search(lbl_80478250[i][1])->getBounds()->i.y +
-                 (field_0x8->search('Ndata03')->getBounds()->i.y +
-                  field_0x8->search(lbl_804782F0[i])->getBounds()->i.y) -
-                 y0;
-        field_0x28[i]->search('Ndatay00')->move(x2, y2);
+        x = field_0x8->search('Ndata03')->getBounds()->i.x +
+            field_0x8->search(lbl_804782F0[i])->getBounds()->i.x;
+        y = field_0x8->search(lbl_80478250[i][1])->getBounds()->i.y +
+            (field_0x8->search('Ndata03')->getBounds()->i.y +
+             field_0x8->search(lbl_804782F0[i])->getBounds()->i.y) -
+            field_0x28[i]->search('Pccaa00')->getBounds()->i.y;
+        field_0x28[i]->search('Ndatay00')->move(x, y);
         field_0x28[i]->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
         if (field_0x1d4 != 5 && !(gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << (i + 4)))) {
             field_0x18[i]->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
         }
     }
-    JGeometry::TBox2f box(0.0f, 0.0f, 224.0f, 168.0f);
-    gGameRoot2_8053AB10->fn_8013B414(&box, true);
+    setLayerOrtho(224.0f, 168.0f);
     for (s32 i = 0; i < 4; i++) {
         SpriteParams_801F5AE0 params;
         params.field_0x26 = 0;
@@ -2257,24 +2147,18 @@ void AdvEntryScreen_804B0B00::fn_803E51C4() {
             } else {
                 params.field_0x10.a = 255.0f * scale;
             }
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0x10, &params);
         } else {
             params.field_0x10.a = 255.0f * scale;
             s32 count = field_0x220[i];
             if (count <= 10) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xDB, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, 0xDB, &params);
             } else if (count <= 36) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, (count - 10) / 2 + 0xDB, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, (count - 10) / 2 + 0xDB, &params);
             } else if (count < 100) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, 0xE8, &params);
             } else {
-                s32 frame = lbl_804779B0[count - 100] + 0x10;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, lbl_804779B0[count - 100] + 0x10, &params);
             }
         }
     }
@@ -2365,8 +2249,7 @@ void AdvEntryScreen_804B0B00::fn_803E4940() {
     field_0xc->search('Pscuro01')->setAlpha(alpha);
     field_0xc->search('Pscuro02')->setAlpha(alpha);
     field_0xc->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
-    JGeometry::TBox2f box(0.0f, 0.0f, 280.0f, 210.0f);
-    gGameRoot2_8053AB10->fn_8013B414(&box, true);
+    setLayerOrtho(280.0f, 210.0f);
     fn_803E1668();
     lbl_8053AED8->draw_80440EE8();
 }
@@ -2818,9 +2701,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
                 pos.y = toSpriteY(y);
                 pos.z = 0.0f;
                 params.field_0x0[7] = i + 12;
-                s32 frame = lbl_804779B0[field_0x220[0] % 30] + 0x10;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, lbl_804779B0[field_0x220[0] % 30] + 0x10, &params);
             }
         }
     } else if (field_0x220[0] < 112) {
@@ -2856,8 +2737,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
             pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0x10, &params);
         }
     } else if (field_0x220[0] < 212) {
         for (s32 i = 0; i < 4; i++) {
@@ -2876,9 +2756,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
             } else {
                 params.field_0x0[7] = i + 12;
             }
-            s32 frame = lbl_804779B0[field_0x220[0] % 30] + 0x10;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, lbl_804779B0[field_0x220[0] % 30] + 0x10, &params);
         }
     } else {
         // Slide back to the field_0x1bc + 1 player panes.
@@ -2913,8 +2791,7 @@ void AdvEntryScreen_804B0B00::fn_803E1668() {
             pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0x10, &params);
         }
     }
 }

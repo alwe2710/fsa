@@ -18,9 +18,12 @@ import json
 import sys
 from pathlib import Path
 
-from regression_check import ReportError, credit_map, label, loss_problem
+import regression_check
+from regression_check import ReportError, loss_problem
 
 FOLD = 15  # a longer table is folded
+CODE = (".text", ".init")  # the other sections are data
+KIND = {"done": " (structural match)", "close": " (close)", "": ""}
 
 
 def matching_units(path):
@@ -36,10 +39,10 @@ def matching_units(path):
 
 def load(path):
     folder = path / "build/G4SE01" if (path / "configure.py").is_file() else path
-    functions = credit_map(folder)  # checks that the two reports belong together
-    rep, st = (json.loads((folder / f"{name}.json").read_text()) for name in ("report_honest", "structural"))
+    functions, rep, st = regression_check.load(folder)  # checks that the two reports belong together
     try:
         classes = {(u, f): v[2] for u, fns in st["units"].items() for f, v in fns.items()}
+        kinds = {(u, f): k for u, fns in st["struct_fns"].items() for f, k in fns.items()}  # "done" or "close"
         info, data = {}, {}
         for u in rep["units"]:
             short = u["name"].split("/", 1)[-1]
@@ -47,13 +50,16 @@ def load(path):
                 m = f.get("metadata") or {}
                 va = m.get("virtual_address")
                 key = hex(int(va)) if va else (u["name"], f["name"])
-                cls = classes.get((u["name"], f["name"]), "") if functions[key][1] < 100 else ""
-                info[key] = (short, m.get("demangled_name") or f["name"], cls)
-            data[short] = int(u["measures"].get("matched_data", 0))
+                at = (u["name"], f["name"])
+                cls, kind = ("", "done") if functions[key][1] >= 100 else (classes.get(at, ""), kinds.get(at, ""))
+                info[key] = (short, m.get("demangled_name") or f["name"], cls, kind)
+            for s in u.get("sections", []):
+                if s["name"] not in CODE:
+                    data[short, s["name"]] = float(s.get("fuzzy_match_percent") or 0)
         m = rep["measures"]
         totals = [("Matched functions", int(m["matched_functions"]), "{:,}"),
                   ("Matched code", float(m["matched_code_percent"]), "{:.3f} %"),
-                  ("Structurally matched functions", int(st["structural"]["functions"]), "{:,}"),
+                  ("Matched or structurally matched functions", int(st["structural"]["functions"]), "{:,}"),
                   ("Weighted code", float(st["weighted"]["percent"]), "{:.3f} %"),
                   ("Matched data bytes", int(m.get("matched_data", 0)), "{:,}")]
     except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
@@ -69,9 +75,9 @@ def table(head, rows):
 def state(functions, info, key):
     if key not in functions:
         return "not there"
-    pct, cls = functions[key][1], info[key][2]
+    pct, (_, _, cls, kind) = functions[key][1], info[key]
     # below 100 % it must not read as 100.00
-    return "100 %" if pct >= 100 else f"{min(pct, 99.99):.2f} %" + (f", {cls}" if cls else "")
+    return "100 %" if pct >= 100 else f"{min(pct, 99.99):.2f} %" + (f", {cls}" if cls else "") + KIND[kind]
 
 
 def numbers(before, after):
@@ -86,9 +92,11 @@ def numbers(before, after):
         a, b = state(f0, i0, key), state(f1, i1, key)
         if key in f0 and key in f1 and pct0 == pct1 and a == b:
             continue
-        unit, name, _ = i1.get(key) or i0[key]
-        (worse if pct1 < pct0 or credit0 > 0 and credit1 == 0 else rows).append((f"`{unit}`", f"`{name}`", a, b))
-    lost = [(f"`{u}`", d0[u], d1.get(u, 0)) for u in sorted(d0) if d1.get(u, 0) < d0[u]]
+        unit, name = (i1.get(key) or i0[key])[:2]
+        done0, done1 = (i[key][3] == "done" if key in i else False for i in (i0, i1))
+        (worse if pct1 < pct0 or credit1 < credit0 or done0 and not done1 else rows).append((f"`{unit}`", f"`{name}`", a, b))
+    # by section: a gain in another section must not hide a loss
+    lost = [(f"`{k[0]}`", f"`{k[1]}`", f"{d0[k]:.2f} %", f"{d1.get(k, 0):.2f} %") for k in sorted(d0) if d1.get(k, 0) < d0[k]]
 
     why = loss_problem(f0, f1)[0]
     out += ["", f"`regression_check.py`: {'**refused, ' + why + '**' if why else 'ok'}"]
@@ -100,9 +108,9 @@ def numbers(before, after):
     out += ["", "**Worse**" + ("" if worse or lost else ": nothing")]
     head = ["Unit", "Function", "Before", "After"]
     if worse:
-        out += ["", "A lower percentage, or no longer structurally matched. Say why for each.", ""] + table(head, worse)
+        out += ["", "A lower percentage, or a structural match lost. Say why for each.", ""] + table(head, worse)
     if lost:
-        out += ["", "Less matched data. Say why for each.", ""] + table(["Unit", "Bytes before", "Bytes after"], lost)
+        out += ["", "Data that matches less. Say why for each.", ""] + table(["Unit", "Section", "Before", "After"], lost)
     out += ["", "**Better or different**" + ("" if rows else ": nothing")]
     if len(rows) > FOLD:
         out += ["", f"<details><summary>{len(rows)} functions</summary>", ""] + table(head, rows) + ["", "</details>"]
