@@ -283,29 +283,11 @@ CollectScreen_804B1D58::~CollectScreen_804B1D58() {
     lbl_8053AF40 = NULL;
 }
 
-// FIXME: 99.18 %, missing/extra; behaviour clean.
-// register choice in the first loop differs (the original keeps the zero shared with the counter).
 void CollectScreen_804B1D58::fn_80452350() {
     lbl_8053AEC0->fn_804310CC();
     field_0xf8 = 0;
     field_0xfe = 0;
-    for (s32 i = 0; i < 3; i++) {
-        field_0x48[i]->moveFromCentre_80402E08(300.0f, 0.0f);
-        field_0x60[i]->moveFromCentre_80402E08(300.0f, 0.0f);
-        field_0x48[i]->field_0x20 = 0;
-        field_0x60[i]->field_0x20 = 0;
-        field_0x48[i]->mPane->setAlpha(0);
-        field_0x48[i]->field_0x26 = 0;
-        field_0x54[i]->mPane->setAlpha(0);
-        field_0x54[i]->field_0x26 = 0;
-        field_0x60[i]->mPane->setAlpha(0);
-        field_0x60[i]->field_0x26 = 0;
-    }
-    mScreen->search('Pcul01')->move(300.0f + field_0x114, field_0x118 + field_0x108[field_0xf8]);
-    mScreen->search('Pcul01')->setAlpha(0);
-    field_0x132 = 0;
-    field_0xfe = 0;
-    field_0xfa = 2;
+    fn_8044C968();
     field_0xfc = 0;
     field_0x8->mPane->setAlpha(0);
     field_0x8->field_0x26 = 0;
