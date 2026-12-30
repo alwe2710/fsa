@@ -235,6 +235,27 @@ static inline u8 fadeAlpha(u8 alpha, f32 rate) {
     return alpha * rate;
 }
 
+// Fades `count` panes of mEntryConScreen_0xc to `rate` of their full alphas.
+static inline void fadeConPanes(ConnectScreen_804B0F10* self, const u64* tags, const u8* alphas, int count, f32 rate) {
+    for (int i = 0; i < count; i++) {
+        self->mEntryConScreen_0xc->search(tags[i])->setAlpha(fadeAlpha(alphas[i], rate));
+    }
+}
+
+// Fades `count` panes of mEntryScreen_0x8 to `rate` of their full alphas.
+static inline void fadeEntryPanes(ConnectScreen_804B0F10* self, const u64* tags, const u8* alphas, int count, f32 rate) {
+    for (int i = 0; i < count; i++) {
+        self->mEntryScreen_0x8->search(tags[i])->setAlpha(fadeAlpha(alphas[i], rate));
+    }
+}
+
+// Fades `count` panes of mScreen to `rate` of their full alphas.
+static inline void fadeScreenPanes(ConnectScreen_804B0F10* self, const u64* tags, const u8* alphas, int count, f32 rate) {
+    for (int i = 0; i < count; i++) {
+        self->mScreen->search(tags[i])->setAlpha(fadeAlpha(alphas[i], rate));
+    }
+}
+
 // Sets the 2-bit field `player` of root->field_0x83 to `kind`.
 static inline void setPlayerKind(GameRoot_8049EF20* root, s32 player, u8 kind) {
     root->field_0x83 &= ~(u8)(3 << (2 * player));
@@ -399,9 +420,6 @@ static inline f32 toEffectY(f32 y) {
     return 168.0f * (8.0f + y) / (s32)JUTVideo::getManager()->getRenderMode()->efbHeight;
 }
 
-// FIXME: 99.55 %, regalloc-only; behaviour clean.
-// Registers only, in most loops (e.g. the first loop's array
-// pointers are r24 / r27 in the original, r27 / r28 here).
 // Builds the seven screens and their panes' start state (structure as the
 // twin AdvEntryScreen_804B0B00::AdvEntryScreen_804B0B00, game/adv_entry_screen_803E1668.cpp).
 ConnectScreen_804B0F10::ConnectScreen_804B0F10() {
@@ -479,22 +497,14 @@ ConnectScreen_804B0F10::ConnectScreen_804B0F10() {
     for (int i = 0; i < 18; i++) {
         field_0x29d[i] = mScreen->search(lbl_80478D08[i])->getAlpha();
     }
-    for (int i = 0; i < 20; i++) {
-        mScreen->search(lbl_80478B18[i])->setAlpha(fadeAlpha(field_0x25f[i], 0.0f));
-    }
+    fadeScreenPanes(this, lbl_80478B18, field_0x25f, 20, 0.0f);
     // Four rows over the three-row table (the twin's 4 x 6 loop): the
     // original reads row 3 from the next table and field_0x285.
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 6; j++) {
-            mScreen->search(lbl_80478BB8[i][j])->setAlpha(fadeAlpha(field_0x273[i][j], 0.0f));
-        }
+        fadeScreenPanes(this, lbl_80478BB8[i], field_0x273[i], 6, 0.0f);
     }
-    for (int i = 0; i < 24; i++) {
-        mScreen->search(lbl_80478C48[i])->setAlpha(fadeAlpha(field_0x285[i], 0.0f));
-    }
-    for (int i = 0; i < 18; i++) {
-        mScreen->search(lbl_80478D08[i])->setAlpha(fadeAlpha(field_0x29d[i], 0.0f));
-    }
+    fadeScreenPanes(this, lbl_80478C48, field_0x285, 24, 0.0f);
+    fadeScreenPanes(this, lbl_80478D08, field_0x29d, 18, 0.0f);
     field_0x258 = 156;
     mPscuro02X_0xec = mScreen->search('Pscuro02')->getBounds()->i.x;
     mPscuro02Y_0xf0 = mScreen->search('Pscuro02')->getBounds()->i.y;
@@ -544,28 +554,16 @@ ConnectScreen_804B0F10::ConnectScreen_804B0F10() {
     field_0x253 = mEntryScreen_0x8->search(lbl_80479258[0])->getAlpha();
     field_0x254 = mEntryScreen_0x8->search(lbl_80479278[0])->getAlpha();
     field_0x255 = mEntryScreen_0x8->search(lbl_80479298[0])->getAlpha();
-    for (int i = 0; i < 11; i++) {
-        mEntryScreen_0x8->search(lbl_80478D98[i])->setAlpha(fadeAlpha(field_0x2af[i], 0.0f));
-    }
-    for (int i = 0; i < 6; i++) {
-        mEntryScreen_0x8->search(lbl_80478DF0[i])->setAlpha(fadeAlpha(field_0x2ba[i], 0.0f));
-    }
-    for (int i = 0; i < 34; i++) {
-        mEntryScreen_0x8->search(lbl_80478E20[i])->setAlpha(fadeAlpha(field_0x2c4[i], 0.0f));
-    }
+    fadeEntryPanes(this, lbl_80478D98, field_0x2af, 11, 0.0f);
+    fadeEntryPanes(this, lbl_80478DF0, field_0x2ba, 6, 0.0f);
+    fadeEntryPanes(this, lbl_80478E20, field_0x2c4, 34, 0.0f);
     for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 9; j++) {
-            mEntryScreen_0x8->search(lbl_80478F30[i][j])->setAlpha(fadeAlpha(field_0x2ee[i][j], 0.0f));
-        }
+        fadeEntryPanes(this, lbl_80478F30[i], field_0x2ee[i], 9, 0.0f);
     }
-    JUTResFont* font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Tten02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Tten01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Ttkg02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Ttkg01'))->setFont(font);
+    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Tten02'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Tten01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Ttkg02'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Ttkg01'))->setFont(lbl_8053AD78->getFont());
     getMessageText_803832BC(static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Tten02'))->getStringPtr(), 0xA6, 0, NULL, NULL);
     getMessageText_803832BC(static_cast<J2DTextBox*>(mEntryScreen_0x8->search('Tten01'))->getStringPtr(), 0xA6, 0, NULL, NULL);
     mEntryNdata03X_0x94 = mEntryScreen_0x8->search('Ndata03')->getBounds()->i.x;
@@ -603,17 +601,11 @@ ConnectScreen_804B0F10::ConnectScreen_804B0F10() {
     for (int i = 0; i < 26; i++) {
         field_0x335[i] = mEntryConScreen_0xc->search(lbl_80479168[i])->getAlpha();
     }
-    for (int i = 0; i < 20; i++) {
-        mEntryConScreen_0xc->search(lbl_80479050[i])->setAlpha(fadeAlpha(field_0x312[i], 0.0f));
-    }
+    fadeConPanes(this, lbl_80479050, field_0x312, 20, 0.0f);
     for (int i = 0; i < 3; i++) {
-        for (int j = 0; j < 5; j++) {
-            mEntryConScreen_0xc->search(lbl_804790F0[i][j])->setAlpha(fadeAlpha(field_0x326[i][j], 0.0f));
-        }
+        fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, 0.0f);
     }
-    for (int i = 0; i < 26; i++) {
-        mEntryConScreen_0xc->search(lbl_80479168[i])->setAlpha(fadeAlpha(field_0x335[i], 0.0f));
-    }
+    fadeConPanes(this, lbl_80479168, field_0x335, 26, 0.0f);
     mConPmbabb07X_0x15c = mEntryConScreen_0xc->search('Pmbabb07')->getBounds()->i.x;
     mConPmbabb07Y_0x160 = mEntryConScreen_0xc->search('Pmbabb07')->getBounds()->i.y;
     field_0x164 = 0.0f;
@@ -636,12 +628,9 @@ ConnectScreen_804B0F10::ConnectScreen_804B0F10() {
     field_0xfc[0] = mEntryConScreen_0xc->search('Pstab04')->getBounds()->i.y;
     field_0xfc[1] = mEntryConScreen_0xc->search('Phanb04')->getBounds()->i.y;
     field_0xfc[2] = mEntryConScreen_0xc->search('Prub04')->getBounds()->i.y;
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mEntryConScreen_0xc->search('Trule01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mEntryConScreen_0xc->search('Than01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mEntryConScreen_0xc->search('Tsta01'))->setFont(font);
+    static_cast<J2DTextBox*>(mEntryConScreen_0xc->search('Trule01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mEntryConScreen_0xc->search('Than01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mEntryConScreen_0xc->search('Tsta01'))->setFont(lbl_8053AD78->getFont());
     mEntryConScreen_0xc->search('P1pli01')->hide();
     mEntryConScreen_0xc->search('P2pli01')->hide();
     mEntryConScreen_0xc->search('P2pli02')->hide();
@@ -656,14 +645,10 @@ ConnectScreen_804B0F10::ConnectScreen_804B0F10() {
     mEntryConScreen_0xc->search('Pcon02')->show();
 
     // mHandicapScreen_0x10 (the handicap screen).
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr01'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr02'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr03'))->setFont(font);
-    font = lbl_8053AD78->mFont;
-    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr04'))->setFont(font);
+    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr01'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr02'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr03'))->setFont(lbl_8053AD78->getFont());
+    static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr04'))->setFont(lbl_8053AD78->getFont());
     getMessageText_803832BC(static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr01'))->getStringPtr(), 0xF5, 0, NULL, NULL);
     getMessageText_803832BC(static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr02'))->getStringPtr(), 0xF5, 0, NULL, NULL);
     getMessageText_803832BC(static_cast<J2DTextBox*>(mHandicapScreen_0x10->search('Tstr03'))->getStringPtr(), 0xF5, 0, NULL, NULL);
