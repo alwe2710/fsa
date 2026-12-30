@@ -461,14 +461,22 @@ struct GameRoot_8049EF20 {
     // fn_801365E8(a, b, 0), then stage (10, 2) also sets lbl_80529DEC's 0x24B
     // (2 in mode 9, else 1) and 0x237.
     void fn_8013665C(s32 a, s32 b);
+    // A random value in [0, 1). Always inlined; the name is ours.
+    f32 getRandomF() { return mRandom.get_ufloat_1(); }
 }; // Size: 0x11C
 
 extern GameRoot_8049EF20* gGameRoot_8053AAF8;
 
-// A random value in [0, max). The original reaches mRandom.get_ufloat() through this extra
-// inline level (its union slot is allocated after std::sqrtf's slot); the name is ours.
+// A random value in [0, 1); the name is ours. randFloat_80154744 is an out-of-line function that
+// does the same. The two inline levels show in the original: the draw's union slot is allocated
+// after std::sqrtf's, and gGameRoot_8053AAF8 gets its register after the LCG constants.
+inline f32 randomFloat() {
+    return gGameRoot_8053AAF8->getRandomF();
+}
+
+// A random value in [0, max); the name is ours.
 inline f32 randomFloat(f32 max) {
-    return gGameRoot_8053AAF8->mRandom.get_ufloat(max);
+    return randomFloat() * max;
 }
 
 // A random value in (-max, max]; the name is ours.
