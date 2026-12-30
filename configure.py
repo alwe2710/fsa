@@ -1579,7 +1579,7 @@ config.libs = [
         Object(NonMatching, "game/warning_window_8042E964.cpp"),
         Object(NonMatching, "game/gba_window_80432638.cpp"),
         Object(NonMatching, "game/rule_screen_80434370.cpp"),
-        Object(NonMatching, "game/act_gba_appear.cpp"),
+        Object(Matching, "game/act_gba_appear.cpp"),
         Object(NonMatching, "game/act_life_meter.cpp"),
         Object(Matching, "game/game_over_screen_80438C68.cpp"),
         Object(NonMatching, "game/hud_mgr_8043A0E8.cpp"),
