@@ -51,7 +51,8 @@ struct J2DIndTexMtxInfo {
                 mMtx[i][j] = other.mMtx[i][j];
             }
         }
-        mScale = other.mScale;
+        // Matching-only: reading mScale through a non-const pointer keeps the load after the float copies.
+        mScale = *(s8*)&other.mScale;
         return *this;
     }
 };

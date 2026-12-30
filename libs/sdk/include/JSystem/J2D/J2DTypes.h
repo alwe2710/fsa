@@ -224,7 +224,14 @@ struct J2DTevSwapModeTableInfo {
     u8 mA; // _03
 };
 
+// Matching-only: declared non-const outside J2DTevs.cpp. The J2DTevStage constructors then
+// reload mRasSel after their store to _07 (as the original does) instead of hoisting the load
+// above it. J2DTevs.cpp defines the object const (.sdata2), so it sees the const declaration.
+#ifdef J2DTEVS_DEFINES_DEFAULTS
 extern const J2DTevSwapModeInfo j2dDefaultTevSwapMode;
+#else
+extern J2DTevSwapModeInfo j2dDefaultTevSwapMode;
+#endif
 extern const J2DTevSwapModeTableInfo j2dDefaultTevSwapModeTable;
 extern const u8 j2dDefaultTevSwapTable;
 
