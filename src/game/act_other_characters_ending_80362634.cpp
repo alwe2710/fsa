@@ -1104,7 +1104,6 @@ static inline void findOwl(OtherCharactersEnding_804ADF28* self) {
     }
 }
 
-// FIXME(shotgun): 99.87 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80363880() {
     s32 slot = field_0x24c;
     if (slot >= 0) {

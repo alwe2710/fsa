@@ -192,13 +192,11 @@ static inline void spawnOktm(Manhandla_804A2FB0* self) {
 }
 
 void Manhandla_804A2FB0::fn_801A9CF4() {
-    s32 parentSerial;
     mLife = 10000;
     updateHitReaction_801F3D94(0);
     if (field_0x250 > 0 && field_0x26c == 0) {
-        parentSerial = getField_0x268();
-        if (parentSerial >= 0) {
-            Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
+        if (getField_0x268() >= 0) {
+            Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x268()));
             if (parent != 0 && parent->field_0x250 > 0) {
                 mBox.set(-10.0f, -10.0f, 10.0f, 10.0f);
                 s32 hit = findOverlappingPlayer_801F285C(0, 0, true, -1);
@@ -235,9 +233,8 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         field_0x230 = 6;
         // fallthrough
     case 6:
-        parentSerial = field_0x268;
-        if (parentSerial >= 0) {
-            Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
+        if (getField_0x268() >= 0) {
+            Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x268()));
             if (parent != 0 && parent->field_0x250 <= 0) {
                 break;
             }
@@ -254,9 +251,8 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
         break;
     case 8:
         if (field_0x250 == 0) {
-            parentSerial = field_0x268;
-            if (parentSerial >= 0) {
-                Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
+            if (getField_0x268() >= 0) {
+                Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x268()));
                 if (parent != 0) {
                     parent->field_0x250++;
                 }
