@@ -144,27 +144,26 @@ void TowerAppearanceDemo_8049E770::draw() {
     mPos = savedPos;
 }
 
-// An inline of its own: its loop registers are handed out before the destructor's
-// (docs/REGALLOC.md, rule 4).
-static inline void deleteEmitters(TowerAppearanceDemo_8049E770* self) {
+// Deletes the emitters of one of the three arrays and clears its slots.
+static inline void deleteEmitters(JPABaseEmitter* (*emitters)[4]) {
     for (s32 i = 0; i < 4; i++) {
-        if (self->field_0x388[0][i] != NULL) {
-            self->field_0x388[0][i]->setStatus(JPAEMIT_ForceDelete);
-            self->field_0x388[0][i] = NULL;
+        if (emitters[0][i] != NULL) {
+            emitters[0][i]->setStatus(JPAEMIT_ForceDelete);
+            emitters[0][i] = NULL;
         }
-        if (self->field_0x388[1][i] != NULL) {
-            self->field_0x388[1][i]->setStatus(JPAEMIT_ForceDelete);
-            self->field_0x388[1][i] = NULL;
+        if (emitters[1][i] != NULL) {
+            emitters[1][i]->setStatus(JPAEMIT_ForceDelete);
+            emitters[1][i] = NULL;
         }
-        if (self->field_0x388[2][i] != NULL) {
-            self->field_0x388[2][i]->setStatus(JPAEMIT_ForceDelete);
-            self->field_0x388[2][i] = NULL;
+        if (emitters[2][i] != NULL) {
+            emitters[2][i]->setStatus(JPAEMIT_ForceDelete);
+            emitters[2][i] = NULL;
         }
     }
 }
 
 TowerAppearanceDemo_8049E770::~TowerAppearanceDemo_8049E770() {
-    deleteEmitters(this);
+    deleteEmitters(field_0x388);
 }
 
 void TowerAppearanceDemo_8049E770::fn_8012C334() {
@@ -296,7 +295,36 @@ inline void TowerAppearanceDemo_8049E770::spawnEmitters() {
     }
 }
 
-// FIXME(shotgun): 98.92 %, operands; behaviour drift.
+static inline void spawnEmitters_0x358(TowerAppearanceDemo_8049E770* self) {
+    for (s32 i = 0; i < 4; i++) {
+        self->field_0x358[0][i] = spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x2c8[i], 0x3B4 + i * 3, 0, 0, NULL, NULL, true, 1.0f);
+        self->field_0x358[1][i] = spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x2c8[i], 0x3B4 + i * 3 + 1, 0, 0, NULL, NULL, true, 1.0f);
+        self->field_0x358[2][i] = spawnEmitter_8013CC50(self->mLayer_0x4, &self->field_0x2c8[i], 0x3B4 + i * 3 + 2, 0, 0, NULL, NULL, true, 1.0f);
+    }
+}
+
+static inline void spawnEmitters_0x388(TowerAppearanceDemo_8049E770* self) {
+    for (s32 i = 0; i < 4; i++) {
+        self->field_0x388[0][i] = spawnEmitter_8013CC50(self->mLayer_0x4, vectorArg(JGeometry::TVec3f(self->field_0x3f8, self->field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3, 1, 2, NULL, NULL, true, 1.0f);
+        self->field_0x388[1][i] = spawnEmitter_8013CC50(self->mLayer_0x4, vectorArg(JGeometry::TVec3f(self->field_0x3f8, self->field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3 + 1, 1, 2, NULL, NULL, true, 1.0f);
+        self->field_0x388[2][i] = spawnEmitter_8013CC50(self->mLayer_0x4, vectorArg(JGeometry::TVec3f(self->field_0x3f8, self->field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3 + 2, 1, 2, NULL, NULL, true, 1.0f);
+    }
+}
+
+static inline void moveEmitters_0x328(TowerAppearanceDemo_8049E770* self) {
+    for (s32 i = 0; i < 4; i++) {
+        if (self->field_0x328[0][i] != NULL) {
+            setEmitterPos_8013CB44(self->field_0x328[0][i], &self->field_0x2c8[i], 0, 0, true);
+        }
+        if (self->field_0x328[1][i] != NULL) {
+            setEmitterPos_8013CB44(self->field_0x328[1][i], &self->field_0x2c8[i], 0, 0, true);
+        }
+        if (self->field_0x328[2][i] != NULL) {
+            setEmitterPos_8013CB44(self->field_0x328[2][i], &self->field_0x2c8[i], 0, 0, true);
+        }
+    }
+}
+
 void TowerAppearanceDemo_8049E770::fn_8012B218() {
     s32 i;
     static JGeometry::TVec3f lbl_804BD7C0[4] = {
@@ -350,25 +378,8 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
             if (field_0x2c8[0].z <= 32.0f) {
                 field_0x234++;
                 field_0x250 = 390;
-                for (i = 0; i < 4; i++) {
-                    if (field_0x328[0][i] != NULL) {
-                        field_0x328[0][i]->setStatus(0x100);
-                        field_0x328[0][i] = NULL;
-                    }
-                    if (field_0x328[1][i] != NULL) {
-                        field_0x328[1][i]->setStatus(0x100);
-                        field_0x328[1][i] = NULL;
-                    }
-                    if (field_0x328[2][i] != NULL) {
-                        field_0x328[2][i]->setStatus(0x100);
-                        field_0x328[2][i] = NULL;
-                    }
-                }
-                for (i = 0; i < 4; i++) {
-                    field_0x358[0][i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2c8[i], 0x3B4 + i * 3, 0, 0, NULL, NULL, true, 1.0f);
-                    field_0x358[1][i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2c8[i], 0x3B4 + i * 3 + 1, 0, 0, NULL, NULL, true, 1.0f);
-                    field_0x358[2][i] = spawnEmitter_8013CC50(mLayer_0x4, &field_0x2c8[i], 0x3B4 + i * 3 + 2, 0, 0, NULL, NULL, true, 1.0f);
-                }
+                deleteEmitters(field_0x328);
+                spawnEmitters_0x358(this);
             }
         }
         break;
@@ -376,25 +387,8 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
         if (field_0x250 == 360) {
             fn_80119DD0()->startFade_80119998(150, 0, 2, 0, 1, 150, 0);
         } else if (field_0x250 == 210) {
-            for (i = 0; i < 4; i++) {
-                if (field_0x358[0][i] != NULL) {
-                    field_0x358[0][i]->setStatus(0x100);
-                    field_0x358[0][i] = NULL;
-                }
-                if (field_0x358[1][i] != NULL) {
-                    field_0x358[1][i]->setStatus(0x100);
-                    field_0x358[1][i] = NULL;
-                }
-                if (field_0x358[2][i] != NULL) {
-                    field_0x358[2][i]->setStatus(0x100);
-                    field_0x358[2][i] = NULL;
-                }
-            }
-            for (i = 0; i < 4; i++) {
-                field_0x388[0][i] = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3, 1, 2, NULL, NULL, true, 1.0f);
-                field_0x388[1][i] = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3 + 1, 1, 2, NULL, NULL, true, 1.0f);
-                field_0x388[2][i] = spawnEmitter_8013CC50(mLayer_0x4, vectorArg(JGeometry::TVec3f(field_0x3f8, field_0x3f4 + 192.0f, 0.0f)), 0x461 + i * 3 + 2, 1, 2, NULL, NULL, true, 1.0f);
-            }
+            deleteEmitters(field_0x358);
+            spawnEmitters_0x388(this);
         } else if (field_0x250 == 30) {
             field_0x2c0 = 10;
         } else if (field_0x250 == 0) {
@@ -402,12 +396,12 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
             field_0x234 = 0;
             const _GXRenderModeObj* rm = JUTVideo::getManager()->getRenderMode();
             JGeometry::TVec3f msgPos;
+            msgPos.x = (s32)rm->fbWidth / 2.0f;
+            msgPos.y = (s32)rm->efbHeight / 2.0f;
             msgPos.z = 0.0f;
-            msgPos.x = (s32)rm->fbWidth * 0.5f;
-            msgPos.y = (s32)rm->efbHeight * 0.5f;
             msgPos.y += -16.0f;
             fn_8022FE80(0, mLayer_0x4, mSerial, true, false);
-            if (!talk(mLayer_0x4, msgPos)) {
+            if (!fn_8038BD08(0, lbl_804650C8[field_0x254], getField_0x4(), msgPos, 0x22)) {
                 return;
             }
             field_0x254++;
@@ -416,17 +410,7 @@ void TowerAppearanceDemo_8049E770::fn_8012B218() {
         }
         break;
     }
-    for (i = 0; i < 4; i++) {
-        if (field_0x328[0][i] != NULL) {
-            setEmitterPos_8013CB44(field_0x328[0][i], &field_0x2c8[i], 0, 0, true);
-        }
-        if (field_0x328[1][i] != NULL) {
-            setEmitterPos_8013CB44(field_0x328[1][i], &field_0x2c8[i], 0, 0, true);
-        }
-        if (field_0x328[2][i] != NULL) {
-            setEmitterPos_8013CB44(field_0x328[2][i], &field_0x2c8[i], 0, 0, true);
-        }
-    }
+    moveEmitters_0x328(this);
 }
 
 void TowerAppearanceDemo_8049E770::fn_8012B0D8() {

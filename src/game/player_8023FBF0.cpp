@@ -5,6 +5,7 @@
 #include "game/ActorManager.h"
 #include "game/BoxTest.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/GameMode.h"
 #include "game/Map.h"
@@ -115,30 +116,11 @@ static inline bool shownOrState49(const Player_804A6F38* player) {
     return r;
 }
 
-// The player's leader (mLeader_0xd60), or negative without one. Provisional name (no symbol: always
-// inlined). The group loops read the leader through an inline with a local of its own, not as a
-// local of the loop: MWCC creates an inlined function's locals when its call is expanded, so this
-// value is created, and coloured, after every loop counter of the caller. Written as a plain local
-// of getGroupSize_80248970 / getFollowerIndex_80248778 it lands in another register in about 30 callers.
+// The player's leader (mLeader_0xd60), or negative without one. A plain accessor like getIndex():
+// the group loops read both through one, and MWCC keeps the result in a temporary it makes after
+// all inlining (docs/REGALLOC.md). Provisional name (always inlined).
 static inline s32 leaderOf(const Player_804A6F38* player) {
-    s32 leader = player->mLeader_0xd60;
-    return leader;
-}
-
-// The player's own index (field_0x4), read the same way. Provisional name (always inlined).
-static inline s32 selfOf(const Player_804A6F38* player) {
-    s32 self = player->mPlayerNo_0x4;
-    return self;
-}
-
-// The leader as the group loops (getGroupSize_80248970 / getFollowerIndex_80248778) read it: one inline level above
-// leaderOf. Provisional name (always inlined; the original's accessor is not known, the level is
-// what the registers show). Each level delays the expansion of the call inside it by one inlining
-// pass, so leaderOf's local is created, and coloured, after selfOf's in the same copy and after
-// the counters of the copies expanded with it: 6 more functions of this file match than with
-// leaderOf called directly.
-static inline s32 groupLeader(const Player_804A6F38* player) {
-    return leaderOf(player);
+    return player->mLeader_0xd60;
 }
 
 // The gate in front of every pad query of the player (fn_80246904 and the
@@ -189,6 +171,11 @@ static inline void joinCue(Player_804A6F38* player, s32 at, s32 off) {
     }
 }
 
+// The stage being played. Provisional name (always inlined).
+static inline s32 currentStage() {
+    return getGameView_802D6A9C()->getStage();
+}
+
 Player_804A6F38::Player_804A6F38(s32 index) {
     mPlayerNo_0x4 = index;
     mSoundPos_0x1258.set(0.0f, 0.0f, 0.0f);
@@ -207,15 +194,12 @@ Player_804A6F38::~Player_804A6F38() {
     delete mSoundObj_0x1250;
 }
 
-// FIXME: 99.96 %, regalloc only; behaviour clean.
-// The stage passed to the two isStageFlagSet calls sits in r29 (first call) and
-// r28 (second call) in the original, in r30 and r29 in ours.
 // The per-slot reset, run for every slot on scene enter and stage change
 // (fn_8023F78C). Picks the slot's part (field_0xcac, the partner mLeader_0xd60,
 // the pad owner mPadPlayer_0x11ec and the start state 0 or 1) from the game mode,
 // places the player and clears nearly every per-player field.
 void Player_804A6F38::resetSlot_80254744() {
-    if (field_0xd00 >= 2 && isStageFlagSet(getGameView_802D6A9C()->getStage(), getGameView_802D6A9C()->mLevel_0x8)) {
+    if (field_0xd00 >= 2 && isStageFlagSet(currentStage(), getGameView_802D6A9C()->mLevel_0x8)) {
         field_0xd00 = 0;
         field_0xcfe = false;
     }
@@ -689,7 +673,7 @@ void Player_804A6F38::resetSlot_80254744() {
     }
     mViewBox_0xbec->fn_8030BD3C(getIndex());
     if (field_0xcfe == true) {
-        if (!isStageFlagSet(getGameView_802D6A9C()->getStage(), getGameView_802D6A9C()->mLevel_0x8)) {
+        if (!isStageFlagSet(currentStage(), getGameView_802D6A9C()->mLevel_0x8)) {
             fn_8024DCD0();
             field_0x32c = mPos;
             field_0x450 = 0xc3;
@@ -887,10 +871,6 @@ void Player_804A6F38::update_80253E6C() {
     }
 }
 
-// FIXME: 99.94 %, regalloc-only; behaviour clean.
-// Register allocation only: the group loops' count / index
-// (r29 / r30 vs r28 / r29), plus three literal names (@NNN until the unit's
-// literals are in pool order).
 // Update B (fn_8023F390, after every player's update A): a follower walks
 // to its leader's spot (getFollowTargetPos_8027FA08), 2 a frame while 0x1218 runs, else 1.5
 // or 6 by the helper's flags, and arrives on it; a player held by another
@@ -1565,9 +1545,6 @@ bool Player_804A6F38::fn_80250ACC() {
 // +-1 at mPos + lbl_8046AE08[facing] while the stick points along the facing
 // (fn_80247330 / fn_8024712C), and takes it as 0xD9C with its grabbed actor
 // (fn_8024FF84) in 0xD94 for 3 frames (0xD98).
-// FIXME: 99.98 %, regalloc-only; behaviour clean.
-// Scheduling and registers only (the inlined group loop's
-// count / index temporaries).
 bool Player_804A6F38::fn_80250090() {
     if (mPos.z > 0.0f) {
         field_0xd9c = -1;
@@ -1703,9 +1680,6 @@ bool Player_804A6F38::fn_8024FE78() {
 // same way and held by nobody; from states 0 / 2 / 3 (0x11 unless
 // fn_8025F500 / isLiftingPlayer_8025F590) it requests the push 0x1A, else takes that
 // player as 0xDAC with its pushed actor in 0xDA4 for 3 frames (0xDA8).
-// FIXME: 99.98 %, regalloc-only; behaviour clean.
-// Scheduling and registers only (the inlined group loops'
-// index / leader temporaries).
 bool Player_804A6F38::fn_8024F63C() {
     if (!fn_802456FC()) {
         if (field_0xdac >= 0) {
@@ -2207,7 +2181,7 @@ void Player_804A6F38::fn_8024E500() {
 
 void Player_804A6F38::fn_8024E46C() {
     if (mLayer_0x3b4 < 8) {
-        dropForceGems_8024E694((s32)(5.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 5, 0);
+        dropForceGems_8024E694((s32)(5.0f * randomFloat()) + 5, 0);
     } else {
         dropForceGems_8024E694(5, 0);
     }
@@ -2215,7 +2189,7 @@ void Player_804A6F38::fn_8024E46C() {
 
 void Player_804A6F38::fn_8024E3D8() {
     if (mLayer_0x3b4 < 8) {
-        dropForceGems_8024E694((s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14, 0);
+        dropForceGems_8024E694((s32)(10.0f * randomFloat()) + 0x14, 0);
     } else {
         dropForceGems_8024E694(0x14, 0);
     }
@@ -2223,7 +2197,7 @@ void Player_804A6F38::fn_8024E3D8() {
 
 void Player_804A6F38::fn_8024E344() {
     if (mLayer_0x3b4 < 8) {
-        dropForceGems_8024E694((s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x32, 0);
+        dropForceGems_8024E694((s32)(20.0f * randomFloat()) + 0x32, 0);
     } else {
         dropForceGems_8024E694(0x32, 0);
     }
@@ -2425,9 +2399,6 @@ bool Player_804A6F38::fn_8024D98C() {
 // fn_8027F1C8 also uses (beside the group by 8 a place in modes 0 / 1,
 // (8, 8) in mode 2, the spin centre 0x11B4 in states 9 / 0xA or 16 toward
 // the player's side in mode 3), on the ground.
-// FIXME: 99.15 %, regalloc-only; behaviour clean.
-// Registers only (the inlined group loop's count / index
-// temporaries).
 void Player_804A6F38::fn_8024D134() {
     if (gGameRoot_8053AAF8->field_0x7e) {
         return;
@@ -2722,9 +2693,6 @@ bool Player_804A6F38::fn_8024C35C() {
 // view's top-left corner, layer 0; above it at 0xCB0, layer 0); a fresh
 // press (fn_80246D1C) adds the pad rumble (fn_8030381C, as joinCue) and
 // sound 0x1E. Not in 0x454 mode.
-// FIXME: 99.86 %, regalloc-only; behaviour clean.
-// Registers only (the inlined group loop's count / index
-// temporaries).
 void Player_804A6F38::fn_8024BDBC() {
     if (field_0x454) {
         return;
@@ -2975,10 +2943,6 @@ bool Player_804A6F38::fn_8024AFF8() {
     return false;
 }
 
-// FIXME: 99.92 %, regalloc-only; behaviour clean.
-// Register allocation only (the group loops' temporaries; the
-// acting-player copy of field_0x4 is r26 vs r30), plus the literal pool
-// (@NNN vs lbl_80540044) until the unit's literals are in order.
 // The player's input each frame (update A, update_80253E6C): the 'FORM' call
 // of a group leader and the four direction picks (setGroupMode_80248004(dir, true))
 // on the pad buttons or the C stick.
@@ -3064,7 +3028,7 @@ void Player_804A6F38::fn_802490A8() {
         }
         return;
     }
-    if (!viewLayerFlag(mLayer_0x3b4) && fn_80246B10(0x40)) {
+    if (!viewLayerFlag(getLayer()) && fn_80246B10(0x40)) {
         if (fn_80246D1C(8)) {
             if (!fn_80246B10(1) && !fn_80246B10(2)) {
                 setGroupMode_80248004(2, true);
@@ -3276,41 +3240,47 @@ bool Player_804A6F38::fn_80248A24() {
     return false;
 }
 
+// Counts player `i` if it belongs to `player`'s group. Provisional name (always inlined).
+static inline void countIfInGroup(const Player_804A6F38* player, s32 i, s32& count) {
+    if (i == player->mPlayerNo_0x4) {
+        count++;
+    } else if (hasPlayerLeader_8022F514(i)) {
+        if (leaderOf(player) >= 0) {
+            if (leaderOf(player) == getPlayerLeader_8022F3DC(i)) {
+                count++;
+            }
+        } else {
+            if (player->getIndex() == getPlayerLeader_8022F3DC(i)) {
+                count++;
+            }
+        }
+    } else if (i == player->mLeader_0xd60) {
+        count++;
+    }
+}
+
 // The size of this player's group: itself, its leader (mLeader_0xd60) and
 // every active follower (hasPlayerLeader_8022F514) whose leader (getPlayerLeader_8022F3DC) is that
 // leader, or this player when it leads.
 s32 Player_804A6F38::getGroupSize_80248970() const {
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (i == mPlayerNo_0x4) {
-            count++;
-        } else if (hasPlayerLeader_8022F514(i)) {
-            if (groupLeader(this) >= 0) {
-                if (groupLeader(this) == getPlayerLeader_8022F3DC(i)) {
-                    count++;
-                }
-            } else {
-                if (selfOf(this) == getPlayerLeader_8022F3DC(i)) {
-                    count++;
-                }
-            }
-        } else if (i == mLeader_0xd60) {
-            count++;
-        }
+        countIfInGroup(this, i, count);
     }
     return count;
 }
 
 // The number of group places in use: 1 in group mode 4 (turn-based), else
-// the group's size (getGroupSize_80248970).
-// FIXME: 96.13 %, different; behaviour clean.
-// Registers only: the original zeroes the loop's count and
-// index with two li (r29, r30), ours with li / mr (r28, r29).
+// the group's size. The original has the loop here, not an inlined getGroupSize_80248970.
 s32 Player_804A6F38::fn_802487FC() const {
     if (fn_802486A0() == 4) {
         return 1;
     }
-    return getGroupSize_80248970();
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        countIfInGroup(this, i, count);
+    }
+    return count;
 }
 
 // The place of this player in its partner's line (1 for the first follower),
@@ -3322,8 +3292,7 @@ s32 Player_804A6F38::getFollowerIndex_80248778() const {
     }
     s32 count = 0;
     for (s32 i = 0; i < mPlayerNo_0x4; i++) {
-        s32 partner = groupLeader(this);
-        if (partner == getPlayerLeader_8022F3DC(i)) {
+        if (leaderOf(this) == getPlayerLeader_8022F3DC(i)) {
             count++;
         }
     }
@@ -3843,9 +3812,6 @@ bool Player_804A6F38::fn_80244FFC() {
     return lbl_8053AD30->fn_80309D24(getPlayerInputSlot_8030AAF4(mPadPlayer_0x11ec), 0x20) != 0;
 }
 
-// FIXME: 99.20 %, regalloc-only; behaviour clean.
-// Register allocation only (the group loops' count / index /
-// leader temporaries, as in fn_802486A0).
 // Whether the pad points along the facing 0x3DC.
 bool Player_804A6F38::fn_80244630() {
     if (teamCheck(this) == false) {
@@ -3860,9 +3826,6 @@ bool Player_804A6F38::fn_80244630() {
     return false;
 }
 
-// FIXME: 99.20 %, regalloc-only; behaviour clean.
-// Register allocation only (the group loops' count / index /
-// leader temporaries, as in fn_802486A0).
 // Whether the pad points against the facing 0x3DC.
 bool Player_804A6F38::fn_80243C64() {
     if (teamCheck(this) == false) {
@@ -3877,13 +3840,10 @@ bool Player_804A6F38::fn_80243C64() {
     return false;
 }
 
-// FIXME: 99.98 %, regalloc-only; behaviour clean.
-// Register allocation only (the group loops' count / index /
-// leader temporaries, as in fn_802486A0).
 // Whether the pad points sideways for the facing 0x3DC on a flagged layer
 // (viewLayerFlag): x right while facing 0 or 1 turns the player to 3.
 bool Player_804A6F38::fn_80243234() {
-    if (!viewLayerFlag(mLayer_0x3b4)) {
+    if (!viewLayerFlag(getLayer())) {
         return false;
     }
     if ((mFacing_0x3dc == 0 && fn_8024712C() > 0.0f) || (mFacing_0x3dc == 1 && fn_8024712C() > 0.0f)) {
@@ -4237,10 +4197,6 @@ void Player_804A6F38::fn_80241B44(JGeometry::TBox2f* out) {
 // True alone (getGroupSize_80248970 <= 1) or in group mode 4; else only when every
 // other player this one can reach (arePlayersInSameGroup_8022E438) has fn_802349EC (byte
 // 0x1215 of that player, set on arriving at its spot).
-// FIXME: 98.96 %, regalloc-only; behaviour clean.
-// Registers and scheduling only: the first group loop's count /
-// index are r29 / r30 in the original, r28 / r29 here (with the stw r28 save
-// moved).
 bool Player_804A6F38::fn_80241964() {
     if (getGroupSize_80248970() <= 1) {
         return true;

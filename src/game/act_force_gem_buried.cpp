@@ -2,6 +2,7 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/act/act_force_gem_buried.h"
@@ -203,7 +204,7 @@ void BuriedForceGem_804AB258::update() {
         field_0x238++;
         if (field_0x238 >= 3) {
             field_0x238 = 0;
-            field_0x234 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+            field_0x234 = (s32)(60.0f * randomFloat()) + 60;
         }
     }
     for (int i = 0; i < 4; i++) {

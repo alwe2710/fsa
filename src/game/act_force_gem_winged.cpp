@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
 #include "game/act/act_force_gem_winged.h"
@@ -54,7 +55,8 @@ static inline void showMessage(s32 who) {
     }
 }
 
-// FIXME(shotgun): 97.31 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 97.53 %, scheduling+regalloc; behaviour drift.
+// The loads of the two float constants at the direction switch move later.
 void WingedForceGem_804AB098::init() {
     field_0x94 = (mSpawnParam_0x90 >> 16) & 0xFF;
     field_0x270 = mSpawnParam_0x90 & 7;
@@ -90,10 +92,10 @@ void WingedForceGem_804AB098::init() {
     field_0x285 = (mSpawnParam_0x90 >> 8) & 1;
     field_0x238 = 30.0f;
     field_0x2b0.zero();
-    field_0x27c = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x27c = (s32)(65536.0f * randomFloat());
     field_0x230 = 0;
     field_0x234 = field_0x230;
-    field_0x264 = (s32)(65535.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x264 = (s32)(65535.0f * randomFloat());
     mPos.z = 24.0f;
     if (field_0x274 != 0) {
         mPos.z = 8.0f;
@@ -112,11 +114,11 @@ void WingedForceGem_804AB098::init() {
     case 1:
     case 6:
         mDir_0x98 = 2;
-        mDir_0x98 |= (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        mDir_0x98 |= (s32)(1.99f * randomFloat());
         break;
     case 2:
     case 7:
-        mDir_0x98 |= (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        mDir_0x98 |= (s32)(1.99f * randomFloat());
         break;
     case 3:
         field_0x268 = -100;
@@ -184,7 +186,7 @@ void WingedForceGem_804AB098::update() {
         mPos.add(mVel_0x3c);
     }
     if (field_0x230 != 5 && field_0x230 != 6) {
-        field_0x27c += 0x200 + (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat(256.0f));
+        field_0x27c += 0x200 + (s32)randomFloat(256.0f);
         addCalc2_801F71A4(&field_0x2b0.z, 3.0f + 3.0f * JMath::sincosTable_.sinShort(field_0x27c), 0.1f, 0.2f);
     }
     JGeometry::TBox2f box(mBox);
@@ -577,7 +579,7 @@ void WingedForceGem_804AB098::updateRise() {
             addCalc2_801F71A4(&field_0x248, 0.0f, 0.05f, 0.2f);
         }
     }
-    field_0x260 += 0x200 + (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat(256.0f));
+    field_0x260 += 0x200 + (s32)randomFloat(256.0f);
 }
 
 WingedForceGem_804AB098::~WingedForceGem_804AB098() {}

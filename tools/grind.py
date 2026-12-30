@@ -12,6 +12,7 @@
   python3 tools/grind.py watch --stop 0.10         # stop everything at this weekly utilization
   python3 tools/grind.py publish [--every N]       # reviewed grind2 work -> matching: verify, site data, push
   touch ../fsa-wt/g2-logs/HALT                     # workers finish their session and exit
+  python3 tools/grind.py recover                   # undo a merge that was cut off (g2-logs/MERGE-PENDING)
 
 Structural push (2026-11-22, --goal structural): workers skip functions already structurally matched
 (tools/structural.py: same instructions up to registers/order), take "close" ones (missing/extra by
@@ -68,6 +69,7 @@ fast-forwards it to grind2 after the full checks and pushes (owner's instruction
 """
 
 import argparse
+import contextlib
 import datetime
 import fcntl
 import json
@@ -87,15 +89,17 @@ import check_python  # noqa: F401  (stops on a wrong Python)
 import fingerprint as FP  # noqa: E402
 import grind_broker as BR  # noqa: E402
 import grind_style as ST  # noqa: E402
-from regression_check import PCT_DROP, ReportError, credit_map, loss_problem, regressions  # noqa: E402
+import merge_guard  # noqa: E402
+import regression_check  # noqa: E402
+from merge_guard import LOGS, MAIN, Unfinished  # noqa: E402
+from regression_check import PCT_DROP, ReportError, built, credit_map, loss_problem, regressions  # noqa: E402
 
 sh = ST.sh
-MAIN = Path(sh(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], REPO).stdout.strip()).parent
 WT = MAIN.parent / "fsa-wt"
 INTEG = WT / "g2"
-LOGS = WT / "g2-logs"
 BRANCH = "grind2"
 HALT = LOGS / "HALT"  # workers finish their session and exit (the watchdog sets it; or touch it by hand)
+UNSENT = LOGS / "PUBLISH-PENDING"  # the published commit while origin or grind2 does not have it yet
 HALT_GEMINI = LOGS / "HALT-gemini"  # Gemini quota reached: only Gemini workers pause (30 min), then retry
 TIERS = {"haiku": ("claude-haiku-5-5", "Claude Haiku 5.5"),
          "sonnet": ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
@@ -216,7 +220,21 @@ def now():
 def notify(title, body=""):
     if (LOGS / "NO-NOTIFY").exists():  # owner, 2026-11-20: no push notifications from the grinder
         return
-    subprocess.run(["tm-notify", title, body, "--tag", "fsa-grind"], capture_output=True)
+    with contextlib.suppress(OSError):  # not installed: no reason to stop, least of all while undoing a merge
+        subprocess.run(["tm-notify", title, body, "--tag", "fsa-grind"], capture_output=True)
+
+
+def changed_at(file):
+    return os.stat(file).st_mtime_ns if os.path.exists(file) else None
+
+
+def tools_changed():
+    return any(changed_at(f) != at for f, at in LOADED.items())
+
+
+def restart():
+    """A long-running worker or publisher goes on with the changed tools. Call it under the lock."""
+    os.execv(sys.executable, [sys.executable] + sys.argv)
 
 
 def head(wt):
@@ -329,8 +347,7 @@ def build_queue(force=False):
     100 %, from the integration worktree; cached per integration commit."""
     LOGS.mkdir(parents=True, exist_ok=True)
     cache = LOGS / "queue.json"
-    with open(LOGS / "merge.lock", "a") as lock:  # not while an integration is rebuilding the tree
-        fcntl.flock(lock, fcntl.LOCK_SH)
+    with merge_guard.locked(shared=True):  # not while an integration is rebuilding the tree
         return _build_queue(cache, force)
 
 
@@ -1092,12 +1109,7 @@ def wide_problem(wt, unit):
                    if u != name and rep.get((u, f), 0) < p - EPS)
     if worse:
         return f"{len(worse)} function(s) in other units got worse: {', '.join(worse[:4])}"
-    if "check: ok" not in sh(["python3", "tools/gen_game.py", "--check"], wt).stdout:
-        return "breaks gen_game --check (a generated function or header was edited)"
-    g = sh(["python3", "tools/gate.py", "--all-units", "--base", BRANCH], wt).stdout
-    if "gate: ok" not in g:
-        return "gate: " + (g.strip().splitlines() or ["failed"])[-1][:300]
-    return None
+    return gate_problem(wt, BRANCH)
 
 
 def describe(base, ev, focus_addr):
@@ -1317,7 +1329,14 @@ def revert(wt):
     sh(["git", "clean", "-fdq", "--", "src", "include", "libs", "config"], wt)
 
 
-def reset_to_integration(wt, ref=BRANCH):
+def verified_tip():
+    """grind2's commit, never one whose checks are still running or were cut off."""
+    with merge_guard.locked(shared=True):
+        return sh(["git", "rev-parse", f"refs/heads/{BRANCH}"], MAIN, check=True).stdout.strip()
+
+
+def reset_to_integration(wt, ref=None):
+    ref = ref or verified_tip()
     # No session runs here now: a broker flag left by a killed session would make every compile wait for it.
     for f in (Path(wt) / "build/grind/broker").glob("*"):
         f.unlink(missing_ok=True)
@@ -1331,57 +1350,169 @@ def reset_to_integration(wt, ref=BRANCH):
     (wt / "build/grind/report_base.json").write_text(json.dumps({"\t".join(k): v for k, v in rep.items()}))
 
 
+BUILD = "python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1"
+
+
+class Refused(Exception):
+    """The merged tree may not be kept; the message says why."""
+
+
+class NotMerged(Refused):
+    """git could not merge, so nothing was built."""
+
+
+def build(wt, **kw):
+    r = sh(BUILD, wt, **kw)
+    if wt == INTEG:  # dtk may rewrite it in its own form; left there, it would block the next merge
+        sh(["git", "checkout", "-q", "--", "config/G4SE01/symbols.txt"], wt)
+    return r
+
+
+def branch_of(wt):
+    return sh(["git", "symbolic-ref", "-q", "--short", "HEAD"], wt).stdout.strip() or None
+
+
+def baseline(wt):
+    """credit_map() of the tree as it is. Always built first: the reports don't say which commit they are from
+    (a pull or an undone merge leaves old ones), and ninja does nothing when they are up to date."""
+    if build(wt).returncode:
+        raise ReportError(f"{wt.name} does not build before the merge")
+    return credit_map(built(wt))
+
+
+def local_changes(wt):
+    """What `git reset --hard` would destroy: changes to tracked files or a merge in progress."""
+    changed = sh(["git", "status", "--porcelain", "--untracked-files=no"], wt, check=True).stdout.strip()
+    return changed or ("a merge in progress" if merge_open(wt) else "")
+
+
+def merge_open(wt):
+    return sh(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"], wt).returncode == 0
+
+
+def roll_back(wt, commit, branch, rebuild=True):
+    """Undo a merge. MERGE-PENDING goes only when `branch` is verified to be back at `commit`. The git and
+    build processes get their own session, so a second Ctrl-C can't cut them off."""
+    try:
+        if branch and branch_of(wt) != branch:  # it would move that one and leave the merge on `branch`
+            raise RuntimeError(f"it is on {branch_of(wt) or 'no branch'} now, not on {branch}")
+        edits = sh(["git", "stash", "create"], wt)  # someone may have worked there meanwhile
+        edits = edits.returncode == 0 and edits.stdout.strip()
+        if edits:
+            notify("FSA grind: local changes set aside", f"undoing a merge in {wt}; `git stash apply {edits}` brings them back")
+            print(f"local changes in {wt} are kept in {edits} (git stash apply)", file=sys.stderr, flush=True)
+        if wt == MAIN:
+            UNSENT.unlink(missing_ok=True)
+        r = sh(["git", "reset", "-q", "--hard", commit], wt, start_new_session=True)
+        if r.returncode or head(wt) != commit or local_changes(wt):
+            raise RuntimeError(r.stderr.strip()[-200:] or "the checkout is not clean at that commit")
+        if rebuild:  # the refused tree's reports must not pass for this one's
+            for name in regression_check.REPORTS:
+                (wt / "build/G4SE01" / name).unlink(missing_ok=True)
+        merge_guard.clear()
+    except Exception as e:
+        why = f"{wt} may still be at a refused merge: going back to {commit} failed ({e}). Fix the cause, run " \
+              f"`python3 tools/grind.py recover`, then remove {HALT}"
+        with contextlib.suppress(OSError):
+            HALT.touch()
+        notify("FSA grind: rollback failed", why)
+        raise Unfinished(why)
+    if rebuild and build(wt, start_new_session=True).returncode:
+        notify("FSA grind: build failed", f"{wt.name} does not build after going back to {commit[:9]}")
+
+
+@contextlib.contextmanager
+def merging(wt):
+    """Around a merge into `wt` and its checks: any exception undoes the merge. Yields the commit before it."""
+    commit, branch = head(wt), branch_of(wt)
+    if local_changes(wt):  # made while the baseline was built
+        raise NotMerged(f"not merged: {wt} has local changes")
+    merge_guard.begin(wt, commit, branch)
+    try:
+        yield commit
+    except NotMerged:  # git leaves the tree alone, or `merge --abort` puts it back; both spare local changes
+        if merge_open(wt):
+            sh(["git", "merge", "--abort"], wt)
+        if merge_open(wt) or head(wt) != commit or sh(["git", "ls-files", "-u"], wt, check=True).stdout:
+            roll_back(wt, commit, branch, rebuild=False)
+        else:
+            merge_guard.clear()
+        raise
+    except BaseException:
+        roll_back(wt, commit, branch)
+        raise
+    merge_guard.clear()
+
+
+def reason(e):
+    return str(e) if isinstance(e, (Refused, ReportError)) else f"{type(e).__name__}: {e}"
+
+
+def gate_problem(wt, base):
+    """What tools/gate.py refuses, or None. It runs gen_game --check too."""
+    r = sh(["python3", "tools/gate.py", "--all-units", "--base", base], wt)
+    if r.returncode == 0 and "gate: ok" in r.stdout:
+        return None
+    text = r.stdout[r.stdout.find("FAIL "):] if "FAIL " in r.stdout else r.stdout.strip() or r.stderr.strip() or "failed"
+    return "gate: " + " ".join(text.split())[:300]
+
+
+def contains(wt, commit, ref="HEAD"):
+    return sh(["git", "merge-base", "--is-ancestor", commit, ref], wt).returncode == 0
+
+
+def catch_up(commit):
+    """Bring grind2 up to a published commit; False when it can't be."""
+    if branch_of(INTEG) != BRANCH or not contains(INTEG, commit, "refs/heads/matching"):
+        return False
+    if not contains(INTEG, commit):
+        sh(["git", "merge", "-q", "--ff-only", commit], INTEG, start_new_session=True)
+    return contains(INTEG, commit)
+
+
 def integrate(wt, branch, unit):
     """Bring the worker's kept commits into `grind2` and re-verify the whole project there."""
     on = sh(["git", "branch", "--show-current"], wt).stdout.strip()
     if on != branch:  # its commits are on `on`: merging `branch` would merge nothing and still say "merged"
         return f"not merged: {Path(wt).name} is on branch {on or '(detached)'}, not {branch}"
-    with open(LOGS / "merge.lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        signal.signal(signal.SIGTERM, signal.SIG_IGN)  # never leave grind2 half-checked
+    with merge_guard.locked(), merge_guard.signals_held() as stop:
+        if branch_of(INTEG) != BRANCH:
+            return f"not merged: {INTEG} is not on {BRANCH}"
+        if UNSENT.exists() and not catch_up(UNSENT.read_text().strip()):
+            return "not merged: grind2 does not have the last published commit and can't be fast-forwarded to it"
+        changed = local_changes(INTEG)
+        if changed:  # undoing the merge would destroy them
+            return f"not merged: {INTEG} has local changes: {changed[:200]}"
         try:
-            pre = head(INTEG)
-            build = "python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1"
-            try:
-                cbefore = credit_map(INTEG)
-            except ReportError:  # a fresh or cleaned grind2 tree: build it, or no merge could ever start
-                sh(build, INTEG)
-                try:
-                    cbefore = credit_map(INTEG)
-                except ReportError as e:  # nothing to compare the merge with
-                    return f"not merged: {e}"
-            before = report_map(INTEG) or {}
-            if sh(["git", "merge", "-q", "--no-edit", branch], INTEG).returncode:
-                sh(["git", "merge", "--abort"], INTEG)
-                return "merge conflict"
-            r = sh(build, INTEG)
-            why = "" if r.returncode == 0 else "build or SHA-1"
-            if not why:
-                after = report_map(INTEG) or {}
-                n0, n1 = sum(p >= 100 for p in before.values()), sum(p >= 100 for p in after.values())
+            before = baseline(INTEG)
+        except ReportError as e:  # nothing to compare the merge with
+            return f"not merged: {e}"
+        stop()
+        try:
+            with merging(INTEG) as pre:
+                if sh(["git", "merge", "-q", "--no-edit", branch], INTEG).returncode:
+                    raise NotMerged("merge conflict")
+                if build(INTEG).returncode:
+                    raise Refused("build or SHA-1")
+                stop()
+                after = credit_map(built(INTEG))
+                n0, n1 = (sum(pct >= 100 for _, pct, _, _ in m.values()) for m in (before, after))
                 if n1 < n0:
-                    why = f"matched functions {n0} -> {n1}"
-                if not why:
-                    try:
-                        bad = regressions(cbefore, credit_map(INTEG))
-                        if bad:
-                            why = f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3])
-                    except ReportError as e:
-                        why = str(e)
-            if not why and "check: ok" not in sh(["python3", "tools/gen_game.py", "--check"], INTEG).stdout:
-                why = "gen_game --check"
-            if not why:
-                g = sh(["python3", "tools/gate.py", "--all-units", "--base", pre], INTEG).stdout
-                if "gate: ok" not in g:
-                    why = "gate: " + (g.strip().splitlines() or ["failed"])[-1][:200]
-            if why:
-                sh(["git", "reset", "-q", "--hard", pre], INTEG)
-                sh(build, INTEG)
-                notify("FSA grind: merge rejected", f"{unit}: {why}")
-                return f"rejected: {why}"
-            return "merged"
-        finally:
-            signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+                    raise Refused(f"matched functions {n0} -> {n1}")
+                bad = regressions(before, after)
+                if bad:
+                    raise Refused(f"{len(bad)} function(s) regressed: " + "; ".join(bad[:3]))
+                why = gate_problem(INTEG, pre)
+                if why:
+                    raise Refused(why)
+        except NotMerged as e:
+            return str(e)
+        except Unfinished:
+            raise
+        except Exception as e:  # whatever went wrong, grind2 must not keep an unchecked merge
+            notify("FSA grind: merge rejected", f"{unit}: {reason(e)}")
+            return f"rejected: {reason(e)}"
+        return "merged"
 
 
 # ---------------------------------------------------------------- adversarial review
@@ -1636,12 +1767,11 @@ def cmd_worker(args):
         (LOGS / "pids" / f"{owner}.pid").write_text(str(os.getpid()))
     more = lambda: (args.ignore_stop or not HALT.exists()) and (not args.sessions or done < args.sessions)
     in_unit = lambda: more() and not (tier in GEMINI and HALT_GEMINI.exists())  # quota: no dead sessions on the rest of the unit
-    loaded = Path(__file__).stat().st_mtime
     while more():
-        if Path(__file__).stat().st_mtime != loaded and not args.sessions:
-            with open(LOGS / "merge.lock", "a") as lock:  # tools changed: run the new code from this unit on
+        if tools_changed() and not args.sessions:
+            with open(LOGS / "merge.lock", "a") as lock:  # not while a merge is changing them
                 fcntl.flock(lock, fcntl.LOCK_SH)
-                os.execv(sys.executable, [sys.executable] + sys.argv)
+                restart()
         if tier in GEMINI and HALT_GEMINI.exists():  # Gemini quota: wait it out, Claude workers go on
             if time.time() - HALT_GEMINI.stat().st_mtime > 1800:
                 HALT_GEMINI.unlink(missing_ok=True)
@@ -1687,7 +1817,7 @@ def cmd_worker(args):
         skip.add(unit)
         changes = []
         try:
-            reset_to_integration(wt, args.start or BRANCH)
+            reset_to_integration(wt, args.start)
             base_head = head(wt)
             sh(["timeout", "900", "python3", "tools/try.py", unit], wt)
             base = first = evaluate(wt, unit)
@@ -1723,11 +1853,15 @@ def cmd_worker(args):
             else:
                 result = integrate(wt, branch, unit) if changes else "nothing kept"
             if result == "merge conflict":
-                if sh(["git", "rebase", BRANCH], wt).returncode == 0:
+                if sh(["git", "rebase", verified_tip()], wt).returncode == 0:
                     result = integrate(wt, branch, unit) + " (rebased)"
                 else:
                     sh(["git", "rebase", "--abort"], wt)
             log([owner, tier, "-", unit, "-", "-", "-", "-", "-", "-", "UNIT", result] + [""] * 7)
+        except Unfinished as ex:  # nothing it writes could be merged
+            log([owner, tier, "-", unit, "-", "-", "-", "-", "-", "-", "ERROR", str(ex)[:300]] + [""] * 7)
+            notify("FSA grind stopping", f"{owner}: {ex}")
+            return
         except Exception as ex:  # keep the worker alive
             log([owner, tier, "-", unit, "-", "-", "-", "-", "-", "-", "ERROR", str(ex)[:300]] + [""] * 7)
             revert(wt)
@@ -1797,10 +1931,10 @@ def progress_numbers(wt):
     try:
         m = json.loads((wt / "build/G4SE01/report_honest.json").read_text())["measures"]
         w = json.loads((wt / "build/G4SE01/structural.json").read_text())["weighted"]["percent"]
-    except (OSError, ValueError, KeyError):
+        return (int(m["matched_functions"]), round(float(m["matched_code_percent"]), 3), round(float(w), 3),
+                round(float(m["fuzzy_match_percent"]), 2))
+    except (OSError, OverflowError, TypeError, ValueError, KeyError):
         return None
-    return (int(m["matched_functions"]), round(float(m["matched_code_percent"]), 3), round(float(w), 3),
-            round(float(m["fuzzy_match_percent"]), 2))
 
 
 def highlights(since, k=3):
@@ -1823,84 +1957,173 @@ def highlights(since, k=3):
     return kept, len(out_), [t for _, t in sorted(best, reverse=True)[:k]]
 
 
+def out_of_order(wt):
+    """The game units out of address order."""
+    r = sh(["python3", "tools/order_check.py"], wt)
+    if r.returncode not in (0, 1) or not re.search(r"^order_check: \d+ unit", r.stdout, re.M):  # a crash is 1 too
+        raise Refused("order_check.py failed: " + (r.stderr.strip() or r.stdout.strip())[-200:])
+    return set(re.findall(r"game/\w+\.cpp", r.stdout))
+
+
+BY_HAND = "by hand"  # in a problem that trying again won't solve
+
+
+def push_problem(commit):
+    """Push `commit` to origin/matching: None once origin has it, else why not."""
+    try:
+        r = sh(["git", "push", "-q", "origin", f"{commit}:refs/heads/matching"], MAIN, timeout=300)
+        if r.returncode == 0:
+            return None
+        why = r.stderr.strip()[-200:]
+        # an earlier push may have arrived without us hearing of it, and others may have pushed since
+        if sh(["git", "fetch", "-q", "origin", "matching"], MAIN, timeout=300).returncode == 0:
+            if contains(MAIN, commit, "FETCH_HEAD"):
+                return None
+            if not contains(MAIN, "FETCH_HEAD", commit):
+                return f"origin/matching has other commits. Merge it into matching, check the result and push it {BY_HAND}"
+        return why or "git push failed"
+    except subprocess.TimeoutExpired:
+        return "git timed out"
+
+
+def deliver():
+    """Push the published commit and bring grind2 up to it: (why it is not pushed, why grind2 is behind), None for
+    what is done. PUBLISH-PENDING names the commit until both are, so the next publish finishes the job."""
+    if not UNSENT.exists():
+        return None, None
+    commit = UNSENT.read_text().strip()
+    if not contains(MAIN, commit, "refs/heads/matching"):  # taken back, or rebased: never push it
+        return f"it is no longer on matching. If that is intended, remove {UNSENT} {BY_HAND}", None
+    unpushed = push_problem(commit)
+    behind = None if catch_up(commit) else "grind2 can't be fast-forwarded to it"
+    if not (unpushed or behind):
+        UNSENT.unlink()
+    return unpushed and f"not pushed: {unpushed}", behind
+
+
+def undelivered(problems):
+    return f"FAILED: published commit {UNSENT.read_text().strip()[:9]}: " + "; ".join(filter(None, problems)) + \
+           ("" if BY_HAND in str(problems) else f". The next publish tries again ({UNSENT})")
+
+
+def merge_to_matching(accept_loss, stop):
+    """grind2 -> matching with every check and the site commit. What stopped it, or the numbers to report."""
+    if branch_of(INTEG) != BRANCH:
+        return f"{INTEG} is not on {BRANCH}"
+    old, new = head(MAIN), head(INTEG)
+    if contains(MAIN, new):
+        return "nothing new"
+    if local_changes(MAIN):
+        return "main checkout has local changes"
+    staged = lambda: set(sh(["git", "diff", "--cached", "--name-only", "--no-renames", "--no-relative"], MAIN, check=True).stdout.splitlines())
+    try:
+        before, order0 = baseline(MAIN), out_of_order(MAIN)
+    except (ReportError, Refused) as e:  # nothing to compare the new build with
+        notify("FSA grind: publish failed", str(e))
+        return f"FAILED: {e}"
+    stop()
+    n0 = progress_numbers(MAIN)
+    try:
+        with merging(MAIN):
+            if sh(["git", "merge", "-q", "--ff-only", BRANCH], MAIN).returncode:
+                raise NotMerged("grind2 is not a fast-forward of matching")
+            if build(MAIN).returncode:
+                raise Refused("build or SHA-1")
+            stop()
+            # --accept-loss: the owner named these functions; any other loss still fails the publish.
+            why, bad, accepted = loss_problem(before, credit_map(built(MAIN)), accept_loss)
+            if why:
+                raise Refused(f"{why}: " + "; ".join(bad[:3]))
+            disordered = sorted(out_of_order(MAIN) - order0)
+            if disordered:
+                raise Refused("out of address order: " + ", ".join(disordered[:3]))
+            why = gate_problem(MAIN, old)
+            if why:
+                raise Refused(why)
+            last = (LOGS / "publish.tsv").read_text().splitlines()[-1].split("\t")[0] if (LOGS / "publish.tsv").exists() else ""
+            kept, tricks, top = highlights(last)
+            n1 = progress_numbers(MAIN)
+            if not n1:
+                raise Refused("no progress numbers in the reports")
+            subject = f"site: regenerate data (grind v2: {kept} reviewed changes" + (f", {n1[0] - n0[0]:+d} functions at 100 %" if n0 else "") + ")"
+            body = ("\n\nLost by the owner's decision (--accept-loss; their matches were tricks the review removed): "
+                    + ", ".join(accepted)) if accepted else ""
+            others = staged()  # by someone else since the check above: not verified, so not part of this commit
+            r = sh(["python3", "tools/site_data.py", "--subject", subject, "--stage"], MAIN)
+            if r.returncode:
+                raise Refused("site_data.py: " + (r.stdout + r.stderr).strip()[-200:])
+            stop()
+            sh(["git", "commit", "-q", "-m", subject + body, "--only", "--", *sorted(staged() - others)], MAIN, check=True)
+            UNSENT.write_text(head(MAIN) + "\n")
+    except NotMerged as e:
+        return str(e)
+    except Unfinished:
+        raise
+    except Exception as e:  # whatever went wrong, matching must not keep an unpublished merge
+        notify("FSA grind: publish failed", reason(e))
+        return "FAILED: " + reason(e)
+    return old, n0, n1, kept, tricks, top
+
+
 def publish_once(accept_loss=()):
     """Reviewed grind2 work -> matching: fast-forward, full build with SHA-1, no 100 % function lost,
     no new unit out of address order, generator and gate clean, site data, commit, push; grind2 then
     follows matching. Everything on grind2 passed the adversarial review before it was integrated."""
-    with open(LOGS / "merge.lock", "a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with merge_guard.locked():
+        if tools_changed():
+            restart()
         if sh(["git", "rev-parse", "--abbrev-ref", "HEAD"], MAIN).stdout.strip() != "matching":
             return "main checkout is not on matching"
-        old, new = head(MAIN), head(INTEG)
-        if sh(["git", "merge-base", "--is-ancestor", new, old], MAIN).returncode == 0:
-            return "nothing new"
-        if sh(["git", "status", "--porcelain", "--untracked-files=no"], MAIN).stdout.strip():
-            return "main checkout has local changes"
-        try:
-            before = credit_map(MAIN)
-        except ReportError as e:  # nothing to compare the new build with
-            return f"FAILED: {e}"
-        n0 = progress_numbers(MAIN)
-        order0 = set(re.findall(r"game/\w+\.cpp", sh(["python3", "tools/order_check.py"], MAIN).stdout))
-        if sh(["git", "merge", "-q", "--ff-only", BRANCH], MAIN).returncode:
-            return "grind2 is not a fast-forward of matching"
-
-        def undo(why):
-            sh(["git", "reset", "-q", "--hard", old], MAIN)
-            sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", MAIN)
-            notify("FSA grind: publish failed", why)
-            return "FAILED: " + why
-        if sh("python3 configure.py >/dev/null && timeout 3000 ninja >/dev/null 2>&1", MAIN).returncode:
-            return undo("build or SHA-1")
-        try:  # --accept-loss: the owner named these functions; any other loss still fails the publish.
-            why, bad, accepted = loss_problem(before, credit_map(MAIN), accept_loss)
-        except ReportError as e:
-            return undo(str(e))
-        if why:
-            return undo(f"{why}: " + "; ".join(bad[:3]))
-        order1 = set(re.findall(r"game/\w+\.cpp", sh(["python3", "tools/order_check.py"], MAIN).stdout))
-        if order1 - order0:
-            return undo("out of address order: " + ", ".join(sorted(order1 - order0)[:3]))
-        if "check: ok" not in sh(["python3", "tools/gen_game.py", "--check"], MAIN).stdout:
-            return undo("gen_game --check")
-        g = sh(["python3", "tools/gate.py", "--all-units", "--base", old], MAIN).stdout
-        if "gate: ok" not in g:
-            return undo("gate: " + (g.strip().splitlines() or ["failed"])[-1][:200])
-        last = (LOGS / "publish.tsv").read_text().splitlines()[-1].split("\t")[0] if (LOGS / "publish.tsv").exists() else ""
-        kept, tricks, top = highlights(last)
-        n1 = progress_numbers(MAIN)
-        subject = f"site: regenerate data (grind v2: {kept} reviewed changes" + (f", {n1[0] - n0[0]:+d} functions at 100 %" if n0 and n1 else "") + ")"
-        body = ("\n\nLost by the owner's decision (--accept-loss; their matches were tricks the review removed): "
-                + ", ".join(accepted)) if accepted else ""
-        r = sh(["python3", "tools/site_data.py", "--subject", subject, "--stage"], MAIN)
-        if r.returncode:
-            return undo("site_data.py: " + (r.stdout + r.stderr).strip()[-200:])
-        sh(["git", "commit", "-qm", subject + body], MAIN, check=True)
-        pushed = sh(["git", "push", "-q", "origin", "matching"], MAIN, timeout=300).returncode == 0
-        sh(["git", "merge", "-q", "--ff-only", "matching"], INTEG)
+        late = UNSENT.read_text().strip() if UNSENT.exists() else None  # the last publish got no further than its commit
+        if any(problems := deliver()):
+            return undelivered(problems)
+        with merge_guard.signals_held() as stop:
+            result = merge_to_matching(accept_loss, stop)
+        if isinstance(result, str):
+            return f"published {late[:9]} (left over from the last publish)" if late and result == "nothing new" else result
+        old, n0, n1, kept, tricks, top = result
+        problems = deliver()
         with open(LOGS / "publish.tsv", "a") as f:
-            f.write("\t".join(str(x) for x in [now(), old[:9], head(MAIN)[:9], *(n1 or ()), kept, tricks, int(pushed)]) + "\n")
-        if n1:
-            d = f" ({n1[1] - n0[1]:+.2f})" if n0 else ""
-            dw = f" ({n1[2] - n0[2]:+.2f})" if n0 else ""
-            notify(f"FSA: {n1[1]:.2f} % matched{d}, {n1[2]:.2f} % weighted{dw}",
-                   f"{n1[0]} functions; {kept} reviewed changes merged, {tricks} sent back by review. " + "; ".join(top))
-        return f"published {head(MAIN)[:9]}: {n1}; kept {kept}, reviewed out {tricks}; pushed {pushed}; " + "; ".join(top)
+            f.write("\t".join(str(x) for x in [now(), old[:9], head(MAIN)[:9], *n1, kept, tricks, int(not problems[0])]) + "\n")
+        if any(problems):
+            notify("FSA grind: publish failed", undelivered(problems))
+            return undelivered(problems)
+        d = f" ({n1[1] - n0[1]:+.2f})" if n0 else ""
+        dw = f" ({n1[2] - n0[2]:+.2f})" if n0 else ""
+        notify(f"FSA: {n1[1]:.2f} % matched{d}, {n1[2]:.2f} % weighted{dw}",
+               f"{n1[0]} functions; {kept} reviewed changes merged, {tricks} sent back by review. " + "; ".join(top))
+        return f"published {head(MAIN)[:9]}: {n1}; kept {kept}, reviewed out {tricks}; " + "; ".join(top)
 
 
 def cmd_publish(args):
     while True:
         try:
             res = publish_once(tuple(args.accept_loss or ()))
+        except Unfinished as e:
+            sys.exit(f"{now()} FAILED: {e}")
         except Exception as e:
             res = f"error: {e}"
         print(now(), res, flush=True)
-        if not args.every:
-            return
+        if not args.every or res.startswith("FAILED: published commit") and BY_HAND in res:
+            sys.exit(0 if res == "nothing new" or res.startswith("published") else 1)
         alive = any(Path(f"/proc/{pf.read_text().strip()}").exists() for pf in (LOGS / "pids").glob("*.pid")) if (LOGS / "pids").exists() else False
         if res == "nothing new" and not alive:
             return
         time.sleep(args.every)
+
+
+def cmd_recover(args):
+    """Undo the merge MERGE-PENDING names: one that was killed before its checks were done, or whose undo failed."""
+    with merge_guard.locked(recovering=True), merge_guard.signals_held():
+        found = merge_guard.pending()
+        if not found:
+            print("nothing to recover")
+            return
+        try:
+            roll_back(*found)
+        except Unfinished as e:
+            sys.exit(str(e))
+        print(f"{found[0]} is back at {found[1]}" + (f"; remove {HALT} to let workers start" if HALT.exists() else ""))
 
 
 # ---------------------------------------------------------------- usage watchdog
@@ -2005,6 +2228,8 @@ def main():
     p.add_argument("--every", type=int, default=0, help="repeat every N seconds until the workers are gone and nothing is new")
     p.add_argument("--accept-loss", nargs="+", metavar="FN", help="one-time: these matched functions (mangled name or unit address key) may drop; any other loss still fails")
     p.set_defaults(fn=cmd_publish)
+    p = sub.add_parser("recover", help="undo a merge that was cut off or could not be undone (g2-logs/MERGE-PENDING)")
+    p.set_defaults(fn=cmd_recover)
     p = sub.add_parser("watch")
     p.add_argument("--stop", type=float, required=True, help="weekly utilization (0..1) at which everything stops")
     p.add_argument("--every", type=int, default=150, help="seconds between checks")
@@ -2035,8 +2260,15 @@ def main():
                    help="structural: skip functions already structurally matched, close ones first, brief for instructions not registers")
     p.set_defaults(fn=cmd_worker)
     args = ap.parse_args()
-    args.fn(args)
+    try:
+        args.fn(args)
+    except Unfinished as e:
+        sys.exit(f"stopped: {e}")
 
+
+# Our modules as this process runs them.
+LOADED = {f: changed_at(f) for f in [getattr(m, "__file__", None) for m in list(sys.modules.values())]
+          if f and Path(f).resolve().parent == REPO / "tools"}
 
 if __name__ == "__main__":
     main()

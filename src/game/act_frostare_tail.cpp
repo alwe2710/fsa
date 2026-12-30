@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/ViewLayer.h"
@@ -100,9 +101,8 @@ void FrostareTail_804A4F90::onHitReactionEnd_0x74() {
     }
 }
 
-// FIXME: 98.34 %, regalloc and stack slots; behaviour clean.
-// Same instructions; the original puts the upper-layer velocity temporary at sp+0x20
-// and the other at sp+0x2C; ours swaps them, and the random terms' scratch registers differ.
+// FIXME: 99.05 %, scheduling+regalloc; behaviour clean.
+// The velocity calculations use different float registers and temporary slots.
 u8 FrostareTail_804A4F90::checkHitByPlayer_0x5C() {
     u8 hit = 0;
     if (mBox.getWidth() > 0.0f && mBox.getHeight() > 0.0f) {
@@ -124,14 +124,14 @@ u8 FrostareTail_804A4F90::checkHitByPlayer_0x5C() {
                             if (rupee != NULL) {
                                 if (upper) {
                                     rupee->mVel_0x3c = JGeometry::TVec3f(
-                                        1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                        -4.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
+                                        1.5f * (2.0f * randomFloat() - 1.0f),
+                                        -4.0f - 2.0f * randomFloat(),
                                         0.0f);
                                 } else {
                                     rupee->mVel_0x3c = JGeometry::TVec3f(
-                                        1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                        1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                        3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                                        1.2f * (2.0f * randomFloat() - 1.0f),
+                                        1.2f * (2.0f * randomFloat() - 1.0f),
+                                        3.0f + 3.0f * randomFloat());
                                 }
                             }
                         }

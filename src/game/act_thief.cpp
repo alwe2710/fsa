@@ -6,6 +6,7 @@
 #include "game/EnemyBase.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/GameView.h"
 #include "game/Player.h"
@@ -207,7 +208,7 @@ s32 Thief_804A5A30::fn_802063FC() {
     return result;
 }
 
-// FIXME: 98.85 %, regalloc-only + reloc-name; behaviour clean.
+// FIXME: 99.27 %, regalloc-only + reloc-name; behaviour clean.
 // (regalloc-only + reloc-name). Register allocation swap between r29 and r30; 1.0f pool slot (see updateState_0x90).
 void Thief_804A5A30::fn_80206168() {
     if (field_0x344 == 0) {
@@ -229,10 +230,10 @@ void Thief_804A5A30::fn_80206168() {
         if (toDrop >= 50) {
             gemType = 3;
             toDrop -= 50;
-        } else if (toDrop >= 20 && (inDark || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f)) {
+        } else if (toDrop >= 20 && (inDark || randomFloat() < 0.5f)) {
             gemType = 2;
             toDrop -= 20;
-        } else if (toDrop >= 5 && (inDark || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f)) {
+        } else if (toDrop >= 5 && (inDark || randomFloat() < 0.5f)) {
             gemType = 1;
             toDrop -= 5;
         } else {
@@ -244,9 +245,9 @@ void Thief_804A5A30::fn_80206168() {
             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (gem != NULL) {
                 gem->mVel_0x3c = JGeometry::TVec3f(
-                    1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                    1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                    -0.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                    1.5f * (2.0f * randomFloat() - 1.0f),
+                    1.5f * (2.0f * randomFloat() - 1.0f),
+                    -0.5f * randomFloat()
                 );
             }
         }
@@ -360,7 +361,7 @@ void Thief_804A5A30::setState_80205E0C(s32 newState) {
     mState = newState;
 }
 
-// FIXME: 96.73 %, missing/extra + reloc-name; behaviour drift.
+// FIXME: 96.86 %, missing/extra + reloc-name; behaviour drift.
 // Ours has four more instructions: mapHit is converted to bool for fn_8021B904 (the original
 // passes the register as it is), and the layer argument of isWayBlocked_801CF888 in states 0 and 6
 // is loaded into a saved register before getPlayerPos_8023E724 in the original. The rest is
@@ -519,9 +520,9 @@ void Thief_804A5A30::updateState_0x90(u8 mapHit) {
                     ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (gem != NULL) {
                         gem->mVel_0x3c = JGeometry::TVec3f(
-                            1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                            1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                            6.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                            1.2f * (2.0f * randomFloat() - 1.0f),
+                            1.2f * (2.0f * randomFloat() - 1.0f),
+                            6.0f + 3.0f * randomFloat()
                         );
                     }
                 }

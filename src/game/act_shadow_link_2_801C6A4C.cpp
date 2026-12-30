@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/act/act_shadow_link_2.h"
 
@@ -14,7 +15,7 @@ void ShadowLink2_804A43E8::fn_801C6C7C() {
             if (field_0x524.field_0x0 & 0x20) {
                 switch (randInt_801CD664(6)) {
                 case 0:
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.6f) {
+                    if (randomFloat() < 0.6f) {
                         setState_801C3B7C(0x23);
                     } else {
                         setState_801C3B7C(0x24);
@@ -31,7 +32,7 @@ void ShadowLink2_804A43E8::fn_801C6C7C() {
             } else if (field_0x524.field_0x0 & 0x10) {
                 switch (randInt_801CD664(3)) {
                 case 0:
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.6f) {
+                    if (randomFloat() < 0.6f) {
                         setState_801C3B7C(0x23);
                     } else {
                         setState_801C3B7C(0x24);
@@ -42,7 +43,7 @@ void ShadowLink2_804A43E8::fn_801C6C7C() {
                     break;
                 }
             } else if (field_0x524.field_0x0 & 0x8) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.6f) {
+                if (randomFloat() < 0.6f) {
                     setState_801C3B7C(0x23);
                 } else {
                     setState_801C3B7C(0x24);
@@ -59,7 +60,7 @@ void ShadowLink2_804A43E8::fn_801C6C7C() {
         done = true;
     }
     if (done) {
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.7f) {
+        if (randomFloat() < 0.7f) {
             setState_801C3B7C(0xF);
         } else {
             setState_801C3B7C(0x11);

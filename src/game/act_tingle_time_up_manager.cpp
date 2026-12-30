@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -75,8 +76,8 @@ static inline void removeForceGems() {
     }
 }
 
-// FIXME: 99.78 %, regalloc-only; behaviour drift.
-// FIXME: a few volatile float/int registers differ in the pos/vel expressions.
+// FIXME: 99.95 %, regalloc-only; behaviour drift.
+// The position and velocity calculations swap f3 and f5.
 void TingleTimeUpManager_804ACBF0::update() {
     if (mState != 0 && mState != 7) {
         cls_804A03A8* obj30 = gGameRoot2_8053AB10->field_0x30;
@@ -127,7 +128,7 @@ void TingleTimeUpManager_804ACBF0::update() {
     case 3:
         if (mTimer <= 0) {
             u32 param = 1;
-            param |= (u32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) << 4;
+            param |= (u32)(8.0f * randomFloat()) << 4;
             JGeometry::TVec3f pos(32.0f + field_0x288.x, (field_0x27c.y + field_0x288.y) / 2.0f + 54.0f, 32.0f);
             s32 serial = getActorManager_801F856C()->spawnActor_801F9484('TUTL', 0, &pos, param, -1, -1);
             if (serial >= 0) {
@@ -146,7 +147,7 @@ void TingleTimeUpManager_804ACBF0::update() {
     case 4:
         if (mTimer <= 0) {
             u32 param = 2;
-            param |= (u32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) << 4;
+            param |= (u32)(8.0f * randomFloat()) << 4;
             JGeometry::TVec3f pos(32.0f + field_0x288.x, (field_0x27c.y + field_0x288.y) / 2.0f + 8.0f, 32.0f);
             s32 serial = getActorManager_801F856C()->spawnActor_801F9484('TUTL', 0, &pos, param, -1, -1);
             if (serial >= 0) {
@@ -176,14 +177,14 @@ void TingleTimeUpManager_804ACBF0::update() {
         }
         {
             u32 param = 3;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() > 0.8f) {
-                param = ((u32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) << 4) | 3;
+            if (randomFloat() > 0.8f) {
+                param = ((u32)(8.0f * randomFloat()) << 4) | 3;
             } else {
                 param |= 0x80;
             }
             JGeometry::TVec3f pos(
                 32.0f + field_0x288.x,
-                (64.0f + mViewBox.i.y) + (f32)(s32)(((mViewBox.f.y - mViewBox.i.y) - 48.0f) * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
+                (64.0f + mViewBox.i.y) + (f32)(s32)(((mViewBox.f.y - mViewBox.i.y) - 48.0f) * randomFloat()),
                 32.0f
             );
             s32 serial = getActorManager_801F856C()->spawnActor_801F9484('TUTL', 0, &pos, param | 0x100, -1, -1);
@@ -192,8 +193,8 @@ void TingleTimeUpManager_804ACBF0::update() {
                 TingleTimeUp_804ACC68* child = static_cast<TingleTimeUp_804ACC68*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
                 if (child != NULL) {
                     JGeometry::TVec3f vel(
-                        -2.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                        gGameRoot_8053AAF8->mRandom.get_ufloat_1() / 2.0f - 0.25f,
+                        -2.5f - randomFloat(),
+                        randomFloat() / 2.0f - 0.25f,
                         0.0f
                     );
                     child->mVel_0x3c = vel;

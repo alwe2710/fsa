@@ -2,6 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -66,7 +67,7 @@ void BladeTrap_804A04D8::init() {
     field_0x25c = (mSpawnParam_0x90 >> 12) & 0xF;
     field_0x260 = 0;
     if (field_0x258) {
-        field_0x260 = (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x260 = (s32)(3.0f * randomFloat());
     }
     field_0x274.set(mPos);
     field_0x264 = 0;

@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/Map.h"
@@ -240,7 +241,7 @@ void ChiefSoldier_804A0B90::init() {
         mParamVoic_0x190 = 0;
     }
     field_0x2a4 = 0;
-    mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) & 3;
+    mDir_0x98 = (s32)(3.99f * randomFloat()) & 3;
     field_0x2b4.set(mPos);
     field_0x284 = 10000;
     field_0x238 = -1;
@@ -552,7 +553,8 @@ void ChiefSoldier_804A0B90::fn_80174220() {
     mPos.z = z;
 }
 
-// FIXME: 99.65 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 99.76 %, missing/extra; behaviour near.
+// Ours reloads r0 from sp+0x2C after the copy.
 void ChiefSoldier_804A0B90::update() {
     s32 i;
     u16 angle = 0;
@@ -783,7 +785,7 @@ void ChiefSoldier_804A0B90::update() {
                 field_0x288 ^= 1;
                 field_0x288 &= 1;
             }
-            field_0x248 = (s32)(200.0f * (gGameRoot_8053AAF8->mRandom.get_ufloat_1())) + 200;
+            field_0x248 = (s32)(200.0f * (randomFloat())) + 200;
             if (field_0x288 == 0) {
                 if (field_0x294 != 0) {
                     field_0x248 = field_0x294;
@@ -876,7 +878,7 @@ void ChiefSoldier_804A0B90::update() {
         break;
     case 3:
         field_0x29c = 0;
-        field_0x244 = (s32)(50.0f * (gGameRoot_8053AAF8->mRandom.get_ufloat_1())) + 50;
+        field_0x244 = (s32)(50.0f * (randomFloat())) + 50;
         field_0x230 = 4;
         // fall through
     case 4:
@@ -898,16 +900,16 @@ void ChiefSoldier_804A0B90::update() {
             field_0x2ac = 0.0f;
             field_0x2a8 = 0.0f;
             if (field_0x2a4 == 1) {
-                field_0x244 = (s32)(50.0f * (gGameRoot_8053AAF8->mRandom.get_ufloat_1())) + 50;
+                field_0x244 = (s32)(50.0f * (randomFloat())) + 50;
                 field_0x29c = 0;
                 if ((mDir_0x98 & 2) == 0) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         mDir_0x98 = 2;
                     } else {
                         mDir_0x98 = 3;
                     }
                 } else {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         mDir_0x98 = 0;
                     } else {
                         mDir_0x98 = 1;
@@ -1015,8 +1017,8 @@ void ChiefSoldier_804A0B90::update() {
         if (field_0x248 != 0) {
             if ((field_0x248 & 7) == 0) {
                 pos.set(mPos);
-                pos.x += 32.0f - 64.0f * (gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                pos.y += 32.0f - 64.0f * (gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                pos.x += 32.0f - 64.0f * (randomFloat());
+                pos.y += 32.0f - 64.0f * (randomFloat());
                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_HBMB, mLayer_0x4, &pos, 7, -1, -1);
             }
         } else {

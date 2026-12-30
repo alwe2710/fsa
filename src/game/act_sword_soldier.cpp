@@ -8,6 +8,7 @@
 #include "game/Effect.h"
 #include "game/Map.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
 #include "game/Player.h"
@@ -60,7 +61,7 @@ static s32 lbl_8049FC7C[9] = {4, 4, 4, 20, 2, 2, 2, 2, 4};
 // The instructions match; its 1.0f only pairs with lbl_8053D25C once the
 // unit's earlier functions put 0.0f (lbl_8053D258) first in .sdata2.
 f32 randFloat_80154744() {
-    return gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    return randomFloat();
 }
 
 // Keeps pos in the camera's view (3 units call it; they ignore r3).
@@ -214,7 +215,6 @@ s32 fn_80154248(u32 id, s32 layer, const JGeometry::TVec3f* pos, u32 arg) {
     return getActorManager_801F856C()->spawnActorSimple_801F8544(id, layer, pos, arg);
 }
 
-// FIXME(shotgun): 99.80 %, scheduling+regalloc; behaviour clean.
 void SwordSoldier_8049FCA0::init() {
     mBox.set(-8.0f, -4.0f, 8.0f, 8.0f);
     mBox2.set(-8.0f, -8.0f, 8.0f, 8.0f);
@@ -265,9 +265,9 @@ void SwordSoldier_8049FCA0::init() {
     if (field_0x94 == 1) {
         field_0x290 = 1.2f;
     }
-    field_0x28c = 1.5f * field_0x290 + 0.2f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    field_0x28c = 1.5f * field_0x290 + 0.2f * randomFloat();
     field_0x2ac.zero();
-    mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) & 3;
+    mDir_0x98 = (s32)(3.99f * randomFloat()) & 3;
     if (viewLayerFlag(mLayer_0x4)) {
         mDir_0x98 &= 1;
     }
@@ -294,7 +294,7 @@ void SwordSoldier_8049FCA0::init() {
     }
     switch (mSpawnParam_0x90) {
     case 6:
-        field_0x28c = 0.2f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + field_0x290;
+        field_0x28c = 0.2f * randomFloat() + field_0x290;
         field_0xbc = 3;
         mParamEfsz_0xc0 = 3;
         field_0x284 = 0;
@@ -321,7 +321,7 @@ void SwordSoldier_8049FCA0::init() {
         if (lbl_80529DEC[0x46] == 0 && lbl_80529DEC[0x47] == 0 && getGameView_802D6A9C()->mScreenY_0x18 == 2 &&
             getGameView_802D6A9C()->mScreenX_0x14 == 2) {
             if ((s32)(0.1f * mPos.x) == 0x68 && (s32)(0.1f * mPos.y) == 0x57) {
-                field_0x23c = (s32)(40.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x6E;
+                field_0x23c = (s32)(40.0f * randomFloat()) + 0x6E;
                 field_0x290 = 1.4f;
                 mDir_0x98 = 0;
                 switch (mDir_0x98) {
@@ -356,7 +356,7 @@ void SwordSoldier_8049FCA0::init() {
         field_0x234 = 2;
         field_0xb8 = 0;
         mParamDasu_0x18c = 0;
-        field_0x238 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x3C;
+        field_0x238 = (s32)(60.0f * randomFloat()) + 0x3C;
         field_0x274 = 0x10;
         mState = 0x11;
     }

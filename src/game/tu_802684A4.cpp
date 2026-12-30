@@ -11,6 +11,7 @@
 #include "game/BgRewrite.h"
 #include "game/Effect.h"
 #include "game/PlayerBit.h"
+#include "game/Vec2Ops.h"
 
 // The file spawns through one helper of its own: its arguments are evaluated before
 // getActorManager_801F856C is called (docs/analysis/INLINE_LEADS.md, round 2).
@@ -1801,11 +1802,6 @@ void Player_804A6F38::fn_80268B3C() {
     }
 }
 
-// FIXME: 95.07 %, missing/extra; behaviour clean.
-// 12 instructions fewer: the original keeps the three step
-// TVec2fs in stack slots (0x18, 0x10, 0x8) and stores each one's mPos x / y
-// and then its difference there (never read back); ours keeps them in
-// registers, so the probe slots move up by 0x18.
 // Moves the player by its step, mPos - mPrevPos_0x2c. A step of at least 5
 // keeps its direction and is set to 5 long (the first two cases, both on
 // passable tiles); a step of 6.5 to 20 keeps its direction at 6.5 unless the
@@ -1822,8 +1818,7 @@ void Player_804A6F38::fn_802685D4() {
         if (probeTileAt(mPos.x, mPrevPos_0x2c.y) == 1 &&
             probeTileAt(mPrevPos_0x2c.x, mPos.y) == 1)
         {
-            JGeometry::TVec2f step1(mPos.x, mPos.y);
-            step1.set(mPos.x - mPrevPos_0x2c.x, mPos.y - mPrevPos_0x2c.y);
+            JGeometry::TVec2f step1 = xy(mPos) - xy(mPrevPos_0x2c);
             if (step1.squared() >= 25.0f) {
                 step1.normalize();
                 step1.x *= 5.0f;
@@ -1833,8 +1828,7 @@ void Player_804A6F38::fn_802685D4() {
             mPos.y = mPrevPos_0x2c.y + step1.y;
         } else {
             if (probeTileAt(mPos.x, mPos.y) == 1) {
-                JGeometry::TVec2f step2(mPos.x, mPos.y);
-                step2.set(mPos.x - mPrevPos_0x2c.x, mPos.y - mPrevPos_0x2c.y);
+                JGeometry::TVec2f step2 = xy(mPos) - xy(mPrevPos_0x2c);
                 if (step2.squared() >= 25.0f) {
                     step2.normalize();
                     step2.x *= 5.0f;
@@ -1843,8 +1837,7 @@ void Player_804A6F38::fn_802685D4() {
                 mPos.x = mPrevPos_0x2c.x + step2.x;
                 mPos.y = mPrevPos_0x2c.y + step2.y;
             } else {
-                JGeometry::TVec2f step3(mPos.x, mPos.y);
-                step3.set(mPos.x - mPrevPos_0x2c.x, mPos.y - mPrevPos_0x2c.y);
+                JGeometry::TVec2f step3 = xy(mPos) - xy(mPrevPos_0x2c);
                 f32 lenSq = step3.squared();
                 if (lenSq >= 42.25f && lenSq <= 400.0f && !field_0xce8 && !fn_80240D64()) {
                     step3.normalize();

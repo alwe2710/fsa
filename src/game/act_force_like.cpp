@@ -2,6 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/SpriteParams.h"
 #include "JSystem/JMath/JMath.h"
@@ -87,7 +88,6 @@ ForceLike_8049C578::~ForceLike_8049C578() {
     }
 }
 
-// FIXME(shotgun): 99.83 %, regalloc-only (r4/r5 swapped in two random-number runs); behaviour clean.
 void ForceLike_8049C578::update() {
     f32 dist = 0.0f;
     u16 angle = 0;
@@ -108,9 +108,9 @@ void ForceLike_8049C578::update() {
             if (field_0x23c == 0) {
                 startSound_801F0E34(0x3000A, 0);
                 mPos.z = 0.0f;
-                mVel_0x3c.z = 2.0f + (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                mVel_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                mVel_0x3c.y = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                mVel_0x3c.z = 2.0f + (1.0f - 2.0f * randomFloat());
+                mVel_0x3c.x = 0.5f - randomFloat();
+                mVel_0x3c.y = 0.5f - randomFloat();
                 field_0x23c = 1;
             } else {
                 mVel_0x3c.zero();
@@ -123,7 +123,7 @@ void ForceLike_8049C578::update() {
             field_0x235++;
             field_0x235 &= 3;
             if (field_0x235 == 0) {
-                field_0x240 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+                field_0x240 = (s32)(60.0f * randomFloat()) + 60;
             } else {
                 field_0x240 = 2;
             }
@@ -177,7 +177,7 @@ void ForceLike_8049C578::update() {
                     }
                 }
             } else if ((field_0x24c & 0xF) == 0) {
-                field_0x23e += (s32)(32768.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 0x4000;
+                field_0x23e += (s32)(32768.0f * randomFloat()) - 0x4000;
             }
         }
         mPos.x += 0.3f * JMath::sincosTable_.sinShort(field_0x23e);
@@ -263,9 +263,9 @@ void ForceLike_8049C578::update() {
                 if (mPos.z == 0.0f && field_0x235 != 0) {
                     mVel_0x3c.z = 2.78f;
                     startSound_801F0E34(0x50025, 0);
-                    if ((s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) < 1) {
-                        field_0x254.x = 2.0f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                        field_0x254.y = 2.0f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    if ((s32)(3.0f * randomFloat()) < 1) {
+                        field_0x254.x = 2.0f - randomFloat();
+                        field_0x254.y = 2.0f - randomFloat();
                     } else {
                         field_0x254.x = mPos.x - getPlayerPos_8023E724(field_0x238)->x;
                         field_0x254.y = mPos.y - getPlayerPos_8023E724(field_0x238)->y;
@@ -331,7 +331,8 @@ void ForceLike_8049C578::draw() {
     }
 }
 
-// FIXME(shotgun): 99.15 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.58 %, regalloc-only; behaviour clean.
+// The float constants use f2 and f3 in the opposite order.
 void ForceLike_8049C578::die_0x24() {
     int layer = mLayer_0x4;
     s32 pick;
@@ -380,9 +381,9 @@ void ForceLike_8049C578::die_0x24() {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (actor != NULL) {
                 actor->mVel_0x3c = JGeometry::TVec3f(
-                    0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                    0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                    3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 3.0f);
+                    0.5f - randomFloat(),
+                    0.5f - randomFloat(),
+                    3.0f * randomFloat() + 3.0f);
             }
         }
     }

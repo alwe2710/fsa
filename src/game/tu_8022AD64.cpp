@@ -9,6 +9,7 @@
 #include "game/cls_804AE9B0.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/GameState.h"
 #include "game/Message.h"
@@ -234,7 +235,7 @@ void fn_8023F088() {
         return;
     }
     for (s32 i = 0; i < 4; i++) {
-        s32 j = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        s32 j = (s32)(4.0f * randomFloat());
         if (j >= 4) {
             j = 3;
         }

@@ -2,6 +2,7 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "game/Map.h"
@@ -63,7 +64,8 @@ void ForceGemSpawner_804AB660::init() {
     }
 }
 
-// FIXME(shotgun): 88.30 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 89.01 %, scheduling+regalloc + reloc-name; behaviour clean.
+// The position copy loads x/y into f0 instead of f1 and z into f4 instead of f0.
 // Drops a Force Gem ('RUPY') next to the actor with serial `serial` and throws it: along `angle`
 // (plus some random spread) when `flag` is set, otherwise in a random direction.
 void fn_8032A4FC(s32 serial, s32 angle, bool flag) {
@@ -73,7 +75,7 @@ void fn_8032A4FC(s32 serial, s32 angle, bool flag) {
     }
     JGeometry::TVec3f pos(src->mPos);
     pos.set(pos.x + 8.0f, pos.y + 12.0f, 0.0f);
-    u32 kind = (u32)(2.5 * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    u32 kind = (u32)(2.5 * randomFloat());
     s32 idx = getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, src->mLayer_0x4, &pos, kind);
     if (idx < 0) {
         return;
@@ -83,17 +85,17 @@ void fn_8032A4FC(s32 serial, s32 angle, bool flag) {
         return;
     }
     if (flag) {
-        angle += (s32)(1280.0f - 4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        angle += (s32)(1280.0f - 4096.0f * randomFloat());
         gem->mVel_0x3c = JGeometry::TVec3f(
             2.0f * JMath::sincosTable_.sinShort(angle),
             2.0f * JMath::sincosTable_.cosShort(angle),
-            3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+            3.0f + 3.0f * randomFloat()
         );
     } else {
         // The random stream assigns the first draw to height, then Y, then X.
-        f32 vz = 3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-        f32 vy = 2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-        f32 vx = 2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        f32 vz = 3.0f + 3.0f * randomFloat();
+        f32 vy = 2.0f - 4.0f * randomFloat();
+        f32 vx = 2.0f - 4.0f * randomFloat();
         gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, vz);
     }
 }
@@ -109,9 +111,8 @@ static inline s32 findKind(s32 start, s32 amount) {
     return 0;
 }
 
-// FIXME(shotgun): 93.89 %, missing/extra + reloc-name; behaviour near.
-// Still differs: the original reuses the loop condition's field_0x238 for findKind (ours reloads it);
-// in the mode 6 branch the sin/cos table loads are scheduled after the speed.
+// FIXME(shotgun): 95.51 %, missing/extra + reloc-name; behaviour near.
+// Ours reloads field_0x238 for findKind and allocates a 0x140-byte frame instead of 0x130.
 void ForceGemSpawner_804AB660::update() {
     switch (field_0x230) {
     case 0: {
@@ -119,7 +120,7 @@ void ForceGemSpawner_804AB660::update() {
         JGeometry::TVec3f vel(0.0f, 0.0f, 0.0f);
         for (s32 i = 0; i < 100 && field_0x238 > 0; i++) {
             field_0x240 = findKind(field_0x240, field_0x238);
-            u32 kind = (u32)((field_0x240 + 1) * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            u32 kind = (u32)((field_0x240 + 1) * randomFloat());
             s32 amount = field_0x238;
             if (amount < 20) {
                 if (amount > 5 && kind == 2) {
@@ -144,47 +145,47 @@ void ForceGemSpawner_804AB660::update() {
             if (mode == 0) {
                 if (viewLayerFlag(mLayer_0x4) == 0) {
                     f32 vz = (0.5f * field_0x23c + 1.0f) *
-                             (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 2.0f);
+                             (2.0f * randomFloat() + 2.0f);
                     f32 vy = (0.5f * field_0x23c + 1.0f) *
-                             (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                             (1.0f - 2.0f * randomFloat());
                     f32 vx = (0.5f * field_0x23c + 1.0f) *
-                             (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                             (1.0f - 2.0f * randomFloat());
                     gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, vz);
                 } else {
                     f32 vy = (0.5f * field_0x23c + 1.0f) *
-                             -(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 2.0f);
+                             -(2.0f * randomFloat() + 2.0f);
                     f32 vx = (0.5f * field_0x23c + 1.0f) *
-                             (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                             (1.0f - 2.0f * randomFloat());
                     gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, 0.0f);
                 }
             } else if (mode == 6) {
                 if (viewLayerFlag(mLayer_0x4) == 0) {
-                    s32 ang = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    s32 ang = (s32)(65536.0f * randomFloat());
                     f32 cosAng = JMASCos(ang);
                     f32 sinAng = JMASSin(ang);
-                    f32 spd = 0.7f + 0.3f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    f32 spd = 0.7f + 0.3f * randomFloat();
                     f32 vz = (0.5f * field_0x23c + 1.0f) *
-                             (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 2.0f);
+                             (2.0f * randomFloat() + 2.0f);
                     f32 vy = (0.5f * field_0x23c + 1.0f) * (spd * cosAng);
                     f32 vx = (0.5f * field_0x23c + 1.0f) * (spd * sinAng);
                     gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, vz);
                 } else {
-                    s32 side = (s32)(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    s32 side = (s32)(2.0f * randomFloat());
                     s32 s = (side == 1) - (side == 0);
                     f32 vy = (0.5f * field_0x23c + 1.0f) *
-                             -(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 2.0f);
+                             -(2.0f * randomFloat() + 2.0f);
                     f32 vx = (0.5f * field_0x23c + 1.0f) *
-                             ((f32)s * (0.7f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.8f));
+                             ((f32)s * (0.7f * randomFloat() + 0.8f));
                     gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, 0.0f);
                 }
             } else {
-                s32 ang = (s32)((f32)baseAngle + (8192.0f - 16384.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
-                vel.x = (0.5f * field_0x23c + 1.0f) * (1.0f + gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                s32 ang = (s32)((f32)baseAngle + (8192.0f - 16384.0f * randomFloat()));
+                vel.x = (0.5f * field_0x23c + 1.0f) * (1.0f + randomFloat());
                 vel.x *= JMASSin(ang);
-                vel.y = (0.5f * field_0x23c + 1.0f) * (1.0f + gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                vel.y = (0.5f * field_0x23c + 1.0f) * (1.0f + randomFloat());
                 vel.y *= JMASCos(ang);
                 vel.z = (0.25f * field_0x23c + 1.0f) *
-                        (3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 3.0f;
+                        (3.0f * randomFloat()) + 3.0f;
                 gem->mVel_0x3c = vel;
             }
         }
@@ -301,9 +302,9 @@ void ForceGemSpawner_804AB660::update() {
         if (serial >= 0) {
             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (gem != NULL) {
-                f32 vz = 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 2.0f;
-                f32 vy = 1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                f32 vx = 1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                f32 vz = 2.0f * randomFloat() + 2.0f;
+                f32 vy = 1.0f - 2.0f * randomFloat();
+                f32 vx = 1.0f - 2.0f * randomFloat();
                 gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, vz);
             }
         }

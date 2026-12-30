@@ -1079,11 +1079,7 @@ void MapScreen_804B1288::update_804108B4() {
     }
 }
 
-// FIXME(shotgun): 99.96 %, scheduling+regalloc; behaviour clean.
-// (mLevel_0x348 reloads) + pool literals
 void MapScreen_804B1288::fn_8040F480() {
-    f32 x;
-    f32 y;
     u8 mode = 0;
     field_0x668 = 6;
     lbl_8053AEC4->fn_8042EB24();
@@ -1171,10 +1167,9 @@ void MapScreen_804B1288::fn_8040F480() {
         }
     }
     if (mStage_0x340 < 8) {
-        x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
-        y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
-        mCursorX_0x394 = x;
-        mCursorY_0x398 = y;
+        s32 idx = mStage_0x340 * 4 + mLevel_0x348;
+        mCursorX_0x394 = lbl_8048C95C[idx][0];
+        mCursorY_0x398 = lbl_8048C95C[idx][1];
     }
     mMapAnmTransform_0x1c->setFrame(field_0x378);
     mMapScreen_0xc->search('Ndata08')->animationTransform();
@@ -1275,37 +1270,31 @@ void MapScreen_804B1288::fn_8040F480() {
             fn_8040873C();
             if (mStage_0x340 == 7) {
                 if (mLevel_0x348 == 2) {
-                    x = lbl_8048C95C[mStage_0x340 * 4][0];
-                    y = lbl_8048C95C[mStage_0x340 * 4][1];
-                    mCursorX_0x394 = x;
-                    mCursorY_0x398 = y;
+                    s32 idx = mStage_0x340 * 4;
+                    mCursorX_0x394 = lbl_8048C95C[idx][0];
+                    mCursorY_0x398 = lbl_8048C95C[idx][1];
                     if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
                         field_0x388 = 0;
                     }
                 } else {
                     s32 idx = mStage_0x340 * 4 + 2;
-                    x = lbl_8048C95C[idx][0];
-                    y = lbl_8048C95C[idx][1];
-                    mCursorX_0x394 = x;
-                    mCursorY_0x398 = y;
+                    mCursorX_0x394 = lbl_8048C95C[idx][0];
+                    mCursorY_0x398 = lbl_8048C95C[idx][1];
                     if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
                         field_0x388 = 1;
                     }
                 }
             } else if (mLevel_0x348 == 1) {
-                x = lbl_8048C95C[mStage_0x340 * 4][0];
-                y = lbl_8048C95C[mStage_0x340 * 4][1];
-                mCursorX_0x394 = x;
-                mCursorY_0x398 = y;
+                s32 idx = mStage_0x340 * 4;
+                mCursorX_0x394 = lbl_8048C95C[idx][0];
+                mCursorY_0x398 = lbl_8048C95C[idx][1];
                 if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
                     field_0x388 = 0;
                 }
             } else {
                 s32 idx = mStage_0x340 * 4 + 1;
-                x = lbl_8048C95C[idx][0];
-                y = lbl_8048C95C[idx][1];
-                mCursorX_0x394 = x;
-                mCursorY_0x398 = y;
+                mCursorX_0x394 = lbl_8048C95C[idx][0];
+                mCursorY_0x398 = lbl_8048C95C[idx][1];
                 if (!isStageFlagSet(mStage_0x340, mLevel_0x348) && !lbl_80529DEC.field_0x254[0]) {
                     field_0x388 = 1;
                 }
@@ -1574,29 +1563,27 @@ void MapScreen_804B1288::fn_8040E278() {
     }
 }
 
-// FIXME(shotgun): 99.05 %, scheduling+regalloc; behaviour clean.
-// regalloc
 void MapScreen_804B1288::fn_8040D3D0() {
     if (lbl_8053AD30->fn_80309C4C(0x100, -1) || field_0x657) {
         mLevel_0x348 = 0;
         field_0x34c = 0;
-        mTestMapPane_0xc8->field_0x20 = 0;
-        mTestMapPane_0xc8->field_0x22 = 0;
-        mTestMapPane_0xc8->field_0x24 = 0;
-        mTestMapPane_0xc8->field_0x26 = 0;
-        mTowerPane_0xcc->field_0x20 = 0;
-        mTowerPane_0xcc->field_0x22 = 0;
-        mTowerPane_0xcc->field_0x24 = 0;
-        mTowerPane_0xcc->field_0x26 = 0;
-        field_0xd0->field_0x20 = 0;
-        field_0xd0->field_0x22 = 0;
-        field_0xd0->field_0x24 = 0;
-        field_0xd0->field_0x26 = 0;
+        mTestMapPane_0xc8->setField_0x20(0);
+        mTestMapPane_0xc8->setField_0x22(0);
+        mTestMapPane_0xc8->setField_0x24(0);
+        mTestMapPane_0xc8->setField_0x26(0);
+        mTowerPane_0xcc->setField_0x20(0);
+        mTowerPane_0xcc->setField_0x22(0);
+        mTowerPane_0xcc->setField_0x24(0);
+        mTowerPane_0xcc->setField_0x26(0);
+        field_0xd0->setField_0x20(0);
+        field_0xd0->setField_0x22(0);
+        field_0xd0->setField_0x24(0);
+        field_0xd0->setField_0x26(0);
         for (int i = 0; i < 18; i++) {
-            mRoutePanes_0xd4[i]->field_0x20 = 0;
-            mRoutePanes_0xd4[i]->field_0x22 = 0;
-            mRoutePanes_0xd4[i]->field_0x24 = 0;
-            mRoutePanes_0xd4[i]->field_0x26 = 0;
+            mRoutePanes_0xd4[i]->setField_0x20(0);
+            mRoutePanes_0xd4[i]->setField_0x22(0);
+            mRoutePanes_0xd4[i]->setField_0x24(0);
+            mRoutePanes_0xd4[i]->setField_0x26(0);
         }
         mLevelCursorPanes_0x228[0][0]->field_0x22 = 0;
         mLevelCursorPanes_0x228[0][1]->field_0x22 = 0;
@@ -1724,9 +1711,7 @@ void MapScreen_804B1288::fn_8040C950() {
     }
 }
 
-// FIXME: 99.82 %, scheduling+regalloc; behaviour clean.
-// scheduling+regalloc (+ pool literals of unwritten functions); the
-// "cleared" test after the stage branch is in both branches, as in fn_804096E8.
+// The "cleared" test after the stage branch is in both branches, as in fn_804096E8.
 void MapScreen_804B1288::fn_8040BC1C() {
     u8 faded = false;
     u8 moved = false;
@@ -1829,10 +1814,9 @@ void MapScreen_804B1288::fn_8040BC1C() {
     }
     if (faded && moved && cleared && listed) {
         if (mStage_0x340 <= 7) {
-            f32 x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
-            f32 y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
-            mCursorX_0x394 = x;
-            mCursorY_0x398 = y;
+            s32 idx = mStage_0x340 * 4 + mLevel_0x348;
+            mCursorX_0x394 = lbl_8048C95C[idx][0];
+            mCursorY_0x398 = lbl_8048C95C[idx][1];
         } else {
             mCursorX_0x394 = mCursorY_0x398 = 0.0f;
         }
@@ -2703,18 +2687,18 @@ void MapScreen_804B1288::fn_80406F68(f32 x, f32 y) {
     params.field_0x26 = 0;
     params.field_0x0[2] = 2;
     JGeometry::TVec3f bob(pos.x, pos.y + JMath::sincosTable_.sinShort((counter % 128) * 0x800), pos.z);
-    void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
+    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&bob, res, 0xC6, &params, 1.0f, 1.0f);
     pos.x -= 16.0f;
     pos.y += 3.0f;
     params.field_0x0[2] = 3;
     s32 celLeft = lbl_8048CB58[frame] + 0xC0;
-    res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
+    res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, celLeft, &params, 1.0f, 1.0f);
     pos.x += 32.0f;
     params.field_0x0[2] = 4;
     s32 celRight = lbl_8048CB58[frame] + 0xC3;
-    res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
+    res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, celRight, &params, 1.0f, 1.0f);
 }
 
@@ -2769,11 +2753,11 @@ void MapScreen_804B1288::fn_804069E8() {
                     }
                 }
                 if (field_0x35c <= 10) {
-                    void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");
+                    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
                     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x25B, &params, 1.0f, 1.0f);
                 }
             } else {
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");
+                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
                 gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x25A, &params, 1.0f, 1.0f);
             }
         }
@@ -2816,13 +2800,16 @@ void MapScreen_804B1288::fn_80406634(s32 stage, bool raised) {
         setEmitterPos_8013CB44(mCursorEmitters_0x308[1], &pos, 1, 0, true);
     }
     s32 frame = field_0x432 % 6 + lbl_8048CB68[stage];
-    void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_both2_sob.bin");
+    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_both2_sob.bin");
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
 }
 
-// FIXME: 99.98 %, regalloc-only; behaviour clean.
-// regalloc-only: the original keeps the render mode's fbWidth (read before
-// the first search) in r24, ours in r26.
+// Draws one frame of the player sprite sheet.
+static inline void drawPlayerSprite(const JGeometry::TVec3f* pos, s32 frame, SpriteParams_801F5AE0* params) {
+    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+    gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, 1.0f, 1.0f);
+}
+
 void MapScreen_804B1288::fn_80405FC0() {
     f32 offset = 384.0f * (0.5f * (mMapAreaScreen_0x10->search('Pli02')->getBounds()->i.x -
                                    mMapAreaScreen_0x10->search('Pli01')->getBounds()->i.x)) /
@@ -2855,8 +2842,7 @@ void MapScreen_804B1288::fn_80405FC0() {
         if (mState_0x350 == 0x14 || mState_0x350 == 0x16) {
             s32 frame = field_0x41e / 2;
             if (frame <= 13) {
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame + 0xDB, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, frame + 0xDB, &params);
                 if (field_0x41e == 26) {
                     if (field_0x2cc[i] == NULL) {
                         JGeometry::TVec3f p(7.0f + pos.x, pos.y - 27.0f, pos.z);
@@ -2870,24 +2856,18 @@ void MapScreen_804B1288::fn_80405FC0() {
                     }
                 }
             } else {
-                void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, 0xE8, &params);
             }
         } else if (mState_0x350 == 2) {
-            s32 frame = lbl_8048CC0C[(field_0x358 / 5) % 4];
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, lbl_8048CC0C[(field_0x358 / 5) % 4], &params);
         } else if (mState_0x350 == 4) {
             params.field_0x10.a = field_0x665;
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0xE8, &params);
         } else {
             if (field_0x358 >= 30) {
                 field_0x358 = 0;
             }
-            s32 frame = field_0x360 + lbl_8048CB94[field_0x358];
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, field_0x360 + lbl_8048CB94[field_0x358], &params);
         }
     }
 }

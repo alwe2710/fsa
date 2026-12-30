@@ -4,6 +4,7 @@
 #include "game/BgRewrite.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -443,7 +444,7 @@ s32 BgRewrite_804A7C98::fn_802A1844(const JGeometry::TVec3f* pos, s32 player, s3
         } else {
             gBgRewrite_8053AC98->fn_802A3948(pos, 0, layer, 0x7C);
         }
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
+        if (randomFloat() < 0.2f) {
             getActorManager_801F856C()->spawnActor_801F9484('HART', layer, pos, 0, -1, -1);
         }
         if (getGameView_802D6A9C()->field_0x40 == 0x14) {

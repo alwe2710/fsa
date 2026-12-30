@@ -4,12 +4,13 @@
 #include "game/GameAudio.h"
 #include "game/cls_80217374.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 
 void WanderTurnTimer_80217374::fn_80217484() {
     mState = 0;
     mTimer = 0;
     mDuration = randInt_801CD664(1) + 180;
-    mDuration = mDuration * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    mDuration = mDuration * randomFloat();
 }
 
 // FIXME: 96.6 %. The target copies angle to r3 on entry and computes the

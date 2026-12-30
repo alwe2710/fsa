@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/RotMatrix.h"
 #include "game/SimpleMtx.h"
 #include "game/act/act_buzz_blob.h"
@@ -20,15 +21,13 @@ void BuzzBlob_8049F444::init() {
     field_0x248 = 0;
     field_0x24c = 0;
     field_0xb0 = 0x11101;
-    field_0x244 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x244 = (s32)(3.99f * randomFloat());
     field_0x254 = 0.0f;
     field_0x250 = 1.0f;
     field_0x258.set(1.0f, 1.0f, 1.0f);
     field_0x230 = 0;
 }
 
-// FIXME: 99.82% (regalloc-only). Target vs ours: r5->r4, r4->r5 in the mRandom
-// loads after dir.scale(0.3f) in case 0.
 void BuzzBlob_8049F444::update() {
     if (updateHitReaction_801F3D94(1) != 0) {
         field_0x258.set(1.0f, 1.0f, 1.0f);
@@ -102,16 +101,16 @@ void BuzzBlob_8049F444::update() {
     switch (field_0x230) {
     case 0:
         if (landed || field_0x238 == 0) {
-            field_0x238 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+            field_0x238 = (s32)(50.0f * randomFloat()) + 50;
             JGeometry::TVec3f dir;
             getNearestPlayerDir_801EE8F4(&dir, NULL, 0);
             dir.scale(0.3f);
-            mVel_0x3c.x = 0.3f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + dir.x;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            mVel_0x3c.x = 0.3f * randomFloat() + dir.x;
+            if (randomFloat() < 0.5f) {
                 mVel_0x3c.x *= -1.0f;
             }
-            mVel_0x3c.y = 0.3f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + dir.y;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            mVel_0x3c.y = 0.3f * randomFloat() + dir.y;
+            if (randomFloat() < 0.5f) {
                 mVel_0x3c.y *= -1.0f;
             }
         }
@@ -190,7 +189,7 @@ void BuzzBlob_8049F444::update() {
                 mVel_0x3c.y = 0.0f;
                 mVel_0x3c.x = 0.0f;
                 field_0x258.set(1.0f, 1.0f, 1.0f);
-                field_0x240 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 30;
+                field_0x240 = (s32)(50.0f * randomFloat()) + 30;
                 field_0x230 = 0;
             }
         }

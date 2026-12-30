@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
 #include "game/Map.h"
@@ -14,7 +15,6 @@
 static const u32 lbl_80471840[] = {'FLME', 'BLZ2', 'NULL'};
 
 // 0x80324AC4.
-// FIXME: 99.73 %, regalloc-only; r4/r5 swapped in the else branch's inlined mRandom.get_ufloat_1().
 void SlingshotSeed_804AB3A8::init() {
     mDir_0x98 = (mSpawnParam_0x90 >> 4) & 7;
     field_0x94 = (mSpawnParam_0x90 >> 8) & 3;
@@ -79,10 +79,10 @@ void SlingshotSeed_804AB3A8::init() {
     field_0x278 = viewLayerFlag(mLayer_0x4);
     if (field_0x94 == 1) {
         if (viewLayerFlag(mLayer_0x4) == 0) {
-            mVel_0x3c.z = 0.4f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.9f;
+            mVel_0x3c.z = 0.4f * randomFloat() + 0.9f;
         } else {
-            field_0x270 = 0.4f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.9f;
-            mVel_0x3c.y = mVel_0x3c.y - (0.2f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.6f);
+            field_0x270 = 0.4f * randomFloat() + 0.9f;
+            mVel_0x3c.y = mVel_0x3c.y - (0.2f * randomFloat() + 0.6f);
         }
     } else if (field_0x94 == 0) {
         if (mEmitter26c == NULL) {

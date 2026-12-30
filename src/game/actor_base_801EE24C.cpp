@@ -8,6 +8,7 @@
 #include "game/EnemyBase.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/GameState.h"
@@ -210,11 +211,8 @@ void ActorBase_804A5770::savePrevPos() {
 
 void ActorBase_804A5770::draw() {}
 
-// FIXME: 99.45 %, regalloc-only + reloc-name; behaviour drift.
-// Register allocation only (r4-r11 in the switch prologue, f28-f30 in the loop)
-// besides the data: the original's array initialisers are six separate
-// 4-byte objects (lbl_8053F728/72C 'NULL' at the very start of .sdata2,
-// lbl_80543F40-4C zero in .sbss2); MWCC makes one 8-byte @NNN per array here.
+// FIXME: 99.72 %, regalloc-only + reloc-name; behaviour drift.
+// The root pointer uses r5 instead of r7 and the array initialisers have different labels.
 // Drops items when the actor dies: with the chance lbl_80469D48[dasu]
 // (EnemyParam "dasu", mParamDasu_0x18c), one of the eight drops in row dasu of
 // lbl_80469D78 (0 none, 1-2 hearts, 3-13 rupees: count and kind), spawned
@@ -222,11 +220,11 @@ void ActorBase_804A5770::draw() {}
 // units around it.
 void ActorBase_804A5770::fn_801F52A4() {
     s32 dasu = mParamDasu_0x18c;
-    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < lbl_80469D48[dasu]) {
+    if (randomFloat() < lbl_80469D48[dasu]) {
         u32 ids[2] = {'NULL', 'NULL'};
         u32 params[2] = {0, 0};
         u32 counts[2] = {0, 0};
-        switch (lbl_80469D78[dasu][(s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1())]) {
+        switch (lbl_80469D78[dasu][(s32)(8.0f * randomFloat())]) {
         case DROP_NONE:
             break;
         case DROP_HEART:
@@ -333,7 +331,7 @@ void ActorBase_804A5770::die_0x24() {
     } else if (mParamDasu_0x18c != 0 && gGameRoot_8053AAF8->field_0x7e != 0 &&
                gGameRoot_8053AAF8->field_0x7f != 0 && !fn_802DE814() &&
                isStageFlagSet(lbl_80529DEC.mStage_0x118, lbl_80529DEC.mLevel_0x11c) &&
-               gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f && mLastAttacker_0x10c >= 0 &&
+               randomFloat() < 0.2f && mLastAttacker_0x10c >= 0 &&
                mLastAttacker_0x10c < 4 && fn_8022F340(mLastAttacker_0x10c) == fn_801CCDA4() &&
                getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_CRTL) < 0)
     {
@@ -391,10 +389,8 @@ void ActorBase_804A5770::startBossDeath_0x28(s32 height, f32 x, f32 y) {
 // (ACTOR_GOLD) and five Force Gems (ACTOR_RUPY; Stone Arrghus' second form
 // three) thrown out at random, then the boss music ends (or GameRoot's
 // startStageMusic_80138B7C for Stone Arrghus' second form and the Helmaroc King).
-// FIXME: 98.99 %, regalloc-only; behaviour clean.
-// Register allocation only (the inlined random number
-// generator's scratch registers r5-r12); literals are @NNN until .sdata2 is
-// in order.
+// FIXME: 99.52 %, regalloc-only; behaviour clean.
+// The generator arithmetic uses different float registers for its constants.
 bool ActorBase_804A5770::updateBossDeath_0x2C(f32 x, f32 y, f32 scale) {
     if (mBossDeathTimer_0x188 == -1) {
         return false;
@@ -403,8 +399,8 @@ bool ActorBase_804A5770::updateBossDeath_0x2C(f32 x, f32 y, f32 scale) {
     if ((mBossDeathTimer_0x188 & 7) == 0) {
         JGeometry::TVec3f pos(mPos);
         f32 half = 0.5f * scale;
-        pos.x += x + (scale * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - half);
-        pos.y += y + (scale * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - half);
+        pos.x += x + (scale * randomFloat() - half);
+        pos.y += y + (scale * randomFloat() - half);
         spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x68, 2, 0, NULL, NULL, true, 1.0f);
         spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x69, 2, 0, NULL, NULL, true, 1.0f);
     }
@@ -438,18 +434,18 @@ bool ActorBase_804A5770::updateBossDeath_0x2C(f32 x, f32 y, f32 scale) {
             }
             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (mActorId == 'FGAN') {
-                JGeometry::TVec3f v(2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 3.0f);
+                JGeometry::TVec3f v(2.0f - 4.0f * randomFloat(),
+                                    0.5f - randomFloat(),
+                                    3.0f * randomFloat() + 3.0f);
                 gem->mVel_0x3c = v;
             } else if (mActorId == 'BOIC') {
-                JGeometry::TVec3f v(2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(), -5.0f,
+                JGeometry::TVec3f v(2.0f - 4.0f * randomFloat(), -5.0f,
                                     0.0f);
                 gem->mVel_0x3c = v;
             } else {
-                JGeometry::TVec3f v(2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 3.0f);
+                JGeometry::TVec3f v(2.0f - 4.0f * randomFloat(),
+                                    2.0f - 4.0f * randomFloat(),
+                                    3.0f * randomFloat() + 3.0f);
                 gem->mVel_0x3c = v;
             }
         }
@@ -599,9 +595,8 @@ inline void ActorBase_804A5770::spawnDustTrail(const JGeometry::TVec3f& start) {
 // mDeathTimer_0xe0 runs: the death effect for mHitType_0xfc at 30, then die_0x24
 // at 0. mSparksLeft_0xe8 more hit sparks every 5 frames. Returns 0 (nothing to
 // do), 1, or -1 when the actor has no life left.
-// FIXME: 99.78 %, regalloc-only; behaviour clean.
-// Registers and the stack slots of the dust trail's vectors still differ.
-// Literals are @NNN until .sdata2 is in order.
+// FIXME: 99.90 %, regalloc-only; behaviour clean.
+// The loads from offsets 0xDC and 0xD8 use r3 and r0 instead of r4 and r3.
 s32 ActorBase_804A5770::updateHitReaction_801F3D94(u8 flag) {
     s32 result = 0;
     if (mHitTimer_0xd8 != 0) {
@@ -693,8 +688,8 @@ s32 ActorBase_804A5770::updateHitReaction_801F3D94(u8 flag) {
         if (mSparkTimer_0xe4 > 0) {
             mSparkTimer_0xe4--;
         } else {
-            JGeometry::TVec3f pos(mPos.x + 8.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                  mPos.y + 8.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
+            JGeometry::TVec3f pos(mPos.x + 8.0f * (2.0f * randomFloat() - 1.0f),
+                                  mPos.y + 8.0f * (2.0f * randomFloat() - 1.0f),
                                   mPos.z);
             if (mHitType_0xfc == 5) {
                 spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x19D, 0, 2, NULL, NULL, true, 1.0f);
@@ -715,7 +710,7 @@ s32 ActorBase_804A5770::updateHitReaction_801F3D94(u8 flag) {
     return result;
 }
 
-// FIXME: 94.40 %, missing/extra; behaviour near.
+// FIXME: 94.66 %, missing/extra; behaviour near.
 // Two differences, both shared with siblings: MWCC keeps the
 // .rodata base in r31 for lbl_8046A00C / lbl_80469F38 / lbl_80469EF8 where
 // the original addresses each table on its own (as drawShadow_801EF830; with the
@@ -764,12 +759,12 @@ bool ActorBase_804A5770::takeHit_801F37AC(s32 attack, const JGeometry::TVec3f* f
                 fn_801CB688(mLayer_0x4, &mPos, strength, depth);
             }
             if (attack > 4 && (type == 0 || type == 1)) {
-                if (mPos.z != 0.0f || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                if (mPos.z != 0.0f || randomFloat() < 0.5f) {
                     mKnockbackKind_0xf8 = 1;
                     dir.scale(16.0f);
                 } else {
                     mKnockbackKind_0xf8 = 2;
-                    dir.z += 0.5f + gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    dir.z += 0.5f + randomFloat();
                     dir.scale(8.0f);
                 }
             } else {
@@ -2260,18 +2255,15 @@ void ActorBase_804A5770::getNearestPlayerDir_801EE8F4(JGeometry::TVec3f* outDir,
     }
 }
 
-// FIXME: 99.66 %, scheduling+regalloc; behaviour clean.
-// Scheduling and float registers only: the original loads
-// mPos.y before mPos.z and x last for `pos`; the literals are @NNN until the
-// unit's .sdata2 is in order.
 // The nearest player (all four, or only player - 1): the direction from
 // this actor's top-down position (x, y - z) to the player's position in
 // mPlayerPos_0x1ac[] goes normalised to *outDir (z 0), the distance to *outDist.
 // With no player found the direction is (0, 512, 0).
 void ActorBase_804A5770::getNearestPlayerDir_801EE558(JGeometry::TVec3f* outDir, f32* outDist, s32 player) {
-    JGeometry::TVec3f best(0.0f, 512.0f, 0.0f);
+    JGeometry::TVec3f best;
     JGeometry::TVec3f pos;
     pos.set(mPos);
+    best.set(0.0f, 512.0f, 0.0f);
     pos.y -= pos.z;
     JGeometry::TVec3f diff;
     bool first = true;

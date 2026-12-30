@@ -6,6 +6,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
 #include "game/Player.h"
@@ -200,8 +201,6 @@ void AllEnemiesDefeated_804A2AB0::fn_8019D958() {
     }
 }
 
-// FIXME: 99.87 %, scheduling+regalloc. The original allocates this to r29 and actor
-// to r28; ours swaps this to r28 and actor to r29.
 void AllEnemiesDefeated_804A2AB0::fn_8019D2AC() {
     JGeometry::TVec3f pos;
     Camera_804AA9E4* camera = gGameRoot2_8053AB10->field_0x24;
@@ -298,8 +297,8 @@ void AllEnemiesDefeated_804A2AB0::fn_8019D2AC() {
             mField_0x24c++;
             if (mField_0x24c > 2) {
                 mField_0x24c = 0;
-                pos.x += 150.0f - 300.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                pos.y += 100.0f - 200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                pos.x += 150.0f - 300.0f * randomFloat();
+                pos.y += 100.0f - 200.0f * randomFloat();
                 spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x18, 1, 7, NULL, NULL, true, 1.0f);
                 startSound_801F0E34(0x3005F, 0);
                 mField_0x258++;

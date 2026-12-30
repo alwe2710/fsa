@@ -4,6 +4,7 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "JSystem/JMath/JMath.h"
 
@@ -158,7 +159,7 @@ void BeeManager_804AC810::update() {
             }
         }
         if (allInState2 == true) {
-            field_0x234 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 180;
+            field_0x234 = (s32)(60.0f * randomFloat()) + 180;
             field_0x230 = 2;
         } else if (noneInState1 == true) {
             findTargetPlayer_801EEC98(mSerial, NULL, NULL, NULL, &field_0x238, 0, 0);
@@ -192,7 +193,7 @@ void BeeManager_804AC810::update() {
             if (bee != NULL) {
                 if (bee->field_0x230 == 2) {
                     foundState2 = true;
-                    field_0x234 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 180;
+                    field_0x234 = (s32)(60.0f * randomFloat()) + 180;
                     break;
                 }
             }
@@ -228,7 +229,7 @@ void BeeManager_804AC810::update() {
             JGeometry::TVec3f pos;
             pos.zero();
             fn_80349914(&pos);
-            s16 baseAngle = 65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            s16 baseAngle = 65536.0f * randomFloat();
             for (int i = 0; i < 14; i++) {
                 u32 arg = (i & 1) ? 2 : 1;
                 s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, mLayer_0x4, &pos, arg | 0x1000000, -1, -1);

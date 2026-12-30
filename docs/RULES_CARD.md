@@ -496,10 +496,16 @@ donor symbol, SDK header, string, `docs/names/actors.tsv`, EnemyParam.csv.
   sound `startSound_801F0E34(id, 0)` (act_coconut.cpp:29-30); actor lookup / spawn
   `getActorManager_801F856C()->findActorBySerial_801F666C(serial)` (act_invisible_npc_wall_tomi.cpp:22),
   `->spawnActor_801F9484(id, layer, &pos, arg, -1, -1)` (act_leaf_effect_npc_generator.cpp:58);
-  random `gGameRoot_8053AAF8->mRandom.get_ufloat_1()` (act_shadow_link_2_801C6A4C.cpp:75),
-  `(s32)(k * get_ufloat_1())` (act_sand_crab.cpp:49); resources
-  `gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', name)` (vtable slot 0x18,
+  resources `gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', name)` (vtable slot 0x18,
   act_tingle_time_up_803536C4.cpp:45).
+- Random numbers from the game root go through game/GameRandom.h, not
+  `gGameRoot_8053AAF8->mRandom.get_ufloat_1()` at the call: `randomFloat()` for [0, 1),
+  `(s32)(k * randomFloat())`, `randomFloat(max)`, `getRandFX(max)`. The original passes the
+  root to an inline, so its pointer gets its register after the generator's constants
+  0x19660D and 0x3C6EF35F (act_octorok Octorok_8049F208::init, act_poe Poe_8049F330::update).
+  A `bl` to randFloat_80154744 or randInt_801CD664 stays a plain call, and other generators
+  are drawn from directly (actor_sound_obj_80455CA4). One root draw is still spelled out
+  because that is closer: message_manager_8037DF68 fn_80383EB0.
 - J2D pane lookup through vtable slot 0x3C with a two-word tag (r5/r6):
   `mScreen->search(0x7072737374727431ull /* "prsstrt1" */)` (press_start_overlay_803DA6B4.cpp:45).
 - A compare materialised as a byte and tested (`subfic rX, rX, N; cntlzw; extrwi. rX, rX, 8, 19; bne`):

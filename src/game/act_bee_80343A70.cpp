@@ -2,12 +2,12 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "JSystem/JMath/JMath.h"
 #include "game/act/act_bee_80343A70.h"
 
 // 0x803450AC.
-// FIXME(shotgun): 98.52 %, regalloc-only; behaviour clean.
 void Bee_804AC600::init() {
     field_0x270 = mSpawnParam_0x90 & 1;
     mLife = 1;
@@ -15,11 +15,11 @@ void Bee_804AC600::init() {
         field_0x2a4[i].zero();
         field_0x2f8[i].zero();
         field_0x34c[i].zero();
-        field_0x278[i] = 2.0f + gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        field_0x278[i] = 2.0f + randomFloat();
         field_0x254[i] = 0;
         field_0x294[i] = 0;
     }
-    field_0x278[0] = 1.5f + 0.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    field_0x278[0] = 1.5f + 0.5f * randomFloat();
     field_0x2a4[0] = mPos;
     field_0x238 = 0;
     field_0x23c = 0;
@@ -51,7 +51,7 @@ static inline void spreadPieces(Bee_804AC600* self) {
 static inline void steerPieces(Bee_804AC600* self) {
     for (s32 i = 1; i < 7; i++) {
         if (self->field_0x238 % 10 == 0) {
-            self->field_0x294[i] = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            self->field_0x294[i] = (s32)(65536.0f * randomFloat());
             f32 x;
             f32 y;
             if (self->field_0x230 == 5 || (self->field_0x248 >= 0 && self->field_0x244 < 0)) {
@@ -160,7 +160,7 @@ void Bee_804AC600::update() {
             if (damagePlayersInBox_801F2B7C(1, -1, 1)) {
                 field_0x250++;
                 if (field_0x250 >= 5) {
-                    gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    randomFloat();
                     field_0x34c[0].x = 2.0f * JMath::sincosTable_.sinShort(field_0x2a2);
                     field_0x34c[0].y = 2.0f * JMath::sincosTable_.cosShort(field_0x2a2);
                     for (s32 i = 1; i < 7; i++) {

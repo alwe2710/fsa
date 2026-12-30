@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/save_data_803B8C74.h"
@@ -530,7 +531,7 @@ void BattleStageSelect_804B1378::fn_80415028() {
     if (field_0x1c >= 0) {
         field_0x20--;
         if (field_0x1c > 0 && field_0x20 <= 0) {
-            s32 pick = (field_0x104 - 1) * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            s32 pick = (field_0x104 - 1) * randomFloat();
             if (pick >= field_0x104 - 1) {
                 pick = field_0x104 - 2;
             }

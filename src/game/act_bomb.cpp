@@ -4,6 +4,7 @@
 #include "game/Effect.h"
 #include "game/EmitterDelete.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -284,7 +285,8 @@ Bomb_8049F784::~Bomb_8049F784() {
     }
 }
 
-// FIXME(shotgun): 99.71 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.75 %, scheduling+regalloc; behaviour near.
+// The fadds result uses f1 instead of f6 and is stored before the load at 0x114.
 void Bomb_8049F784::update() {
     JGeometry::TBox2f box(mBox);
     JGeometry::TVec2f pos(mPos.x, mPos.y);
@@ -410,8 +412,8 @@ void Bomb_8049F784::update() {
         field_0x254 = 0;
         if (mSpawnParam_0x90 == 3 && field_0x250 == 0) {
             mVel_0x3c.z = 5.0f;
-            mVel_0x3c.x = JMath::sincosTable_.sinShort((s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
-            mVel_0x3c.y = JMath::sincosTable_.cosShort((s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+            mVel_0x3c.x = JMath::sincosTable_.sinShort((s32)(65536.0f * randomFloat()));
+            mVel_0x3c.y = JMath::sincosTable_.cosShort((s32)(65536.0f * randomFloat()));
             // The original clears the velocity again right after setting it.
             mVel_0x3c.set(0.0f, 0.0f, 0.0f);
             field_0x250 = 1;

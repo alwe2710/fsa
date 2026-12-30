@@ -2,6 +2,7 @@
 #include "game/Camera.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Message.h"
 #include "game/Player.h"
@@ -100,7 +101,16 @@ inline void HammerShopMinigame_8049C858::facePlayer_inline() {
     }
 }
 
-// FIXME(shotgun): 99.81 %, regalloc-only; behaviour near.
+// Saves every player's item state, clears it, then gives item 5 to `holder`.
+static inline void savePlayerItems(HammerShopMinigame_8049C858* shop, s32 holder) {
+    for (s32 i = 0; i < 4; i++) {
+        shop->field_0x28c[i] = fn_802373EC(i);
+        shop->field_0x29c[i] = fn_8023725C(i);
+        fn_802372F8(i, 0, 1);
+    }
+    fn_802372F8(holder, 5, 1);
+}
+
 void HammerShopMinigame_8049C858::update() {
     JGeometry::TVec3f msgPos = mPos;
     msgPos.y -= 50.0f;
@@ -153,20 +163,14 @@ void HammerShopMinigame_8049C858::update() {
                     field_0x248 = 0;
                 } else {
                     s32 count = gGameRoot_8053AAF8->getPlayerCount_80138A30();
-                    field_0x284 = (s32)gGameRoot_8053AAF8->mRandom.get_ufloat((f32)count);
+                    field_0x284 = (s32)randomFloat((f32)count);
                     if (field_0x284 == 4) {
                         field_0x284 = 3;
                     }
                     fn_803894BC(field_0x240, field_0x284 + 1);
                     fn_8038938C(field_0x240, field_0x260);
                     fn_8038470C(field_0x240, 0x26C);
-                    s32 chosen = field_0x284;
-                    for (s32 i = 0; i < 4; i++) {
-                        field_0x28c[i] = fn_802373EC(i);
-                        field_0x29c[i] = fn_8023725C(i);
-                        fn_802372F8(i, 0, 1);
-                    }
-                    fn_802372F8(chosen, 5, 1);
+                    savePlayerItems(this, field_0x284);
                     field_0x230 = 3;
                     field_0x248 = 0;
                 }

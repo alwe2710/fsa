@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/act/act_player_effect.h"
 #include "game/Map.h"
@@ -30,8 +31,6 @@ static const f32 lbl_8046AD70[16][2] = {
 };
 
 // 0x8022A83C.
-// r4/r5 swapped in inlined mRandom.get_ufloat_1().
-// FIXME: 99.77 %, regalloc-only; behaviour drift.
 void PlayerEffect_804A6E20::init() {
     if (getKind() != 5) {
         if (getKind() == 1) {
@@ -45,8 +44,8 @@ void PlayerEffect_804A6E20::init() {
         }
     }
     if (getKind() == 3) {
-        mPos.x += (f32)(s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 2.0f;
-        mPos.y += (f32)(s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 5.0f;
+        mPos.x += (f32)(s32)(4.0f * randomFloat()) - 2.0f;
+        mPos.y += (f32)(s32)(4.0f * randomFloat()) - 5.0f;
     } else if (getKind() == 4) {
         mPos.z += 16.0f;
     } else if (getKind() == 0xE) {
@@ -148,7 +147,7 @@ void PlayerEffect_804A6E20::update() {
     case 3:
         mPos.y -= 0.5f;
         field_0x234 = 0x1AA;
-        if ((s32)(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) == 0) {
+        if ((s32)(2.0f * randomFloat()) == 0) {
             mPos.x -= 0.5f;
         } else {
             mPos.x += 0.5f;

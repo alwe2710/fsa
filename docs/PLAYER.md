@@ -1381,7 +1381,7 @@ Evidence and fixes:
 - **fireSwordBeam** (shared by fn_8027B648 and fn_8027D5F0): the life test written as early
   returns branches straight into the spawn as in the original; the old bool `lifeFull` inline
   materialised li 0 / 1 (fn_8027B648 96.22 -> 99.89, stack offsets only now).
-- Shared inlines: updateStepEmitters (fn_80277220, fn_80279824), landFromHit, rewriteProbes
+- Shared inlines: updateStepEmitters (fn_80277220, fn_80279824), landFromHit
   (fn_8027A1E0, fn_8027AAD0), walkToGroupSpot (fn_8027B648, fn_8027AAD0), blockedAt.
 - .rodata 100 %: lbl_8046BB78 (= lbl_8046BB48's values, its own object), lbl_8046BBA8 (Vec[4]),
   lbl_8046BBD8 / lbl_8046BC38 (Vec[8]), lbl_8046BC98 (s32[4] yaw); lbl_8046BCA8's two later
@@ -1753,8 +1753,8 @@ SHARED-EDITS: Player.h startTransition_80290070 parameter names; extern "C" fn_8
   original adds +0x180 / +0x1A0 / +0x1D0 to the .rodata base like array starts) gives 96.37 %
   but still no hoisted base; scratch tests show MWCC hoists a shared .rodata base only in some
   functions (player_80256C74 fn_8025DACC does it in a loop), so the split was not kept.
-- fn_8027776C (the dead second `beq` after the 'TNGL' null test): the cast inside the test,
-  nested ifs and an `||` around the body change nothing.
+- fn_8027776C (the dead second `beq` after the 'TNGL' null test): an `||` around the
+  body changes nothing. Solved 2026-12-29: a second NULL test with its own return, inside the first.
 
 **player_8026FC20, second pass** (Opus 5.5, 2026-11-06):
 - fn_802729F0 81.51 -> 100 %: the loop covers all 0x50 serials (10 compares per trip, 8 trips;
@@ -1770,33 +1770,8 @@ SHARED-EDITS: Player.h startTransition_80290070 parameter names; extern "C" fn_8
   `hit == true` gives subfic / cntlzw, s32 / u32 locals compare with cmpwi / cmplwi.
   fn_80274238, fn_80273E7C, fn_802738F0, fn_80273D44, fn_80273C30 stay 100 %.
 
-## Open problem: the group-count helpers (getGroupSize_80248970 / fn_802486A0)
+## Solved: the group-count helpers (getGroupSize_80248970 / fn_802486A0)
 
-About 100 inlined copies of these two helpers still differ, in roughly 45 functions of
-player_8023FBF0 (`python3 tools/clones.py --fn game/player_8023FBF0.cpp fn_802490A8`: the largest open
-function is 88 % such copies). Both helpers match as standalone functions. What is known
-(2026-11-14, measured; N = functions of the unit at 100 %, 196 at the time):
-
-- The difference is registers only, inside the inlined loop: count C, index I, `leader` L, `self` S.
-- In our build S always shares L's register (legal: they live in different branches). In the
-  original they are separate in every copy inlined into a non-const function, and in the copy
-  inlined directly into fn_8024BDBC, the cleanest test: I r30, C r29, S r28, L r27. So in the
-  original MWCC sees S and L live at the same time.
-- Loading `self = field_0x4` before the `leader >= 0` test (with `leader` declared before `self`)
-  reproduces exactly those registers in fn_8024BDBC, but moves the load, so it is not the form:
-  the original still loads it in the else branch.
-- Without effect on N, or worse: all orders and places of declaring `self`, `leader` and `count`
-  (24 combinations: 196 at best, else 190-191); one variable for both values; direct field
-  compares without locals; a while loop; the index declared outside the for; an inline accessor
-  for field_0x4; the loop in a file-static inline `groupSize(const Player*)` that getGroupSize_80248970
-  returns (195); 2,000 mechanical rewrites across the eight helpers of the chain.
-- Different callers respond to different helper forms (a combination that takes fn_80245B74 from
-  score 215 to 10 makes fn_8023FC5C and fn_80243234 worse), which hints at two source shapes.
-- Not tried: the helper as an inline member defined in the class; a non-const twin used by the
-  non-const callers; a narrower type (s16 / u8) for the helper's values; `leader` or `self` as
-  the parameter of an inline per-player helper called from the loop.
-
-Judge any new form first by fn_8024BDBC's copy, then by N (`python3 tools/try.py
-game/player_8023FBF0.cpp`), then polish with `python3 tools/permute.py --callees --units
-game/player_8023FBF0`.
-
+The ~100 inlined copies differed in registers for the leader and the player's own index. The loops read
+both through plain getters (`leaderOf`, `getIndex`), whose results MWCC puts in temporaries made after
+all inlining: docs/REGALLOC.md, rule 4 and the worked example (2026-12-29).

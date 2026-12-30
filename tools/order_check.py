@@ -7,7 +7,7 @@ functions in REVERSE source order: a game .cpp lists its functions in DESCENDING
 order (highest at the top; docs/INLINING.md). This checks the compiled object, so it is
 the same test either way; for a unit out of order it prints the expected .text order and
 the source order that gives it. Usage: python3 tools/order_check.py [unit...]
-(unit = game/X.cpp or X; default: every src/game/*.cpp). Exit 1 if any unit is out of order.
+(unit = game/X.cpp or X; default: every src/game/*.cpp). Exit 1 if any unit is out of order, 2 if nm fails.
 """
 
 import os as _os, sys as _sys  # noqa: E401
@@ -50,8 +50,15 @@ def check(unit, ranges, syms):
     obj = ROOT / f"build/{FSA_VERSION}/src" / unit.replace(".cpp", ".o")
     if not obj.exists():
         return None
-    nm = subprocess.run([str(NM), "-n", "--defined-only", str(obj)], capture_output=True, text=True).stdout.splitlines()
-    seq = [p[2] for p in (l.split(None, 2) for l in nm) if len(p) == 3 and p[1] in "tT" and p[2] in addr]
+    try:
+        nm = subprocess.run([str(NM), "-n", "--defined-only", str(obj)], capture_output=True, text=True)
+        error = nm.returncode and (nm.stderr.strip() or f"exit {nm.returncode}")
+    except OSError as e:
+        error = e
+    if error:
+        print(f"order_check: {unit}: nm failed: {error}", file=sys.stderr)
+        sys.exit(2)
+    seq = [p[2] for p in (l.split(None, 2) for l in nm.stdout.splitlines()) if len(p) == 3 and p[1] in "tT" and p[2] in addr]
     exp = sorted(seq, key=lambda n: addr[n])
     return None if seq == exp else (seq, exp)
 

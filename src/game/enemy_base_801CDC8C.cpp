@@ -16,6 +16,7 @@
 #include "game/ActorManager.h"
 #include "game/Map.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/Vec2Ops.h"
 #include "game/GameView.h"
@@ -636,7 +637,7 @@ s32 EnemyBase_804A4808::fn_801CF1B0(bool turn, f32 range, f32 margin) {
         dir = fn_801CF6B8();
     } else {
         bool otherAxis = false;
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < margin) {
+        if (randomFloat() < margin) {
             otherAxis = true;
         }
         dir = directionTo(&mPos, player, otherAxis);

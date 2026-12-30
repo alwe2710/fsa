@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/cls_804B1B60.h"
@@ -15,7 +16,6 @@ static MapYaguraWindow_804B1B60::StateFunc lbl_804B1B30[4] = {
     &MapYaguraWindow_804B1B60::fn_80443D5C,
 };
 
-// FIXME(shotgun): 99.92 %, regalloc-only; behaviour clean.
 MapYaguraWindow_804B1B60::MapYaguraWindow_804B1B60() {
     mScreen = new J2DScreen();
     mScreen->setPriority("map_yagura_window.blo", 0x1100000, lbl_80529DEC.mMapArchive_0x34);
@@ -241,7 +241,7 @@ void MapYaguraWindow_804B1B60::fn_80443D5C() {
 // was generated before it (tools/pool.py). Sets the 10 to 20 frames until the cursor's next frame.
 // R2 pool helper (inlined at 3 call sites; one-statement body); was resetCursorTimer.
 void MapYaguraWindow_804B1B60::pool_80543D70() {
-    field_0x48 = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+    field_0x48 = (s32)(11.0f * randomFloat()) + 10;
 }
 
 // FIXME(shotgun): 95.78 %, scheduling+regalloc; behaviour clean.

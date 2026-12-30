@@ -559,8 +559,15 @@ u8 CrystalCutscene5464_804AE088::vfunc_0x5C() {
     return 0;
 }
 
-// differs: regalloc-only (pos and frame registers swapped).
-// FIXME: 99.83 %, regalloc-only; behaviour clean.
+// Draws frame `frame` of the "SOB " bank `name` at the actor's position on a map layer (below 8).
+static inline void drawSob(ActorBase_804A5770* actor, const char* name, s32 frame, SpriteParams_801F5AE0* params) {
+    const JGeometry::TVec3f* pos = &actor->getPos();
+    if (actor->mLayer_0x4 < 8) {
+        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', name);
+        gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, 1.0f, 1.0f);
+    }
+}
+
 void CrystalCutscene5464_804AE088::fn_8036AC58(s32 arg) {
     if (field_0x270 == 1 && field_0x274 < 0x80)
         return;
@@ -587,20 +594,10 @@ void CrystalCutscene5464_804AE088::fn_8036AC58(s32 arg) {
         params.field_0x10.set(0xFF, 0xFF, 0xFF, 0xFF - field_0x24c);
     }
     if (field_0x240 == 0x1C || field_0x240 == 0x1D || field_0x240 == 0x1E || field_0x240 == 0x21 || field_0x240 == 0x22 || field_0x240 == 0x23) {
-        const JGeometry::TVec3f* pos = &getPos();
-        s32 frame = field_0x264 + 0x1B3;
-        if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
-        }
+        drawSob(this, "enemy_gc_sob.bin", field_0x264 + 0x1B3, &params);
         showGbaSprite_803075AC(mSerial, getField_0x4(), &mPos, field_0x264 + 0x1B3, 0, 1, -1, false, 0, 0);
     } else {
-        const JGeometry::TVec3f* pos = &getPos();
-        s32 frame = arg + field_0x318.mCel;
-        if (mLayer_0x4 < 8) {
-            void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
-        }
+        drawSob(this, "enemy_gc_sob.bin", arg + field_0x318.mCel, &params);
         showGbaSprite_803075AC(mSerial, getField_0x4(), &mPos, arg + field_0x318.mCel, 0, 1, -1, false, 0, 0);
     }
 }
@@ -1321,7 +1318,7 @@ void CrystalCutscene5464_804AE088::fn_80368660() {
                     const JGeometry::TVec3f* pos = &getPos();
                     s32 frame = field_0x264 + lbl_80474DC4[i];
                     if (mLayer_0x4 < 8) {
-                        void* res = gGameRoot_8053AAF8->GAME_RES_ARCHIVE->getResource('SOB ', "enemy_gc_sob.bin");
+                        void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "enemy_gc_sob.bin");
                         gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, &params, 1.0f, 1.0f);
                     }
                     showGbaSprite_803075AC(mSerial, getField_0x4(), &mPos, field_0x264 + lbl_80474DC4[i], 0, 1, -1, false, 0, 0);

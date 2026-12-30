@@ -394,13 +394,7 @@ void SaveScreen_804B0288::fn_803D49A4() {
     }
 }
 
-// FIXME(shotgun): 98.90 %, regalloc-only; behaviour clean.
 void SaveScreen_804B0288::fn_803D4770() {
-    bool done1 = false;
-    u8 done2 = 0;
-    u8 done3 = 0;
-    u8 done4 = 0;
-    u8 done5 = 0;
     s16 t0 = lbl_8050DB0C.field_0x4c[(0xC8 - 0x4C) / 2];
     s16 t1 = lbl_8050DB0C.field_0x4c[(0xCA - 0x4C) / 2];
     s16 t2 = lbl_8050DB0C.field_0x4c[(0xCC - 0x4C) / 2];
@@ -413,6 +407,11 @@ void SaveScreen_804B0288::fn_803D4770() {
     s16 t9 = lbl_8050DB0C.field_0x4c[(0xD8 - 0x4C) / 2];
     s16 t10 = lbl_8050DB0C.field_0x4c[(0xDE - 0x4C) / 2];
     s16 t11 = lbl_8050DB0C.field_0x4c[(0xE0 - 0x4C) / 2];
+    bool done1 = false;
+    u8 done2 = 0;
+    u8 done3 = 0;
+    u8 done4 = 0;
+    u8 done5 = 0;
     field_0x84++;
     if (field_0x84 > t0) {
         done1 = field_0x14->animateAlpha_80402628(t1, 0, field_0x14->getAlpha());

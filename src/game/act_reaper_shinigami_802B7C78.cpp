@@ -277,10 +277,6 @@ void ReaperShinigami_804A886C::fn_802B8078() {
     }
 }
 
-// FIXME: 96.85 %, missing/extra; behaviour near.
-// The original keeps four dead stack stores of the direction temp (frame 0x40,
-// ours 0x30), and reads field_0x260[idx] through this + idx * 4 both times
-// where ours keeps the element's address.
 void ReaperShinigami_804A886C::fn_802B7D1C(s32 idx, s32 arg) {
     JGeometry::TVec3f playerPos(*getPlayerPos_8023E724(field_0x298));
     s32 dist = (s32)FABS(mPos.x - playerPos.x);
@@ -295,10 +291,7 @@ void ReaperShinigami_804A886C::fn_802B7D1C(s32 idx, s32 arg) {
     startSound_801F0E34(0x40040, 0);
     if (getPlayerLayer_8023DE58(field_0x298) == getField_0x4()) {
         JGeometry::TVec3f* p = getPlayerPos_8023E724(field_0x298);
-        JGeometry::TVec2f dir(p->x, p->y);
-        dir.x -= mPos.x;
-        dir.y -= mPos.y;
-        field_0x284 = dir;
+        field_0x284 = xy(*p) - xy(mPos);
         field_0x284.normalize();
 
         field_0x254 = field_0x284.x * field_0x268[idx];

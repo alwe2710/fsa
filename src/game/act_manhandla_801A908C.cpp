@@ -3,6 +3,7 @@
 #include "game/EmitterDelete.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/RotMatrix.h"
 #include "game/act/act_manhandla_801A908C.h"
@@ -99,7 +100,8 @@ void Manhandla_804A2FB0::fn_801AA8F4() {
     }
 }
 
-// FIXME(shotgun): 98.63 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.84 %, regalloc-only; behaviour clean.
+// The loop counter uses r27 instead of r26.
 void Manhandla_804A2FB0::init() {
     mBox.set(-7.0f, -7.0f, 7.0f, 7.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
@@ -122,7 +124,7 @@ void Manhandla_804A2FB0::init() {
     field_0x264 = 0;
     field_0x254 = 0;
     field_0x2b4 = 0.0f;
-    field_0x2b2 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 4.0f);
+    field_0x2b2 = (s32)(randomFloat() * 4.0f);
     field_0x2b2 &= 3;
     field_0x2b2 <<= 14;
     field_0x2b2 += 0x2000;
@@ -151,7 +153,7 @@ void Manhandla_804A2FB0::init() {
                 }
             }
         }
-        field_0x244 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f);
+        field_0x244 = (s32)(randomFloat() * 2.0f);
         field_0x244 &= 1;
         field_0x248 = 0x100;
         if (field_0x258 == 0 || lbl_8053ABD0 != 0) {
@@ -295,7 +297,6 @@ void Manhandla_804A2FB0::fn_801A9CF4() {
     fn_801AA8F4();
 }
 
-// FIXME(shotgun): 95.11 %, scheduling+regalloc; behaviour clean.
 void Manhandla_804A2FB0::fn_801A96B4() {
     f32 speed = 0.0f;
     gGameRoot2_8053AB10->field_0x24->addFocusPoint_8030C210(&mPos);
@@ -335,9 +336,7 @@ void Manhandla_804A2FB0::fn_801A96B4() {
                 field_0x2b4 += (f32)field_0x248;
             }
         }
-        s32 stepAngle;
-        int i;
-        for (i = 0, stepAngle = 0; i < 4; i++) {
+        for (int i = 0; i < 4; i++) {
             s32 serial = field_0x270[i];
             if (serial != 0) {
                 Manhandla_804A2FB0* child = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
@@ -346,14 +345,17 @@ void Manhandla_804A2FB0::fn_801A96B4() {
                         child->field_0x26c = 1;
                         field_0x234[1] = 50;
                     }
-                    field_0x280[i].x = mPos.x;
-                    field_0x280[i].y = mPos.y;
-                    u16 a = (u16)((s32)field_0x2b4 + (u16)stepAngle);
-                    field_0x280[i].z = mPos.z;
-                    child->field_0x2b4 = (f32)(s32)(a + 0x8000);
-                    field_0x280[i].x += 32.0f * JMASSin(a);
-                    field_0x280[i].y += 32.0f * JMASCos(a);
-                    child->mPos = field_0x280[i];
+                    JGeometry::TVec3f& childPos = field_0x280[i];
+                    u16 step = i * 0x4000;
+                    s32 a = (s32)field_0x2b4;
+                    a += step;
+                    childPos.x = mPos.x;
+                    childPos.y = mPos.y;
+                    childPos.z = mPos.z;
+                    child->field_0x2b4 = (f32)((u16)a + 0x8000);
+                    childPos.x += 32.0f * JMASSin(a);
+                    childPos.y += 32.0f * JMASCos(a);
+                    child->mPos = childPos;
                 }
             }
             switch (getField_0x250()) {
@@ -374,7 +376,6 @@ void Manhandla_804A2FB0::fn_801A96B4() {
                 mVel_0x3c.x = speed * JMASSin(field_0x2b2);
                 mVel_0x3c.y = speed * JMASCos(field_0x2b2);
             }
-            stepAngle += 0x4000;
         }
         field_0x26c = 0;
         mPos.add(mVel_0x3c);
@@ -397,7 +398,7 @@ void Manhandla_804A2FB0::fn_801A96B4() {
         field_0x230 = 1;
         // fallthrough
     case 1:
-        field_0x244 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f);
+        field_0x244 = (s32)(randomFloat() * 2.0f);
         field_0x244 &= 1;
         field_0x230 = 2;
         // fallthrough

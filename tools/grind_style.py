@@ -8,18 +8,16 @@ guards, byte-offset access, register-named locals, matching-only notes, empty ta
 vtable slots on the wrong class, and definitions out of address order.
 """
 
-import os as _os, sys as _sys  # noqa: E401
-_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
-from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
-
 import re
 import subprocess
 from pathlib import Path
 
+import merge_guard
+
 
 def sh(cmd, cwd, check=False, timeout=None, **kw):
     r = subprocess.run(cmd, cwd=cwd, shell=isinstance(cmd, str), capture_output=True,
-                       text=True, timeout=timeout, **kw)
+                       text=True, timeout=timeout, pass_fds=merge_guard.held, **kw)
     if check and r.returncode:
         raise RuntimeError(f"{cmd}: {r.stdout[-2000:]}{r.stderr[-2000:]}")
     return r
@@ -71,7 +69,7 @@ def added_lines(wt):
 def unit_ranges(wt, unit):
     """{section: (start, end)} of a unit in splits.txt."""
     out, cur = {}, False
-    for l in (wt / f"config/{FSA_VERSION}/splits.txt").read_text().splitlines():
+    for l in (wt / "config/G4SE01/splits.txt").read_text().splitlines():
         if l and not l[0].isspace():
             cur = l.rstrip(":") == unit
         elif cur:
@@ -169,7 +167,7 @@ def class_of(name):
 
 def vtables_of(wt, name):
     """The asm __vt__ tables that list `name`."""
-    asm = [str(a) for a in (wt / f"build/{FSA_VERSION}/asm/game").glob("*.s")]
+    asm = [str(a) for a in (wt / "build/G4SE01/asm/game").glob("*.s")]
     tables = set()
     for f in sh(["grep", "-l", "-w", name] + asm, wt).stdout.split():
         cur = None
@@ -204,13 +202,15 @@ def order_problem(wt, unit, changed):
     the link needs the original order)."""
     lo, hi = unit_ranges(wt, unit).get(".text", (0, 0))
     addr = {}
-    for l in (wt / f"config/{FSA_VERSION}/symbols.txt").read_text().splitlines():
+    for l in (wt / "config/G4SE01/symbols.txt").read_text().splitlines():
         m = re.match(r"(\S+) = \.text:0x([0-9A-Fa-f]+);", l)
         if m and lo <= int(m.group(2), 16) < hi:
             addr[m.group(1)] = int(m.group(2), 16)
-    obj = wt / f"build/{FSA_VERSION}/src" / unit.replace(".cpp", ".o")
-    nm = sh(["build/binutils/powerpc-eabi-nm", "-n", "--defined-only", str(obj)], wt).stdout.splitlines()
-    seq = [p[2] for p in (l.split(None, 2) for l in nm) if len(p) == 3 and p[1] in "tT" and p[2] in addr]  # weak inlines go elsewhere
+    obj = wt / "build/G4SE01/src" / unit.replace(".cpp", ".o")
+    nm = sh(["build/binutils/powerpc-eabi-nm", "-n", "--defined-only", str(obj)], wt)
+    if nm.returncode:
+        return "the address order can't be checked, nm failed: " + (nm.stderr.strip() or f"exit {nm.returncode}")[-200:]
+    seq = [p[2] for p in (l.split(None, 2) for l in nm.stdout.splitlines()) if len(p) == 3 and p[1] in "tT" and p[2] in addr]  # weak inlines go elsewhere
     for a, b in zip(seq, seq[1:]):
         if addr[a] > addr[b] and (a in changed or b in changed):
             return f"{a} is compiled before {b} but sits after it in the original: keep definitions in address order"

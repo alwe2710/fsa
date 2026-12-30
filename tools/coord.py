@@ -26,13 +26,10 @@ Prompts come from docs/prompts/{unit,review}.md. Agents themselves are
 launched by the coordinator (a person or a Claude session) with those prompts.
 """
 
-import os as _os, sys as _sys  # noqa: E401
-_sys.path.append(_os.path.dirname(_os.path.abspath(__file__)))
-from fsa_version import VERSION as FSA_VERSION  # noqa: E402  (config/<version>/, docs/EU_PORT.md)
-
 import argparse
 import fcntl
 import json
+import os
 import re
 import subprocess
 import sys
@@ -40,6 +37,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_python  # noqa: F401  (stops on a wrong Python)
+import merge_guard  # noqa: E402
+import merge_unit  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 CLAIMS = REPO / "progress" / "claims.json"
@@ -76,8 +75,9 @@ def with_claims(update=None):
 
 def honest_units():
     """Units of the honest report (every unit diffed; see tools/honest_report.py), rebuilt first."""
-    run("timeout", "1800", "ninja", f"build/{FSA_VERSION}/report_honest.json")
-    return json.loads((REPO / f"build/{FSA_VERSION}/report_honest.json").read_text())["units"]
+    with merge_guard.locked():  # not while a publish builds here, nor on a tree it left unchecked
+        run("timeout", "1800", "ninja", "build/G4SE01/report_honest.json")
+        return json.loads((REPO / "build/G4SE01/report_honest.json").read_text())["units"]
 
 
 def unit_rows():
@@ -168,8 +168,8 @@ def asm_streams(path):
 def template_twins(unit, limit=6):
     """Lines for the worker prompt: the unit's open functions whose instruction
     stream equals a function already 100 % somewhere, with where to copy from."""
-    asm = REPO / f"build/{FSA_VERSION}/asm"
-    report = json.loads((REPO / f"build/{FSA_VERSION}/report_honest.json").read_text())["units"]
+    asm = REPO / "build/G4SE01/asm"
+    report = json.loads((REPO / "build/G4SE01/report_honest.json").read_text())["units"]
     pct = {}
     for u in report:
         name = u["name"].split("/", 1)[-1]
@@ -265,13 +265,18 @@ def cmd_verdict(args):
 
 
 def cmd_merge(args):
-    claims = with_claims()
-    state = claims.get(args.unit, {}).get("state")
-    if state != "accept":
-        sys.exit(f"{args.unit}: state is {state!r}; only ACCEPTed units merge")
-    wt = claims[args.unit]["worktree"]
-    subprocess.run(["python3", "tools/merge_unit.py", args.unit, args.message], cwd=REPO, check=True)
-    run("git", "push", "-q")
+    with merge_guard.locked():
+        claims = with_claims()
+        state = claims.get(args.unit, {}).get("state")
+        if state not in ("accept", "merged"):
+            sys.exit(f"{args.unit}: state is {state!r}; only ACCEPTed units merge")
+        wt = claims[args.unit]["worktree"]
+        if state == "accept":
+            os.chdir(REPO)
+            merge_unit.merge(args.unit, args.message)
+            with_claims(lambda c: c[args.unit].update(state="merged"))  # if the push fails, the same command only pushes
+        run("git", "push", "-q")
+        with_claims(lambda c: c.pop(args.unit, None))
     run("git", "worktree", "remove", "--force", wt, check=False)
     run("git", "branch", "-D", f"unit/{slug_of(args.unit)}", check=False)
     print(f"merged, pushed, worktree removed: {args.unit}")
@@ -283,6 +288,15 @@ def cmd_status(_):
 
 
 def cmd_promote(args):
+    if not args.apply:
+        return promote(args)
+    with merge_guard.locked():
+        promote(args)
+
+
+def promote(args):
+    if args.apply and run("git", "status", "--porcelain", "--untracked-files=no").strip():
+        sys.exit("working tree not clean (a refused merge stays staged); commit or restore first")
     claims = with_claims()
     report = {u["name"]: u for u in honest_units()}
     fake = re.compile(r"FakeMatch|force_order|fakematch|NO_INLINE\(\)|CW_FORCE_(STRINGS|BSS)|fake_function", re.I)
@@ -382,4 +396,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except merge_guard.Unfinished as e:
+        sys.exit(f"stopped: {e}")

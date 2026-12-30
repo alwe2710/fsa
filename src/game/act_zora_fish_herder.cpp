@@ -4,6 +4,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Message.h"
 #include "game/Player.h"
 #include "game/mg_fishing_screen_8044998C.h"
@@ -147,7 +148,6 @@ inline void ZoraFishHerding_804A2E30::faceTalkingPlayer_801A68DC() {
     }
 }
 
-// FIXME(shotgun): 99.93 %, regalloc-only; behaviour near.
 void ZoraFishHerding_804A2E30::fn_801A68DC() {
     JGeometry::TVec3f msgPos = mPos;
     f32 nearDist;
@@ -155,14 +155,14 @@ void ZoraFishHerding_804A2E30::fn_801A68DC() {
     if (mKind == 1) {
         findTargetPlayer_801EEC98(mSerial, NULL, &nearPlayer, &nearDist, NULL, 0, 0);
     }
-    msgPos.y -= 50.0f;
     JGeometry::TVec3f dropPos;
     dropPos.set(mPos);
     JGeometry::TVec3f camPos = mPos;
+    msgPos.y -= 50.0f;
     JGeometry::TBox2f box(mBox);
     box.i.x += dropPos.x;
-    box.f.x += dropPos.x;
     box.i.y += dropPos.y;
+    box.f.x += dropPos.x;
     box.f.y += dropPos.y;
     if (field_0x250 != 1) {
         fn_80239914(&box, mLayer_0x4, mSerial);
@@ -200,8 +200,7 @@ void ZoraFishHerding_804A2E30::fn_801A68DC() {
         field_0x264 = gGameRoot_8053AAF8->getPlayerCount_80138A30();
         if (field_0x264 > 1) {
             for (s32 i = 1; i < field_0x264; i++) {
-                s32 layer = getPlayerLayer_8023DE58(i);
-                if (getPlayerLayer_8023DE58(0) != layer) {
+                if (getPlayerLayer_8023DE58(0) != getPlayerLayer_8023DE58(i)) {
                     return;
                 }
             }
@@ -411,15 +410,16 @@ void ZoraFishHerding_804A2E30::fn_801A68DC() {
                 ActorBase_804A5770* sayas[0x400];
                 s32 n = getActorManager_801F856C()->collectActorsById_801F7818('SAYA', mLayer_0x4, sayas, -1);
                 JGeometry::TVec3f spots[8];
-                s32 spotCount = 0;
-                for (s32 i = 0; i < n && spotCount < 7; i++) {
+                s32 i;
+                s32 spotCount;
+                for (i = 0, spotCount = 0; i < n && spotCount < 7; i++) {
                     if (sayas[i] != NULL && sayas[i]->mSpawnParam_0x90 == 2) {
                         spots[spotCount].set(sayas[i]->mPos.x, sayas[i]->mPos.y, sayas[i]->mPos.z);
                         spotCount++;
                     }
                 }
                 if (spotCount > 0) {
-                    s32 pick = gGameRoot_8053AAF8->mRandom.get_ufloat(spotCount);
+                    s32 pick = randomFloat(spotCount);
                     dropPos.set(spots[pick].x, spots[pick].y, spots[pick].z);
                 }
                 u32 arg = 0x80000;

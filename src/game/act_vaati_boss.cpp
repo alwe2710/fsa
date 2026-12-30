@@ -1,6 +1,7 @@
 #include "game/ActorManager.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Camera.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
@@ -170,8 +171,8 @@ void VaatiBoss_804A4958::onFirstUpdate_0x54() {
     gAudioMgr_8053AF80->stopBgm_80458F9C(60);
 }
 
-// FIXME: 97.99 %, regalloc-only; behaviour clean.
-// regalloc-only + reloc-name. Register allocation of the random-velocity arithmetic.
+// FIXME: 98.79 %, regalloc-only; behaviour clean.
+// The velocity constants load into f2 and f4 instead of f5 and f3.
 void VaatiBoss_804A4958::fn_801D63D0() {
     for (s32 i = 0; i < 5; i++) {
         s32 serial = getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &mPos, 2);
@@ -179,16 +180,15 @@ void VaatiBoss_804A4958::fn_801D63D0() {
             ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (actor != NULL) {
                 actor->mVel_0x3c = JGeometry::TVec3f(
-                    (gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f - 1.0f) * 1.2f,
-                    (gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f - 1.0f) * 1.2f,
-                    3.0f + gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 3.0f
+                    (randomFloat() * 2.0f - 1.0f) * 1.2f,
+                    (randomFloat() * 2.0f - 1.0f) * 1.2f,
+                    3.0f + randomFloat() * 3.0f
                 );
             }
         }
     }
 }
 
-// FIXME(shotgun): 99.73 %, regalloc-only; behaviour drift.
 void VaatiBoss_804A4958::setState_801D5D84(s32 state) {
     switch (state) {
     case 1:
@@ -231,8 +231,8 @@ void VaatiBoss_804A4958::setState_801D5D84(s32 state) {
         JGeometry::TBox2f box;
         fn_801E4618(&box, isUpperLayer_801CD2F8(mLayer_0x4));
         field_0x60c.set(0.5f * (box.f.x - box.i.x) + box.i.x, 0.5f * (box.f.y - box.i.y) + box.i.y, 0.0f);
-        field_0x5bc.x = (box.f.x - box.i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + box.i.x;
-        field_0x5bc.y = (box.f.y - box.i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + box.i.y;
+        field_0x5bc.x = (box.f.x - box.i.x) * randomFloat() + box.i.x;
+        field_0x5bc.y = (box.f.y - box.i.y) * randomFloat() + box.i.y;
         field_0x5d0 = randInt_801CD664(2) + 1;
         mTargetSpeed = 0.0f;
         break;
@@ -312,8 +312,8 @@ void VaatiBoss_804A4958::setState_801D5D84(s32 state) {
         }
         JGeometry::TBox2f box;
         fn_801E4618(&box, isUpperLayer_801CD2F8(field_0x5fc));
-        field_0x600.x = (box.f.x - box.i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + box.i.x;
-        field_0x600.y = (box.f.y - box.i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + box.i.y;
+        field_0x600.x = (box.f.x - box.i.x) * randomFloat() + box.i.x;
+        field_0x600.y = (box.f.y - box.i.y) * randomFloat() + box.i.y;
         fn_801E44CC(&box, &field_0x600, NULL);
         mSpeed = 0.0f;
         mTargetSpeed = 0.0f;
@@ -400,7 +400,7 @@ void VaatiBoss_804A4958::fn_801D5B70() {
             if (field_0x5d0 == 0) {
                 setState_801D5D84(0x15);
             } else {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.6f) {
+                if (randomFloat() < 0.6f) {
                     if (calcTargetFar_801D5B70(&field_0x5c4)) {
                         setState_801D5D84(0x11);
                         return;

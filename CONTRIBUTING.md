@@ -119,7 +119,8 @@ waiting for an answer. Pick one, do the work and open a pull request.
 - the unit's `Matching`/`NonMatching` flag in `configure.py`.
 
 Shared headers, other units, tools and report settings are out of scope.
-List what you need changed in the pull request instead.
+List what you need changed in the pull request instead, or send it as a pull
+request of its own kind ([Submitting](#submitting)).
 
 ## Code style
 
@@ -220,8 +221,8 @@ percentage went up but it is no longer structurally matched. Run the same check
 before you submit:
 
 ```sh
-mkdir -p build/before && cp build/G4SE01/{report_honest,structural}.json build/before/   # before your change, after ninja
-python3 tools/regression_check.py build/before                                           # with your change, after ninja
+python3 tools/regression_check.py --save build/before   # before your change, after ninja
+python3 tools/regression_check.py build/before          # with your change, after ninja
 ```
 
 `tools/gate.py` must print `gate: ok`. It checks:
@@ -241,6 +242,26 @@ It can't see every trick, so read your own diff as a reviewer would.
 
 ## Submitting
 
+One pull request, one kind of change. Each kind is judged on other evidence, so
+a mixed one waits for its slowest part. GitHub fills in the first template by
+itself. For the others, open the pull request page, add `?template=<file>` to its
+address (`&template=<file>` if there is a `?` already), or copy the file.
+
+| Kind | When | Template |
+|---|---|---|
+| Unit | One source file. The usual case, and the one described below. | [filled in for you](.github/PULL_REQUEST_TEMPLATE.md) |
+| Shared interface | A header, symbol or split that other units use, with the callers that must change along | [`shared.md`](.github/PULL_REQUEST_TEMPLATE/shared.md) |
+| Batch | Several units with nothing shared between them, 20 to 30 at most | [`batch.md`](.github/PULL_REQUEST_TEMPLATE/batch.md) |
+| Tooling | `tools/`, CI, setup, the site | [`tooling.md`](.github/PULL_REQUEST_TEMPLATE/tooling.md) |
+| Rules | What the gate or a reviewer accepts: `AGENTS.md`, the rules card, thresholds, versions everyone must use | [`rules.md`](.github/PULL_REQUEST_TEMPLATE/rules.md) |
+
+If work needs both a shared interface and units, send the shared part first.
+
+Every unit of a batch is reviewed and gets its own ACCEPT. If some don't, take
+them out into another pull request, and the rest can merge.
+
+For a unit:
+
 1. Work on a branch named after the unit, `unit/<path with / as __>` (for
    example `unit/JSystem__JAudio__JASHeapCtrl`), based on `matching`.
 2. Run `python3 tools/gate.py` and `python3 tools/progress.py` before you
@@ -253,6 +274,20 @@ It can't see every trick, so read your own diff as a reviewer would.
      improved, its percentage and `try.py` class before and after;
    - anything outside your scope that needs changing.
 
+   `tools/pr_numbers.py` writes the numbers for you, losses first:
+
+   ```sh
+   python3 tools/regression_check.py --save build/before   # on the parent, after ninja
+   python3 tools/pr_numbers.py build/before                # on your change, after ninja
+   ```
+
+   The parent is the commit your branch starts from. If your branch is stacked on
+   another pull request, it is that branch, so that the numbers show only your step.
+   Open such a pull request against that branch too, so that the review covers the
+   same step, and retarget it to `matching` once the other is merged. If GitHub
+   doesn't offer the branch (it is in someone else's fork), name it in the
+   description.
+
    CI then checks what it can without the game: the configuration, the
    sources and the generated files. It can't build or measure anything, so
    the gate you ran is what counts. [`docs/CI.md`](docs/CI.md) lists the
@@ -261,7 +296,9 @@ It can't see every trick, so read your own diff as a reviewer would.
    against the target assembly and the donor file. It checks the data splits
    and the names, and returns ACCEPT, CHANGES or REJECT
    ([`docs/REVIEW_BRIEF.md`](docs/REVIEW_BRIEF.md)). CHANGES come back to you
-   with file and line. Only ACCEPT merges.
+   with file and line. Only ACCEPT merges. Being assigned to someone, a green
+   CI check or a friendly comment is not an ACCEPT: until the verdict is there,
+   the pull request is waiting for its review.
 5. The maintainer merges with `tools/merge_unit.py`. It squash-merges, merges
    `symbols.txt` per address, relinks, runs the gate again, and regenerates
    the progress site and the README numbers in the same commit. You don't

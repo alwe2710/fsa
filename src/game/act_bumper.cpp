@@ -54,7 +54,6 @@ void Bumper_804A0260::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99.95 %, regalloc: found is in r25, the original has it in r23.
 void Bumper_804A0260::update() {
     s32 i;
     s32 found;
@@ -92,7 +91,7 @@ void Bumper_804A0260::update() {
         }
     }
 
-    for (s32 i = 0; i < 4; i++) {
+    for (i = 0; i < 4; i++) {
         for (s32 j = 0; j < 4; j++) {
             if (i < j && getPlayerLayer_8023DE58(i) == getPlayerLayer_8023DE58(j)) {
                 if (dist[i] > dist[j]) {

@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/act/act_hinox.h"
@@ -49,7 +50,7 @@ void Hinox_8049F9B4::init() {
     field_0xbc = 3;
     field_0xb8 = 1;
     mDir_0x98 = 2;
-    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+    if (randomFloat() < 0.5f) {
         mDir_0x98 = 3;
     }
     field_0x26c = 0;
@@ -126,7 +127,8 @@ inline s32 Hinox_8049F9B4::releasePlayer() {
     return 0;
 }
 
-// FIXME(shotgun): 99.72 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 99.83 %, regalloc-only; behaviour drift.
+// The word at 0x9C goes to r25 instead of r24 and the zero to r26 instead of r25.
 void Hinox_8049F9B4::update() {
     JGeometry::TVec3f pos = mPos;
     s32 playerDir = 0;
@@ -284,7 +286,7 @@ void Hinox_8049F9B4::update() {
                 if (getField_0x248() == 0) {
                     field_0x24c++;
                     if (field_0x24c > 2) {
-                        moveAngle += (s16)(12288.0f - 24576.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                        moveAngle += (s16)(12288.0f - 24576.0f * randomFloat());
                         field_0x24c = 0;
                     }
                 }
@@ -298,7 +300,7 @@ void Hinox_8049F9B4::update() {
         }
         if ((field_0x240 == 0 && playerDir == mDir_0x98 && playerDist < 128.0f) || field_0x258 != 0) {
             field_0x258 = 0;
-            if (playerDist > 48.0f && gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (playerDist > 48.0f && randomFloat() < 0.5f) {
                 field_0x24c = 0;
                 mState = 6;
             } else {
@@ -359,7 +361,7 @@ void Hinox_8049F9B4::update() {
     case 5:
         if (field_0x23c == 0 || hitWall) {
             field_0x234 = 0;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 mDir_0x98 ^= 1;
                 field_0x248 = 4;
                 field_0x234 = 8;
@@ -419,8 +421,8 @@ void Hinox_8049F9B4::update() {
                 ActorBase_804A5770* rock = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x250);
                 if (rock != NULL) {
                     s32 throwAngle = (s16)dirToAngle_801F6874(mDir_0x98);
-                    f32 speed = 2.0f + 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                    throwAngle += (s32)(8192.0f - 16384.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    f32 speed = 2.0f + 2.0f * randomFloat();
+                    throwAngle += (s32)(8192.0f - 16384.0f * randomFloat());
                     vel.set(speed * JMath::sincosTable_.sinShort(throwAngle),
                             speed * JMath::sincosTable_.cosShort(throwAngle),
                             3.0f);
@@ -511,11 +513,11 @@ void Hinox_8049F9B4::update() {
             field_0x24c &= 1;
             if (field_0x25c < 10 && field_0x254 >= 0 && fn_80236228(field_0x254) > 0) {
                 s32 dropAngle = (s16)dirToAngle_801F6874(mDir_0x98);
-                s32 dropIdx = (s32)(7.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                s32 dropIdx = (s32)(7.99f * randomFloat());
                 dropAngle -= (s16)(0x1000 - (field_0x24c << 13));
-                dropAngle -= (s32)(1280.0f - 4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                vel.x = 1.0f + 1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                vel.y = 1.0f + 1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                dropAngle -= (s32)(1280.0f - 4096.0f * randomFloat());
+                vel.x = 1.0f + 1.99f * randomFloat();
+                vel.y = 1.0f + 1.99f * randomFloat();
                 vel.z = 2.0f;
                 for (s32 i = 0; i < 8; i++) {
                     if (field_0x254 >= 0 && fn_80236228(field_0x254) >= dropAmounts_8049F840[dropIdx]) {

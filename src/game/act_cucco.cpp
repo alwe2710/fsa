@@ -4,6 +4,7 @@
 #include "game/Effect.h"
 #include "game/GameView.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameAudio.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -32,7 +33,9 @@ Cucco_804AB8C0::~Cucco_804AB8C0() {
     releaseEmitter_801EE434(mEmitter300);
 }
 
-// FIXME(shotgun): 94.63 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 94.94 %, scheduling; behaviour clean.
+// The stores to 0x230 and 0xB8 occur in later blocks here.
+// The multiplier addi precedes the li for 1000.
 void Cucco_804AB8C0::init() {
     u16 angle = 0;
     mBox.i.x = -7.0f;
@@ -72,7 +75,7 @@ void Cucco_804AB8C0::init() {
     mLife = 1000;
     field_0x264 = 0;
     field_0x26c = 0;
-    field_0x29c = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x29c = (s32)(65536.0f * randomFloat());
     field_0x29e = 0;
     field_0x288 = 0xFF;
     field_0x2b0 = 0.0f;
@@ -164,9 +167,9 @@ void Cucco_804AB8C0::init() {
             field_0x290 = 6;
             field_0x230 = 1;
             if (field_0x2a2 == 1) {
-                field_0x240 = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0xC8;
+                field_0x240 = (s32)(200.0f * randomFloat()) + 0xC8;
             } else {
-                field_0x240 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x64;
+                field_0x240 = (s32)(100.0f * randomFloat()) + 0x64;
             }
         }
         break;
@@ -257,9 +260,9 @@ void Cucco_804AB8C0::fn_80332A60() {
             }
             if (result > 0) {
                 if (field_0x2a2 == 1) {
-                    field_0x240 = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0xC8;
+                    field_0x240 = (s32)(200.0f * randomFloat()) + 0xC8;
                 } else {
-                    field_0x240 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x64;
+                    field_0x240 = (s32)(100.0f * randomFloat()) + 0x64;
                 }
                 if (!(getGameView_802D6A9C()->mStage_0x4 == 1 && getGameView_802D6A9C()->mLevel_0x8 == 2)) {
                     field_0x268--;
@@ -271,7 +274,7 @@ void Cucco_804AB8C0::fn_80332A60() {
                 }
                 startSound_801F0E34(0x40001, 0);
                 if (field_0x268 == 0) {
-                    field_0x240 = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0xC8;
+                    field_0x240 = (s32)(200.0f * randomFloat()) + 0xC8;
                 }
                 if (result == 1 || field_0x268 == 0) {
                     field_0x238 = 0;
@@ -310,9 +313,9 @@ void Cucco_804AB8C0::fn_803324A8() {
         findTargetPlayer_801EEC98(mSerial, NULL, &outDir, &outDist, NULL, 0, 0);
         if (outDist < 48.0f && outDir >= 0) {
             if (field_0x2a2 == 1) {
-                field_0x240 = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0xC8;
+                field_0x240 = (s32)(200.0f * randomFloat()) + 0xC8;
             } else {
-                field_0x240 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x64;
+                field_0x240 = (s32)(100.0f * randomFloat()) + 0x64;
             }
             if (field_0x2a1 == 0) {
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x348, 0, 0, NULL, NULL, true, 1.0f);
@@ -351,9 +354,9 @@ void Cucco_804AB8C0::fn_803324A8() {
             {
                 field_0x238 = 0x32;
                 if (field_0x2a2 == 1) {
-                    field_0x240 = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0xC8;
+                    field_0x240 = (s32)(200.0f * randomFloat()) + 0xC8;
                 } else {
-                    field_0x240 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x64;
+                    field_0x240 = (s32)(100.0f * randomFloat()) + 0x64;
                 }
                 if (field_0x2a1 == 0) {
                     spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x348, 0, 0, NULL, NULL, true, 1.0f);
@@ -366,7 +369,7 @@ void Cucco_804AB8C0::fn_803324A8() {
                     speed = 4.0f;
                 }
                 if (!viewLayerFlag(mLayer_0x4) || field_0x2b4 == 0.0f) {
-                    outAngle += (s32)(5461.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f));
+                    outAngle += (s32)(5461.0f * (2.0f * randomFloat() - 1.0f));
                     field_0x2b8.x = speed * JMath::sincosTable_.sinShort(outAngle);
                     field_0x2b8.y = speed * JMath::sincosTable_.cosShort(outAngle);
                 } else {
@@ -712,7 +715,8 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     return blocked;
 }
 
-// FIXME(shotgun): 99.67 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.74 %, missing/extra + reloc-name-unverified; behaviour drift.
+// Ours uses signed compares in place of the unsigned range check and jump table.
 void Cucco_804AB8C0::update() {
     if (field_0x230 == 2) {
         if (fn_8022F9E4(field_0x25c, mSerial, false, false) == 1) {
@@ -765,7 +769,7 @@ void Cucco_804AB8C0::update() {
                     field_0x2b8.y = -3.0f;
                     field_0x2b8.z = 3.0f;
                 } else if (mVel_0x3c.y != 0.0f) {
-                    if ((s32)(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) != 0) {
+                    if ((s32)(2.0f * randomFloat()) != 0) {
                         field_0x2b8.x = 3.0f;
                     } else {
                         field_0x2b8.x = -3.0f;
@@ -797,7 +801,7 @@ void Cucco_804AB8C0::update() {
             }
         } else {
             if (field_0x238 == 0) {
-                field_0x238 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x32;
+                field_0x238 = (s32)(50.0f * randomFloat()) + 0x32;
                 field_0x258++;
                 field_0x258 &= 1;
                 field_0x2b8.x = 0.0f;
@@ -813,7 +817,7 @@ void Cucco_804AB8C0::update() {
                     if (sqrtf_80154378(dx * dx + dy * dy) > 48.0f && field_0x290 == 0) {
                         outAngle = (s32)(JMath::atanTable_.atan2_(-dx, -dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                     } else {
-                        outAngle = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                        outAngle = (s32)(65536.0f * randomFloat());
                     }
                     f32 speed = 1.0f;
                     if (field_0x2a3 == 1) {
@@ -893,7 +897,7 @@ void Cucco_804AB8C0::update() {
                 if (r27 == 1) {
                     s32 dir;
                     if (field_0x2ac == 0) {
-                        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() > 0.5f) {
+                        if (randomFloat() > 0.5f) {
                             dir = 1;
                         } else {
                             dir = -1;
@@ -943,22 +947,22 @@ void Cucco_804AB8C0::update() {
                 GameView_804A9950* view = getGameView_802D6A9C();
                 JGeometry::TVec3f spawnPos;
                 spawnPos.z = 16.0f;
-                switch ((s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1())) {
+                switch ((s32)(3.99f * randomFloat())) {
                 case 0:
                     spawnPos.x = view->mVisibleBox.i.x - 16.0f;
-                    spawnPos.y = (0.9f * (view->mVisibleBox.f.y - view->mVisibleBox.i.y) + view->mVisibleBox.i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    spawnPos.y = (0.9f * (view->mVisibleBox.f.y - view->mVisibleBox.i.y) + view->mVisibleBox.i.y) * randomFloat();
                     break;
                 case 1:
                     spawnPos.x = view->mVisibleBox.f.x + 16.0f;
-                    spawnPos.y = (0.9f * (view->mVisibleBox.f.y - view->mVisibleBox.i.y) + view->mVisibleBox.i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    spawnPos.y = (0.9f * (view->mVisibleBox.f.y - view->mVisibleBox.i.y) + view->mVisibleBox.i.y) * randomFloat();
                     break;
                 case 2:
                     spawnPos.y = view->mVisibleBox.i.y - 16.0f;
-                    spawnPos.x = (0.9f * (view->mVisibleBox.f.x - view->mVisibleBox.i.x) + view->mVisibleBox.i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    spawnPos.x = (0.9f * (view->mVisibleBox.f.x - view->mVisibleBox.i.x) + view->mVisibleBox.i.x) * randomFloat();
                     break;
                 case 3:
                     spawnPos.y = view->mVisibleBox.f.y + 16.0f;
-                    spawnPos.x = (0.9f * (view->mVisibleBox.f.x - view->mVisibleBox.i.x) + view->mVisibleBox.i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    spawnPos.x = (0.9f * (view->mVisibleBox.f.x - view->mVisibleBox.i.x) + view->mVisibleBox.i.x) * randomFloat();
                     break;
                 }
                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_NIWA, 0, &spawnPos, (field_0x2a1 << 12) | 1, -1, -1);
@@ -1139,7 +1143,7 @@ void Cucco_804AB8C0::update() {
             if (outDir >= 0 && field_0x94 <= 3 && getField_0x4() == getPlayerLayer_8023DE58(field_0x94)) {
                 addCalcAngle2_801F714C((u16*)&field_0x29c, field_0x29e, 1, 0x1000);
             }
-            field_0x238 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 2;
+            field_0x238 = (s32)(8.0f * randomFloat()) + 2;
         }
         field_0x23c = 10000;
         field_0x2b8.x = 3.0f * JMath::sincosTable_.sinShort((u16)field_0x29c);
@@ -1243,7 +1247,7 @@ void Cucco_804AB8C0::update() {
             } else {
                 outDir = -1;
             }
-            field_0x238 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 2;
+            field_0x238 = (s32)(8.0f * randomFloat()) + 2;
             if (outPlayer != field_0x25c) {
                 field_0x29e = (s32)(JMath::atanTable_.atan2_(-mPos.x, -mPos.y) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
                 outDir = 1;

@@ -16,7 +16,7 @@ A green public check doesn't mean that anything matches.
 ## Public checks
 
 - The Python tools compile and the shell scripts parse; `actionlint` accepts the workflows.
-- The CI tools' own tests pass (`tools/ci/tests`).
+- The tools' own tests pass (`tools/ci/tests`, `tools/test_*.py`).
 - No tracked symlinks, submodules, disc or object files, nothing under `orig/` or `build/`.
 - `symbols.txt` and `splits.txt` parse; no split is empty, listed twice or overlaps another.
 - `configure.py` runs without the game, writes the same `build.ninja` twice, and ninja
@@ -31,6 +31,7 @@ To run them yourself, in a clean checkout with PyYAML and ninja installed:
 
 ```sh
 python3 -m unittest discover -s tools/ci/tests
+python3 -m unittest discover -s tools
 python3 tools/ci/public_checks.py --base matching
 ```
 

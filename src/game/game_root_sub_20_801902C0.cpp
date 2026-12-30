@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMode.h"
 #include "game/GameRootSub20.h"
 #include "game/GameState.h"
@@ -225,7 +226,7 @@ void GameRootSub20_801902C0::fn_80190DC8() {
             field_0x7a0++;
         } else {
             field_0x7a0 = 0;
-            field_0x7a4 = (s32)(120.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            field_0x7a4 = (s32)(120.0f * randomFloat());
         }
         if (field_0x7a0 == 0) {
             field_0x7b4->mCurrentFrame = (f32)field_0x7b4->mTotalFrameCount;
@@ -246,7 +247,7 @@ void GameRootSub20_801902C0::fn_80190DC8() {
 }
 
 // The depth bias in y and z, as depthLift in tu_802144F0.cpp computes it.
-static inline f32 depthOffset(f32 z, s32 height, s32 depth) {
+static inline f32 depthOffset(f32 z, s32 depth, s32 height) {
     if (z > 0.0f && height < 1) {
         height++;
         depth--;
@@ -254,7 +255,6 @@ static inline f32 depthOffset(f32 z, s32 height, s32 depth) {
     return height * 1024 + depth * 128;
 }
 
-// FIXME: 99.98 %, the loads of field_0x54 and field_0x58 are swapped; behaviour clean.
 void GameRootSub20_801902C0::fn_801902D0() {
     for (s32 i = 0; i < 7; i++) {
         Crystal& c = mCrystals[i];
@@ -263,7 +263,7 @@ void GameRootSub20_801902C0::fn_801902D0() {
             f32 x = c.mMtx[0][3];
             f32 y = c.mMtx[1][3];
             f32 z = c.mMtx[2][3];
-            f32 offset = depthOffset(z, c.field_0x54, c.field_0x58);
+            f32 offset = depthOffset(z, c.field_0x58, c.field_0x54);
             Mtx mtx1;
             mtx1[0][3] = 0.0f;
             mtx1[1][3] = 0.0f;

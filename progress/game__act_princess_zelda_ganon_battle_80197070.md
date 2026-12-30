@@ -2,7 +2,7 @@
 
 Baseline 8234 / 11557 (unit 6/23). After: 8242 (+8; 14/23).
 
-Matched: fn_8019C4F4 (TVec2 set copy), __dt__33PrincessZeldaGanonBattle_804A2944Fv (ZLD2 destructor; `s32 param = field_0x90` for the signed test),
+Matched: fn_8019C4F4 (TVec2(x, y) constructor copy), __dt__33PrincessZeldaGanonBattle_804A2944Fv (ZLD2 destructor; `s32 param = field_0x90` for the signed test),
 fn_8019CDE4 / fn_8019CE40 (two separate range tests, as in the original), Ganon_804A25F0::fn_8019CEBC / fn_8019CEC4 (Ganon 0x28C / 0x2F8, the actor ZLD2 spawns and finds by serial 0x25C),
 copyVec3_8019CECC (TVec3 set copy), LifeMeter_804B174C::fn_8019CEF8 (0x24C / 0x250 / 0x254; ZLD2 spawns 'LIMT', serial at 0x260).
 Resistant: PrincessZeldaGanonBattle_804A2944::fn_8019C500 89.43 % (scheduling + registers: layer/index/pointer register order)
