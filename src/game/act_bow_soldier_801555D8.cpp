@@ -4,6 +4,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/GameState.h"
 #include "game/Map.h"
@@ -119,7 +120,7 @@ void BowSoldier_804A00C8::init() {
     mVel_0x3c.z = 0.0f;
     mVel_0x3c.y = 0.0f;
     mVel_0x3c.x = 0.0f;
-    mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) & 3;
+    mDir_0x98 = (s32)(3.99f * randomFloat()) & 3;
     field_0x2a8 = 0;
     field_0x238 = 8;
     field_0x284 = -1;
@@ -144,7 +145,7 @@ void BowSoldier_804A00C8::init() {
     if (field_0x94 == 1) {
         field_0x2a4 = 1.4f;
     }
-    field_0x294 = 1.5f * field_0x2a4 + 0.2f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    field_0x294 = 1.5f * field_0x2a4 + 0.2f * randomFloat();
     field_0x234 = 0;
     switch (mSpawnParam_0x90) {
     case 2:

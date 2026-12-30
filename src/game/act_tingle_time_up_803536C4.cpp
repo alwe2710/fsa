@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorBase.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/act/act_tingle_time_up_803536C4.h"
 
@@ -41,7 +42,7 @@ void TingleTimeUp_804ACC68::update() {
         field_0x244++;
         field_0x244 &= 3;
         if (field_0x244 == 0) {
-            field_0x240 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+            field_0x240 = (s32)(60.0f * randomFloat()) + 60;
         } else {
             field_0x240 = 2;
         }

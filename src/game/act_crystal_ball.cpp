@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/act/act_crystal_ball.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/Effect.h"
@@ -222,9 +223,9 @@ void CrystalBall_804AB308::fn_80322F44() {
     }
     field_0x230 = 2;
     if (field_0x284 == 0) {
-        field_0x2b4 = (s32)(7.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) % 7;
+        field_0x2b4 = (s32)(7.0f * randomFloat()) % 7;
     } else if (field_0x284 == 1) {
-        field_0x2b4 = (s32)(7.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) % 7;
+        field_0x2b4 = (s32)(7.0f * randomFloat()) % 7;
     } else {
         field_0x2b4 = field_0x284;
     }
@@ -232,7 +233,7 @@ void CrystalBall_804AB308::fn_80322F44() {
     if (!gGameRoot_8053AAF8->field_0x7f) {
         field_0x260 = 20;
     } else {
-        field_0x24c = (s32)(7.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 40;
+        field_0x24c = (s32)(7.0f * randomFloat()) + 40;
         field_0x268 = field_0x2b4 - field_0x24c % 7;
         if (field_0x268 < 0) {
             field_0x268 += 7;
@@ -306,7 +307,7 @@ void CrystalBall_804AB308::fn_80322BC4() {
         candidates[n] = 2;
         n++;
     }
-    field_0x294 = candidates[(s32)((f32)n * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) % n];
+    field_0x294 = candidates[(s32)((f32)n * randomFloat()) % n];
     if (field_0x294 != 2) {
         f32 chance;
         switch (rank) {
@@ -326,7 +327,7 @@ void CrystalBall_804AB308::fn_80322BC4() {
             chance = 0.5f;
             break;
         }
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() >= chance) {
+        if (randomFloat() >= chance) {
             field_0x298 = 2;
         }
     }
@@ -392,7 +393,7 @@ void CrystalBall_804AB308::fn_803226EC() {
                 }
                 field_0x260--;
             } else {
-                field_0x24c = (s32)(7.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 40;
+                field_0x24c = (s32)(7.0f * randomFloat()) + 40;
                 field_0x268 = field_0x2b4 - field_0x24c % 7;
                 if (field_0x268 < 0) {
                     field_0x268 += 7;
@@ -512,8 +513,6 @@ void CrystalBall_804AB308::vfunc_0x40() {
     }
 }
 
-// FIXME(shotgun): 99.87 %, regalloc-only; behaviour near.
-// (partial)
 void CrystalBall_804AB308::update() {
     if (field_0x230 == 1 || field_0x230 == 3) {
         if (fn_8022F9E4(field_0x23c, mSerial, false, false) == true) {
@@ -556,9 +555,9 @@ void CrystalBall_804AB308::update() {
                     startSound_801F0E34(0x30049, 0);
                     spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
                     field_0x2a4 = 1;
-                    mVel_0x3c.z = 0.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.5f;
-                    mVel_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                    mVel_0x3c.y = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    mVel_0x3c.z = 0.5f * randomFloat() + 0.5f;
+                    mVel_0x3c.x = 0.5f - randomFloat();
+                    mVel_0x3c.y = 0.5f - randomFloat();
                 } else {
                     field_0x2a4 = 0;
                     mPos.z = 0.0f;
@@ -589,8 +588,8 @@ void CrystalBall_804AB308::update() {
                 startSound_801F0E34(0x30049, 0);
                 spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x3CF, 0, -1, NULL, NULL, true, 1.5f);
                 field_0x2a4 = 1;
-                mVel_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                mVel_0x3c.y = -0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                mVel_0x3c.x = 0.5f - randomFloat();
+                mVel_0x3c.y = -0.5f - randomFloat();
             } else {
                 field_0x2a5 = 1;
                 mVel_0x3c.z = 0.0f;
@@ -970,7 +969,7 @@ void CrystalBall_804AB308::die_0x24() {
             if (serial >= 0) {
                 ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                 if (actor != NULL) {
-                    actor->mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    actor->mVel_0x3c = JGeometry::TVec3f(0.0f, 0.0f, 2.0f * randomFloat());
                 }
             }
             break;
@@ -990,7 +989,7 @@ void CrystalBall_804AB308::die_0x24() {
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (actor != NULL) {
                         if (mVel_0x3c.x == 0.0f) {
-                            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() > 0.5f) {
+                            if (randomFloat() > 0.5f) {
                                 actor->mVel_0x3c = JGeometry::TVec3f(2.5f, 0.0f, 0.0f);
                             } else {
                                 actor->mVel_0x3c = JGeometry::TVec3f(-2.5f, 0.0f, 0.0f);

@@ -4,6 +4,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Camera.h"
 #include "game/Player.h"
@@ -123,7 +124,7 @@ void Wizzrobe_804A0EDC::init() {
     switch (field_0x94) {
     case 0:
     default:
-        field_0x250 = 3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        field_0x250 = 3.99f * randomFloat();
         field_0x250 &= 3;
         if (mSpawnParam_0x90 >> 27) {
             if (!isScreenFlagSet_0x34()) {

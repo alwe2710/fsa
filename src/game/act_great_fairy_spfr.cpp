@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Effect.h"
 #include "game/Camera.h"
 #include "game/ActorManager.h"
@@ -103,7 +104,6 @@ void GreatFairy_8049EB8C::init() {
     }
 }
 
-// FIXME: 99.84 %, regalloc-only.
 void GreatFairy_8049EB8C::update() {
     DemoActorBase_8049D140::update();
     JGeometry::TBox2f box = mBox;
@@ -562,8 +562,8 @@ void GreatFairy_8049EB8C::spawnSoldier() {
     }
     pos.x -= 40.0f;
     pos.y += 180.0f;
-    pos.x += 80.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-    pos.y += 32.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    pos.x += 80.0f * randomFloat();
+    pos.y += 32.0f * randomFloat();
     getActorManager_801F856C()->spawnActor_801F9484('SLR1', mLayer_0x4, &pos, 0x102, -1, -1);
 }
 

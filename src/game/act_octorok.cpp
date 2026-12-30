@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "JSystem/JMath/JMath.h"
 
@@ -18,9 +19,6 @@ static s32 lbl_8049F1F8[4] = {1, 2, 0, 3};
 
 s32 lbl_8053AB28;
 
-// FIXME: 97.41 %, scheduling+regalloc; behaviour clean.
-// (scheduling+regalloc). The 1.0f literal load (lfs f5) is scheduled earlier than in the
-// original, and the zero, LCG multiplier (0x660d) and 3 constants take r8/r7/r6 instead of r7/r6/r5.
 void Octorok_8049F208::init() {
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mMapBox_0x80.set(-8.0f, 0.0f, 8.0f, 8.0f);
@@ -41,13 +39,13 @@ void Octorok_8049F208::init() {
     field_0x274 = lbl_8053AB28 & 0x1F;
     lbl_8053AB28++;
     mSpawnParam_0x90 &= 0xFF;
-    mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) & 3;
+    mDir_0x98 = (s32)(3.99f * randomFloat()) & 3;
     field_0xb0 = 0x11101;
     field_0x270 = 0;
     field_0x25c = 1.0f;
     field_0x278 = 3;
-    field_0x234 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
-    field_0x238 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 100;
+    field_0x234 = (s32)(100.0f * randomFloat()) + 50;
+    field_0x238 = (s32)(100.0f * randomFloat()) + 100;
     s32 type = mSpawnParam_0x90;
     // An empty case 3 matches the original's branch tree.
     switch (type) {
@@ -90,9 +88,6 @@ void Octorok_8049F208::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99.94 %, regalloc-only; behaviour clean.
-// (regalloc-only). r4/r5 swapped for the LCG multiplier and seed loads in the inlined
-// mRandom.get_ufloat_1() calls (0x8B8-0x8C4, 0x910-0x928).
 void Octorok_8049F208::update() {
     JGeometry::TVec3f focusPos = mPos;
     s32 dir = -1;
@@ -181,7 +176,7 @@ void Octorok_8049F208::update() {
             mVel_0x3c.set(0.0f, 0.0f, 0.0f);
             if (mSpawnParam_0x90 != 2) {
                 if ((mDir_0x98 & 2) == 0) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         field_0x27c.set(0.0f, field_0x25c, 0.0f);
                         mDir_0x98 = 2;
                     } else {
@@ -189,7 +184,7 @@ void Octorok_8049F208::update() {
                         mDir_0x98 = 3;
                     }
                 } else {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         field_0x27c.set(field_0x25c, 0.0f, 0.0f);
                         mDir_0x98 = 0;
                     } else {
@@ -199,7 +194,7 @@ void Octorok_8049F208::update() {
                 }
             }
             if (field_0x234 == 0) {
-                field_0x234 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+                field_0x234 = (s32)(100.0f * randomFloat()) + 50;
             }
         }
         if (mSpawnParam_0x90 == 0 || mSpawnParam_0x90 == 3) {
@@ -302,8 +297,8 @@ void Octorok_8049F208::update() {
                         field_0x27c.set(0.0f, -field_0x25c, 0.0f);
                         break;
                     }
-                    field_0x234 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
-                    field_0x238 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 100;
+                    field_0x234 = (s32)(100.0f * randomFloat()) + 50;
+                    field_0x238 = (s32)(100.0f * randomFloat()) + 100;
                     field_0x23c = (s32)(0.5 * field_0x238);
                     if (mSpawnParam_0x90 == 2) {
                         field_0x238 = 10000;
@@ -342,7 +337,7 @@ void Octorok_8049F208::update() {
                 rockPos.y += lbl_8049F1A0[mDir_0x98][1];
                 startSound_801F0E34(0x4000A, 0);
                 s32 spawned;
-                switch ((s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1())) {
+                switch ((s32)(100.0f * randomFloat())) {
                 case 0:
                     spawned = getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &rockPos, 0x20002);
                     break;

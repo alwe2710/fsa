@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/DrawShadow.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/act/act_arrow.h"
@@ -295,7 +296,7 @@ void ArrowPlayer_804A05E0::update() {
         }
         if ((field_0x274 == 0 && fn_801F2A10(mSpawnParam_0x90, mDir_0x98, true, true)) || mLife == 0) {
             if (mDir_0x98 == 3) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                if (randomFloat() < 0.5f) {
                     mVel_0x3c.x = 5.0f;
                 } else {
                     mVel_0x3c.x = -5.0f;

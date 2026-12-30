@@ -9,6 +9,7 @@
 #include "game/Effect.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/act/act_whack_a_mole_shop_8010089C.h"
 
@@ -153,12 +154,12 @@ static inline void reportWinners(WhackAMoleShop_8049C8EC* shop) {
 }
 
 static inline void spawnMole(WhackAMoleShop_8049C8EC* shop) {
-    s32 n = (s32)(9.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    s32 n = (s32)(9.0f * randomFloat());
     JGeometry::TVec3f pos;
     pos.x = (85.0f + shop->field_0x24c) + 80.0f * (f32)(n % 3) +
-            (60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 30.0f);
+            (60.0f * randomFloat() - 30.0f);
     pos.y = 80.0f * (f32)(n / 3) + (shop->field_0x250 - 75.0f) +
-            (60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 30.0f);
+            (60.0f * randomFloat() - 30.0f);
     pos.z = 0.0f;
     getActorManager_801F856C()->spawnActor_801F9484('MGYA', shop->mLayer_0x4, &pos, shop->mSerial + 0x10000, -1, -1);
 }
@@ -183,7 +184,6 @@ void WhackAMoleShop_8049C8EC::draw() {
     }
 }
 
-// FIXME: 99.91 %, register allocation in the inlined spawnMole only; behaviour near.
 void WhackAMoleShop_8049C8EC::fn_80100D28() {
     JGeometry::TVec3f msgPos = mPos;
     msgPos.y -= 50.0f;
@@ -423,7 +423,7 @@ void WhackAMoleShop_8049C8EC::fn_80100A90() {
     field_0x246 = 0;
     field_0x245 = 0;
     field_0x240 = 0;
-    s32 roll = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    s32 roll = (s32)(100.0f * randomFloat());
     s32 players = (u8)gGameRoot_8053AAF8->getPlayerCount_80138A30();
     if (field_0x290->field_0x23c > 720) {
         if (roll < 10) {

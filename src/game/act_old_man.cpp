@@ -8,6 +8,7 @@
 #include "game/EmitterDelete.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/GameView.h"
 #include "game/Message.h"
@@ -761,7 +762,7 @@ void OldMan_804AEED0::fn_8037B3E0() {
         if (field_0x234 == 10) {
             field_0x238 = 1;
         } else if (field_0x234 <= 0) {
-            field_0x234 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 40;
+            field_0x234 = (s32)(50.0f * randomFloat()) + 40;
             field_0x238 = 0;
         }
     } else {

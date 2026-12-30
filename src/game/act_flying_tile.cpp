@@ -8,6 +8,7 @@
 #include "game/Effect.h"
 #include "game/Player.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/act/act_flying_tile.h"
 
 void FlyingTile_804AC100::init() {
@@ -640,7 +641,6 @@ void FlyingTile_804AC100::draw() {
     }
 }
 
-// FIXME(shotgun): 99.55 %, regalloc-only; behaviour clean.
 void FlyingTile_804AC100::fn_80339820() {
     bool skip = false;
     JGeometry::TVec3f pos = mPos;
@@ -669,15 +669,15 @@ void FlyingTile_804AC100::fn_80339820() {
         break;
     }
     if (field_0x260 <= 1) {
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.8f) {
+        if (randomFloat() < 0.2f) {
+            if (randomFloat() < 0.8f) {
                 getActorManager_801F856C()->spawnActor_801F9484(ACTOR_RUPY, mLayer_0x4, &pos, 0x261400, -1, -1);
             } else {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                if (randomFloat() < 0.5f) {
                     skip = true;
                 }
                 if (!skip) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
+                    if (randomFloat() < 0.2f) {
                         getActorManager_801F856C()->spawnActor_801F9484(ACTOR_FARY, mLayer_0x4, &pos, 0, -1, -1);
                     } else {
                         getActorManager_801F856C()->spawnActor_801F9484(ACTOR_HART, mLayer_0x4, &pos, 0, -1, -1);

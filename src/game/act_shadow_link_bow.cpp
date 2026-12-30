@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
@@ -15,7 +16,7 @@
 
 // A random offset in -range..range.
 static inline f32 spread(f32 range) {
-    return range * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
+    return range * (2.0f * randomFloat() - 1.0f);
 }
 
 ShadowLinkBowMinor_804A6B70::ShadowLinkBowMinor_804A6B70() {
@@ -34,11 +35,8 @@ void ShadowLinkBowMinor_804A6B70::init() {
     mAnim.startAnim_801D22DC(2, 0, false);
 }
 
-// FIXME: 98.7%. The original draws the y jitter (15) before the x jitter (7)
-// and keeps reach / x / bottom in f24 / f25 / f26 (ours f25 / f24 / f26 with
-// x and y swapped in the pairs), so two gGameRoot_8053AAF8 loads use r4/r5 the
-// other way round; it also loads box.f.y before box.i.y. The .sdata2 pool
-// order differs too (32.0f before 64.0f here).
+// FIXME: 98.95 %, scheduling+regalloc + reloc-name; behaviour clean.
+// The box loads from offsets 4 and 12 are reversed and the float pool order differs.
 void ShadowLinkBowMinor_804A6B70::fn_80222730() {
     s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
@@ -57,7 +55,7 @@ void ShadowLinkBowMinor_804A6B70::fn_80222730() {
                 rock->mDir_0x98 = 2;
                 JGeometry::TVec3f vel;
                 vel.x = 0.0f;
-                vel.y = 3.2f + 0.6f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
+                vel.y = 3.2f + 0.6f * (2.0f * randomFloat() - 1.0f);
                 vel.z = 0.0f;
                 rock->mVel_0x3c = vel;
                 rock->field_0x194 = 1;

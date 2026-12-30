@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Effect.h"
 #include "game/Map.h"
@@ -26,7 +27,8 @@ const char* lbl_8049C458[5] = {
 
 Boulder_8049C4C0::~Boulder_8049C4C0() {}
 
-// FIXME(shotgun): 99.08 %, regalloc-only + reloc-name; behaviour clean.
+// FIXME: 99.75 %, reloc-name; behaviour clean.
+// Code identical; only .sdata2 literal names differ (the unit's pool order).
 void Boulder_8049C4C0::init() {
     field_0x23c = 0;
     field_0x231 = 0;
@@ -51,7 +53,7 @@ void Boulder_8049C4C0::init() {
         mMapBox_0x80.f.x = 16.0f;
         mMapBox_0x80.f.y = 16.0f;
         mVel_0x3c.x = 0.0f;
-        mVel_0x3c.y = 0.5f + gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        mVel_0x3c.y = 0.5f + randomFloat();
         mVel_0x3c.z = 1.0f;
         break;
     case 1:
@@ -95,9 +97,9 @@ void Boulder_8049C4C0::init() {
         mMapBox_0x80.i.y = -16.0f;
         mMapBox_0x80.f.x = 16.0f;
         mMapBox_0x80.f.y = 16.0f;
-        field_0x240 = (s32)(5.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x240 = (s32)(5.0f * randomFloat());
         field_0x244 = 0;
-        field_0x248 = 0x300 - (s32)(1536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x248 = 0x300 - (s32)(1536.0f * randomFloat());
         mVel_0x3c.set(0.0f, 0.0f, 0.0f);
         break;
     }
@@ -190,7 +192,7 @@ void Boulder_8049C4C0::fn_800F5E08() {
     mVel_0x3c.z -= 0.04f;
     mPos += mVel_0x3c;
     if (mPos.z <= 0.0f) {
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5) {
+        if (randomFloat() < 0.5) {
             mVel_0x3c.x = 0.5f;
         } else {
             mVel_0x3c.x = -0.5f;
@@ -315,8 +317,8 @@ void Boulder_8049C4C0::fn_800F555C() {
                 for (s32 i = 0; i < 8; i++) {
                     JGeometry::TVec3f p;
                     p.set(mPos);
-                    p.x += (f32)(0x12 - (s32)(36.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
-                    p.y += (f32)(0x12 - (s32)(36.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+                    p.x += (f32)(0x12 - (s32)(36.0f * randomFloat()));
+                    p.y += (f32)(0x12 - (s32)(36.0f * randomFloat()));
                     getActorManager_801F856C()->spawnActor_801F9484(ACTOR_KMRI, mLayer_0x4, &p, 3, -1, -1);
                 }
             }
@@ -592,13 +594,12 @@ void BoulderSpawner_8049C46C::init() {
     if (field_0x230 == 2) {
         field_0x234 = 0;
     } else if (field_0x230 == 4) {
-        field_0x234 = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x234 = (s32)(100.0f * randomFloat());
     } else {
-        field_0x234 = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x234 = (s32)(30.0f * randomFloat());
     }
 }
 
-// FIXME(shotgun): 99.81 %, regalloc-only; behaviour clean.
 void BoulderSpawner_8049C46C::update() {
     JGeometry::TVec3f pos;
     if (field_0x234 == 0) {
@@ -608,7 +609,7 @@ void BoulderSpawner_8049C46C::update() {
                 return;
             }
             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_OIWA, mLayer_0x4, &mPos, 0, -1, -1);
-            field_0x234 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x96;
+            field_0x234 = (s32)(50.0f * randomFloat()) + 0x96;
             break;
         case 1: {
             if ((mSpawnParam_0x90 & 0xF8000000) != 0 && !isScreenFlagSet_0x34()) {
@@ -619,7 +620,7 @@ void BoulderSpawner_8049C46C::update() {
             s32 serial = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_OIWA, mLayer_0x4, &pos, 1, -1, -1);
             ActorBase_804A5770* actor = actorBySerial(serial);
             actor->mVel_0x3c = JGeometry::TVec3f(0.0f, -0.01f, 0.0f);
-            field_0x234 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x96;
+            field_0x234 = (s32)(50.0f * randomFloat()) + 0x96;
             break;
         }
         case 2:
@@ -628,7 +629,7 @@ void BoulderSpawner_8049C46C::update() {
             return;
         case 3:
             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_OIWA, mLayer_0x4, &mPos, (mSpawnParam_0x90 & ~0xFF) + 4, -1, -1);
-            field_0x234 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x96;
+            field_0x234 = (s32)(50.0f * randomFloat()) + 0x96;
             break;
         case 4: {
             if ((mSpawnParam_0x90 & 0xF8000000) != 0 && !isScreenFlagSet_0x34()) {
@@ -636,10 +637,10 @@ void BoulderSpawner_8049C46C::update() {
             }
             pos.set(mPos);
             pos.z += 200.0f;
-            pos.x += (f32)(40 - (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
-            pos.y += (f32)(20 - (s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+            pos.x += (f32)(40 - (s32)(20.0f * randomFloat()));
+            pos.y += (f32)(20 - (s32)(10.0f * randomFloat()));
             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_OIWA, mLayer_0x4, &pos, 5, -1, -1);
-            field_0x234 = (s32)(150.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x50;
+            field_0x234 = (s32)(150.0f * randomFloat()) + 0x50;
             break;
         }
         }

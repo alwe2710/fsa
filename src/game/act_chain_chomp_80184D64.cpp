@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -25,7 +26,7 @@ void ChainChomp_804A18E0::init() {
     field_0x240 = 0;
     field_0x244 = 0;
     field_0x248 = 0;
-    mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(3.99f * randomFloat());
     field_0x272 = dirToAngle_801F6874(mDir_0x98);
     field_0x264 = (mDir_0x98 << 1) + field_0x24c;
     field_0x288[2] = 0.0f;
@@ -53,7 +54,8 @@ void ChainChomp_804A18E0::init() {
 }
 
 // 0x80184FC0.
-// FIXME(shotgun): 99.41 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.45 %, scheduling+regalloc; behaviour near.
+// The position load uses f2 instead of f1 and the temporary starts at sp+0x74 instead of sp+0x6C.
 void ChainChomp_804A18E0::update() {
     f32 dx;
     f32 x0;

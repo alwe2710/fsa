@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/GameView.h"
 #include "game/Message.h"
@@ -3515,7 +3516,7 @@ cls_804AF5A0::cls_804AF5A0(MessageWindow_804AF490* window, s32 index, const char
     field_0x5c->setBlackWhite(JUtility::TColor(0xFF, 0xFF, 0x8C, 0), JUtility::TColor(0xFF, 0xFF, 0x8C, 0xFF));
     field_0x5c->rotate(9.6f, 9.6f * 1.5f, J2DROTATE_Z, -96.0f);
     field_0x118 = 0.0f;
-    field_0x198 = (s32)gGameRoot_8053AAF8->mRandom.get_ufloat(11.0f) + 10;
+    field_0x198 = (s32)randomFloat(11.0f) + 10;
     field_0x19a = -0x60;
     field_0x19c = 0;
 
@@ -4104,7 +4105,7 @@ void cls_804AF5A0::fn_8039499C(bool flag) {
                     field_0x19a = -0x60;
                 }
                 field_0x5c->rotate(9.6f, 9.6f * 1.5f, J2DROTATE_Z, field_0x19a);
-                field_0x198 = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+                field_0x198 = (s32)(11.0f * randomFloat()) + 10;
             }
         }
     } else if (field_0x3b0 != 0) {

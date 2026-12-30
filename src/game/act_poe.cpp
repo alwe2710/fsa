@@ -5,6 +5,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Unk_8045A080.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
@@ -22,11 +23,6 @@ static s32 lbl_8049F2B8[16] = {0, 1, 2, 3, 4, 5, 2, 3, 6, 7, 8, 9, 10, 11, 8, 9}
 // Frames each sprite frame of lbl_8049F2B8 is held for, by field_0x238[8].
 static s32 lbl_8049F2F8[8] = {6, 6, 3, 3, 6, 6, 3, 3};
 
-// FIXME: 99.33 %, regalloc-only; behaviour drift.
-// Regalloc only in the three random draws (the manager and
-// LCG-constant registers swap) and the tail's row index (r3 in the original);
-// the literals and the jump table are @NNN vs lbl_/jumptable_ names (data
-// split, not code).
 void Poe_8049F330::init() {
     mBox.i.x = -8.0f;
     mBox.i.y = -8.0f;
@@ -44,7 +40,7 @@ void Poe_8049F330::init() {
     field_0x238[7] = 0;
     field_0x238[8] = 0;
     field_0x270 = 255.0f;
-    field_0x238[1] = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+    field_0x238[1] = (s32)(60.0f * randomFloat()) + 60;
     field_0x234 = 0;
     field_0xb0 = 0;
     field_0x260.x = mPos.x;
@@ -55,8 +51,8 @@ void Poe_8049F330::init() {
         field_0x270 = 0.0f;
         // fall through
     case 2:
-        field_0x238[4] = (s32)gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-        field_0x238[0] = (s32)(150.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 150;
+        field_0x238[4] = (s32)randomFloat();
+        field_0x238[0] = (s32)(150.0f * randomFloat()) + 150;
         if (field_0x94 == 2) {
             field_0xb0 = 0x201;
         }
@@ -108,7 +104,6 @@ void Poe_8049F330::init() {
     field_0x25c = lbl_8049F2B8[(row << 3) + field_0x238[8]];
 }
 
-// FIXME(shotgun): 99.99 %, operands; behaviour clean.
 void Poe_8049F330::update() {
     u16 angle = 0;
     s32 dir = 0;
@@ -140,7 +135,7 @@ void Poe_8049F330::update() {
         if (mDeathTimer_0xe0 == 0x1D) {
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x1FF, 1, 1, NULL, NULL, true, 1.0f);
             if (field_0x94 == 9) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.7f) {
+                if (randomFloat() < 0.7f) {
                     getActorManager_801F856C()->spawnActor_801F9484('MTBO', mLayer_0x4, &mPos, 1, -1, -1);
                 } else {
                     getActorManager_801F856C()->spawnActor_801F9484('HART', mLayer_0x4, &mPos, 0, -1, -1);

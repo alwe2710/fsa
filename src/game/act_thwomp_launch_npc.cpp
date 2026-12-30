@@ -2,6 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Message.h"
@@ -144,10 +145,6 @@ static const ThwompLaunchNPCSprite_80471CB8 lbl_80471CB8[16] = {
     {0, 0x4C6}, {0, 0x4D4}, {0, 0x4B4}, {0, 0x524},
 };
 
-// FIXME: 95.03 %, scheduling+regalloc + reloc-name; behaviour clean.
-// in the prologue the original
-// schedules the mRandom LCG constant (0x19660d) and the 0.0f/1.0f/7.0f loads before
-// the int-to-float 0x4330 setup, placing 0 in r6 and 3 in r0 instead of r0 and r3.
 void NPCLaunchedByThwomp_804AC010::init() {
     field_0x230 = 0;
     field_0xb0 = 0;
@@ -155,8 +152,8 @@ void NPCLaunchedByThwomp_804AC010::init() {
     mLife = 10000;
     field_0x23c = 0;
     field_0x26c = mSpawnPos;
-    mPos.x += (s32)(7.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 3;
-    mPos.y += (s32)(7.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 3;
+    mPos.x += (s32)(7.0f * randomFloat()) - 3;
+    mPos.y += (s32)(7.0f * randomFloat()) - 3;
     mSpawnPos = mPos;
     field_0x238 = 0;
     field_0x234 = 0;
@@ -542,7 +539,7 @@ void NPCLaunchedByThwomp_804AC010::fn_803376B0() {
         break;
     }
     if (field_0x238 == 0) {
-        field_0x234 += (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x234 += (s32)(3.0f * randomFloat());
     }
 }
 #pragma auto_inline reset

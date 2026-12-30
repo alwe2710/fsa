@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/Map.h"
 #include "game/RotMatrix.h"
@@ -217,7 +218,7 @@ void OBJLift_804ACA00::init() {
             free[state - 6] = false;
         }
         if (taken >= 4 || taken == 0) {
-            field_0x258 = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 6;
+            field_0x258 = (s32)(4.0f * randomFloat()) + 6;
         } else {
             s32 list[4];
             s32 n = 0;
@@ -227,7 +228,7 @@ void OBJLift_804ACA00::init() {
                     n++;
                 }
             }
-            field_0x258 = list[(s32)((f32)n * gGameRoot_8053AAF8->mRandom.get_ufloat_1())] + 6;
+            field_0x258 = list[(s32)((f32)n * randomFloat())] + 6;
         }
         field_0x240 = field_0x258;
         break;

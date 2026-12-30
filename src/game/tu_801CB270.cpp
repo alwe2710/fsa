@@ -12,6 +12,7 @@
 #include "game/EmitterDelete.h"
 #include "game/EnemyBase.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/Player.h"
 #include "game/act/act_bombchu.h"
@@ -192,7 +193,7 @@ f32 fn_801CD6D8(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
 
 // A random integer in [0, n).
 s32 randInt_801CD664(s32 n) {
-    return n * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    return n * randomFloat();
 }
 
 // A random integer in [0, 4) other than `except` (0-3, so at most three
@@ -207,7 +208,7 @@ s32 fn_801CD580(s32 except) {
             count++;
         }
     }
-    return choices[(s32)(count * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+    return choices[(s32)(count * randomFloat())];
 }
 
 // A random integer in [0, 4) other than a and b.
@@ -223,7 +224,7 @@ s32 fn_801CD398(s32 a, s32 b) {
                 count++;
             }
         }
-        return choices[(s32)(gGameRoot_8053AAF8->mRandom.get_ufloat(count))];
+        return choices[(s32)randomFloat(count)];
     } else {
         s32 choices[2];
         s32* out = choices;
@@ -234,7 +235,7 @@ s32 fn_801CD398(s32 a, s32 b) {
                 count++;
             }
         }
-        return choices[(s32)(count * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+        return choices[(s32)(count * randomFloat())];
     }
 }
 
@@ -840,7 +841,7 @@ bool fn_801CB85C(const JGeometry::TVec2f* center, const JGeometry::TVec2f* dir, 
         if (v.squared() <= JGeometry::TUtilf::epsilon()) {
             v.set(0.0f, 1.0f);
         }
-        if ((s32)(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) == 0) {
+        if ((s32)(2.0f * randomFloat()) == 0) {
             rotate(d, v, -0x2000);
         } else {
             rotate(d, v, 0x2000);

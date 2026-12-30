@@ -1,14 +1,13 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/act/act_cheep_cheep.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
 
-// FIXME: 99.13 %, regalloc-only; behaviour clean.
-// scheduling+regalloc: the 0x19660d constant and li 0 use swapped registers (r5/r6), and fcmpu cr0, f1, f0 loads 0.0f into f1 instead of f0.
 void CheepCheep_804A11B8::init() {
     mBox.i.x = -8.0f;
     mBox.i.y = -8.0f;
@@ -39,9 +38,9 @@ void CheepCheep_804A11B8::init() {
     field_0x270.x = mPos.x;
     field_0x270.y = mPos.y;
     field_0x270.z = mPos.z;
-    mDir_0x98 = (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(1.99f * randomFloat());
     if (field_0x258 == 1) {
-        field_0x254 = (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x254 = (s32)(1.99f * randomFloat());
         mParamAtcp_0x114 = 4;
         mBox.i.x = -16.0f;
         mBox.i.y = -16.0f;
@@ -72,8 +71,8 @@ bool CheepCheep_804A11B8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos
     return false;
 }
 
-// FIXME: 99.83 %, operands; behaviour clean.
-// FIXME: operands: in case 1 the constant loads (0.3f, 1.0f, 16.0f, 96.0f) and the get_ufloat_1 temporaries use other float registers; the stack slots of the get_ufloat_1 conversion temporary (sp+0x8) and the std::sqrtf one (sp+0xC) are swapped.
+// FIXME: 99.84 %, regalloc-only; behaviour clean.
+// The case 1 constant loads use different floating-point registers (f2 and f1 instead of f1 and f4).
 void CheepCheep_804A11B8::update() {
     JGeometry::TVec3f hitVec;
     u8 turnAround = 0;
@@ -127,7 +126,7 @@ void CheepCheep_804A11B8::update() {
         // fall through
     case 1: {
         field_0x268 = 0.3f * JMASinShort(field_0x25c);
-        if (FABS(field_0x270.x - mPos.x) > 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 96.0f) {
+        if (FABS(field_0x270.x - mPos.x) > 16.0f * randomFloat() + 96.0f) {
             turnAround = 1;
         }
         field_0x25c += 300;

@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/act/tu_801F9484.h"
@@ -56,7 +57,8 @@ void IronPot_804A5418::vfunc_0x10() {
 // Per group: the rupee kind and how many.
 const s32 lbl_80469C40[4][2] = {{4, 3}, {3, 2}, {2, 8}, {0, 20}};
 
-// FIXME(shotgun): 98.97 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.20 %, missing/extra; behaviour near.
+// Ours adds a clrlwi r3, r3, 16.
 void IronPot_804A5418::fn_801E728C(int state) {
     switch (state) {
     case 1:
@@ -109,9 +111,9 @@ void IronPot_804A5418::fn_801E728C(int state) {
                             if (gem != NULL) {
                                 // MWCC evaluates the TVec3f arguments right to left, so the original draws z, y, x;
                                 // named in that order so every compiler draws them the same way
-                                f32 vz = 6.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 6.0f;
-                                f32 vy = 0.6f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
-                                f32 vx = 0.6f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
+                                f32 vz = 6.0f * randomFloat() + 6.0f;
+                                f32 vy = 0.6f * (2.0f * randomFloat() - 1.0f);
+                                f32 vx = 0.6f * (2.0f * randomFloat() - 1.0f);
                                 gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, vz);
                             }
                         }

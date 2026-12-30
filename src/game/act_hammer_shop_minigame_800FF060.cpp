@@ -2,6 +2,7 @@
 #include "game/Camera.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Message.h"
 #include "game/Player.h"
@@ -162,7 +163,7 @@ void HammerShopMinigame_8049C858::update() {
                     field_0x248 = 0;
                 } else {
                     s32 count = gGameRoot_8053AAF8->getPlayerCount_80138A30();
-                    field_0x284 = (s32)gGameRoot_8053AAF8->mRandom.get_ufloat((f32)count);
+                    field_0x284 = (s32)randomFloat((f32)count);
                     if (field_0x284 == 4) {
                         field_0x284 = 3;
                     }

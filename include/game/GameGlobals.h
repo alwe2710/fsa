@@ -461,20 +461,11 @@ struct GameRoot_8049EF20 {
     // fn_801365E8(a, b, 0), then stage (10, 2) also sets lbl_80529DEC's 0x24B
     // (2 in mode 9, else 1) and 0x237.
     void fn_8013665C(s32 a, s32 b);
+    // A random value in [0, 1). Always inlined; the name is ours.
+    inline f32 getRandomF();
 }; // Size: 0x11C
 
 extern GameRoot_8049EF20* gGameRoot_8053AAF8;
-
-// A random value in [0, max). The original reaches mRandom.get_ufloat() through this extra
-// inline level (its union slot is allocated after std::sqrtf's slot); the name is ours.
-inline f32 randomFloat(f32 max) {
-    return gGameRoot_8053AAF8->mRandom.get_ufloat(max);
-}
-
-// A random value in (-max, max]; the name is ours.
-inline f32 getRandFX(f32 max) {
-    return max - 2.0f * max * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-}
 
 // Owner: game/tu_801E667C.cpp (.sdata). Read by player_window_select_80441318 and act_horse_race_man.
 extern s32 lbl_8053A160;

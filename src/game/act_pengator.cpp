@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include <math.h>
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -24,10 +25,6 @@ static inline void hitReaction(Pengator_804A1888* self) {
     self->sweepMapBox_801F2618(NULL, false);
 }
 
-// FIXME: 99.00 %, regalloc-only; behaviour clean.
-// Regalloc only: the zero literal of the 0x234-0x248 stores
-// is in r7 in the original and r8 here (it swaps with the gGameRoot_8053AAF8
-// pointer loaded after it).
 void Pengator_804A1888::init() {
     mBox.i.x = -8.0f;
     mBox.i.y = -8.0f;
@@ -43,7 +40,7 @@ void Pengator_804A1888::init() {
     field_0x234[0] = 0;
     field_0x234[1] = 0;
     field_0x234[2] = 0;
-    mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(3.99f * randomFloat());
     field_0x24c = mDir_0x98 << 2;
     field_0x258.zero();
     mVel_0x3c.zero();
@@ -60,9 +57,6 @@ void Pengator_804A1888::checkPlayerContact_0x18() {
     ActorBase_804A5770::checkPlayerContact_0x18();
 }
 
-// FIXME: 99.89 %, regalloc-only; behaviour clean.
-// What differs: register choices only (gGameRoot_8053AAF8 in the random
-// calls, the frame table index).
 void Pengator_804A1888::update() {
     // Entry copies: the box and the position's x, y are read before the calls.
     JGeometry::TBox2f box(mMapBox_0x80);
@@ -121,9 +115,9 @@ void Pengator_804A1888::update() {
             if (moved || tile != 0x50) {
                 mVel_0x3c.zero();
             }
-            field_0x234[1] = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x32;
+            field_0x234[1] = (s32)(100.0f * randomFloat()) + 0x32;
             if (!moved) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.7f) {
+                if (randomFloat() < 0.7f) {
                     if (outDir != -1) {
                         if (mDir_0x98 == outDir) {
                             break;
@@ -137,13 +131,13 @@ void Pengator_804A1888::update() {
             }
             if (flag) {
                 if (!(mDir_0x98 & 2)) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         mDir_0x98 = 2;
                     } else {
                         mDir_0x98 = 3;
                     }
                 } else {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         mDir_0x98 = 0;
                     } else {
                         mDir_0x98 = 1;
@@ -219,7 +213,7 @@ void Pengator_804A1888::update() {
             if (moved || (FABS(mVel_0x3c.x) < 0.1f && field_0x258.x < 0.1f &&
                           FABS(mVel_0x3c.y) < 0.1f && field_0x258.y < 0.1f)) {
                 mVel_0x3c.zero();
-                field_0x234[2] = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x32;
+                field_0x234[2] = (s32)(100.0f * randomFloat()) + 0x32;
                 field_0x230 = 0;
             }
         }

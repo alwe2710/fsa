@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameRootSub20.h"
 #include "game/GameView.h"
 #include "game/Player.h"
@@ -101,7 +102,7 @@ void MagicCircle_804A7960::init() {
     if (field_0x25c == 6) {
         s32 playerCount = gGameRoot_8053AAF8->getPlayerCount_80138A30();
         if (playerCount >= 2) {
-            field_0x25c = (s32)((f32)playerCount * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1;
+            field_0x25c = (s32)((f32)playerCount * randomFloat()) + 1;
         } else {
             field_0x25c = 0;
         }

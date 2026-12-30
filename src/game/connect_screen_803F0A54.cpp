@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/PlayerBit.h"
 #include "game/GameState.h"
 #include "game/Effect.h"
@@ -941,7 +942,8 @@ static inline void slideOutOnly(ConnectScreen_804B0F10* self, int start, int dur
     }
 }
 
-// FIXME(shotgun): 97.50 %, missing/extra; behaviour near.
+// FIXME(shotgun): 97.56 %, missing/extra; behaviour near.
+// Ours uses a 0x70-byte frame instead of 0x80 and one fewer immediate 5.
 void ConnectScreen_804B0F10::fn_803FAA88() {
     s32 others[2];
     s32* dst = others;
@@ -1163,7 +1165,8 @@ void ConnectScreen_804B0F10::fn_803F9EA8() {
     mEntryScreen_0x8->search('Ppllbk32')->move(mEntryPpllbkX_0xbc[3], mEntryPpllbkY_0xcc[3] + field_0xdc[3]);
 }
 
-// FIXME(shotgun): 97.53 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 97.60 %, missing/extra; behaviour drift.
+// Ours omits two cmpwi against zero and combines loop counters.
 void ConnectScreen_804B0F10::fn_803F943C() {
     field_0x240[0]++;
     if (field_0x240[0] > 0) {
@@ -1491,7 +1494,7 @@ void ConnectScreen_804B0F10::fn_803F8050() {
     stepCursorTimer(this);
 }
 
-// FIXME: 99.66 %, scheduling+regalloc. Row start/end use r25/r26 instead of r26/r27.
+// FIXME: 99.77 %, scheduling+regalloc. Row start/end use r25/r26 instead of r26/r27.
 // The +30 fade counter and +2 row pointer advance in reverse order. The last y uses f30 instead of f31.
 void ConnectScreen_804B0F10::fn_803F726C() {
     if (field_0x1ac != 2) {
@@ -2460,7 +2463,7 @@ void ConnectScreen_804B0F10::pool_80543748() {
     field_0x350 = 6;
     lbl_80529DEC.field_0x23e[0] = 0;
     if (field_0x1ac == 1 && lbl_80529DEC.field_0x64 == -1) {
-        s32 r = 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        s32 r = 3.0f * randomFloat();
         if (r >= 3) {
             r = 2;
         }

@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/ViewLayer.h"
@@ -119,7 +120,7 @@ void Geldman_804A1790::update() {
             }
             break;
         }
-        field_0x240 = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 30;
+        field_0x240 = (s32)(30.0f * randomFloat()) + 30;
         field_0x230 = 1;
         // fall through
     case 1:

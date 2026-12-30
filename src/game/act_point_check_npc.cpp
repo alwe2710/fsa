@@ -4,6 +4,7 @@
 #include "game/BgRewrite.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -18,7 +19,8 @@ void PointCheckNPC_804A81C8::init() {
 }
 
 // Left: registers and load order (setTile_802F9974 argument loads).
-// FIXME: 99.81 %, scheduling+regalloc; behaviour drift.
+// FIXME: 99.97 %, regalloc-only; behaviour drift.
+// The halfword at 0x240 goes to r0 instead of r4 and the masked value stays in r3.
 void PointCheckNPC_804A81C8::update() {
     JGeometry::TVec2<f32> p(mPos.x + 4.0f, mPos.y + 4.0f);
     JGeometry::TBox2f box(mBox);
@@ -82,9 +84,9 @@ void PointCheckNPC_804A81C8::update() {
             field_0x230 = 2;
             break;
         case 6:
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
+            if (randomFloat() < 0.2f) {
                 bool spawned = false;
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.8f) {
+                if (randomFloat() < 0.8f) {
                     s32 serial = getActorManager_801F856C()->spawnActor_801F9484('RUPY', mLayer_0x4, &mPos, 0, -1, -1);
                     ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (actor != NULL) {
@@ -92,12 +94,12 @@ void PointCheckNPC_804A81C8::update() {
                         actor->mVel_0x3c = vel;
                     }
                 } else {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         getActorManager_801F856C()->spawnActor_801F9484('MTBO', mLayer_0x4, &mPos, 0, -1, -1);
                         spawned = true;
                     }
                     if (!spawned) {
-                        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
+                        if (randomFloat() < 0.2f) {
                             getActorManager_801F856C()->spawnActor_801F9484('FARY', mLayer_0x4, &mPos, 0, -1, -1);
                         } else {
                             getActorManager_801F856C()->spawnActor_801F9484('HART', mLayer_0x4, &mPos, 0, -1, -1);

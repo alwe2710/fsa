@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/save_data_803B8C74.h"
 #include "game/cls_804B16A8.h"
@@ -1044,8 +1045,8 @@ void AdvEntryScreen_804B0B00::fn_803EC804() {
     }
 }
 
-// FIXME: 97.58 %, missing/extra; behaviour near.
-// Register allocation of the i * 5 induction variables remains.
+// FIXME: 97.62 %, missing/extra; behaviour near.
+// Ours uses a 0x70-byte frame instead of 0x80 and one fewer immediate 5.
 void AdvEntryScreen_804B0B00::fn_803EBAA8() {
     s32 others[3];
     s32* dst = others;
@@ -1272,7 +1273,7 @@ void AdvEntryScreen_804B0B00::fn_803EAEC8() {
     field_0x8->search('Ppllbk32')->move(field_0xc0[3], field_0xd0[3] + field_0xe0[3]);
 }
 
-// FIXME: 97.63 %, missing/extra; behaviour drift.
+// FIXME: 97.68 %, missing/extra; behaviour drift.
 // 2 fewer instrs (690 vs 692): extsh. vs cmpwi r0, 0 on
 // field_0x254[0] > 0, and one merged i * 5 induction variable where the
 // original keeps two (r29 and r27).
@@ -2657,7 +2658,7 @@ void AdvEntryScreen_804B0B00::pool_80543680() {
     field_0x1d8 = field_0x1d4;
     field_0x1d4 = 15;
     if (field_0x1bc == 2 && lbl_80529DEC.field_0x64 == -1) {
-        s32 r = 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        s32 r = 3.0f * randomFloat();
         if (r >= 3) {
             r = 2;
         }

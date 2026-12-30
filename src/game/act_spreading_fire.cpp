@@ -5,6 +5,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/ViewLayer.h"
@@ -92,7 +93,7 @@ void SpreadingFire_804A8A50::init() {
             } else {
                 field_0x254 = nibble * 2;
                 if (field_0x254 < 0x15) {
-                    field_0x27c = (s32)(1000.88f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) & 7;
+                    field_0x27c = (s32)(1000.88f * randomFloat()) & 7;
                 }
             }
 
@@ -175,7 +176,7 @@ void SpreadingFire_804A8A50::update() {
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x254, 0, 0, NULL, NULL, true, 1.0f);
             spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x255, 0, 0, NULL, NULL, true, 1.0f);
         }
-        field_0x27c = (s32)(1000.88f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) & 7;
+        field_0x27c = (s32)(1000.88f * randomFloat()) & 7;
         field_0x298 = 8;
         break;
     }

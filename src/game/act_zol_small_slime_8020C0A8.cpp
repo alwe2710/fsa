@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/ViewLayer.h"
@@ -149,7 +150,7 @@ void ZolSmallSlime_804A5F40::updateState_0x90(u8 mapHit) {
             }
             field_0x250 += 10;
         } else if (mStateTimer >= field_0x250) {
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.35f) {
+            if (randomFloat() < 0.35f) {
                 field_0x250 = randInt_801CD664(0x3D) + 0x28;
                 mTargetSpeed = 0.0f;
                 field_0x2a8 = -1;

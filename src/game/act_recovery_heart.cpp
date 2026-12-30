@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Camera.h"
 #include "game/Player.h"
 #include "game/ViewLayer.h"
@@ -56,7 +57,7 @@ void RecoveryHeart_8049F4F0::update() {
         mVel_0x3c.z -= 0.1f;
         if (mVel_0x3c.z < 0.0f) {
             field_0x238 = 0;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 field_0x238 = 1;
             }
             field_0x23c = 0;
@@ -82,7 +83,7 @@ void RecoveryHeart_8049F4F0::update() {
         mVel_0x3c.y += 0.1f;
         if (mVel_0x3c.y > 0.0f) {
             field_0x238 = 0;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 field_0x238 = 1;
             }
             field_0x23c = 0;

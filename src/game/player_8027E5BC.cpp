@@ -4,6 +4,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/BoxTest.h"
 #include "game/Map.h"
@@ -1150,9 +1151,9 @@ void Player_804A6F38::fn_80282ACC() {
     }
     s32 step;
     if (magnitude(mVel_0x344) > 1.0f) {
-        step = (s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 2;
+        step = (s32)(10.0f * randomFloat()) - 2;
     } else {
-        step = (s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 4;
+        step = (s32)(10.0f * randomFloat()) - 4;
     }
     if (field_0x402 + step >= 0) {
         field_0x402 += step;

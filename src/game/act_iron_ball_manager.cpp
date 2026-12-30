@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/act/act_iron_ball_manager.h"
 
@@ -9,7 +10,7 @@ void IronBallManager_804ABA38::init() {
     field_0x23c = 0.5f;
     field_0x244 = (mSpawnParam_0x90 >> 8) & 0xFF;
     field_0x245 = (mSpawnParam_0x90 >> 16) & 0xFF;
-    field_0x240 = (s32)(field_0x245 * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x240 = (s32)(field_0x245 * randomFloat());
     field_0x246 = 5;
     field_0x247 = mSpawnParam_0x90 & 0xF;
     field_0x248 = (mSpawnParam_0x90 >> 4) & 0xF;
@@ -31,7 +32,7 @@ void IronBallManager_804ABA38::update() {
                     field_0x246--;
                     mSpawnParam_0x90 &= ~1;
                     if (field_0x248 < 2) {
-                        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() <= field_0x23c) {
+                        if (randomFloat() <= field_0x23c) {
                             pos.x += 8.0;
                             field_0x23c = 0.2f;
                         } else {
@@ -39,7 +40,7 @@ void IronBallManager_804ABA38::update() {
                             field_0x23c = 0.8f;
                         }
                     } else {
-                        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() <= field_0x23c) {
+                        if (randomFloat() <= field_0x23c) {
                             pos.y += 8.0f;
                             field_0x23c = 0.2f;
                         } else {
@@ -52,7 +53,7 @@ void IronBallManager_804ABA38::update() {
             getActorManager_801F856C()->spawnActor_801F9484('BALL', mLayer_0x4, &pos, mSpawnParam_0x90 & 0xF80000FF, -1, -1);
         }
         if (field_0x240 <= 0) {
-            field_0x240 = field_0x244 + (s32)(field_0x245 * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            field_0x240 = field_0x244 + (s32)(field_0x245 * randomFloat());
         } else {
             field_0x240--;
         }

@@ -3,6 +3,7 @@
 #include "game/Effect.h"
 #include "game/EmitterDelete.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/Camera.h"
 #include "game/GameView.h"
@@ -104,7 +105,7 @@ void BigMoldorm_8049F6C8::init() {
     }
     mEmitters7c0[0] = NULL;
     mEmitters7c0[1] = NULL;
-    mDir_0x98 = (s32)(15.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(15.0f * randomFloat());
     field_0x298 = mDir_0x98;
     field_0x29c = -1;
     field_0x294 = 255.0f;
@@ -259,7 +260,7 @@ bool BigMoldorm_8049F6C8::fn_80149FDC() {
     s32 i = 0;
     while (field_0x27c == field_0x278 && i < 100) {
         i++;
-        field_0x278 = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x278 = (s32)(4.0f * randomFloat());
         field_0x278 &= 3;
     }
     field_0x27c = field_0x278;
@@ -427,7 +428,8 @@ static inline BigMoldorm_8049F6C8* findDigdogger(s32 serial) {
     return static_cast<BigMoldorm_8049F6C8*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
 }
 
-// FIXME(shotgun): 99.40 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 99.47 %, missing/extra; behaviour near.
+// Two fewer equality branches and an extra clrlwi remain in the state logic.
 void BigMoldorm_8049F6C8::update() {
     s32 i;
     // The copy of the velocity is never read, as in the original (0x8014827C).
@@ -500,7 +502,7 @@ void BigMoldorm_8049F6C8::update() {
                     while (field_0x280 == field_0x278 && tries < 100) {
                         tries++;
                         f32 count = gGameRoot_8053AAF8->getPlayerCount_80138A30();
-                        field_0x280 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * count);
+                        field_0x280 = (s32)(randomFloat() * count);
                         field_0x280 &= 3;
                     }
                     field_0x270 = 21;
@@ -647,8 +649,8 @@ void BigMoldorm_8049F6C8::update() {
                         }
                     }
                 }
-                field_0x23c = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 100.0f);
-                field_0x286 += (s32)(8192.0f - 16384.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                field_0x23c = (s32)(100.0f * randomFloat() + 100.0f);
+                field_0x286 += (s32)(8192.0f - 16384.0f * randomFloat());
             }
         }
         JGeometry::TBox2f view;
@@ -788,10 +790,10 @@ void BigMoldorm_8049F6C8::update() {
             spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x119, 0, 7, NULL, NULL, true, 1.0f);
             spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x11A, 0, 7, NULL, NULL, true, 1.0f);
             spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x11B, 0, 7, NULL, NULL, true, 1.0f);
-            for (i = 0; i < (s32)(2.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1; i++) {
+            for (i = 0; i < (s32)(2.99f * randomFloat()) + 1; i++) {
                 pos.set(mPos);
-                pos.x += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                pos.y += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                pos.x += 8.0f - 16.0f * randomFloat();
+                pos.y += 8.0f - 16.0f * randomFloat();
                 getActorManager_801F856C()->spawnActor_801F9484('HART', mLayer_0x4, &pos, 0, -1, -1);
             }
             gGameRoot_8053AAF8->startRumble_80134DE4(2, 0);

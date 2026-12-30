@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/GameMath.h"
 #include "game/Player.h"
@@ -51,7 +52,7 @@ void ForceGem_804AB6D8::init() {
     field_0x264 = -1;
     field_0x238 = 1.0f;
     field_0x23c = 0.0f;
-    field_0x250 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+    field_0x250 = (s32)(60.0f * randomFloat()) + 60;
     mMapBox_0x80.set(-4.0f, 0.0f, 4.0f, 8.0f);
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     if (gGameRoot_8053AAF8->field_0x7e == 1) {
@@ -177,9 +178,9 @@ void ForceGem_804AB6D8::init() {
         break;
     case 0x1B:
         if (!(mSerial & 1)) {
-            field_0x242 = 8192.0f + 8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            field_0x242 = 8192.0f + 8192.0f * randomFloat();
         } else {
-            field_0x242 = 57344.0f - 8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            field_0x242 = 57344.0f - 8192.0f * randomFloat();
         }
         if (gGameRoot_8053AAF8->field_0x7e == 1) {
             field_0x24c = 0x3F2;
@@ -865,7 +866,6 @@ void ForceGem_804AB6D8::fn_8032B7C0() {
     }
 }
 
-// FIXME(shotgun): 99.44 %, regalloc-only; behaviour clean.
 bool ForceGem_804AB6D8::fn_8032B3F8() {
     if (viewLayerFlag(mLayer_0x4) == 0) {
         if (mPos.z > 0.0f || mVel_0x3c.z > 0.0f) {
@@ -885,9 +885,9 @@ bool ForceGem_804AB6D8::fn_8032B3F8() {
                 }
                 field_0x260 = 1;
                 if (field_0x27f == 0) {
-                    mVel_0x3c.z = 2.0f + (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                    mVel_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                    mVel_0x3c.y = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    mVel_0x3c.z = 2.0f + (1.0f - 2.0f * randomFloat());
+                    mVel_0x3c.x = 0.5f - randomFloat();
+                    mVel_0x3c.y = 0.5f - randomFloat();
                 } else {
                     mVel_0x3c.z = 2.0f;
                     field_0x27f = 0;
@@ -926,8 +926,8 @@ bool ForceGem_804AB6D8::fn_8032B3F8() {
                     }
                     field_0x260 = 1;
                     mVel_0x3c.z = 0.0f;
-                    mVel_0x3c.x = 0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                    mVel_0x3c.y = -2.0f + (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    mVel_0x3c.x = 0.5f - randomFloat();
+                    mVel_0x3c.y = -2.0f + (1.0f - 2.0f * randomFloat());
                 } else {
                     mVel_0x3c.x = 0.0f;
                     mVel_0x3c.z = 0.0f;

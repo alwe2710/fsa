@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/act/act_okame_san_801AE9C4.h"
 #include "std/math.h"
@@ -327,7 +328,7 @@ void OkameSan_804A3448::update() {
                             } else {
                                 setState_801AF7D0(5);
                             }
-                            field_0x234[1] = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+                            field_0x234[1] = (s32)(50.0f * randomFloat()) + 50;
                             break;
                         }
                     }

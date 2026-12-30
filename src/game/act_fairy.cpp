@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
@@ -55,7 +56,7 @@ void Fairy_804A03B8::init() {
     mCounters[0] = 0x400;
     field_0x280 = 10.0f;
     mCounters[2] = 10;
-    mCounters[3] = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 30;
+    mCounters[3] = (s32)(30.0f * randomFloat()) + 30;
     field_0x260 = (mSpawnParam_0x90 >> 22) & 0x1F;
     field_0x258 = (mSpawnParam_0x90 >> 4) & 0xF;
     field_0x25c = mSpawnParam_0x90 & 0xF;
@@ -67,7 +68,7 @@ void Fairy_804A03B8::init() {
     } else {
         field_0x25c = -1;
     }
-    field_0x248 = (s32)(32768.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x248 = (s32)(32768.0f * randomFloat());
     field_0x230 = 0;
     field_0xb0 = 0x20000;
     field_0x254 = -1;
@@ -162,14 +163,14 @@ void Fairy_804A03B8::update() {
                     }
                     field_0x248 += 0x100;
                 } else {
-                    mCounters[3] = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 30;
+                    mCounters[3] = (s32)(30.0f * randomFloat()) + 30;
                     field_0x24c = 1;
                     field_0x278 = 0.0f;
                     field_0x27c = 0.0f;
                 }
             } else if (mCounters[3] == 0) {
-                field_0x248 += (s32)(32768.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                mCounters[3] = (s32)(40.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 40;
+                field_0x248 += (s32)(32768.0f * randomFloat());
+                mCounters[3] = (s32)(40.0f * randomFloat()) + 40;
                 field_0x24c = 0;
             }
             JGeometry::TBox2f box(mBox);

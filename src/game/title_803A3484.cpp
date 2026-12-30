@@ -3,6 +3,7 @@
 #include "game/Effect.h"
 #include "game/EmitterDelete.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/Map.h"
 #include "game/THPMovie.h"
@@ -705,7 +706,7 @@ void Title_804AF820::fn_803A34A0() {
                     mAnm->setFrame(frame);
                 } else {
                     // The original reads mAnm's frame count after drawing the random number.
-                    s32 wait = (s32)(200.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    s32 wait = (s32)(200.0f * randomFloat());
                     wait += mAnm->getFrameMax();
                     if (frame >= wait + 400) {
                         field_0x5c = 0;

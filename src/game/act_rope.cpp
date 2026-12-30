@@ -2,6 +2,7 @@
 #include <float.h>
 #include <math.h>
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/act/act_rope.h"
 
@@ -120,7 +121,7 @@ void Rope_804A3A68::updateState_0x90(u8 mapHit) {
             field_0x250 += 10;
         } else if (mStateTimer >= field_0x250) {
             if (mState == 1) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.35f) {
+                if (randomFloat() < 0.35f) {
                     idle();
                 } else {
                     pool_8053EAF4();

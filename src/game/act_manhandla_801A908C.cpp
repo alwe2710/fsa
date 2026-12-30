@@ -3,6 +3,7 @@
 #include "game/EmitterDelete.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/RotMatrix.h"
 #include "game/act/act_manhandla_801A908C.h"
@@ -99,7 +100,8 @@ void Manhandla_804A2FB0::fn_801AA8F4() {
     }
 }
 
-// FIXME(shotgun): 98.63 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.84 %, regalloc-only; behaviour clean.
+// The loop counter uses r27 instead of r26.
 void Manhandla_804A2FB0::init() {
     mBox.set(-7.0f, -7.0f, 7.0f, 7.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
@@ -122,7 +124,7 @@ void Manhandla_804A2FB0::init() {
     field_0x264 = 0;
     field_0x254 = 0;
     field_0x2b4 = 0.0f;
-    field_0x2b2 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 4.0f);
+    field_0x2b2 = (s32)(randomFloat() * 4.0f);
     field_0x2b2 &= 3;
     field_0x2b2 <<= 14;
     field_0x2b2 += 0x2000;
@@ -151,7 +153,7 @@ void Manhandla_804A2FB0::init() {
                 }
             }
         }
-        field_0x244 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f);
+        field_0x244 = (s32)(randomFloat() * 2.0f);
         field_0x244 &= 1;
         field_0x248 = 0x100;
         if (field_0x258 == 0 || lbl_8053ABD0 != 0) {
@@ -396,7 +398,7 @@ void Manhandla_804A2FB0::fn_801A96B4() {
         field_0x230 = 1;
         // fallthrough
     case 1:
-        field_0x244 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f);
+        field_0x244 = (s32)(randomFloat() * 2.0f);
         field_0x244 &= 1;
         field_0x230 = 2;
         // fallthrough

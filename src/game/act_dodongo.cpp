@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/Map.h"
@@ -219,7 +220,7 @@ void Dodongo_804A3334::init() {
     mTargetSerial = -1;
     field_0x298 = 0;
 
-    mDir_0x98 = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(4.0f * randomFloat());
     mDir_0x98 &= 3;
 
     setAnim(0);
@@ -344,7 +345,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
             field_0x268.z = 0.0f;
             break;
         }
-        mTimers[1] = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+        mTimers[1] = (s32)(50.0f * randomFloat()) + 50;
         field_0xbc = 3;
         if (field_0x294 == 1) {
             field_0xbc = 4;
@@ -352,7 +353,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
         if (mTimers[3] == 0) {
             field_0x250++;
             if (field_0x250 > 3) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                if (randomFloat() < 0.5f) {
                     s32 dir = -1;
                     s32 facing = mDir_0x98;
                     field_0x250 = 0;
@@ -386,7 +387,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
                             break;
                         }
                     }
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
+                    if (randomFloat() < 0.2f) {
                         field_0x230 = 10;
                     }
                     break;
@@ -399,7 +400,7 @@ void Dodongo_804A3334::fn_801ACFF4() {
     case 2:
         if (hitWall != 0 || mTimers[1] == 0) {
             mDir_0x98 ^= 2;
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 mDir_0x98 ^= 1;
             }
             pos.set(mPos);

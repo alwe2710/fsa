@@ -2,6 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/GameView.h"
 #include "game/Message.h"
@@ -236,7 +237,7 @@ void BattleRoyaleEndCheck_804B0380::fn_803D6494() {
             lbl_80529DEC.field_0x64 = mWinner;
             lbl_80529DEC.field_0x243[0] = 1 << mWinner;
         } else {
-            s32 pick = (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            s32 pick = (s32)(3.0f * randomFloat());
             if (pick >= 3) {
                 pick = 2;
             }

@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
 #include "game/ActorManager.h"
@@ -1043,7 +1044,7 @@ void ShadowLink2_804A43E8::updateState_0x90(u8 mapHit) {
     case 0x27:
     case 0x28:
         if (mStateTimer >= field_0x250) {
-            if ((field_0x524.field_0x0 & 8) && field_0x597 == 0 && gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.7f &&
+            if ((field_0x524.field_0x0 & 8) && field_0x597 == 0 && randomFloat() < 0.7f &&
                 fn_801D183C(64.0f)) {
                 setState_801C3B7C(0x22);
             } else {

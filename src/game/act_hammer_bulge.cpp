@@ -3,6 +3,7 @@
 #include "game/act/act_hammer_bulge.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -36,7 +37,8 @@ void HammerBulge_804A88E8::init() {
     }
 }
 
-// FIXME: scheduling+regalloc + reloc-name (96.73 %). Our frame saves r29-r31 where the original saves r28-r31 (the original keeps one more local live across the loop, so every register from this/loop counter on is shifted by one); the startHeightGridEffect_802F601C argument loading is also scheduled differently.
+// FIXME: 97.10 %, scheduling+regalloc + reloc-name; behaviour clean.
+// The load from 0x248 is scheduled later and loop registers differ.
 void HammerBulge_804A88E8::update() {
     switch (field_0x230) {
     case 0: {
@@ -115,23 +117,23 @@ void HammerBulge_804A88E8::update() {
                                 if (actor != NULL) {
                                     if (actor->mActorId == 'KEY0') {
                                         actor->mVel_0x3c = JGeometry::TVec3f(
-                                            0.35f - 0.7f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                            0.35f - 0.7f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                            5.0f + 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                                            0.35f - 0.7f * randomFloat(),
+                                            0.35f - 0.7f * randomFloat(),
+                                            5.0f + 2.0f * randomFloat()
                                         );
                                     } else if (actor->mActorId == 'BHRT') {
-                                        s16 angle = 65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                                        f32 speed = 0.15f + 0.35f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                                        s16 angle = 65536.0f * randomFloat();
+                                        f32 speed = 0.15f + 0.35f * randomFloat();
                                         actor->mVel_0x3c = JGeometry::TVec3f(
                                             speed * JMath::sincosTable_.sinShort(angle),
                                             speed * JMath::sincosTable_.cosShort(angle),
-                                            5.0f + 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                                            5.0f + 2.0f * randomFloat()
                                         );
                                     } else {
                                         actor->mVel_0x3c = JGeometry::TVec3f(
-                                            0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                            0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                            5.0f + 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                                            0.5f - randomFloat(),
+                                            0.5f - randomFloat(),
+                                            5.0f + 2.0f * randomFloat()
                                         );
                                     }
                                     spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x291, 0, 0, NULL, NULL, true, 0.4f);
