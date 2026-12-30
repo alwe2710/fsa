@@ -1,4 +1,3 @@
-#define J2DTEVS_DEFINES_DEFAULTS // Matching-only: see J2DTypes.h (j2dDefaultTevSwapMode)
 #include "dolphin/gx.h"
 #include "math.h"
 #include "JSystem/J2D/J2DMatBlock.h"

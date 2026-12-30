@@ -91,10 +91,6 @@ void TwoSwordMotion_804ABA90::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 97.48 %, scheduling+regalloc; behaviour clean.
-// Scheduling and register allocation only: the original keeps layer in r29
-// and the serial (loaded before the fn_8020D58C call) in r30; ours assigns them the other
-// way round, which moves an mr pair. The tile code is an s32 local (cmpwi after the clrlwi.).
 bool TwoSwordMotion_804ABA90::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     s32 serial = getSerial();
     CollisionBoxes_8020D58C* boxes;
