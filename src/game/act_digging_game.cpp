@@ -75,7 +75,7 @@ void DiggingGameKeeper_8049C970::init() {
     field_0x234 = 0;
     field_0x23c = -1;
     field_0x236 = gGameRoot_8053AAF8->getPlayerCount_80138A30();
-    field_0x24c = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x10;
+    field_0x24c = (s32)(4.0f * randomFloat()) + 0x10;
     if (field_0x24c == 0x14) {
         field_0x24c = 0x13;
     }

@@ -77,18 +77,18 @@ void Fish_804AC658::init() {
         {
             s32 spawned = 0;
             while (spawned < count) {
-                s32 idx = (s32)(n * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-                s32 size = base + (s32)((spread + 1) * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                s32 idx = (s32)(n * randomFloat());
+                s32 size = base + (s32)((spread + 1) * randomFloat());
                 u16 tile = tiles[idx];
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() > 0.8f && count - spawned > size) {
+                if (randomFloat() > 0.8f && count - spawned > size) {
                 } else {
                     size = 1;
                 }
                 f32 cx = (tile & 0x1F) * 16 + x0;
                 f32 cy = (tile >> 5) * 16 + y0;
                 for (s32 j = 0; j < size; j++) {
-                    f32 ry = gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                    f32 rx = gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    f32 ry = randomFloat();
+                    f32 rx = randomFloat();
                     JGeometry::TVec3f pos(16.0f * rx + cx, 16.0f * ry + cy, 0.0f);
                     getActorManager_801F856C()->spawnActor_801F9484(ACTOR_FISH, mLayer_0x4, &pos, 0, -1, -1);
                     spawned++;
@@ -96,7 +96,7 @@ void Fish_804AC658::init() {
             }
         }
     }
-    field_0x250 = (s16)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x250 = (s16)(65536.0f * randomFloat());
     field_0x252 = field_0x250 + 0x4000;
     field_0x24c = 0;
     field_0x250 = 0;
@@ -167,11 +167,11 @@ void Fish_804AC658::update() {
     switch (field_0x230) {
     case 0: {
         field_0x260 = 0.007f;
-        field_0x250 += (s32)(8192.0f - 16384.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-        f32 speed = 0.4f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.4f;
+        field_0x250 += (s32)(8192.0f - 16384.0f * randomFloat());
+        f32 speed = 0.4f * randomFloat() + 0.4f;
         mVel_0x3c.x = speed * JMath::sincosTable_.sinShort(field_0x250);
         mVel_0x3c.y = speed * JMath::sincosTable_.cosShort(field_0x250);
-        field_0x238 = (s32)(75.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x41;
+        field_0x238 = (s32)(75.0f * randomFloat()) + 0x41;
         field_0x230 = 1;
     }
     case 1:
@@ -200,7 +200,7 @@ void Fish_804AC658::update() {
             mPos.x = savedX;
             mPos.y = savedY;
             mPos.z = savedZ;
-            f32 speed = 0.4f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.4f;
+            f32 speed = 0.4f * randomFloat() + 0.4f;
             mVel_0x3c.x = speed * JMath::sincosTable_.sinShort(field_0x250);
             mVel_0x3c.y = speed * JMath::sincosTable_.cosShort(field_0x250);
         } else {
@@ -208,16 +208,16 @@ void Fish_804AC658::update() {
             if (fn_80346330()) {
                 field_0x230 = 4;
             } else if (field_0x238 == 0) {
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.3f) {
+                if (randomFloat() < 0.3f) {
                     field_0x230 = 2;
-                } else if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                } else if (randomFloat() < 0.5f) {
                     field_0x230 = 0;
                 }
             }
         }
         break;
     case 2:
-        field_0x238 = (s32)(75.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x41;
+        field_0x238 = (s32)(75.0f * randomFloat()) + 0x41;
         field_0x230 = 3;
     case 3:
         if (fn_80346330()) {
@@ -229,57 +229,57 @@ void Fish_804AC658::update() {
     case 4:
         if (fn_80346330()) {
             field_0x250 = field_0x268 + 0x8000;
-            field_0x250 += (s32)(4096.0f - 8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            field_0x250 += (s32)(4096.0f - 8192.0f * randomFloat());
         }
         swimVelocity(this, 1.5f);
         field_0x234 = 0;
-        field_0x238 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14;
+        field_0x238 = (s32)(20.0f * randomFloat()) + 0x14;
         field_0x240 = 0;
         field_0x230 = 5;
     case 5:
         if (hit && field_0x234 == 0) {
             field_0x250 = field_0x268 + 0x8000;
             if (hitDir.x) {
-                field_0x234 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 8;
+                field_0x234 = (s32)(8.0f * randomFloat()) + 8;
                 if (field_0x244 == 0) {
                     field_0x240 = 1;
                     if (hitDir.x > 0.0f) {
                         if (field_0x250 >= 0x4000 && field_0x250 <= 0xC000) {
-                            field_0x250 = (s32)(32768.0f - 8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                            field_0x250 = (s32)(32768.0f - 8192.0f * randomFloat());
                         } else {
-                            field_0x250 = (s32)(8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 1.0f);
+                            field_0x250 = (s32)(8192.0f * randomFloat() + 1.0f);
                         }
                     } else {
                         if (field_0x250 >= 0x4000 && field_0x250 <= 0xC000) {
-                            field_0x250 = (s32)(8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 32768.0f);
+                            field_0x250 = (s32)(8192.0f * randomFloat() + 32768.0f);
                         } else {
-                            field_0x250 = (s32)(1.0f - 8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                            field_0x250 = (s32)(1.0f - 8192.0f * randomFloat());
                         }
                     }
                 } else {
                     field_0x250 = field_0x268;
-                    field_0x234 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14;
+                    field_0x234 = (s32)(20.0f * randomFloat()) + 0x14;
                 }
             } else if (hitDir.y) {
-                field_0x234 = (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 8;
+                field_0x234 = (s32)(8.0f * randomFloat()) + 8;
                 if (field_0x240 == 0) {
                     field_0x244 = 1;
                     if (hitDir.y > 0.0f) {
                         if (field_0x250 & 0x8000) {
-                            field_0x250 = (s32)(61440.0f - 4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                            field_0x250 = (s32)(61440.0f - 4096.0f * randomFloat());
                         } else {
-                            field_0x250 = (s32)(4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 4096.0f);
+                            field_0x250 = (s32)(4096.0f * randomFloat() + 4096.0f);
                         }
                     } else {
                         if (field_0x250 & 0x8000) {
-                            field_0x250 = (s32)(45056.0f - 4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                            field_0x250 = (s32)(45056.0f - 4096.0f * randomFloat());
                         } else {
-                            field_0x250 = (s32)(4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 20480.0f);
+                            field_0x250 = (s32)(4096.0f * randomFloat() + 20480.0f);
                         }
                     }
                 } else {
                     field_0x250 = field_0x268;
-                    field_0x234 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14;
+                    field_0x234 = (s32)(20.0f * randomFloat()) + 0x14;
                 }
             }
             swimVelocity(this, 1.5f);

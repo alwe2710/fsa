@@ -203,7 +203,7 @@ void BuriedForceGem_804AB258::update() {
         field_0x238++;
         if (field_0x238 >= 3) {
             field_0x238 = 0;
-            field_0x234 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+            field_0x234 = (s32)(60.0f * randomFloat()) + 60;
         }
     }
     for (int i = 0; i < 4; i++) {

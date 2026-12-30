@@ -802,7 +802,7 @@ void ResultScreen_804AF9A0::fn_803B236C() {
                 n++;
             }
         }
-        field_0x45c = field_0x4ac[list[(s32)((f32)n * gGameRoot_8053AAF8->mRandom.get_ufloat_1())]];
+        field_0x45c = field_0x4ac[list[(s32)((f32)n * randomFloat())]];
     } else {
         field_0x45c = field_0x4ac[0];
     }
@@ -813,10 +813,10 @@ void ResultScreen_804AF9A0::fn_803B236C() {
             count++;
         }
     }
-    field_0x45e = list[(s32)((f32)count * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
-    field_0x244.x = -50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + lbl_80476368[field_0x45e];
-    field_0x244.y = -50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + lbl_80476378[field_0x45e];
-    f32 scale = 0.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 0.75f;
+    field_0x45e = list[(s32)((f32)count * randomFloat())];
+    field_0x244.x = -50.0f * randomFloat() + lbl_80476368[field_0x45e];
+    field_0x244.y = -50.0f * randomFloat() + lbl_80476378[field_0x45e];
+    f32 scale = 0.5f * randomFloat() + 0.75f;
     spawnEffect(0x56C, scale);
     switch (field_0x45c) {
     case 0:
@@ -845,7 +845,7 @@ void ResultScreen_804AF9A0::fn_803B236C() {
     }
     if (field_0x45a <= 0) {
         field_0x458 = lbl_8050DB0C.field_0x4c[(0x50 - 0x4C) / 2];
-        field_0x45a = ((f32)lbl_8050DB0C.field_0x4c[(0x52 - 0x4C) / 2] * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x45a = ((f32)lbl_8050DB0C.field_0x4c[(0x52 - 0x4C) / 2] * randomFloat());
     } else {
         field_0x458 = 20;
         field_0x45a--;
@@ -1330,8 +1330,6 @@ void ResultScreen_804AF9A0::fn_803AFA78() {
     }
 }
 
-// FIXME: 99.78 %, regalloc-only; behaviour clean.
-// FIXME(shotgun): ResultScreen_804AF9A0
 void ResultScreen_804AF9A0::fn_803AF79C() {
     mStateTimer_0x440--;
     if (lbl_8053AD30->fn_80309C4C(0x100, -1)) {
@@ -1349,7 +1347,7 @@ void ResultScreen_804AF9A0::fn_803AF79C() {
         for (s32 i = 0; i < mPlayerCount_0x454; i++) {
             sum += field_0x320[i];
         }
-        mStateTimer_0x440 = sum % 9 + 150 + (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        mStateTimer_0x440 = sum % 9 + 150 + (s32)(100.0f * randomFloat());
         field_0x4c4 = 0;
         field_0x4c6 = 0;
         for (s32 i = 0; i < mPlayerCount_0x454; i++) {
@@ -2139,7 +2137,7 @@ void ResultScreen_804AF9A0::fn_803ACDA4() {
             if (field_0x4c8 == 0) {
                 lbl_80529DEC.field_0x64 = field_0x4ac[0];
             } else {
-                s32 r = (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                s32 r = (s32)(3.0f * randomFloat());
                 if (r >= 3) {
                     r = 2;
                 }

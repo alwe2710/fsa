@@ -117,7 +117,7 @@ inline s32 SlimeManager_804A5BD8::chooseDir() {
         return randInt_801CD664(4);
     }
     bool turn = false;
-    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.1f) {
+    if (randomFloat() < 0.1f) {
         turn = true;
     }
     return fn_801D0020(&center, player, turn);

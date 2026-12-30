@@ -111,12 +111,8 @@ void CrystalBallGenerator_8049E5B8::fn_8012952C(s32 state) {
     mState = state;
 }
 
-// FIXME: 99.43 %, regalloc-only + reloc-name; behaviour clean.
-// try.py class: regalloc-only. In the CASE 2 spawn path the
-// original keeps the LCG state in r5 and the multiplier in r4 (ours r4 / r5),
-// loads mItemCount into r5, and recomputes the multiplier (lis/addi) for the
-// third random call where ours reuses the register. The .sdata2 pool is also
-// ordered 1.0f, 10.0f, 0.8f in the original (ours 10.0f, 1.0f, 0.8f).
+// FIXME: 99.88 %, reloc-name; behaviour clean.
+// Code identical; only .sdata2 literal names differ (the unit's pool order).
 bool CrystalBallGenerator_8049E5B8::fn_80129200() {
     JGeometry::TVec3f pos = mPos;
     s32 layer = mLayer_0x4;
@@ -128,7 +124,7 @@ bool CrystalBallGenerator_8049E5B8::fn_80129200() {
         if (mKindCount <= 0) {
             kind = 1;
         } else {
-            kind = mKinds[(s32)(mKindCount * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+            kind = mKinds[(s32)(mKindCount * randomFloat())];
         }
     }
     switch (kind) {
@@ -136,12 +132,12 @@ bool CrystalBallGenerator_8049E5B8::fn_80129200() {
         mSpawned = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_CRTL, mLayer_0x4, &pos, field_0x280, -1, -1);
         break;
     case 2: {
-        s32 item = mItems[(s32)(getItemCount() * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+        s32 item = mItems[(s32)(getItemCount() * randomFloat())];
         if (getItemCount() == 0) {
-            item = mItems[(s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1())];
+            item = mItems[(s32)(10.0f * randomFloat())];
         }
         u32 arg;
-        if ((gGameRoot_8053AAF8->mRandom.get_ufloat_1() >= 0.8f && item != 2) || item == 11) {
+        if ((randomFloat() >= 0.8f && item != 2) || item == 11) {
             arg = item | 0x800180;
         } else {
             arg = item | 0x400180;

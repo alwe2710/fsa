@@ -8,8 +8,6 @@
 #include "JSystem/JMath/JMath.h"
 #include "game/act/act_tektite.h"
 
-// FIXME: 99.78 %, regalloc-only; behaviour clean.
-// FIXME: regalloc r6/r7 swap between 0x10000 constant and gGameRoot_8053AAF8.
 void Tektite_8049FD50::init() {
     field_0x240 = 0;
     field_0x244 = 0;
@@ -44,7 +42,7 @@ void Tektite_8049FD50::init() {
     mVel_0x3c.set(0.0f, 0.0f, 0.0f);
     field_0x254 = 0xFFFF;
     if (mSpawnParam_0x90 == 4 || mSpawnParam_0x90 == 5) {
-        u16 angle = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        u16 angle = (s32)(65536.0f * randomFloat());
         s32 dir;
         findTargetPlayer_801EEC98(mSerial, &angle, &dir, NULL, NULL, 0, 0);
         if (dir >= 0) {
@@ -59,15 +57,13 @@ void Tektite_8049FD50::init() {
         field_0x250 = 2;
         field_0x230 = 1;
     } else {
-        field_0x238 = 0x14 + (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x238 = 0x14 + (s32)(20.0f * randomFloat());
         field_0x250 = 0;
         field_0xb0 = 0x11101;
         field_0x230 = 0;
     }
 }
 
-// FIXME: 99.26 %, scheduling+regalloc; behaviour clean.
-// FIXME: regalloc r4/r5 swap between 0x19660d and gGameRoot_8053AAF8 in mRandom.get_ufloat_1().
 void Tektite_8049FD50::update() {
     if (mSpawnParam_0x90 == 2 || mSpawnParam_0x90 == 3) {
         // getTileAt_80226998 (declared with TVec3f in Map.h) reads only the x and y of
@@ -123,10 +119,10 @@ void Tektite_8049FD50::update() {
             } else {
                 mVel_0x3c.z = 12.0f;
             }
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
+            if (randomFloat() < 0.2f) {
                 findTargetPlayer_801EEC98(mSerial, &angle, &dir, NULL, NULL, 0, 0);
             } else {
-                angle = (s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                angle = (s32)(65536.0f * randomFloat());
             }
             field_0x258.x = 2.0f * JMASinShort(angle);
             field_0x258.y = 2.0f * JMACosShort(angle);
@@ -161,10 +157,10 @@ void Tektite_8049FD50::update() {
             mVel_0x3c.z = 0.0f;
             mPos.z = 0.0f;
             field_0xb0 = 0x11101;
-            field_0x238 = 50 + (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            field_0x238 = 50 + (s32)(50.0f * randomFloat());
             if (mSpawnParam_0x90 & 1) {
                 if (mLife < 8) {
-                    field_0x238 = 4 + (s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    field_0x238 = 4 + (s32)(8.0f * randomFloat());
                 }
             }
             field_0x230 = 0;

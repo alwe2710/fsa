@@ -47,8 +47,6 @@ void MojamojaUnidentifiedEnemy_804A0668::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99.85 %, scheduling+regalloc + reloc-name; behaviour clean.
-// FIXME: only the .sdata2 literals differ (lbl_ names vs @NNN, not split into this unit).
 void MojamojaUnidentifiedEnemy_804A0668::update() {
     if (mEmitter26c != NULL) {
         addCalc2_801F71A4(&field_0x254, 0.0f, 1.0f, 10.0f);
@@ -100,10 +98,10 @@ void MojamojaUnidentifiedEnemy_804A0668::update() {
             mEmitter26c->becomeInvalidEmitter();
             mEmitter26c = NULL;
         }
-        field_0x244 = (s32)(5.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x244 = (s32)(5.99f * randomFloat());
         field_0x248 = 0;
-        field_0x238 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14;
-        field_0x23c = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x64;
+        field_0x238 = (s32)(20.0f * randomFloat()) + 0x14;
+        field_0x23c = (s32)(100.0f * randomFloat()) + 0x64;
         field_0x230 = 1;
         // fall through
     case 1:
@@ -111,8 +109,8 @@ void MojamojaUnidentifiedEnemy_804A0668::update() {
             mPos.z = 0.0f;
             mVel_0x3c.z = 0.0f;
             if (field_0x238 == 0) {
-                field_0x260 = JMath::sincosTable_.sinShort((s16)(s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
-                field_0x264 = JMath::sincosTable_.cosShort((s16)(s32)(65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+                field_0x260 = JMath::sincosTable_.sinShort((s16)(s32)(65536.0f * randomFloat()));
+                field_0x264 = JMath::sincosTable_.cosShort((s16)(s32)(65536.0f * randomFloat()));
                 mVel_0x3c.z = 5.0f;
             } else {
                 if (field_0x260 || field_0x264) {
@@ -129,7 +127,7 @@ void MojamojaUnidentifiedEnemy_804A0668::update() {
                 field_0x254 = 255.0f;
                 startSound_801F0E34(0x40019, 0);
                 field_0x244 = 0;
-                field_0x248 = (s32)(2.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1;
+                field_0x248 = (s32)(2.99f * randomFloat()) + 1;
                 field_0x260 = 0.0f;
                 field_0x264 = 0.0f;
                 field_0x268 = 0.0f;

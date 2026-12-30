@@ -7,8 +7,6 @@
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
 
-// FIXME: 99.13 %, regalloc-only; behaviour clean.
-// scheduling+regalloc: the 0x19660d constant and li 0 use swapped registers (r5/r6), and fcmpu cr0, f1, f0 loads 0.0f into f1 instead of f0.
 void CheepCheep_804A11B8::init() {
     mBox.i.x = -8.0f;
     mBox.i.y = -8.0f;
@@ -39,9 +37,9 @@ void CheepCheep_804A11B8::init() {
     field_0x270.x = mPos.x;
     field_0x270.y = mPos.y;
     field_0x270.z = mPos.z;
-    mDir_0x98 = (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(1.99f * randomFloat());
     if (field_0x258 == 1) {
-        field_0x254 = (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x254 = (s32)(1.99f * randomFloat());
         mParamAtcp_0x114 = 4;
         mBox.i.x = -16.0f;
         mBox.i.y = -16.0f;
@@ -127,7 +125,7 @@ void CheepCheep_804A11B8::update() {
         // fall through
     case 1: {
         field_0x268 = 0.3f * JMASinShort(field_0x25c);
-        if (FABS(field_0x270.x - mPos.x) > 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 96.0f) {
+        if (FABS(field_0x270.x - mPos.x) > 16.0f * randomFloat() + 96.0f) {
             turnAround = 1;
         }
         field_0x25c += 300;

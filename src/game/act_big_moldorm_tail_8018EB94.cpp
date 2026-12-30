@@ -44,7 +44,7 @@ void BigMoldormTail_804A1FA0::init() {
     mEmitters[0] = NULL;
     mEmitters[1] = NULL;
     mEmitters[2] = NULL;
-    mDir_0x98 = (s32)(15.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(15.0f * randomFloat());
     field_0x25c = mDir_0x98;
     field_0x260 = mDir_0x98;
     field_0x264 = -1;
@@ -138,7 +138,7 @@ void BigMoldormTail_804A1FA0::update() {
                 field_0x25c = mDir_0x98;
                 field_0x234[1] = 8;
                 field_0x234[2] = 8;
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                if (randomFloat() < 0.5f) {
                     field_0x254 *= -1;
                 }
                 startSound_801F0E34(0x4000B, 0);
@@ -169,7 +169,7 @@ void BigMoldormTail_804A1FA0::update() {
         }
         if (field_0x234[2] == 0 && !hit) {
             u16 outAngle = 0;
-            field_0x234[2] = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 30;
+            field_0x234[2] = (s32)(30.0f * randomFloat()) + 30;
             findTargetPlayer_801EEC98(mSerial, &outAngle, NULL, NULL, NULL, 0, 0);
             f32 a = (f32)outAngle;
             s32 idx;

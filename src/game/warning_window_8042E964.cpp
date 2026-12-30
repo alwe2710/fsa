@@ -141,7 +141,7 @@ BOOL WarningWindow_804B1634::fn_804317AC() {
             s32 n = (13 - field_0xe8) * (13 - field_0xe8);
             field_0xc->moveFromCentre_80402E08(0.0f, 20.0f * n / 9.0f);
             if (field_0xe8 >= 13) {
-                field_0xe8 = 10 + (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                field_0xe8 = 10 + (s32)(11.0f * randomFloat());
                 field_0xc->field_0x22 = 0;
                 return TRUE;
             }
@@ -172,7 +172,7 @@ bool WarningWindow_804B1634::fn_80431174(u8 cursor) {
     if (field_0x8->search(0x0050776375723031ull)->mIsVisible) {
         field_0xe8--;
         if (field_0xe8 <= 0) {
-            field_0xe8 = 10 + (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            field_0xe8 = 10 + (s32)(11.0f * randomFloat());
             if (field_0xeb < 2) {
                 field_0xeb++;
             } else {

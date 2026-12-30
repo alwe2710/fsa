@@ -123,8 +123,8 @@ void RuleScreen_804B16A8::fn_8043670C(u8 arg) {
     f32 fontSizeW = ((J2DTextBox*)mScreen->search('Tq01'))->mFontSize.x;
     field_0x58 = 0;
     field_0x5a = 0;
-    field_0x5c = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
-    field_0x5e = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+    field_0x5c = (s32)(11.0f * randomFloat()) + 10;
+    field_0x5e = (s32)(11.0f * randomFloat()) + 10;
     field_0x60 = 0;
     field_0x66 = -6;
     field_0x6b = 0;
@@ -341,7 +341,7 @@ void RuleScreen_804B16A8::fn_804361A8() {
 void RuleScreen_804B16A8::fn_80435E20() {
     if (field_0x60 == 0) {
         if (--field_0x5e <= 0) {
-            field_0x5e = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+            field_0x5e = (s32)(11.0f * randomFloat()) + 10;
             if (field_0x66 == -6) {
                 field_0x66 = 6;
             } else {

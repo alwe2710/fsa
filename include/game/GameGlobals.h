@@ -481,7 +481,7 @@ inline f32 randomFloat(f32 max) {
 
 // A random value in (-max, max]; the name is ours.
 inline f32 getRandFX(f32 max) {
-    return max - 2.0f * max * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    return max - 2.0f * max * randomFloat();
 }
 
 // Owner: game/tu_801E667C.cpp (.sdata). Read by player_window_select_80441318 and act_horse_race_man.

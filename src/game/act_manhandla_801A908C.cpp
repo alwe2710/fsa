@@ -122,7 +122,7 @@ void Manhandla_804A2FB0::init() {
     field_0x264 = 0;
     field_0x254 = 0;
     field_0x2b4 = 0.0f;
-    field_0x2b2 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 4.0f);
+    field_0x2b2 = (s32)(randomFloat() * 4.0f);
     field_0x2b2 &= 3;
     field_0x2b2 <<= 14;
     field_0x2b2 += 0x2000;
@@ -151,7 +151,7 @@ void Manhandla_804A2FB0::init() {
                 }
             }
         }
-        field_0x244 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f);
+        field_0x244 = (s32)(randomFloat() * 2.0f);
         field_0x244 &= 1;
         field_0x248 = 0x100;
         if (field_0x258 == 0 || lbl_8053ABD0 != 0) {
@@ -396,7 +396,7 @@ void Manhandla_804A2FB0::fn_801A96B4() {
         field_0x230 = 1;
         // fallthrough
     case 1:
-        field_0x244 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 2.0f);
+        field_0x244 = (s32)(randomFloat() * 2.0f);
         field_0x244 &= 1;
         field_0x230 = 2;
         // fallthrough

@@ -171,8 +171,8 @@ void BigPoe_804A0440::update() {
         field_0x248 &= 0xF;
         if (field_0x248 == 0) {
             pos.set(mPos);
-            pos.x += 32.0f - 64.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-            pos.y += 32.0f - 64.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            pos.x += 32.0f - 64.0f * randomFloat();
+            pos.y += 32.0f - 64.0f * randomFloat();
             spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x1FF, 1, 4, NULL, NULL, true, 1.0f);
         }
         if (mBossDeathTimer_0x188 == 1) {
@@ -285,7 +285,7 @@ void BigPoe_804A0440::update() {
             if (field_0x258 > 3) {
                 field_0x258 = 4;
                 field_0x234[0] = 10;
-                field_0x254 = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                field_0x254 = (s32)(4.0f * randomFloat());
                 field_0x254 &= 3;
                 field_0x274 = 0.0f;
                 field_0x294.x = field_0x2b8[field_0x254].x;
@@ -305,11 +305,11 @@ void BigPoe_804A0440::update() {
                 field_0x230 = 4;
             } else {
                 field_0x24c++;
-                if (field_0x24c > 3 && gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.3f) {
+                if (field_0x24c > 3 && randomFloat() < 0.3f) {
                     field_0x274 = 0.0f;
                     field_0x248 = 0;
                     field_0x24c = 0;
-                    field_0x254 += (s32)(2.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1;
+                    field_0x254 += (s32)(2.99f * randomFloat()) + 1;
                     field_0x254 &= 3;
                     field_0x294.x = field_0x2b8[field_0x254].x;
                     field_0x294.y = field_0x2b8[field_0x254].y;
@@ -328,7 +328,7 @@ void BigPoe_804A0440::update() {
                 } else {
                     field_0x284 = 0.4f;
                     field_0x274 = 0.0f;
-                    field_0x254 += (s32)(2.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1;
+                    field_0x254 += (s32)(2.99f * randomFloat()) + 1;
                     field_0x254 &= 3;
                     field_0x294.x = field_0x2b8[field_0x254].x;
                     field_0x294.y = field_0x2b8[field_0x254].y;
@@ -394,7 +394,7 @@ void BigPoe_804A0440::update() {
                     startSound_801F0E34(0x40022, 0);
                     field_0x284 = 0.4f;
                     field_0x274 = 0.0f;
-                    field_0x254 += (s32)(2.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1;
+                    field_0x254 += (s32)(2.99f * randomFloat()) + 1;
                     field_0x254 &= 3;
                     field_0x294.x = field_0x2b8[field_0x254].x;
                     field_0x294.y = field_0x2b8[field_0x254].y;
@@ -442,7 +442,7 @@ void BigPoe_804A0440::update() {
         if (field_0x234[2] == 0) {
             field_0x258 = 4;
             field_0x234[0] = 10;
-            field_0x254 += (s32)(2.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1;
+            field_0x254 += (s32)(2.99f * randomFloat()) + 1;
             field_0x254 &= 3;
             field_0x274 = 0.0f;
             field_0x278 = 0.05f;
@@ -528,7 +528,7 @@ void BigPoe_804A0440::update() {
                 mPos.z = 0.0f;
                 mVel_0x3c.z = 3.0f;
                 startSound_801F0E34(0x50086, 0);
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                if (randomFloat() < 0.5f) {
                     field_0x2a0.x = 0.5f;
                 } else {
                     field_0x2a0.x = -0.5f;

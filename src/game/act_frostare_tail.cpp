@@ -124,14 +124,14 @@ u8 FrostareTail_804A4F90::checkHitByPlayer_0x5C() {
                             if (rupee != NULL) {
                                 if (upper) {
                                     rupee->mVel_0x3c = JGeometry::TVec3f(
-                                        1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                        -4.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
+                                        1.5f * (2.0f * randomFloat() - 1.0f),
+                                        -4.0f - 2.0f * randomFloat(),
                                         0.0f);
                                 } else {
                                     rupee->mVel_0x3c = JGeometry::TVec3f(
-                                        1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                        1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                        3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                                        1.2f * (2.0f * randomFloat() - 1.0f),
+                                        1.2f * (2.0f * randomFloat() - 1.0f),
+                                        3.0f + 3.0f * randomFloat());
                                 }
                             }
                         }

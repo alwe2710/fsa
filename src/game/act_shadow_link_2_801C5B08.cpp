@@ -35,7 +35,7 @@ void ShadowLink2_804A43E8::fn_801C6260() {
     }
     if (dist <= 2500.0f) {
         if (field_0x59a == 0 && isOnGround_801D0DD4() && !(field_0x524.field_0x0 & 0x40) &&
-            (!notTarget || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f)) {
+            (!notTarget || randomFloat() < 0.5f)) {
             s32 player = field_0x338;
             s32 layer = mLayer_0x4;
             if (viewLayerFlag(layer) != 0 && !fn_801CC9F8(&mPos, mLayer_0x4)) {
@@ -44,7 +44,7 @@ void ShadowLink2_804A43E8::fn_801C6260() {
                     !isStepBlocked_801CFCF0(1)) {
                     if (mPos.x < playerPos->x) {
                         field_0x33c = -0x4000;
-                    } else if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.7f) {
+                    } else if (randomFloat() < 0.7f) {
                         field_0x33c = -0x4000;
                     } else {
                         field_0x33c = 0x4000;
@@ -53,13 +53,13 @@ void ShadowLink2_804A43E8::fn_801C6260() {
                            !isStepBlocked_801CFCF0(0)) {
                     if (mPos.x > playerPos->x) {
                         field_0x33c = 0x4000;
-                    } else if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.7f) {
+                    } else if (randomFloat() < 0.7f) {
                         field_0x33c = 0x4000;
                     } else {
                         field_0x33c = -0x4000;
                     }
-                } else if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.3f) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                } else if (randomFloat() < 0.3f) {
+                    if (randomFloat() < 0.5f) {
                         field_0x33c = 0x4000;
                     } else {
                         field_0x33c = -0x4000;
@@ -75,9 +75,9 @@ void ShadowLink2_804A43E8::fn_801C6260() {
             }
             setState_801C3B7C(0x1C);
         } else if (field_0x597 == 0 && notTarget) {
-            if ((field_0x524.field_0x0 & 0x10) && gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f) {
+            if ((field_0x524.field_0x0 & 0x10) && randomFloat() < 0.2f) {
                 if (field_0x524.field_0x0 & 0x20) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.67f) {
+                    if (randomFloat() < 0.67f) {
                         setState_801C3B7C(0x26);
                     } else {
                         setState_801C3B7C(0x25);
@@ -113,7 +113,7 @@ void ShadowLink2_804A43E8::fn_801C5EBC(s32 player, u8 flag) {
                 field_0x33c = 0x4000;
                 return;
             }
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 field_0x33c = 0x4000;
             } else {
                 field_0x33c = -0x4000;
@@ -141,8 +141,8 @@ void ShadowLink2_804A43E8::fn_801C5EBC(s32 player, u8 flag) {
             field_0x33c = 0x4000;
             return;
         }
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.3f) {
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+        if (randomFloat() < 0.3f) {
+            if (randomFloat() < 0.5f) {
                 field_0x33c = 0x4000;
             } else {
                 field_0x33c = -0x4000;
@@ -186,7 +186,7 @@ void ShadowLink2_804A43E8::fn_801C5B08(u8 flag) {
     }
     int player = findNearestPlayer_801D05F8(&mPos, field_0x5ac);
     if (player < 0) {
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.6f) {
+        if (randomFloat() < 0.6f) {
             setState_801C3B7C(0xF);
         } else {
             setState_801C3B7C(0x11);
@@ -201,7 +201,7 @@ void ShadowLink2_804A43E8::fn_801C5B08(u8 flag) {
     if (field_0x59a == 0 && mStateTimer >= 0xF0 && isOnGround_801D0DD4() && !(field_0x524.field_0x0 & 0x40)) {
         s32 layer = mLayer_0x4;
         if (viewLayerFlag(layer) != 0 && !fn_801CC9F8(&mPos, mLayer_0x4)) {
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 field_0x33c = 0x4000;
             } else {
                 field_0x33c = -0x4000;
@@ -236,7 +236,7 @@ void ShadowLink2_804A43E8::fn_801C5B08(u8 flag) {
                 s16 delta = field_0x33c - angle;
                 f32 d = JMAAbs((f32)delta) * (1.0f / 32768.0f);
                 if (d <= 0.3f) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.05f) {
+                    if (randomFloat() < 0.05f) {
                         found = true;
                     }
                 }

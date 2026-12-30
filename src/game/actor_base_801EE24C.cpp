@@ -222,11 +222,11 @@ void ActorBase_804A5770::draw() {}
 // units around it.
 void ActorBase_804A5770::fn_801F52A4() {
     s32 dasu = mParamDasu_0x18c;
-    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < lbl_80469D48[dasu]) {
+    if (randomFloat() < lbl_80469D48[dasu]) {
         u32 ids[2] = {'NULL', 'NULL'};
         u32 params[2] = {0, 0};
         u32 counts[2] = {0, 0};
-        switch (lbl_80469D78[dasu][(s32)(8.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1())]) {
+        switch (lbl_80469D78[dasu][(s32)(8.0f * randomFloat())]) {
         case DROP_NONE:
             break;
         case DROP_HEART:
@@ -333,7 +333,7 @@ void ActorBase_804A5770::die_0x24() {
     } else if (mParamDasu_0x18c != 0 && gGameRoot_8053AAF8->field_0x7e != 0 &&
                gGameRoot_8053AAF8->field_0x7f != 0 && !fn_802DE814() &&
                isStageFlagSet(lbl_80529DEC.mStage_0x118, lbl_80529DEC.mLevel_0x11c) &&
-               gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.2f && mLastAttacker_0x10c >= 0 &&
+               randomFloat() < 0.2f && mLastAttacker_0x10c >= 0 &&
                mLastAttacker_0x10c < 4 && fn_8022F340(mLastAttacker_0x10c) == fn_801CCDA4() &&
                getActorManager_801F856C()->findSerialByActorId_801F7A08(ACTOR_CRTL) < 0)
     {
@@ -403,8 +403,8 @@ bool ActorBase_804A5770::updateBossDeath_0x2C(f32 x, f32 y, f32 scale) {
     if ((mBossDeathTimer_0x188 & 7) == 0) {
         JGeometry::TVec3f pos(mPos);
         f32 half = 0.5f * scale;
-        pos.x += x + (scale * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - half);
-        pos.y += y + (scale * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - half);
+        pos.x += x + (scale * randomFloat() - half);
+        pos.y += y + (scale * randomFloat() - half);
         spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x68, 2, 0, NULL, NULL, true, 1.0f);
         spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x69, 2, 0, NULL, NULL, true, 1.0f);
     }
@@ -438,18 +438,18 @@ bool ActorBase_804A5770::updateBossDeath_0x2C(f32 x, f32 y, f32 scale) {
             }
             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (mActorId == 'FGAN') {
-                JGeometry::TVec3f v(2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    0.5f - gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 3.0f);
+                JGeometry::TVec3f v(2.0f - 4.0f * randomFloat(),
+                                    0.5f - randomFloat(),
+                                    3.0f * randomFloat() + 3.0f);
                 gem->mVel_0x3c = v;
             } else if (mActorId == 'BOIC') {
-                JGeometry::TVec3f v(2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(), -5.0f,
+                JGeometry::TVec3f v(2.0f - 4.0f * randomFloat(), -5.0f,
                                     0.0f);
                 gem->mVel_0x3c = v;
             } else {
-                JGeometry::TVec3f v(2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                                    3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 3.0f);
+                JGeometry::TVec3f v(2.0f - 4.0f * randomFloat(),
+                                    2.0f - 4.0f * randomFloat(),
+                                    3.0f * randomFloat() + 3.0f);
                 gem->mVel_0x3c = v;
             }
         }
@@ -693,8 +693,8 @@ s32 ActorBase_804A5770::updateHitReaction_801F3D94(u8 flag) {
         if (mSparkTimer_0xe4 > 0) {
             mSparkTimer_0xe4--;
         } else {
-            JGeometry::TVec3f pos(mPos.x + 8.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                                  mPos.y + 8.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
+            JGeometry::TVec3f pos(mPos.x + 8.0f * (2.0f * randomFloat() - 1.0f),
+                                  mPos.y + 8.0f * (2.0f * randomFloat() - 1.0f),
                                   mPos.z);
             if (mHitType_0xfc == 5) {
                 spawnEmitter_8013CC50(mLayer_0x4, &pos, 0x19D, 0, 2, NULL, NULL, true, 1.0f);
@@ -764,12 +764,12 @@ bool ActorBase_804A5770::takeHit_801F37AC(s32 attack, const JGeometry::TVec3f* f
                 fn_801CB688(mLayer_0x4, &mPos, strength, depth);
             }
             if (attack > 4 && (type == 0 || type == 1)) {
-                if (mPos.z != 0.0f || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                if (mPos.z != 0.0f || randomFloat() < 0.5f) {
                     mKnockbackKind_0xf8 = 1;
                     dir.scale(16.0f);
                 } else {
                     mKnockbackKind_0xf8 = 2;
-                    dir.z += 0.5f + gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    dir.z += 0.5f + randomFloat();
                     dir.scale(8.0f);
                 }
             } else {

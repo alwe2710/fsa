@@ -327,7 +327,7 @@ void OkameSan_804A3448::update() {
                             } else {
                                 setState_801AF7D0(5);
                             }
-                            field_0x234[1] = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+                            field_0x234[1] = (s32)(50.0f * randomFloat()) + 50;
                             break;
                         }
                     }

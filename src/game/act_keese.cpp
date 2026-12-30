@@ -8,7 +8,6 @@
 #include "game/ViewLayer.h"
 #include <math.h>
 
-// FIXME: 99.36 %. regalloc-only: target->ours r6->r5, r5->r6 (the seed constant 0x19660D and gGameRoot_8053AAF8 pointer swap r5/r6).
 void Keese_804A02B8::init() {
     mBox.set(-8.0f, -8.0f, 8.0f, 8.0f);
     mMapBox_0x80.set(0.0f, 0.0f, 0.0f, 0.0f);
@@ -34,16 +33,16 @@ void Keese_804A02B8::init() {
     }
     field_0x264 = mSpawnParam_0x90 & 0xF;
     if (field_0x264 == 3) {
-        field_0x24c = (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
-            field_0x254 = -((s32)(512.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x200);
+        field_0x24c = (s32)(1.99f * randomFloat());
+        if (randomFloat() < 0.5f) {
+            field_0x254 = -((s32)(512.0f * randomFloat()) + 0x200);
         } else {
-            field_0x254 = (s32)(512.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x200;
+            field_0x254 = (s32)(512.0f * randomFloat()) + 0x200;
         }
     }
     if (field_0x264 == 2) {
-        mPos.x += (f32)((s32)(9.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 4);
-        mPos.y += (f32)((s32)(9.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) - 4);
+        mPos.x += (f32)((s32)(9.0f * randomFloat()) - 4);
+        mPos.y += (f32)((s32)(9.0f * randomFloat()) - 4);
         mSpawnPos = mPos;
     }
     field_0x26c = 0.0f;
@@ -100,7 +99,7 @@ void Keese_804A02B8::update() {
         return;
     }
     if (checkPlayerAttacks_801F2FAC()) {
-        if (field_0x25e == 1 && gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+        if (field_0x25e == 1 && randomFloat() < 0.5f) {
             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_HART, mLayer_0x4, &mPos, 0, -1, -1);
         }
         return;
@@ -121,7 +120,7 @@ void Keese_804A02B8::update() {
         }
     }
     if (bmtySerial < 0 && checkActorHit_801F2DB4(ACTOR_NULL, ACTOR_NULL, NULL)) {
-        if (field_0x25e == 1 && gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+        if (field_0x25e == 1 && randomFloat() < 0.5f) {
             getActorManager_801F856C()->spawnActor_801F9484(ACTOR_HART, mLayer_0x4, &mPos, 0, -1, -1);
         }
         return;
@@ -157,7 +156,7 @@ void Keese_804A02B8::update() {
             if (field_0x238 == 0 && dir >= 0 && dist < 60.0f) {
                 field_0x268 = angle + 0x8000;
                 started = true;
-                field_0x238 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+                field_0x238 = (s32)(50.0f * randomFloat()) + 50;
                 field_0x230 = 1;
             }
         } else {
@@ -167,16 +166,16 @@ void Keese_804A02B8::update() {
                 mPos.y < getPlayerPos_8023E724(player)->y &&
                 FABS(mPos.y - getPlayerPos_8023E724(player)->y) < 128.0f) {
                 started = true;
-                field_0x238 = (s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+                field_0x238 = (s32)(10.0f * randomFloat()) + 10;
                 if (mPos.x > getPlayerPos_8023E724(player)->x) {
-                    field_0x244 = (s32)(4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x1000;
+                    field_0x244 = (s32)(4096.0f * randomFloat()) + 0x1000;
                     field_0x25c = 0x8000;
                 } else {
-                    field_0x244 = 0xF000 - (s32)(4096.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    field_0x244 = 0xF000 - (s32)(4096.0f * randomFloat());
                     field_0x25c = 0x8001;
                 }
                 field_0x26c = getPlayerPos_8023E724(player)->y - 32.0f;
-                field_0x23c = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+                field_0x23c = (s32)(50.0f * randomFloat()) + 50;
                 field_0x230 = 2;
             }
         }
@@ -199,7 +198,7 @@ void Keese_804A02B8::update() {
             }
             field_0x234 = 6;
             if (field_0x238 == 0 && field_0x258 == 2 && !isBlocked_0x4C(mLayer_0x4, &mPos)) {
-                field_0x238 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 20;
+                field_0x238 = (s32)(20.0f * randomFloat()) + 20;
                 field_0x274 = 0.0f;
                 field_0x278 = 0.0f;
                 field_0x27c = 0.0f;
@@ -230,7 +229,7 @@ void Keese_804A02B8::update() {
             field_0x234 = 6;
         }
         if (field_0x23c == 0 && isBlocked_0x4C(mLayer_0x4, &mPos) == true) {
-            field_0x238 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 20;
+            field_0x238 = (s32)(20.0f * randomFloat()) + 20;
             field_0x274 = 0.0f;
             field_0x278 = 0.0f;
             field_0x27c = 0.0f;

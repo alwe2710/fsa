@@ -74,7 +74,7 @@ static inline s32 countHalfwayPlayers() {
 // A random value in [0, 1). The original has this extra inline level: the union slots of the draws
 // come after the locals of the last facePlayer. The name is ours.
 static inline f32 randomUnit() {
-    return gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    return randomFloat();
 }
 
 static inline void setCameraScriptBox(const JGeometry::TBox2f& box) {
@@ -475,10 +475,9 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
     }
 }
 
-// FIXME: 96.57 %, missing/extra; behaviour near.
+// FIXME: 97.87 %, missing/extra; behaviour near.
 // missing/extra: ours has 2 fewer instrs. The original stores p (0x24(r1)) before the box
-// copy is offset and reloads mPos.x/y for the addPos; ours adds in registers. Also gGameRoot_8053AAF8 and
-// 0x19660D swap r4/r5 in mRandom.get_ufloat_1(), and r29/r30 for this.
+// copy is offset and reloads mPos.x/y for the addPos; ours adds in registers.
 void ShootingGallery_804A2B18::fn_8019EE74() {
     JGeometry::TBox2f box(mBox);
     JGeometry::TVec2f p;
@@ -495,8 +494,8 @@ void ShootingGallery_804A2B18::fn_8019EE74() {
 
     switch (mState) {
     case 9:
-        mTimers[0] = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
-        mTimers[1] = (s32)(80.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 80;
+        mTimers[0] = (s32)(60.0f * randomFloat()) + 60;
+        mTimers[1] = (s32)(80.0f * randomFloat()) + 80;
         field_0x2a0 = 0.7f;
         if (mDir_0x98 != 0) {
             field_0x2a0 = -0.7f;
@@ -519,8 +518,8 @@ void ShootingGallery_804A2B18::fn_8019EE74() {
                             spawnPos.x = mPos.x;
                             spawnPos.y = mPos.y;
                             spawnPos.z = mPos.z;
-                            spawnPos.x += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                            spawnPos.y += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                            spawnPos.x += 8.0f - 16.0f * randomFloat();
+                            spawnPos.y += 8.0f - 16.0f * randomFloat();
                             getActorManager_801F856C()->spawnActor_801F9484('SYKY', mLayer_0x4, &spawnPos, 4, -1, -1);
                         }
                     } else {
@@ -533,7 +532,7 @@ void ShootingGallery_804A2B18::fn_8019EE74() {
             }
             if (field_0x268 == 1 && mTimers[1] != 0) {
                 if (mTimers[1] == 1) {
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.8f) {
+                    if (randomFloat() < 0.8f) {
                         mDir_0x98 ^= 1;
                         field_0x2a0 = 0.7f;
                         if (mDir_0x98 != 0) {
@@ -560,7 +559,7 @@ void ShootingGallery_804A2B18::fn_8019EE74() {
         field_0x264++;
         field_0x264 &= 3;
         if (field_0x264 == 0) {
-            mTimers[0] = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+            mTimers[0] = (s32)(60.0f * randomFloat()) + 60;
         } else {
             mTimers[0] = 2;
         }
@@ -633,8 +632,6 @@ void ShootingGallery_804A2B18::fn_8019EC04() {
     }
 }
 
-// FIXME: 99.44 %, regalloc-only; behaviour clean.
-// regalloc-only: r4/r5 swapped for gGameRoot_8053AAF8 vs 0x19660D in mRandom.get_ufloat_1().
 void ShootingGallery_804A2B18::update() {
     switch (field_0x268) {
     case 0:
@@ -658,17 +655,17 @@ void ShootingGallery_804A2B18::update() {
         }
         switch (mState) {
         case 11:
-            field_0x2a0 = 2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-            field_0x2a4 = 2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-            mVel_0x3c.z = 10.0f + 5.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-            field_0x290 = 0.5f + 0.3f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            field_0x2a0 = 2.0f - 4.0f * randomFloat();
+            field_0x2a4 = 2.0f - 4.0f * randomFloat();
+            mVel_0x3c.z = 10.0f + 5.0f * randomFloat();
+            field_0x290 = 0.5f + 0.3f * randomFloat();
             mState = 12;
             break;
         case 12:
             mVel_0x3c.z -= 1.0f;
             if (mPos.z <= 0.0f) {
                 mPos.z = 0.0f;
-                mVel_0x3c.z = 2.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                mVel_0x3c.z = 2.0f + 3.0f * randomFloat();
                 mState = 13;
             }
             break;

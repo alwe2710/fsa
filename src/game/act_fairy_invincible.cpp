@@ -64,18 +64,14 @@ void InvincibilityFairy_804AB4C0::vfunc_0x44() {
     followEmitters();
 }
 
-// FIXME: 94.06 %, scheduling+regalloc; behaviour clean.
-// Same .sdata2 literal numbering as update(). Register
-// assignment differs: the original keeps the 0x660d multiplier in r12 and
-// the 0x400 in r30, and loads the random object into r29 for each call.
 void InvincibilityFairy_804AB4C0::init() {
     mBox.set(-4.0f, -4.0f, 4.0f, 4.0f);
     clearWork();
     mCounters[0] = 0x400;
     field_0x260 = 10.0f;
     mCounters[2] = 10;
-    mCounters[3] = 30 + (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 30.0f);
-    field_0x248 = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 32768.0f);
+    mCounters[3] = 30 + (s32)(randomFloat() * 30.0f);
+    field_0x248 = (s32)(randomFloat() * 32768.0f);
     field_0x230 = 0;
     field_0xb0 = 0x20000;
     mEmitter264 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x183, 0, 0, NULL, NULL, true, 1.5f);
@@ -98,14 +94,14 @@ void InvincibilityFairy_804AB4C0::update() {
                 if (mCounters[3] != 0) {
                     field_0x248 += 0x100;
                 } else {
-                    mCounters[3] = 30 + (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 30.0f);
+                    mCounters[3] = 30 + (s32)(randomFloat() * 30.0f);
                     field_0x24c = 1;
                     field_0x258 = 0.0f;
                     field_0x25c = 0.0f;
                 }
             } else if (mCounters[3] == 0) {
-                field_0x248 += (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 32768.0f);
-                mCounters[3] = 40 + (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 40.0f);
+                field_0x248 += (s32)(randomFloat() * 32768.0f);
+                mCounters[3] = 40 + (s32)(randomFloat() * 40.0f);
                 field_0x24c = 0;
             }
 

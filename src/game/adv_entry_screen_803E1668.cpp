@@ -2774,7 +2774,7 @@ void AdvEntryScreen_804B0B00::pool_80543680() {
     field_0x1d8 = field_0x1d4;
     field_0x1d4 = 15;
     if (field_0x1bc == 2 && lbl_80529DEC.field_0x64 == -1) {
-        s32 r = 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        s32 r = 3.0f * randomFloat();
         if (r >= 3) {
             r = 2;
         }

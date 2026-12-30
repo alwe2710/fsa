@@ -2207,7 +2207,7 @@ void Player_804A6F38::fn_8024E500() {
 
 void Player_804A6F38::fn_8024E46C() {
     if (mLayer_0x3b4 < 8) {
-        dropForceGems_8024E694((s32)(5.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 5, 0);
+        dropForceGems_8024E694((s32)(5.0f * randomFloat()) + 5, 0);
     } else {
         dropForceGems_8024E694(5, 0);
     }
@@ -2215,7 +2215,7 @@ void Player_804A6F38::fn_8024E46C() {
 
 void Player_804A6F38::fn_8024E3D8() {
     if (mLayer_0x3b4 < 8) {
-        dropForceGems_8024E694((s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x14, 0);
+        dropForceGems_8024E694((s32)(10.0f * randomFloat()) + 0x14, 0);
     } else {
         dropForceGems_8024E694(0x14, 0);
     }
@@ -2223,7 +2223,7 @@ void Player_804A6F38::fn_8024E3D8() {
 
 void Player_804A6F38::fn_8024E344() {
     if (mLayer_0x3b4 < 8) {
-        dropForceGems_8024E694((s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x32, 0);
+        dropForceGems_8024E694((s32)(20.0f * randomFloat()) + 0x32, 0);
     } else {
         dropForceGems_8024E694(0x32, 0);
     }

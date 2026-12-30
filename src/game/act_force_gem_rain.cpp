@@ -171,9 +171,9 @@ void ForceGemRain_804A8010::update() {
                         }
                         twoRange = 2.0f * range;
                         pos.set(
-                            mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
-                            mPos.y + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
-                            50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
+                            mPos.x + (range - twoRange * randomFloat()),
+                            mPos.y + (range - twoRange * randomFloat()),
+                            50.0f * randomFloat() + 300.0f);
                     } else {
                         u16 angle = i * 0x2000;
                         f32 s = JMath::sincosTable_.mTable[angle >> 5].first;
@@ -248,9 +248,9 @@ void ForceGemRain_804A8010::update() {
                         range = 64.0f;
                     }
                     twoRange = 2.0f * range;
-                    pos.x = mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    pos.x = mPos.x + (range - twoRange * randomFloat());
                 } else {
-                    pos.x = box->i.x + (box->f.x - box->i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                    pos.x = box->i.x + (box->f.x - box->i.x) * randomFloat();
                 }
                 pos.z = 0.0f;
             } else {
@@ -262,17 +262,17 @@ void ForceGemRain_804A8010::update() {
                     }
                     twoRange = 2.0f * range;
                     pos.set(
-                        mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
-                        mPos.y + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
-                        50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
+                        mPos.x + (range - twoRange * randomFloat()),
+                        mPos.y + (range - twoRange * randomFloat()),
+                        50.0f * randomFloat() + 300.0f);
                 } else {
                     pos.set(
-                        box->i.x + (box->f.x - box->i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                        box->i.y + (box->f.y - box->i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                        50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
+                        box->i.x + (box->f.x - box->i.x) * randomFloat(),
+                        box->i.y + (box->f.y - box->i.y) * randomFloat(),
+                        50.0f * randomFloat() + 300.0f);
                 }
             }
-            s32 t = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            s32 t = (s32)(100.0f * randomFloat());
             s32 pick;
             if (t < 5) {
                 pick = 2;
@@ -305,14 +305,14 @@ void ForceGemRain_804A8010::update() {
                 }
                 twoRange = 2.0f * range;
                 pos.set(
-                    mPos.x + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
-                    mPos.y + (range - twoRange * gGameRoot_8053AAF8->mRandom.get_ufloat_1()),
-                    50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
+                    mPos.x + (range - twoRange * randomFloat()),
+                    mPos.y + (range - twoRange * randomFloat()),
+                    50.0f * randomFloat() + 300.0f);
             } else {
                 pos.set(
-                    box->i.x + (box->f.x - box->i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                    box->i.y + (box->f.y - box->i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                    50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
+                    box->i.x + (box->f.x - box->i.x) * randomFloat(),
+                    box->i.y + (box->f.y - box->i.y) * randomFloat(),
+                    50.0f * randomFloat() + 300.0f);
             }
             if (field_0x244 == 7) {
                 getActorManager_801F856C()->spawnActor_801F9484('LPLK', mLayer_0x4, &mPos, 0x400, -1, -1);
@@ -330,9 +330,9 @@ void ForceGemRain_804A8010::update() {
             }
         }
         pos.set(
-            box->i.x + (box->f.x - box->i.x) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-            box->i.y + (box->f.y - box->i.y) * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-            50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 300.0f);
+            box->i.x + (box->f.x - box->i.x) * randomFloat(),
+            box->i.y + (box->f.y - box->i.y) * randomFloat(),
+            50.0f * randomFloat() + 300.0f);
         if (viewLayerFlag(mLayer_0x4)) {
             pos.y = mPos.y;
             pos.z = 0.0f;

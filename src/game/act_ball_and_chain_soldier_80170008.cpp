@@ -30,7 +30,6 @@ inline bool isBoxOnScreen(f32 left, f32 top, f32 right, f32 bottom) {
 }
 
 // 0x80171AF8.
-// FIXME(shotgun): 98.99 %, regalloc-only; behaviour clean.
 void BallAndChainSoldier_804A0810::init() {
     field_0x94 = mSpawnParam_0x90 & 0xFF;
     field_0x270 = (mSpawnParam_0x90 >> 8) & 1;
@@ -84,7 +83,7 @@ void BallAndChainSoldier_804A0810::init() {
     field_0x25c = 0;
     mDir_0x98 = 2;
     field_0x250 = 0x47E;
-    mTimers[2] = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 100;
+    mTimers[2] = (s32)(100.0f * randomFloat()) + 100;
     field_0x274 = 8;
     field_0x26c = 0;
     field_0x230 = 0;
@@ -94,7 +93,7 @@ void BallAndChainSoldier_804A0810::init() {
         break;
     case 3:
         field_0x274 = 6;
-        mTimers[2] = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 50;
+        mTimers[2] = (s32)(50.0f * randomFloat()) + 50;
         field_0x250 = 100;
         field_0x27c = 1.0f;
         field_0x288 = 10.0f;

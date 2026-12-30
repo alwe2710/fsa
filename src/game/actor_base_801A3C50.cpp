@@ -648,7 +648,7 @@ s32 ActorBase_804A5770::fn_801A4754(const JGeometry::TBox2f* box, JGeometry::TVe
         if (kind == 1) {
             if (!mPos.z) {
                 mVel_0x3c = JGeometry::TVec3f(mVel_0x3c.x, mVel_0x3c.y,
-                                               4.0f + (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+                                               4.0f + (1.0f - 2.0f * randomFloat()));
                 mPos = JGeometry::TVec3f(mPos.x, mPos.y, mPos.z + mVel_0x3c.z);
             }
             fn_801F3780(300);
@@ -783,7 +783,7 @@ s32 ActorBase_804A5770::fn_801A41D8(const JGeometry::TBox2f* box, JGeometry::TVe
         case 1:
             if (!mPos.z) {
                 mVel_0x3c = JGeometry::TVec3f(mVel_0x3c.x, mVel_0x3c.y,
-                                               4.0f + (1.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+                                               4.0f + (1.0f - 2.0f * randomFloat()));
                 mPos = JGeometry::TVec3f(mPos.x, mPos.y, mPos.z + mVel_0x3c.z);
             }
             mHitTimer_0xd8 = 0;

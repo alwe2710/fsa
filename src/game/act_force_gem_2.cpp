@@ -17,7 +17,6 @@ ForceGem2_804AB850::~ForceGem2_804AB850() {
     releaseEmitter_801EE434(mEmitter284);
 }
 
-// FIXME: 99.57 %, regalloc-only; behaviour clean.
 void ForceGem2_804AB850::init() {
     field_0x94 = (mSpawnParam_0x90 >> 16) & 0xFF;
     field_0x264 = mSpawnParam_0x90 & 7;
@@ -46,18 +45,16 @@ void ForceGem2_804AB850::init() {
     }
     mRadius = 30.0f;
     mState = 0;
-    // FIXME: 99.35 %. The seed constant 0x19660D and the gGameRoot_8053AAF8 pointer
-    // swap r4/r5 (ours: constant in r5, original r4); the code is otherwise identical.
-    mAngle = (s32)(65535.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mAngle = (s32)(65535.0f * randomFloat());
     switch (field_0x94) {
     case 1:
         mPos.z = 24.0f;
         mDir_0x98 = 2;
-        mDir_0x98 |= (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        mDir_0x98 |= (s32)(1.99f * randomFloat());
         break;
     case 2:
         mPos.z = 24.0f;
-        mDir_0x98 |= (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        mDir_0x98 |= (s32)(1.99f * randomFloat());
         break;
     case 3:
         mTimer = -100;
@@ -130,7 +127,7 @@ void ForceGem2_804AB850::update() {
     switch (mState) {
     case 0: {
         addCalc2_801F71A4(&mPos.z, 4.0f * JMath::sincosTable_.sinShort(field_0x250) + 24.0f, 0.3f, 1.0f);
-        field_0x250 += (s32)(256.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x200;
+        field_0x250 += (s32)(256.0f * randomFloat()) + 0x200;
         switch (field_0x94) {
         case 1:
         case 2:
@@ -241,7 +238,7 @@ void ForceGem2_804AB850::update() {
         field_0x24c += 1;
         field_0x24c &= 3;
         if (field_0x24c == 0) {
-            field_0x240 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+            field_0x240 = (s32)(60.0f * randomFloat()) + 60;
         } else {
             field_0x240 = 2;
         }

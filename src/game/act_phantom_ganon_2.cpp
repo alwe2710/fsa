@@ -358,7 +358,7 @@ s32 PhantomGanon2_804A1A98::fn_80189DEC() {
           !isPlayerDead_80236B50(player) && lbl_8053AB78 != 1))
     {
         s32 i;
-        s32 pick = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        s32 pick = (s32)(3.99f * randomFloat());
         for (i = 0; i < 4; i++) {
             if (pick != player && isPlayerActive_8023F264(pick) && getField_0x4() == getPlayerLayer_8023DE58(pick) &&
                 pick == getRepresentativePlayer_8022EA0C(pick) && !fn_80230188(pick) && !isPlayerDead_80236B50(pick) &&

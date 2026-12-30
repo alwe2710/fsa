@@ -19,7 +19,7 @@ u8 ShadowLink2_804A43E8::fn_801C976C() {
     u8 next;
     getRailNeighbours(&next, &prev);
     u8 pick;
-    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+    if (randomFloat() < 0.5f) {
         pick = next;
         if (getField_0x4() != field_0x358.fn_80214244()->fn_800FE25C(pick)) {
             pick = prev;
@@ -183,8 +183,8 @@ void ShadowLink2_804A43E8::fn_801C8C84(s32 arg1, s32 arg2) {
         }
         if (!isAtRailEnd()) {
             JGeometry::TVec3f saved = field_0x32c;
-            field_0x32c.x += 16.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
-            field_0x32c.y += 16.0f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
+            field_0x32c.x += 16.0f * (2.0f * randomFloat() - 1.0f);
+            field_0x32c.y += 16.0f * (2.0f * randomFloat() - 1.0f);
             if (fn_801CAEF4(&field_0x32c, mLayer_0x4)) {
                 field_0x32c.x = saved.x;
                 field_0x32c.y = saved.y;
@@ -269,7 +269,7 @@ void ShadowLink2_804A43E8::fn_801C887C() {
             field_0x358.fn_80214244()->setIndex(next);
         } else if (getField_0x4() != field_0x358.fn_80214244()->fn_800FE25C(next)) {
             field_0x358.fn_80214244()->setIndex(prev);
-        } else if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+        } else if (randomFloat() < 0.5f) {
             JGeometry::TVec3f p2;
             getRailPointPos_800FE294(&p2, field_0x358.fn_80214244(), prev);
             if (fn_801CCB1C(&p2, mLayer_0x4)) {
@@ -310,11 +310,11 @@ void ShadowLink2_804A43E8::fn_801C844C() {
         fn_801C887C();
         return;
     }
-    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.4f) {
+    if (randomFloat() < 0.4f) {
         u8 prev;
         u8 next;
         getRailNeighbours(&next, &prev);
-        if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+        if (randomFloat() < 0.5f) {
             if (getField_0x4() == field_0x358.fn_80214244()->fn_800FE25C(prev)) {
                 JGeometry::TVec3f p1;
                 getRailPointPos_800FE294(&p1, field_0x358.fn_80214244(), prev);
@@ -543,7 +543,7 @@ void ShadowLink2_804A43E8::fn_801C7370(u8 flag) {
             return;
         }
         if (field_0x55c[0] >= 30 && field_0x55c[1] == 1) {
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.015f) {
+            if (randomFloat() < 0.015f) {
                 field_0x55c[1] = 0;
             }
         }
@@ -590,7 +590,7 @@ void ShadowLink2_804A43E8::fn_801C7370(u8 flag) {
             if (field_0x524.field_0x0 & 0x40) {
                 return;
             }
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 u8 next;
                 u8 prev;
                 getRailNeighbours(&next, &prev);
@@ -603,7 +603,7 @@ void ShadowLink2_804A43E8::fn_801C7370(u8 flag) {
                         } else {
                             field_0x33c = -0x4000;
                         }
-                    } else if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    } else if (randomFloat() < 0.5f) {
                         field_0x33c = 0x4000;
                     } else {
                         field_0x33c = -0x4000;
@@ -617,7 +617,7 @@ void ShadowLink2_804A43E8::fn_801C7370(u8 flag) {
                         } else {
                             field_0x33c = -0x4000;
                         }
-                    } else if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    } else if (randomFloat() < 0.5f) {
                         field_0x33c = 0x4000;
                     } else {
                         field_0x33c = -0x4000;

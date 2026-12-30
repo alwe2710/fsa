@@ -2612,7 +2612,7 @@ void ConnectScreen_804B0F10::pool_80543748() {
     field_0x350 = 6;
     lbl_80529DEC.field_0x23e[0] = 0;
     if (field_0x1ac == 1 && lbl_80529DEC.field_0x64 == -1) {
-        s32 r = 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        s32 r = 3.0f * randomFloat();
         if (r >= 3) {
             r = 2;
         }

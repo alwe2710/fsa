@@ -15,7 +15,7 @@
 
 // A random offset in -range..range.
 static inline f32 spread(f32 range) {
-    return range * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
+    return range * (2.0f * randomFloat() - 1.0f);
 }
 
 ShadowLinkBowMinor_804A6B70::ShadowLinkBowMinor_804A6B70() {
@@ -57,7 +57,7 @@ void ShadowLinkBowMinor_804A6B70::fn_80222730() {
                 rock->mDir_0x98 = 2;
                 JGeometry::TVec3f vel;
                 vel.x = 0.0f;
-                vel.y = 3.2f + 0.6f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
+                vel.y = 3.2f + 0.6f * (2.0f * randomFloat() - 1.0f);
                 vel.z = 0.0f;
                 rock->mVel_0x3c = vel;
                 rock->field_0x194 = 1;

@@ -776,7 +776,7 @@ void TinglesTowerTingleAndSign_804AAD60::fn_803142E4() {
         case 2: {
             fn_8022FF8C(field_0x254, &box, mLayer_0x4, mSerial, 1, 0);
             s32 maxP = gGameRoot_8053AAF8->getPlayerCount_80138A30();
-            f32 r = gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            f32 r = randomFloat();
             s32 rnd = (s32)(r * maxP) & 3;
             fn_803894BC(field_0x254, rnd + 1);
             if (nextMessage(0x4DA)) {

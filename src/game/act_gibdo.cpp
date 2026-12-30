@@ -111,7 +111,7 @@ void Gibdo_804A3BF8::fn_801B9DD4(s32 mode) {
                 anim = 9;
                 break;
             default:
-                anim = gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f ? 8 : 9;
+                anim = randomFloat() < 0.5f ? 8 : 9;
                 break;
             }
             break;
@@ -124,7 +124,7 @@ void Gibdo_804A3BF8::fn_801B9DD4(s32 mode) {
                 anim = 11;
                 break;
             default:
-                anim = gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f ? 10 : 11;
+                anim = randomFloat() < 0.5f ? 10 : 11;
                 break;
             }
             break;
@@ -137,7 +137,7 @@ void Gibdo_804A3BF8::fn_801B9DD4(s32 mode) {
                 anim = 13;
                 break;
             default:
-                anim = gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f ? 12 : 13;
+                anim = randomFloat() < 0.5f ? 12 : 13;
                 break;
             }
             break;
@@ -150,7 +150,7 @@ void Gibdo_804A3BF8::fn_801B9DD4(s32 mode) {
                 anim = 15;
                 break;
             default:
-                anim = gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f ? 14 : 15;
+                anim = randomFloat() < 0.5f ? 14 : 15;
                 break;
             }
             break;

@@ -107,8 +107,6 @@ static const NPCLaunchSpriteInfo lbl_80472440[11] = {
     { 0, 0x530 },
 };
 
-// FIXME: 94.43 %, scheduling+regalloc + reloc-name; behaviour clean.
-// Multiplier 0x19660d hoisted into r4 vs r6, and literal relocations.
 void NPCLaunchedByThwomp2_804AD1C8::init() {
     field_0x230 = 0;
     field_0xb0 = 0;
@@ -117,8 +115,8 @@ void NPCLaunchedByThwomp2_804AD1C8::init() {
     field_0x23c = 0;
     field_0x26c = mSpawnPos;
 
-    mPos.x += (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 7.0f) - 3;
-    mPos.y += (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 7.0f) - 3;
+    mPos.x += (s32)(randomFloat() * 7.0f) - 3;
+    mPos.y += (s32)(randomFloat() * 7.0f) - 3;
     mSpawnPos = mPos;
 
     field_0x238 = 0;
@@ -452,5 +450,5 @@ NPCLaunchedByThwomp2_804AD1C8::~NPCLaunchedByThwomp2_804AD1C8() {}
 // ahead of fn_8035680C's 100.0f / 10430.378f, as in the original (docs/RULES_CARD.md (3)).
 // R2 pool helper (one-statement body); was addRandomDelay.
 void NPCLaunchedByThwomp2_804AD1C8::pool_805427E0() {
-    field_0x234 += (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    field_0x234 += (s32)(3.0f * randomFloat());
 }

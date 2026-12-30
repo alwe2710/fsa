@@ -340,7 +340,7 @@ void TennisShop_804A2BF4::fn_801A17B8() {
         ball->field_0x320 = mSerial;
         ball->field_0x264 = field_0x268;
         field_0x238[1] = 200;
-        field_0x24c[1] = (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x24c[1] = (s32)(1.99f * randomFloat());
         field_0x24c[2] = 0;
         field_0x24c[3] = 0;
         field_0x230 = 5;
@@ -460,7 +460,7 @@ void TennisShop_804A2BF4::fn_801A17B8() {
             } else if ((field_0x24c[2] & 7) == 0) {
                 field_0x24c[1] = (field_0x24c[2] >> 1) & 1;
             } else {
-                field_0x24c[1] = (s32)(1.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                field_0x24c[1] = (s32)(1.99f * randomFloat());
             }
         }
         break;
@@ -615,7 +615,7 @@ void TennisShop_804A2BF4::fn_801A17B8() {
             budget = 9999;
         }
         for (i = 0; budget > 0 && i < 200; i++) {
-            s32 kind = (s32)(4.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            s32 kind = (s32)(4.5f * randomFloat());
             if (budget < lbl_804A2BD0[kind]) {
                 continue;
             }
@@ -629,9 +629,9 @@ void TennisShop_804A2BF4::fn_801A17B8() {
                 continue;
             }
             JGeometry::TVec3f vel;
-            vel.x = 2.0f - 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-            vel.y = 3.0f - 2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-            vel.z = 5.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 5.0f;
+            vel.x = 2.0f - 3.0f * randomFloat();
+            vel.y = 3.0f - 2.0f * randomFloat();
+            vel.z = 5.0f * randomFloat() + 5.0f;
             rupee->mVel_0x3c = vel;
         }
         setScreenFlag_0x30(0xFF, true);
@@ -809,7 +809,7 @@ void TennisShop_804A2BF4::fn_801A0F90() {
             if (field_0x248 < gGameRoot_8053AAF8->getPlayerCount_80138A30()) {
                 if (isPlayerActive_8023F264(field_0x264) && getField_0x4() == getPlayerLayer_8023DE58(field_0x264) && !fn_80230188(field_0x264)) {
                     findTargetPlayer_801EEC98(mSerial, &angle, NULL, NULL, NULL, field_0x264, 2);
-                    if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+                    if (randomFloat() < 0.5f) {
                         angle -= 0x600;
                     } else {
                         angle += 0x600;

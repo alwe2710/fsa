@@ -511,14 +511,14 @@ void fn_8016D398(Mtx view, s32 frame, bool arg2, bool arg3, cls_8016ED88* entrie
         if (*timer1 > 0) {
             (*timer1)--;
         } else {
-            *timer1 = 310.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+            *timer1 = 310.0f * randomFloat();
             for (s32 i = 0; i < 4; i++) {
                 cls_8016FDE0* entry = &entries->mEntries[i];
                 if (entry->field_0x14 == 0) {
                     entry->field_0x14 = 60;
                     entry->field_0x10 = 0x288;
-                    entry->field_0x4.set(300.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 150.0f,
-                                         48.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 96.0f, 0.0f);
+                    entry->field_0x4.set(300.0f * randomFloat() - 150.0f,
+                                         48.0f * randomFloat() + 96.0f, 0.0f);
                     JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
                     entry->field_0x0 =
                         spawnEmitter_8013CC50(0, &pos, entry->field_0x10, 0, 0, NULL, NULL, true, 0.15f);
@@ -546,7 +546,7 @@ void fn_8016D398(Mtx view, s32 frame, bool arg2, bool arg3, cls_8016ED88* entrie
     if (*timer2 > 0) {
         (*timer2)--;
     } else {
-        *timer2 = 180.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+        *timer2 = 180.0f * randomFloat();
         for (s32 i = 0; i < 4; i++) {
             cls_8016FDE0* entry = &entries->mEntries[i];
             if (entry->field_0x14 == 0) {
@@ -554,11 +554,11 @@ void fn_8016D398(Mtx view, s32 frame, bool arg2, bool arg3, cls_8016ED88* entrie
                 entry->field_0x10 = 0x287;
                 f32 y;
                 f32 sign = 1.0f;
-                y = 64.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 64.0f;
-                if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() > 0.5f) {
+                y = 64.0f * randomFloat() - 64.0f;
+                if (randomFloat() > 0.5f) {
                     sign = -1.0f;
                 }
-                entry->field_0x4.set(sign * (72.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 48.0f), y, 0.0f);
+                entry->field_0x4.set(sign * (72.0f * randomFloat() + 48.0f), y, 0.0f);
                 JGeometry::TVec3f pos(0.0f, 0.0f, 0.0f);
                 entry->field_0x0 = spawnEmitter_8013CC50(0, &pos, entry->field_0x10, 0, 0, NULL, NULL, true, 0.15f);
                 if (entry->field_0x0 != NULL) {

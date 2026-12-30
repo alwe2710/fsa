@@ -380,12 +380,12 @@ void StoneArrghus_8049C718::fn_800FC4A8() {
     mTimer--;
     if (mTimer <= 0) {
         mState = 2;
-        mTimer = (s32)(200.0f + (f32)(s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+        mTimer = (s32)(200.0f + (f32)(s32)(100.0f * randomFloat()));
     }
     field_0x260 += 0x200;
     mPos.z = 5.0f * JMath::sincosTable_.sinShort((s16)field_0x260) + mZBase;
     if (mTimer == 0x15E) {
-        field_0x264 = (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        field_0x264 = (s32)(3.0f * randomFloat());
         switch (field_0x264) {
         case 0:
             mAnimState = 5;
@@ -426,7 +426,7 @@ void StoneArrghus_8049C718::fn_800FC4A8() {
 // generated before fn_800FC984 (below it here), which is where the .sdata2 literal 400.0f stands.
 // R2 pool helper (inlined at 2 call sites; one-statement body); was randomSlotTime.
 f32 pool_8053C094() {
-    return 400.0f + (f32)(s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    return 400.0f + (f32)(s32)(100.0f * randomFloat());
 }
 
 void StoneArrghus_8049C718::fn_800FC128() {
@@ -478,7 +478,7 @@ void StoneArrghus_8049C718::fn_800FC128() {
     if (mSlotUsed[0] == 0 && mSlotUsed[1] == 0) {
         mAnimState = 1;
         mState = 2;
-        mTimer = (s32)(300.0f + (f32)(s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+        mTimer = (s32)(300.0f + (f32)(s32)(100.0f * randomFloat()));
     }
     field_0x260 += 0x200;
     mPos.z = 5.0f * JMath::sincosTable_.sinShort((s16)field_0x260) + mZBase;
@@ -648,7 +648,7 @@ void StoneArrghus_8049C718::fn_800FB6E0(s32 mode) {
         if (dist < 70.0f) {
             field_0x262 = angle;
         } else {
-            field_0x262 += (s16)(0x2000 - (s32)(8192.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()));
+            field_0x262 += (s16)(0x2000 - (s32)(8192.0f * randomFloat()));
         }
     }
     mVel_0x3c.x = 1.5f * JMath::sincosTable_.sinShort((s16)field_0x262);
@@ -831,7 +831,7 @@ void StoneArrghus_8049C718::update() {
             if (mTimer > 100) {
                 mAnimState = 1;
                 mState = 2;
-                mTimer = (s32)(100.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 200;
+                mTimer = (s32)(100.0f * randomFloat()) + 200;
             }
             break;
         }
@@ -1129,7 +1129,6 @@ void StoneArrghus_8049C718::draw() {
     drawSpriteRes_801EFD34(res, &params, 5, 0.0f, -22.0f * (mScale + b), 0.0f);
 }
 
-// FIXME(shotgun): 99.73 %, regalloc-only; behaviour clean.
 void StoneArrghusChildPuff_8049C678::init() {
     mBox2.set(-13.0f, -14.0f, 13.0f, 8.0f);
     mLife = 4;
@@ -1164,9 +1163,9 @@ void StoneArrghusChildPuff_8049C678::init() {
             mVariant = -1;
             field_0x94 = 0;
         } else {
-            mVariant = (s32)(n * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            mVariant = (s32)(n * randomFloat());
             field_0x94 = mVariant + 1;
-            if ((s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) < 1) {
+            if ((s32)(3.0f * randomFloat()) < 1) {
                 mVariant = -1;
                 field_0x94 = 0;
             }
@@ -1384,19 +1383,19 @@ void StoneArrghusChildPuff_8049C678::die_0x24() {
     if (mIndex == 0x14) {
         count = 4;
     } else {
-        count = (u32)(1.3f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 1;
+        count = (u32)(1.3f * randomFloat()) + 1;
     }
     s32 serial = getActorManager_801F856C()->spawnActorSimple_801F8544(ACTOR_RUPY, mLayer_0x4, &mPos, count);
     if (serial >= 0) {
         ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
         JGeometry::TVec3f vel(
-            2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-            2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-            3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+            2.0f - 4.0f * randomFloat(),
+            2.0f - 4.0f * randomFloat(),
+            3.0f + 3.0f * randomFloat()
         );
         gem->mVel_0x3c = vel;
     }
-    if ((s32)(5.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) == 3) {
+    if ((s32)(5.0f * randomFloat()) == 3) {
         getActorManager_801F856C()->spawnActor_801F9484(ACTOR_HART, mLayer_0x4, &mPos, 0, -1, -1);
     }
     mParamDasu_0x18c = 0;

@@ -225,7 +225,7 @@ void GameRootSub20_801902C0::fn_80190DC8() {
             field_0x7a0++;
         } else {
             field_0x7a0 = 0;
-            field_0x7a4 = (s32)(120.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+            field_0x7a4 = (s32)(120.0f * randomFloat());
         }
         if (field_0x7a0 == 0) {
             field_0x7b4->mCurrentFrame = (f32)field_0x7b4->mTotalFrameCount;

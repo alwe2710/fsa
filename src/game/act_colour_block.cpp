@@ -22,8 +22,6 @@ static const Vec lbl_804750F0[4] = {
     {0.0f, -20.0f, 0.0f},
 };
 
-// FIXME: 99.80 %, regalloc-only; behaviour clean.
-// regalloc-only: r6 <-> r7 swap inside the random colour while loop.
 void ColourBlock1Player_804AE620::init() {
     mVel_0x3c.set(0.0f, 0.0f, 0.0f);
     if ((s32)((mSpawnParam_0x90 >> 2) & 7) == 5) {
@@ -49,7 +47,7 @@ void ColourBlock1Player_804AE620::init() {
         }
 
         while (true) {
-            field_0x240 = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 1.0f);
+            field_0x240 = (s32)(4.0f * randomFloat() + 1.0f);
             if ((s32)(mask & 0x1E) == 0x1E) {
                 break;
             }

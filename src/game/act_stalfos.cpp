@@ -49,7 +49,7 @@ void Stalfos_804A0CD8::init() {
     field_0x278.y = 1.0f;
     field_0x278.z = 1.0f;
     field_0xb0 = 0x42205;
-    mDir_0x98 = 3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+    mDir_0x98 = 3.99f * randomFloat();
     if (viewLayerFlag(mLayer_0x4)) {
         mDir_0x98 &= 1;
     }
@@ -198,16 +198,16 @@ void Stalfos_804A0CD8::update() {
             }
         }
         if (mTimers[1] == 0) {
-            mTimers[1] = (s32)(30.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 30;
+            mTimers[1] = (s32)(30.0f * randomFloat()) + 30;
         }
         if (viewLayerFlag(mLayer_0x4) && blocked && push.y) {
             blocked = 0;
         }
-        if (blocked || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.3f || dir < 0) {
+        if (blocked || randomFloat() < 0.3f || dir < 0) {
             if (!viewLayerFlag(mLayer_0x4)) {
                 mDir_0x98 ^= 2;
             }
-            if (gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 mDir_0x98 ^= 1;
             }
         } else {
@@ -321,7 +321,7 @@ void Stalfos_804A0CD8::update() {
             field_0x26c.z = 0.0f;
             field_0x26c.y = 0.0f;
             field_0x26c.x = 0.0f;
-            mTimers[1] = (s32)(5.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 5;
+            mTimers[1] = (s32)(5.0f * randomFloat()) + 5;
             field_0x230 = 2;
         }
         break;
@@ -359,7 +359,7 @@ void Stalfos_804A0CD8::update() {
                         field_0x250 = 0;
                         field_0x230 = 0;
                     } else {
-                        s32 randAngle = 65536.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                        s32 randAngle = 65536.0f * randomFloat();
                         mVel_0x3c.z = 4.0f;
                         field_0x26c.x = 1.3f * JMASinShort(randAngle);
                         field_0x26c.y = 1.3f * JMACosShort(randAngle);

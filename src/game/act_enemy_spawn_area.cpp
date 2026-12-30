@@ -39,10 +39,6 @@ void EnemySpawnArea_804A2CB0::init() {
     mState = 0;
 }
 
-// FIXME: 99.73 %, scheduling+regalloc; behaviour clean.
-// Register allocation only: the two random-offset sequences use r4/r5
-// swapped for the global pointer and the LCG multiplier, and in the second loop the
-// counters i and gone are in r31/r30 here, r30/r31 in the original.
 void EnemySpawnArea_804A2CB0::update() {
     s32 i;
     switch (mState) {
@@ -55,7 +51,7 @@ void EnemySpawnArea_804A2CB0::update() {
                 u32 id = mEnemyId;
                 u32 param = mEnemyParam;
                 if (mEnemyId == 0) {
-                    s32 pick = (s32)(5.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+                    s32 pick = (s32)(5.99f * randomFloat());
                     id = lbl_804A2C80[pick];
                     param = lbl_804A2C80[pick + 1];
                 }
@@ -68,8 +64,8 @@ void EnemySpawnArea_804A2CB0::update() {
                 } else {
                     pos.x += 16.0f * i;
                 }
-                pos.x += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
-                pos.y += 8.0f - 16.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1();
+                pos.x += 8.0f - 16.0f * randomFloat();
+                pos.y += 8.0f - 16.0f * randomFloat();
                 mSerials[i] = getActorManager_801F856C()->spawnActor_801F9484(id, mLayer_0x4, &pos, param, -1, -1);
                 if (mSerials[i] != 0) {
                     getActorManager_801F856C()->spawnActor_801F9484(ACTOR_HBMB, mLayer_0x4, &pos, 0xB, -1, -1);

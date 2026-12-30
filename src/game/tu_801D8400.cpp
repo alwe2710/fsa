@@ -576,7 +576,7 @@ void Frostare_804A4C58::updateState_0x90(u8 mapHit) {
             }
             if (target >= 0) {
                 if (field_0x33e < 2 ||
-                    (field_0x33e < 3 && gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.6f)) {
+                    (field_0x33e < 3 && randomFloat() < 0.6f)) {
                     setState_801D9C58(14);
                     break;
                 }

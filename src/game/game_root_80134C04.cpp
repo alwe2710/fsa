@@ -297,7 +297,7 @@ void GameRoot_8049EF20::resetGameState_80138C9C() {
     field_0x83 = 0;
     field_0xff = 0;
     field_0xf0 = 0.0f;
-    field_0x86 = (s32)(50.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) & 1;
+    field_0x86 = (s32)(50.0f * randomFloat()) & 1;
     field_0xf4 = getMessageText_803832BC(field_0xc8, 0x42, 0, NULL, NULL);
     strcpy(field_0xc4->getStringPtr(), field_0xc8);
     strcpy(field_0xc0->getStringPtr(), field_0xc8);

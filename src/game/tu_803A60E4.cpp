@@ -17,7 +17,6 @@ inline void cls_804AF860::rotateArrow(u64 tag, s16 base) {
 
 // Fonts, texts and the arrows' base angles of the options screen: the constructor of the
 // object at 0x804AF860 (0x84 bytes).
-// FIXME(shotgun): 99.90 %, regalloc-only; behaviour near.
 cls_804AF860::cls_804AF860() {
     lbl_80529DEC.mHeap->getTotalFreeSize();
     field_0x4 = new J2DScreen;
@@ -82,8 +81,8 @@ cls_804AF860::cls_804AF860() {
     }
     field_0x4->search('Par01')->rotate(0.5f * field_0x4->search('Par01')->getWidth(), 0.5f * field_0x4->search('Par01')->getHeight(), J2DROTATE_Z, (f32)(field_0x70 + field_0x74));
     field_0x4->search('Par02')->rotate(0.5f * field_0x4->search('Par02')->getWidth(), 0.5f * field_0x4->search('Par02')->getHeight(), J2DROTATE_Z, (f32)(field_0x72 + field_0x74));
-    field_0x6a = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
-    field_0x6c = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+    field_0x6a = (s32)(11.0f * randomFloat()) + 10;
+    field_0x6c = (s32)(11.0f * randomFloat()) + 10;
     field_0x6e = 0;
     field_0x79 = 0;
     field_0x7a = 10;
@@ -114,7 +113,6 @@ cls_804AF860::~cls_804AF860() {
 }
 
 // 0x803A7280.
-// FIXME(shotgun): 99.81 %, regalloc-only; behaviour clean.
 void cls_804AF860::fn_803A7280() {
     field_0x64 = 0;
     field_0x68 = 0;
@@ -149,8 +147,8 @@ void cls_804AF860::fn_803A7280() {
     }
     field_0x4->search('Par01')->rotate(0.5f * field_0x4->search('Par01')->getWidth(), 0.5f * field_0x4->search('Par01')->getHeight(), J2DROTATE_Z, (f32)(field_0x70 + field_0x74));
     field_0x4->search('Par02')->rotate(0.5f * field_0x4->search('Par02')->getWidth(), 0.5f * field_0x4->search('Par02')->getHeight(), J2DROTATE_Z, (f32)(field_0x72 + field_0x74));
-    field_0x6a = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
-    field_0x6c = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+    field_0x6a = (s32)(11.0f * randomFloat()) + 10;
+    field_0x6c = (s32)(11.0f * randomFloat()) + 10;
     field_0x6e = 0;
     field_0x79 = 0;
     field_0x7a = 10;
@@ -294,7 +292,7 @@ void cls_804AF860::fn_803A6608() {
         }
     }
     if (--field_0x6a <= 0) {
-        field_0x6a = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+        field_0x6a = (s32)(11.0f * randomFloat()) + 10;
         if (field_0x4->search('Pocur01')->isVisible()) {
             field_0x4->search('Pocur01')->hide();
             field_0x4->search('Pocur02')->hide();
@@ -349,7 +347,7 @@ void cls_804AF860::fn_803A60E4() {
         if (--field_0x6c > 0) {
             return;
         }
-        field_0x6c = (s32)(11.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 10;
+        field_0x6c = (s32)(11.0f * randomFloat()) + 10;
         if (field_0x74 == -6) {
             field_0x74 = 6;
         } else {

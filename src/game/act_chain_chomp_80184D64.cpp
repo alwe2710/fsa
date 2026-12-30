@@ -25,7 +25,7 @@ void ChainChomp_804A18E0::init() {
     field_0x240 = 0;
     field_0x244 = 0;
     field_0x248 = 0;
-    mDir_0x98 = (s32)(3.99f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    mDir_0x98 = (s32)(3.99f * randomFloat());
     field_0x272 = dirToAngle_801F6874(mDir_0x98);
     field_0x264 = (mDir_0x98 << 1) + field_0x24c;
     field_0x288[2] = 0.0f;

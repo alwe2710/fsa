@@ -234,7 +234,7 @@ void fn_8023F088() {
         return;
     }
     for (s32 i = 0; i < 4; i++) {
-        s32 j = (s32)(4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        s32 j = (s32)(4.0f * randomFloat());
         if (j >= 4) {
             j = 3;
         }

@@ -229,10 +229,10 @@ void Thief_804A5A30::fn_80206168() {
         if (toDrop >= 50) {
             gemType = 3;
             toDrop -= 50;
-        } else if (toDrop >= 20 && (inDark || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f)) {
+        } else if (toDrop >= 20 && (inDark || randomFloat() < 0.5f)) {
             gemType = 2;
             toDrop -= 20;
-        } else if (toDrop >= 5 && (inDark || gGameRoot_8053AAF8->mRandom.get_ufloat_1() < 0.5f)) {
+        } else if (toDrop >= 5 && (inDark || randomFloat() < 0.5f)) {
             gemType = 1;
             toDrop -= 5;
         } else {
@@ -244,9 +244,9 @@ void Thief_804A5A30::fn_80206168() {
             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
             if (gem != NULL) {
                 gem->mVel_0x3c = JGeometry::TVec3f(
-                    1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                    1.5f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                    -0.5f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                    1.5f * (2.0f * randomFloat() - 1.0f),
+                    1.5f * (2.0f * randomFloat() - 1.0f),
+                    -0.5f * randomFloat()
                 );
             }
         }
@@ -519,9 +519,9 @@ void Thief_804A5A30::updateState_0x90(u8 mapHit) {
                     ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
                     if (gem != NULL) {
                         gem->mVel_0x3c = JGeometry::TVec3f(
-                            1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                            1.2f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f),
-                            6.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                            1.2f * (2.0f * randomFloat() - 1.0f),
+                            1.2f * (2.0f * randomFloat() - 1.0f),
+                            6.0f + 3.0f * randomFloat()
                         );
                     }
                 }

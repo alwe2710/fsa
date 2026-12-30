@@ -42,7 +42,7 @@ void FleeingForceGem_804AB170::init() {
     field_0x278 = 0;
     field_0x270 = mLayer_0x4;
     field_0x234 = 30.0f;
-    field_0x25c = (s32)(gGameRoot_8053AAF8->mRandom.get_ufloat_1() * 65535.0f);
+    field_0x25c = (s32)(randomFloat() * 65535.0f);
     field_0xb0 = 0x2000A;
     field_0x294.z = 0.0f;
     field_0x294.y = 0.0f;
@@ -128,11 +128,11 @@ inline void bobForceGem(FleeingForceGem_804AB170* gem) {
     f32 amp;
     f32 step;
     if (gem->field_0x230 == 4) {
-        gem->field_0x26c += (s32)(592.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x500;
+        gem->field_0x26c += (s32)(592.0f * randomFloat()) + 0x500;
         amp = 3.0f;
         step = 0.2f;
     } else {
-        gem->field_0x26c += (s32)(256.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 0x200;
+        gem->field_0x26c += (s32)(256.0f * randomFloat()) + 0x200;
         amp = 1.5f;
         step = 0.1f;
     }
@@ -351,7 +351,7 @@ void FleeingForceGem_804AB170::update() {
                             if (epsilonEquals(field_0x288, mPos, JGeometry::TUtil<f32>::epsilon()) &&
                                 field_0x240[1] == 0) {
                                 field_0x240[1] = 2;
-                                if ((s32)(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) != 0) {
+                                if ((s32)(2.0f * randomFloat()) != 0) {
                                     field_0x274 += 0x2000;
                                 } else {
                                     field_0x274 -= 0x2000;
@@ -387,7 +387,7 @@ void FleeingForceGem_804AB170::update() {
                             field_0x274 = angle + 0x8000;
                             if (epsilonEquals(field_0x288, mPos, JGeometry::TUtil<f32>::epsilon())) {
                                 field_0x240[1] = 2;
-                                if ((s32)(2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) != 0) {
+                                if ((s32)(2.0f * randomFloat()) != 0) {
                                     field_0x274 += 0x2000;
                                 } else {
                                     field_0x274 -= 0x2000;

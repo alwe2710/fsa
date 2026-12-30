@@ -418,7 +418,7 @@ void ZoraFishHerding_804A2E30::fn_801A68DC() {
                     }
                 }
                 if (spotCount > 0) {
-                    s32 pick = gGameRoot_8053AAF8->mRandom.get_ufloat(spotCount);
+                    s32 pick = randomFloat(spotCount);
                     dropPos.set(spots[pick].x, spots[pick].y, spots[pick].z);
                 }
                 u32 arg = 0x80000;

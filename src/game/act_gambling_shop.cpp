@@ -83,7 +83,7 @@ void GamblingShop_804AAA70::vfunc_0x10() {
         return;
     }
     field_0x24c = count;
-    s32 pick = (s32)(6.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    s32 pick = (s32)(6.0f * randomFloat());
     switch (pick) {
     case 0: {
         s32 tmp = field_0x250[0];
@@ -262,7 +262,7 @@ void GamblingShop_804AAA70::update() {
             break;
         }
         field_0x248 = fn_8022F340(getField_0x248());
-        s32 roll = (s32)(10.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+        s32 roll = (s32)(10.0f * randomFloat());
         s32 bucket;
         if ((u32)roll <= field_0x26c) {
             bucket = 0;
@@ -428,7 +428,7 @@ void GamblingShop_804AAA70::draw() {
 // Swaps two of the three chest slots at random.
 // FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 23-line definition): split out only where the .sdata2 order needs it.
 void GamblingShop_804AAA70::swapTwoChests() {
-    s32 roll = (s32)(3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1());
+    s32 roll = (s32)(3.0f * randomFloat());
     switch (roll) {
     case 0: {
         s32 tmp = field_0x250[0];

@@ -41,7 +41,7 @@ void TingleTimeUp_804ACC68::update() {
         field_0x244++;
         field_0x244 &= 3;
         if (field_0x244 == 0) {
-            field_0x240 = (s32)(60.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 60;
+            field_0x240 = (s32)(60.0f * randomFloat()) + 60;
         } else {
             field_0x240 = 2;
         }

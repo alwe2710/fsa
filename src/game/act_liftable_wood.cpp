@@ -183,9 +183,9 @@ void LiftableWood_804A87A8::die_0x24() {
                 if (actor != NULL) {
                     // FIXME: 99.32% (regalloc-only). target->ours r6->r7, f4->f3, r7->r6, f1->f0 in the random velocity construction.
                     actor->mVel_0x3c = JGeometry::TVec3f(
-                        2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                        2.0f - 4.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1(),
-                        3.0f + 3.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()
+                        2.0f - 4.0f * randomFloat(),
+                        2.0f - 4.0f * randomFloat(),
+                        3.0f + 3.0f * randomFloat()
                     );
                 }
             }

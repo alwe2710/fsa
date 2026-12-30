@@ -109,9 +109,9 @@ void IronPot_804A5418::fn_801E728C(int state) {
                             if (gem != NULL) {
                                 // MWCC evaluates the TVec3f arguments right to left, so the original draws z, y, x;
                                 // named in that order so every compiler draws them the same way
-                                f32 vz = 6.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() + 6.0f;
-                                f32 vy = 0.6f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
-                                f32 vx = 0.6f * (2.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1() - 1.0f);
+                                f32 vz = 6.0f * randomFloat() + 6.0f;
+                                f32 vy = 0.6f * (2.0f * randomFloat() - 1.0f);
+                                f32 vx = 0.6f * (2.0f * randomFloat() - 1.0f);
                                 gem->mVel_0x3c = JGeometry::TVec3f(vx, vy, vz);
                             }
                         }
