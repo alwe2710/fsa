@@ -440,7 +440,6 @@ void BigPoe2_804A1E50::fn_8018DFCC() {
     field_0x234 = lbl_804A1B70[field_0x270 + field_0x264];
 }
 
-// FIXME(shotgun): 98.81 %, scheduling+regalloc; behaviour clean.
 void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
     if (field_0x26c == 1) {
         return;
@@ -498,9 +497,11 @@ void BigPoe2_804A1E50::fn_8018DC70(s32 mode) {
             for (s32 j = 0; j < count; j++) {
                 ActorBase_804A5770* fire = fires[j];
                 if (fire != NULL && ((fire->mSpawnParam_0x90 >> 6) & 3) == 0) {
-                    if (std::fabsf(fire->mPos.x - mPos.x) < 80.0f && mPos.y - 16.0f < fire->mPos.y &&
-                        std::fabsf(fire->mPos.y - mPos.y) < 120.0f) {
-                        fire->die_0x24();
+                    if (std::fabsf(fire->mPos.x - mPos.x) < 80.0f) {
+                        f32 y = mPos.y;
+                        if (y - 16.0f < fire->mPos.y && std::fabsf(fire->mPos.y - y) < 120.0f) {
+                            fire->die_0x24();
+                        }
                     }
                 }
             }
