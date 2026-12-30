@@ -28,6 +28,7 @@ public:
     void approachPlayerSide();
     void followPlayerSide();
     void pool_8053C3E4();
+    void spawnEmitterAtOffset(JGeometry::TVec3f pos);
     void pool_8053C3E0();
 
     /* 0x230 */ cls_800FE3EC mRail;
