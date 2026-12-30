@@ -377,13 +377,12 @@ bool JKRUnitHeap::isUnitUsed(int index) const
     return bits != 0;
 }
 
-// FIXME: 87.50 %. Only the clrlwi for index & 7 is scheduled two instructions
-// earlier than in the original.
 void JKRUnitHeap::setUnitUsed(int index)
 {
     if (index < 0 || index >= mUnitCount)
         return;
-    mBat[index / 8] |= bitTable[index & 7];
+    u8 *bat = mBat + index / 8;
+    *bat = *bat | bitTable[index & 7];
 }
 
 // FIXME: 97.33 %. Only the first bitTable load of the unrolled inner loop is
