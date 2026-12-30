@@ -2943,10 +2943,6 @@ bool Player_804A6F38::fn_8024AFF8() {
     return false;
 }
 
-// FIXME: 99.92 %, regalloc-only; behaviour clean.
-// Register allocation only (the group loops' temporaries; the
-// acting-player copy of field_0x4 is r26 vs r30), plus the literal pool
-// (@NNN vs lbl_80540044) until the unit's literals are in order.
 // The player's input each frame (update A, update_80253E6C): the 'FORM' call
 // of a group leader and the four direction picks (setGroupMode_80248004(dir, true))
 // on the pad buttons or the C stick.
@@ -3032,7 +3028,7 @@ void Player_804A6F38::fn_802490A8() {
         }
         return;
     }
-    if (!viewLayerFlag(mLayer_0x3b4) && fn_80246B10(0x40)) {
+    if (!viewLayerFlag(getLayer()) && fn_80246B10(0x40)) {
         if (fn_80246D1C(8)) {
             if (!fn_80246B10(1) && !fn_80246B10(2)) {
                 setGroupMode_80248004(2, true);
@@ -3838,13 +3834,10 @@ bool Player_804A6F38::fn_80243C64() {
     return false;
 }
 
-// FIXME: 99.98 %, regalloc-only; behaviour clean.
-// Register allocation only (the group loops' count / index /
-// leader temporaries, as in fn_802486A0).
 // Whether the pad points sideways for the facing 0x3DC on a flagged layer
 // (viewLayerFlag): x right while facing 0 or 1 turns the player to 3.
 bool Player_804A6F38::fn_80243234() {
-    if (!viewLayerFlag(mLayer_0x3b4)) {
+    if (!viewLayerFlag(getLayer())) {
         return false;
     }
     if ((mFacing_0x3dc == 0 && fn_8024712C() > 0.0f) || (mFacing_0x3dc == 1 && fn_8024712C() > 0.0f)) {
