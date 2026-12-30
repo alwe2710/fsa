@@ -3007,7 +3007,6 @@ void cls_804AF6E4::do_character(int c) {
     }
 }
 
-// FIXME: 99.91 %, scheduling+regalloc; behaviour clean.
 bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
     f32 ratio = field_0x48 / field_0x38->getCellWidth();
     switch (tag) {
@@ -3029,9 +3028,7 @@ bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
         field_0x19c[field_0x1fd + 3] = field_0x4c[field_0x201];
         field_0x1ee[field_0x1fd + 3] = field_0x201;
         field_0x1fd++;
-        JUTFont::TWidth width;
-        field_0x38->getWidthEntry(' ', &width);
-        field_0x4c[field_0x201] += 2.0f * (ratio * (field_0x44 * (s32)width.w1));
+        field_0x4c[field_0x201] += 2.0f * getCharWidth(ratio, ' ');
         field_0xf4[field_0x201] += 3.0f;
         field_0x22d[field_0x201] += 2;
         return true;
@@ -3042,9 +3039,7 @@ bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
         field_0x19c[field_0x1fd + 3] = field_0x4c[field_0x201];
         field_0x1ee[field_0x1fd + 3] = field_0x201;
         field_0x1fd++;
-        JUTFont::TWidth width;
-        field_0x38->getWidthEntry(' ', &width);
-        field_0x4c[field_0x201] += 2.0f * (ratio * (field_0x44 * (s32)width.w1));
+        field_0x4c[field_0x201] += 2.0f * getCharWidth(ratio, ' ');
         field_0xf4[field_0x201] += 3.0f;
         field_0x22d[field_0x201]++;
         return true;
@@ -3077,9 +3072,7 @@ bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
         field_0x19c[field_0x282] = field_0x4c[field_0x201];
         field_0x1ee[field_0x282] = field_0x201;
         field_0x1fe[field_0x282] = field_0x22d[field_0x201];
-        JUTFont::TWidth width;
-        field_0x38->getWidthEntry(' ', &width);
-        field_0x4c[field_0x201] += 5.0f * (ratio * (field_0x44 * (s32)width.w1));
+        field_0x4c[field_0x201] += 5.0f * getCharWidth(ratio, ' ');
         field_0xf4[field_0x201] += 3.0f;
         field_0x22d[field_0x201]++;
         field_0x282++;
@@ -3097,9 +3090,7 @@ bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
         field_0x19c[field_0x282] = field_0x4c[field_0x201];
         field_0x1ee[field_0x282] = field_0x201;
         field_0x1fe[field_0x282] = field_0x22d[field_0x201];
-        JUTFont::TWidth width;
-        field_0x38->getWidthEntry(' ', &width);
-        field_0x4c[field_0x201] += lbl_8050DB0C.field_0x4c[0x151] * (ratio * (field_0x44 * (s32)width.w1));
+        field_0x4c[field_0x201] += lbl_8050DB0C.field_0x4c[0x151] * getCharWidth(ratio, ' ');
         field_0xf4[field_0x201] += 3.0f;
         field_0x22d[field_0x201]++;
         field_0x282++;

@@ -93,6 +93,12 @@ public:
         field_0xf4[field_0x201] += 6.0f;
         field_0x22d[field_0x201]++;
     }
+    // Inlined: the width of one character, scaled by `ratio`.
+    f32 getCharWidth(f32 ratio, int c) {
+        JUTFont::TWidth width;
+        field_0x38->getWidthEntry(c, &width);
+        return ratio * (field_0x44 * (s32)width.w1);
+    }
     // Inlined: the width of one character, scaled by `ratio`, added to the current line.
     void addCharWidth(f32 ratio, int c) {
         JUTFont::TWidth width;
@@ -128,9 +134,9 @@ public:
     // Inlined by do_tag: sets bit `index` (0..63) of the two mask words.
     void setMasked(int index) {
         if (index < 32) {
-            field_0x3c |= 1 << index;
+            field_0x3c |= (u64)(1 << index);
         } else if (index < 64) {
-            field_0x40 |= 1 << (index - 32);
+            field_0x40 |= (u64)(1 << (index - 32));
         }
     }
     // Inlined by do_tag: clears it (the upper word without the 32 offset, as the original).
