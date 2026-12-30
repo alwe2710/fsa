@@ -16,6 +16,7 @@ public:
     // 0x8014F76C: lets go of the actor held at field_0x250 (it drops with vertical speed 3).
     /* 0x44 */ virtual void vfunc_0x44();
     inline s32 releasePlayer();
+    inline u8 sweepWall();
     s32 getField_0x248() const { return field_0x248; }
 
     // SHARED-EDIT: carved from field_0x230[0x58] (game/act_hinox.cpp).
