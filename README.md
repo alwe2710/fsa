@@ -15,10 +15,14 @@
 
 <p align="center">
   A byte-matching decompilation of <i>The Legend of Zelda: Four Swords Adventures</i> for the GameCube.
+  <br>
+  <sub>The <a href="https://github.com/sh1ftmaker/fsaport">web port</a> is built from this code and <a href="https://sh1ftmaker.github.io/fsaport/deluxe/">runs in the browser</a> with your own disc image.</sub>
 </p>
 
 <p align="center">
   <a href="https://sh1ftmaker.github.io/fsa/"><b>Progress site</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://sh1ftmaker.github.io/fsaport/deluxe/"><b>Play the web port</b></a>
   &nbsp;·&nbsp;
   <a href="#progress"><b>Progress</b></a>
   &nbsp;·&nbsp;
