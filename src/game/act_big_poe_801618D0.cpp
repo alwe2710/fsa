@@ -131,7 +131,7 @@ void BigPoe_804A0440::init() {
 
 // 0x80162628.
 // FIXME(shotgun): 99.15 %, missing/extra; behaviour near.
-// The original uses a derived pointer for the last timers and has an extra beq at +0x14D8.
+// The original uses a derived pointer for the last timers and has an extra beq at +0x14C4.
 // Prologue scheduling, two stack temporaries and registers differ.
 void BigPoe_804A0440::update() {
     mLife = 10000;
