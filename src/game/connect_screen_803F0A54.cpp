@@ -262,6 +262,24 @@ static inline void setPlayerKind(GameRoot_8049EF20* root, s32 player, u8 kind) {
     root->field_0x83 |= (u8)(kind << (2 * player));
 }
 
+// Makes a layer of `width` x `height` the ortho projection.
+static inline void setLayerOrtho(f32 width, f32 height) {
+    JGeometry::TBox2f box(0.0f, 0.0f, width, height);
+    gGameRoot2_8053AB10->fn_8013B414(&box, true);
+}
+
+// How far a move that takes `length` frames from frame `start` on still has to
+// go: from 1 down to 0, slowing down towards the end.
+static inline f32 easeOutRatio(s32 frame, s32 start, s32 length) {
+    return (f32)((length - (frame - start)) * (length - (frame - start))) / (length * length);
+}
+
+// Draws frame `frame` of player_sob.bin (as in game/result_screen_803A8DFC.cpp).
+static inline void drawPlayerSprite(const JGeometry::TVec3f* pos, s32 frame, SpriteParams_801F5AE0* params) {
+    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+    gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, 1.0f, 1.0f);
+}
+
 static inline s16 nextUnconnected(s16 start, s32 last) {
     s16 cur = start;
     for (s32 i = 0; i <= last; i++) {
@@ -1976,8 +1994,6 @@ void ConnectScreen_804B0F10::fn_803F5410() {
     lbl_8053AED8->draw_80440EE8();
 }
 
-// FIXME(shotgun): 99.17 %, missing/extra; behaviour clean.
-// Left: the else value of `t` goes through f0 (fmr f24) in the original.
 void ConnectScreen_804B0F10::fn_803F4120() {
     for (s32 i = 0; i < 4; i++) {
         if (isPlayerBitSet(gGameRoot_8053AAF8, i + 4) != 0) {
@@ -1995,7 +2011,7 @@ void ConnectScreen_804B0F10::fn_803F4120() {
                     if (field_0x248 < 50) {
                         alpha = 105.0f * ((f32)(field_0x248 * field_0x248) / 2500.0f) + 150.0f;
                     } else {
-                        alpha = 105.0f * ((f32)((50 - (field_0x248 - 50)) * (50 - (field_0x248 - 50))) / 2500.0f) + 150.0f;
+                        alpha = 105.0f * easeOutRatio(field_0x248, 50, 50) + 150.0f;
                     }
                 } else {
                     alpha = 150;
@@ -2019,7 +2035,7 @@ void ConnectScreen_804B0F10::fn_803F4120() {
                     if (field_0x24a < 50) {
                         t = (f32)(field_0x24a * field_0x24a) / 2500.0f;
                     } else {
-                        t = (f32)((50 - (field_0x24a - 50)) * (50 - (field_0x24a - 50))) / 2500.0f;
+                        t = easeOutRatio(field_0x24a, 50, 50);
                     }
                     mEntryScreen_0x8->search(lbl_80479258[i])->setAlpha(field_0x253 * t);
                     mEntryScreen_0x8->search(lbl_80479278[i])->setAlpha(field_0x254 * t);
@@ -2085,30 +2101,28 @@ void ConnectScreen_804B0F10::fn_803F4120() {
         }
         f32 w1 = mArrowAnimScreens_0x18[i]->search('NULL_001')->getWidth();
         J2DPane* pane = mEntryScreen_0x8->search(lbl_80479378[i]);
-        f32 x = mEntryScreen_0x8->search('NULL_001')->getBounds()->i.x +
-                mEntryScreen_0x8->search(lbl_80479378[i])->getBounds()->i.x;
-        x += (pane->getWidth() - w1) / 2;
+        f32 baseX = mEntryScreen_0x8->search('NULL_001')->getBounds()->i.x +
+                    mEntryScreen_0x8->search(lbl_80479378[i])->getBounds()->i.x;
+        f32 x = baseX + (pane->getWidth() - w1) / 2;
         f32 h1 = mArrowAnimScreens_0x18[i]->search('NULL_001')->getHeight();
         pane = mEntryScreen_0x8->search(lbl_80479378[i]);
-        f32 y = mEntryScreen_0x8->search('NULL_001')->getBounds()->i.y +
-                mEntryScreen_0x8->search(lbl_80479378[i])->getBounds()->i.y;
-        y += (pane->getHeight() - h1) / 2;
+        f32 baseY = mEntryScreen_0x8->search('NULL_001')->getBounds()->i.y +
+                    mEntryScreen_0x8->search(lbl_80479378[i])->getBounds()->i.y;
+        f32 y = baseY + (pane->getHeight() - h1) / 2;
         mArrowAnimScreens_0x18[i]->search('NULL_001')->move(x, y);
-        f32 x2 = mEntryScreen_0x8->search('Ndata03')->getBounds()->i.x +
-                 mEntryScreen_0x8->search(lbl_80479398[i])->getBounds()->i.x;
-        f32 y0 = mConnectAnimScreens_0x28[i]->search('Pccaa00')->getBounds()->i.y;
-        f32 y2 = mEntryScreen_0x8->search(lbl_804792F8[i][1])->getBounds()->i.y +
-                 (mEntryScreen_0x8->search('Ndata03')->getBounds()->i.y +
-                  mEntryScreen_0x8->search(lbl_80479398[i])->getBounds()->i.y) -
-                 y0;
-        mConnectAnimScreens_0x28[i]->search('Ndatay00')->move(x2, y2);
+        x = mEntryScreen_0x8->search('Ndata03')->getBounds()->i.x +
+            mEntryScreen_0x8->search(lbl_80479398[i])->getBounds()->i.x;
+        y = mEntryScreen_0x8->search(lbl_804792F8[i][1])->getBounds()->i.y +
+            (mEntryScreen_0x8->search('Ndata03')->getBounds()->i.y +
+             mEntryScreen_0x8->search(lbl_80479398[i])->getBounds()->i.y) -
+            mConnectAnimScreens_0x28[i]->search('Pccaa00')->getBounds()->i.y;
+        mConnectAnimScreens_0x28[i]->search('Ndatay00')->move(x, y);
         mConnectAnimScreens_0x28[i]->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
         if (mState_0x1c4 != 3 && !(gGameRoot_8053AAF8->mPlayerMask & (u8)(1 << (i + 4)))) {
             mArrowAnimScreens_0x18[i]->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
         }
     }
-    JGeometry::TBox2f box(0.0f, 0.0f, 224.0f, 168.0f);
-    gGameRoot2_8053AB10->fn_8013B414(&box, true);
+    setLayerOrtho(224.0f, 168.0f);
     for (s32 i = 0; i < 4; i++) {
         SpriteParams_801F5AE0 params;
         params.field_0x0[7] = i + 12;
@@ -2129,25 +2143,18 @@ void ConnectScreen_804B0F10::fn_803F4120() {
             } else {
                 params.field_0x10.a = 255.0f * scale;
             }
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0x10, &params);
         } else {
             s32 count = field_0x210[i];
             params.field_0x10.a = 255.0f * scale;
             if (count <= 10) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xDB, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, 0xDB, &params);
             } else if (count <= 36) {
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(
-                    &pos, gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin"), (count - 10) / 2 + 0xDB,
-                    &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, (count - 10) / 2 + 0xDB, &params);
             } else if (count < 100) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, 0xE8, &params);
             } else {
-                s32 frame = lbl_80478AA0[count - 100] + 0x10;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, lbl_80478AA0[count - 100] + 0x10, &params);
             }
         }
     }
