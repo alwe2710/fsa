@@ -248,6 +248,20 @@ static inline void setSpinCenter(Player_804A6F38* player) {
     }
 }
 
+// A direction table's entry (Vec) into a TVec3f.
+static inline void setVec(JGeometry::TVec3f& to, const Vec& from) {
+    to.x = from.x;
+    to.y = from.y;
+    to.z = from.z;
+}
+
+// Move `pos` by a direction table's entry.
+static inline void addStep(JGeometry::TVec3f& pos, const Vec& dir) {
+    JGeometry::TVec3f step;
+    setVec(step, dir);
+    pos.add(step);
+}
+
 // BgRewrite fn_802A20F0 at the eight probe points (fn_8024B298) pushed twice as far from the
 // player (fn_8027A1E0, fn_8027AAD0).
 static inline void rewriteProbes(Player_804A6F38* player) {
@@ -1073,10 +1087,6 @@ void Player_804A6F38::fn_8027B304() {
 // 0x3E8. BgRewrite runs at 0x30C (twice) and the probe points; sound 0x20029; the emitter 0x12B8
 // follows the player and 0x12BC circles it at 20 by the angle 0x11C0 (depths by fn_8024EE0C,
 // heights by fn_8024EE14); the step emitters 0x1378 (tile 0x39) / 0x1374.
-// FIXME: 99.92 %, scheduling+regalloc; behaviour clean.
-// The frame shows the walk-to-spot and probe vectors as locals of this function (0xE0, 0xD4,
-// 0xC8, above the emitter's 0xBC) and the tile-test vectors as temporaries (0xB0 down to 0x2C).
-// Left: the direction step loads y before x.
 void Player_804A6F38::fn_8027AAD0() {
     fn_80274728();
     updateFacing_8027EB04();
@@ -1121,8 +1131,7 @@ void Player_804A6F38::fn_8027AAD0() {
             }
         }
     } else {
-        const Vec& dirStep = lbl_8046BBD8[mMoveDir_0x3e8];
-        mPos.add(JGeometry::TVec3f(dirStep.x, dirStep.y, dirStep.z));
+        addStep(mPos, lbl_8046BBD8[mMoveDir_0x3e8]);
     }
     fn_802709C8();
     fn_802709C8();
