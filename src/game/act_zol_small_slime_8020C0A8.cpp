@@ -64,10 +64,12 @@ void ZolSmallSlime_804A5F40::init() {
     }
 }
 
-// FIXME: 99.40 %, regalloc-only; behaviour clean.
-void ZolSmallSlime_804A5F40::fn_8020C6E8() {
+// The nearest eligible player on this layer, or -1. A helper (name is ours): its loop counter and
+// distance sit in the registers an inlined copy gets, which the same loop written in
+// fn_8020C6E8 itself does not.
+static inline s32 findNearestPlayer(ZolSmallSlime_804A5F40* self) {
     s32 nearest = -1;
-    if (mFlags & 0x2000) {
+    if (self->mFlags & 0x2000) {
         f32 best = FLT_MAX;
         for (s32 i = 0; i < 4; i++) {
             if (!isPlayerActive_8023F264(i)) {
@@ -79,16 +81,23 @@ void ZolSmallSlime_804A5F40::fn_8020C6E8() {
             if (fn_8022F478(i)) {
                 continue;
             }
-            if (getPlayerLayer_8023DE58(i) != getField_0x4()) {
+            if (getPlayerLayer_8023DE58(i) != self->getField_0x4()) {
                 continue;
             }
-            f32 dist = getPlayerDistSq_801D0DA0(i, &mPos);
+            f32 dist = self->getPlayerDistSq_801D0DA0(i, &self->mPos);
             if (dist < best) {
                 best = dist;
                 nearest = i;
             }
         }
     }
+    return nearest;
+}
+
+// Not auto-inlined: updateState_0x90 calls fn_8020C6E8 out of line in the original (docs/INLINING.md, pragma rule 1).
+#pragma auto_inline off
+void ZolSmallSlime_804A5F40::fn_8020C6E8() {
+    s32 nearest = findNearestPlayer(this);
     if (mState == 2) {
         if (nearest < 0) {
             field_0x250 = randInt_801CD664(0x3D) + 0x28;
@@ -117,6 +126,7 @@ void ZolSmallSlime_804A5F40::fn_8020C6E8() {
         }
     }
 }
+#pragma auto_inline reset
 
 void ZolSmallSlime_804A5F40::updateState_0x90(u8 mapHit) {
     fn_8020C6E8();
