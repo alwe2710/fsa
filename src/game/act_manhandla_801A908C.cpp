@@ -100,9 +100,8 @@ void Manhandla_804A2FB0::fn_801AA8F4() {
     }
 }
 
-// FIXME(shotgun): 99.84 %, regalloc-only; behaviour clean.
-// The loop counter uses r27 instead of r26.
 void Manhandla_804A2FB0::init() {
+    s32 serial;
     mBox.set(-7.0f, -7.0f, 7.0f, 7.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);
     field_0x240 = 0;
@@ -145,7 +144,7 @@ void Manhandla_804A2FB0::init() {
         field_0x2b8 = spawnEmitter_8013CC50(mLayer_0x4, &mPos, lbl_8053A108[0], 0, 0, 0, 0, true, 1.0f);
         for (int i = 0; i < 4; i++) {
             field_0x270[i] = getActorManager_801F856C()->spawnActor_801F9484('TTAT', mLayer_0x4, &field_0x280[i], i + 1, -1, -1);
-            s32 serial = field_0x270[i];
+            serial = field_0x270[i];
             if (serial >= 0) {
                 Manhandla_804A2FB0* child = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
                 if (child != 0) {
@@ -192,13 +191,12 @@ static inline void spawnOktm(Manhandla_804A2FB0* self) {
     }
 }
 
-// FIXME: 99.97 %, regalloc-only: the first parentSerial is in r29, the original has r30.
 void Manhandla_804A2FB0::fn_801A9CF4() {
     s32 parentSerial;
     mLife = 10000;
     updateHitReaction_801F3D94(0);
     if (field_0x250 > 0 && field_0x26c == 0) {
-        parentSerial = field_0x268;
+        parentSerial = getField_0x268();
         if (parentSerial >= 0) {
             Manhandla_804A2FB0* parent = static_cast<Manhandla_804A2FB0*>(getActorManager_801F856C()->findActorBySerial_801F666C(parentSerial));
             if (parent != 0 && parent->field_0x250 > 0) {
