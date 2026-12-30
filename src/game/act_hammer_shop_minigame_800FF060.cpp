@@ -100,7 +100,16 @@ inline void HammerShopMinigame_8049C858::facePlayer_inline() {
     }
 }
 
-// FIXME(shotgun): 99.81 %, regalloc-only; behaviour near.
+// Saves every player's item state, clears it, then gives item 5 to `holder`.
+static inline void savePlayerItems(HammerShopMinigame_8049C858* shop, s32 holder) {
+    for (s32 i = 0; i < 4; i++) {
+        shop->field_0x28c[i] = fn_802373EC(i);
+        shop->field_0x29c[i] = fn_8023725C(i);
+        fn_802372F8(i, 0, 1);
+    }
+    fn_802372F8(holder, 5, 1);
+}
+
 void HammerShopMinigame_8049C858::update() {
     JGeometry::TVec3f msgPos = mPos;
     msgPos.y -= 50.0f;
@@ -160,13 +169,7 @@ void HammerShopMinigame_8049C858::update() {
                     fn_803894BC(field_0x240, field_0x284 + 1);
                     fn_8038938C(field_0x240, field_0x260);
                     fn_8038470C(field_0x240, 0x26C);
-                    s32 chosen = field_0x284;
-                    for (s32 i = 0; i < 4; i++) {
-                        field_0x28c[i] = fn_802373EC(i);
-                        field_0x29c[i] = fn_8023725C(i);
-                        fn_802372F8(i, 0, 1);
-                    }
-                    fn_802372F8(chosen, 5, 1);
+                    savePlayerItems(this, field_0x284);
                     field_0x230 = 3;
                     field_0x248 = 0;
                 }
