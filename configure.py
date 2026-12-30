@@ -1484,7 +1484,7 @@ config.libs = [
         Object(Matching, "game/act_lotus.cpp"),
         Object(Matching, "game/act_blizzard_8033F448.cpp"),
         Object(NonMatching, "game/act_zora_lotus.cpp"),
-        Object(NonMatching, "game/act_shadow_link_giant_bomb.cpp"),
+        Object(Matching, "game/act_shadow_link_giant_bomb.cpp"),
         Object(Matching, "game/act_giant_bomb.cpp"),
         Object(Matching, "game/act_bee_80343A70.cpp"),
         Object(NonMatching, "game/act_fish.cpp"),
