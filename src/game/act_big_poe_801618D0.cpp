@@ -131,7 +131,8 @@ void BigPoe_804A0440::init() {
 
 // 0x80162628.
 // FIXME(shotgun): 99.15 %, missing/extra; behaviour near.
-// Ours loads field_0x238 three times where the original loads it four times.
+// The original uses a derived pointer for the last timers and has an extra beq at +0x14D8.
+// Prologue scheduling, two stack temporaries and registers differ.
 void BigPoe_804A0440::update() {
     mLife = 10000;
     f32 x0 = -30.0f;

@@ -34,7 +34,8 @@ Cucco_804AB8C0::~Cucco_804AB8C0() {
 }
 
 // FIXME(shotgun): 94.94 %, scheduling; behaviour clean.
-// The addi for the generator multiplier precedes the li for 1000 here.
+// The stores to 0x230 and 0xB8 occur in later blocks here.
+// The multiplier addi precedes the li for 1000.
 void Cucco_804AB8C0::init() {
     u16 angle = 0;
     mBox.i.x = -7.0f;

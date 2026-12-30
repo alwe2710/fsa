@@ -462,7 +462,7 @@ struct GameRoot_8049EF20 {
     // (2 in mode 9, else 1) and 0x237.
     void fn_8013665C(s32 a, s32 b);
     // A random value in [0, 1). Always inlined; the name is ours.
-    f32 getRandomF();
+    inline f32 getRandomF();
 }; // Size: 0x11C
 
 extern GameRoot_8049EF20* gGameRoot_8053AAF8;
