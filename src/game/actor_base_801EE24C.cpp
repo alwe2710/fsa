@@ -2260,18 +2260,15 @@ void ActorBase_804A5770::getNearestPlayerDir_801EE8F4(JGeometry::TVec3f* outDir,
     }
 }
 
-// FIXME: 99.66 %, scheduling+regalloc; behaviour clean.
-// Scheduling and float registers only: the original loads
-// mPos.y before mPos.z and x last for `pos`; the literals are @NNN until the
-// unit's .sdata2 is in order.
 // The nearest player (all four, or only player - 1): the direction from
 // this actor's top-down position (x, y - z) to the player's position in
 // mPlayerPos_0x1ac[] goes normalised to *outDir (z 0), the distance to *outDist.
 // With no player found the direction is (0, 512, 0).
 void ActorBase_804A5770::getNearestPlayerDir_801EE558(JGeometry::TVec3f* outDir, f32* outDist, s32 player) {
-    JGeometry::TVec3f best(0.0f, 512.0f, 0.0f);
+    JGeometry::TVec3f best;
     JGeometry::TVec3f pos;
     pos.set(mPos);
+    best.set(0.0f, 512.0f, 0.0f);
     pos.y -= pos.z;
     JGeometry::TVec3f diff;
     bool first = true;

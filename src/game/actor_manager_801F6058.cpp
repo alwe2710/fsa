@@ -117,7 +117,21 @@ void ActorManager_804A5800::fn_801F8E4C() {
     field_0x3041 = 0;
 }
 
-// FIXME(shotgun): 99.73 %, regalloc in the inlined fn_801F8448 (list pass); behaviour clean.
+// Unlinks the live actors that were not linked again this frame.
+static inline void unlinkStaleActors(ActorManager_804A5800* manager) {
+    ActorBase_804A5770* next;
+    for (ActorBase_804A5770* actor = manager->mListHead; actor != NULL; actor = next) {
+        next = actor->mListNext;
+        if (actor->mAlive) {
+            if (!actor->mInList) {
+                getActorManager_801F856C()->fn_801F8448(actor);
+            } else {
+                actor->mInList = 0;
+            }
+        }
+    }
+}
+
 // The per-frame update pass. Clears the per-frame serial list (mPushSerials_0x201c), steps the
 // collision box lists, then updates each live actor: with GameView's isInTransition_802DCD0C only those
 // flagged for it (0x11E / 0xC4 / 0xCC); otherwise all of them unless paused (0x11F keeps them
@@ -246,17 +260,7 @@ void ActorManager_804A5800::fn_801F871C() {
         mSharedSound_0x200c->fn_80456154();
     }
     fn_801F6A4C();
-    ActorBase_804A5770* next;
-    for (ActorBase_804A5770* actor = mListHead; actor != NULL; actor = next) {
-        next = actor->mListNext;
-        if (actor->mAlive) {
-            if (!actor->mInList) {
-                getActorManager_801F856C()->fn_801F8448(actor);
-            } else {
-                actor->mInList = 0;
-            }
-        }
-    }
+    unlinkStaleActors(this);
     if (count == 0) {
         getActorManager_801F856C()->setAllDefeated_801F6204(1);
     }

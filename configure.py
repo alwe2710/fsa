@@ -1165,7 +1165,7 @@ config.libs = [
         Object(NonMatching, "game/act_bow_soldier_801555D8.cpp"),
         Object(NonMatching, "game/shadow_circle_80158624.cpp"),
         Object(Matching, "game/act_liftable_item.cpp"),
-        Object(NonMatching, "game/act_bumper.cpp"),
+        Object(Matching, "game/act_bumper.cpp"),
         Object(NonMatching, "game/act_keese.cpp"),
         Object(NonMatching, "game/act_flame.cpp"),
         Object(NonMatching, "game/tu_8015F454.cpp"),

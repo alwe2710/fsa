@@ -219,8 +219,6 @@ static inline void drawQuadVertex(const JGeometry::TVec2f& center, const f32& dx
     GXTexCoord2f32(u, v);
 }
 
-// FIXME: 99.09 %, regalloc-only; behaviour clean.
-// Only the registers of the centre's x and y and the r30/r31 pair (angle, table) differ.
 void cls_801E9AFC::fn_801EA108(const JGeometry::TVec2f* pos, s16 angle, f32 z) {
     f32 s0 = 0.0f;
     f32 s1 = 1.0f;
@@ -232,19 +230,19 @@ void cls_801E9AFC::fn_801EA108(const JGeometry::TVec2f* pos, s16 angle, f32 z) {
         s1 = tmp;
         offset.x = -offset.x;
     }
-    s32 rot = -angle;
-    f32 x = offset.x * JMACosShort(rot) - offset.y * JMASinShort(rot);
-    f32 y = offset.x * JMASinShort(rot) + offset.y * JMACosShort(rot);
-    JGeometry::TVec2f center(pos->x + x, pos->y + y);
+    f32 x = offset.x;
+    offset.x = x * JMACosShort(-angle) - offset.y * JMASinShort(-angle);
+    offset.y = x * JMASinShort(-angle) + offset.y * JMACosShort(-angle);
+    JGeometry::TVec2f center(pos->x + offset.x, pos->y + offset.y);
     f32 left = -4.0f;
     f32 top = -4.0f;
     f32 right = 4.0f;
     f32 bottom = 4.0f;
     GXBegin(GX_QUADS, GX_VTXFMT0, 4);
-    drawQuadVertex(center, left, top, rot, z, s0, 0.0f);
-    drawQuadVertex(center, right, top, rot, z, s1, 0.0f);
-    drawQuadVertex(center, right, bottom, rot, z, s1, 1.0f);
-    drawQuadVertex(center, left, bottom, rot, z, s0, 1.0f);
+    drawQuadVertex(center, left, top, -angle, z, s0, 0.0f);
+    drawQuadVertex(center, right, top, -angle, z, s1, 0.0f);
+    drawQuadVertex(center, right, bottom, -angle, z, s1, 1.0f);
+    drawQuadVertex(center, left, bottom, -angle, z, s0, 1.0f);
 }
 
 // FIXME: 99.68 %, regalloc-only; behaviour clean.

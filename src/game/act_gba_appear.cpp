@@ -83,11 +83,6 @@ void GBAAppear_804B16E0::update() {
     }
 }
 
-// FIXME: 96.74 %, scheduling+regalloc; behaviour clean.
-// The original also computes `addi r4, r27, 0x1c4` (the position argument) later,
-// after the params stores, not before the camera/params setup as here. regalloc-only: the original keeps the scale in f29, cos x / cos y / cos z in
-// f31 / f30 / f3 and sin x / y / z in f28 / f27 / f26; ours has the scale in f31 and the sines
-// and cosines in other registers (the same shape as act_hardhat_beetle's setRotScaleMtx draw).
 void GBAAppear_804B16E0::draw() {
     for (s32 i = 0; i < 4; i++) {
         u8 bit = 1 << i;
@@ -106,15 +101,15 @@ void GBAAppear_804B16E0::draw() {
             params.mMtx = mtx;
             if (mState[i] == 0) {
                 void* res = getMain2DResource_804030C4('TIMG', lbl_804B16C0[i]);
+                const JGeometry::TVec3f& pos = lbl_80529DEC.field_0x1c4[i];
                 if (mLayer_0x4 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&lbl_80529DEC.field_0x1c4[i], res,
-                                                         &params);
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&pos, res, &params);
                 }
             } else if (mState[i] == 1) {
                 void* res = getMain2DResource_804030C4('TIMG', lbl_804B16D0[i]);
+                const JGeometry::TVec3f& pos = lbl_80529DEC.field_0x1c4[i];
                 if (mLayer_0x4 < 8) {
-                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&lbl_80529DEC.field_0x1c4[i], res,
-                                                         &params);
+                    gGameRoot2_8053AB10->field_0x20->drawTimgImage_802F745C(&pos, res, &params);
                 }
             }
             lbl_80529DEC.field_0x236 &= ~bit;
