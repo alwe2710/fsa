@@ -32,9 +32,12 @@ void LifeMeter_804B174C::init() {
     field_0x230 = 0;
 }
 
-// FIXME: 99%. The null check of the findActorBySerial_801F666C result is `mr. r30, r3` here; the original has
-// `cmplwi r3, 0; mr r30, r3` (same registers otherwise). A `found = lookup; actor = found;`
-// alias form matches but was rejected as steering.
+// Matching-only: the lookup as a static inline; as an inline callee its result is tested before being
+// copied into the caller's local (cmplwi; mr) instead of the fused `mr.`.
+static inline ActorBase_804A5770* findActor(s32 serial) {
+    return getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+}
+
 void LifeMeter_804B174C::update() {
     for (s32 i = 0; i < 3; i++) {
         if (mTimers[i] > 0) {
@@ -50,7 +53,7 @@ void LifeMeter_804B174C::update() {
         JGeometry::TVec3f pos;
         ActorBase_804A5770* actor;
         if ((mSpawnParam_0x90 & 0xF) == 0) {
-            actor = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x250);
+            actor = findActor(field_0x250);
             if (!actor || field_0x24c < 0) {
                 mAlive = false;
                 break;
