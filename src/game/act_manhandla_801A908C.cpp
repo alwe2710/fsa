@@ -344,8 +344,9 @@ void Manhandla_804A2FB0::fn_801A96B4() {
                         field_0x234[1] = 50;
                     }
                     JGeometry::TVec3f& childPos = field_0x280[i];
+                    u16 step = i * 0x4000;
                     s32 a = (s32)field_0x2b4;
-                    a += (u16)(i * 0x4000);
+                    a += step;
                     childPos.x = mPos.x;
                     childPos.y = mPos.y;
                     childPos.z = mPos.z;
