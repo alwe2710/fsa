@@ -81,6 +81,7 @@ build/G4SE01/structural.json).
 """
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -639,10 +640,11 @@ def main():
     results = {name: {f: list(v) for f, v in fns.items()} for name, fns in results.items()}
     verify_addresses(results, cfg["units"])
 
-    m = json.loads(REPORT.read_text())["measures"]
+    report = REPORT.read_bytes()
+    m = json.loads(report)["measures"]
     honest = {"functions": m.get("matched_functions", 0), "code": int(m.get("matched_code", 0))}
     fuzzy = {(u["name"], f["name"]): f.get("fuzzy_match_percent", 0.0)
-             for u in json.loads(REPORT.read_text())["units"] for f in u.get("functions", [])}
+             for u in json.loads(report)["units"] for f in u.get("functions", [])}
     done, close, classes, out_units = [0, 0], [0, 0], {}, {}
     wfns, wcls, sfns = {}, {"done": 0.0, "close": 0.0, "open": 0.0}, {}
 
@@ -678,7 +680,7 @@ def main():
     weighted_all = {"code": round(wall, 1), "percent": round(100 * wall / total_code, 4) if total_code else 0.0}
     doc = {
         "total_functions": m["total_functions"], "total_code": int(m["total_code"]),
-        "honest": honest,
+        "honest": honest, "report_sha256": hashlib.sha256(report).hexdigest(),  # the report this belongs to
         "structural": {"functions": honest["functions"] + done[0], "code": honest["code"] + done[1]},
         "done": {"functions": done[0], "code": done[1]},
         "close": {"functions": close[0], "code": close[1]},

@@ -12,10 +12,12 @@ import re
 import subprocess
 from pathlib import Path
 
+import merge_guard
+
 
 def sh(cmd, cwd, check=False, timeout=None, **kw):
     r = subprocess.run(cmd, cwd=cwd, shell=isinstance(cmd, str), capture_output=True,
-                       text=True, timeout=timeout, **kw)
+                       text=True, timeout=timeout, pass_fds=merge_guard.held, **kw)
     if check and r.returncode:
         raise RuntimeError(f"{cmd}: {r.stdout[-2000:]}{r.stderr[-2000:]}")
     return r
@@ -205,8 +207,10 @@ def order_problem(wt, unit, changed):
         if m and lo <= int(m.group(2), 16) < hi:
             addr[m.group(1)] = int(m.group(2), 16)
     obj = wt / "build/G4SE01/src" / unit.replace(".cpp", ".o")
-    nm = sh(["build/binutils/powerpc-eabi-nm", "-n", "--defined-only", str(obj)], wt).stdout.splitlines()
-    seq = [p[2] for p in (l.split(None, 2) for l in nm) if len(p) == 3 and p[1] in "tT" and p[2] in addr]  # weak inlines go elsewhere
+    nm = sh(["build/binutils/powerpc-eabi-nm", "-n", "--defined-only", str(obj)], wt)
+    if nm.returncode:
+        return "the address order can't be checked, nm failed: " + (nm.stderr.strip() or f"exit {nm.returncode}")[-200:]
+    seq = [p[2] for p in (l.split(None, 2) for l in nm.stdout.splitlines()) if len(p) == 3 and p[1] in "tT" and p[2] in addr]  # weak inlines go elsewhere
     for a, b in zip(seq, seq[1:]):
         if addr[a] > addr[b] and (a in changed or b in changed):
             return f"{a} is compiled before {b} but sits after it in the original: keep definitions in address order"

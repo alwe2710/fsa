@@ -126,7 +126,12 @@ def credits():
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    unit, message = sys.argv[1], sys.argv[2]
+    merge(*sys.argv[1:])
+    run("python3", "tools/claim.py", "release", sys.argv[1])
+
+
+def merge(unit, message):
+    """Runs in the checkout's root. The claim is the caller's to release."""
     slug = re.sub(r"\.[^.]*$", "", unit).replace("/", "__")
     branch = f"unit/{slug}"
     if run("git", "status", "--porcelain", "--untracked-files=no").strip():
@@ -182,7 +187,6 @@ def main():
     run("git", "add", SYMBOLS)  # dtk rewrites symbols.txt on every split; keep its form
     run("python3", "tools/site_data.py", "--subject", message.splitlines()[0], "--stage")  # site data, README visuals, README
     run("git", "commit", "-q", "-m", message + TRAILER)
-    run("python3", "tools/claim.py", "release", unit)
     print(run("git", "log", "--oneline", "-1").strip())
 
 

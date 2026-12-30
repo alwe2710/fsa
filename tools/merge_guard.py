@@ -27,10 +27,10 @@ def _record():
     return LOGS / "MERGE-PENDING"
 
 
-def begin(checkout, commit):
-    """Record what `checkout` has to go back to. Raises when that can't be written: then don't merge."""
+def begin(checkout, commit, branch):
+    """Record what `checkout`, on `branch`, has to go back to. Raises when that can't be written: then don't merge."""
     new = _record().with_suffix(".new")
-    new.write_text(json.dumps({"checkout": str(checkout), "commit": commit}) + "\n")
+    new.write_text(json.dumps({"checkout": str(checkout), "commit": commit, "branch": branch}) + "\n")
     os.replace(new, _record())
 
 
@@ -39,27 +39,39 @@ def clear():
 
 
 def pending():
-    """(checkout, commit) of the merge that was neither verified nor undone, or None."""
+    """(checkout, commit, branch) of the merge that was neither verified nor undone, or None."""
     try:
         r = json.loads(_record().read_text())
     except FileNotFoundError:
         return None
-    return Path(r["checkout"]), r["commit"]
+    return Path(r["checkout"]), r["commit"], r.get("branch")
+
+
+held = []  # the lock's file descriptor while this process has it
 
 
 @contextlib.contextmanager
-def locked(recovering=False):
-    LOGS.mkdir(parents=True, exist_ok=True)
+def locked(recovering=False, shared=False):
+    """Pass `held` on to child processes (pass_fds): the lock then stays until the last of them is gone, so a build
+    that outlives a killed grind.py keeps everyone else out of the checkout. `shared` is for reading the trees."""
+    if held or not LOGS.is_dir():  # taken further up; or nothing here merges by itself (a contributor's clone)
+        yield
+        return
+    mode = fcntl.LOCK_SH if shared else fcntl.LOCK_EX
     with open(LOGS / "merge.lock", "a") as lock:
         try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(lock, mode | fcntl.LOCK_NB)
         except BlockingIOError:
             print("waiting for another merge or publish to finish", file=sys.stderr, flush=True)
-            fcntl.flock(lock, fcntl.LOCK_EX)
+            fcntl.flock(lock, mode)
         if _record().exists() and not recovering:
             raise Unfinished(f"an earlier merge was neither checked nor undone ({_record()}). `python3 tools/grind.py "
                              "recover` undoes it; it drops uncommitted changes and later commits in that checkout")
-        yield
+        held.append(lock.fileno())
+        try:
+            yield
+        finally:
+            held.clear()
 
 
 @contextlib.contextmanager

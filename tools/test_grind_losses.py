@@ -9,6 +9,7 @@ import os
 import signal
 import subprocess
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -25,6 +26,7 @@ from test_regression_check import fn, write
 GOOD, WORSE, MATCHED, LOST = [fn()], [fn(pct=99.9, credited=False)], [fn(pct=100)], [fn(pct=90)]
 IDENTITY = {f"GIT_{who}_{k}": v for who in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "t"), ("EMAIL", "t@example.invalid"))}
 real_sh = grind.sh
+grind_symbols = "config/G4SE01/symbols.txt"
 
 
 def git(cwd, *args):
@@ -40,7 +42,9 @@ class Merges(unittest.TestCase):
         self.worker, self.origin = self.tmp / "fsa-wt/g2-w1", self.tmp / "origin.git"
         self.logs.mkdir(parents=True)
         self.calls, self.notes, self.fake = [], [], {}
-        for patch in (mock.patch.dict(os.environ, {**IDENTITY, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}),
+        # without the inherited GIT_DIR and the like, which would send all this to a real repository
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        for patch in (mock.patch.dict(os.environ, {**env, **IDENTITY, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}, clear=True),
                       mock.patch.multiple(grind, MAIN=self.main, INTEG=self.integ, LOGS=self.logs, HALT=self.logs / "HALT",
                                           UNSENT=self.logs / "PUBLISH-PENDING", sh=self.sh,
                                           notify=lambda title, body="": self.notes.append(title),
@@ -50,7 +54,10 @@ class Merges(unittest.TestCase):
             self.addCleanup(patch.stop)
         git(self.tmp, "init", "-q", "--bare", "-b", "matching", str(self.origin))
         git(self.tmp, "init", "-q", "-b", "matching", str(self.main))
+        self.assertEqual(git(self.main, "rev-parse", "--absolute-git-dir"), str(self.main / ".git"))
         (self.main / ".gitignore").write_text("build/\n")
+        (self.main / "config/G4SE01").mkdir(parents=True)
+        (self.main / grind_symbols).write_text("symbols\n")
         self.commit(self.main, GOOD)
         git(self.main, "remote", "add", "origin", str(self.origin))
         git(self.main, "push", "-q", "origin", "matching")
@@ -199,7 +206,7 @@ class Merges(unittest.TestCase):
         before = self.head(self.integ)
         self.assertEqual(self.integrate(), "merge conflict")
         self.restored(self.integ, before)
-        self.fails("git reset -q --hard")
+        self.fails("git reset -q --hard", "git merge --abort")
         with self.assertRaises(merge_guard.Unfinished):
             self.integrate()
 
@@ -260,9 +267,11 @@ class Merges(unittest.TestCase):
             before = self.head(wt)
             pid = os.fork()
             if not pid:  # a process that dies without any handler or finally
-                self.fake = {"ninja": lambda cwd: os._exit(0) if self.head(cwd) != before else None}
-                run(MATCHED)
-                os._exit(1)
+                try:
+                    self.fake = {"ninja": lambda cwd: os._exit(0) if self.head(cwd) != before else None}
+                    run(MATCHED)
+                finally:  # never back into unittest, which would clean up the parent's files
+                    os._exit(1)
             self.assertEqual(os.waitpid(pid, 0)[1], 0)
             self.assertNotEqual(self.head(wt), before)
             with self.assertRaises(merge_guard.Unfinished):
@@ -280,7 +289,7 @@ class Merges(unittest.TestCase):
             self.assertEqual(self.head(wt), before)
 
     def test_the_other_merge_tools_stop_too(self):
-        merge_guard.begin(self.main, self.head(self.main))
+        merge_guard.begin(self.main, self.head(self.main), "matching")
         with mock.patch.object(coord, "run") as run, self.assertRaises(merge_guard.Unfinished):
             coord.cmd_promote(SimpleNamespace(apply=True))
         run.assert_not_called()
@@ -291,6 +300,96 @@ class Merges(unittest.TestCase):
         with mock.patch.object(merge_unit, "main") as main, self.assertRaisesRegex(SystemExit, "not merged"):
             merge_unit.guarded()
         main.assert_not_called()
+
+    def test_recovery_only_moves_the_branch_that_was_merged_into(self):
+        before = self.head(self.main)
+        self.fails("git reset -q --hard")
+        with self.assertRaises(merge_guard.Unfinished):
+            self.publish(WORSE)
+        self.fake = {}
+        merged = self.head(self.main)
+        git(self.main, "switch", "-q", "-c", "other")
+        with self.assertRaisesRegex(SystemExit, "on other now, not on matching"):
+            grind.cmd_recover(None)
+        self.assertEqual((self.head(self.main), merge_guard.pending()[1]), (merged, before))
+        git(self.main, "switch", "-q", "matching")
+        with mock.patch("builtins.print"):
+            grind.cmd_recover(None)
+        self.restored(self.main, before)
+
+    def test_a_child_that_outlives_its_parent_keeps_the_lock(self):
+        done = self.tmp / "done"
+        pid = os.fork()
+        if not pid:
+            try:
+                with merge_guard.locked():
+                    threading.Timer(0.3, lambda: os._exit(0)).start()
+                    real_sh(f"sleep 1.5; touch '{done}'", self.tmp)
+            finally:
+                os._exit(1)
+        self.assertEqual(os.waitpid(pid, 0)[1], 0)
+        self.assertFalse(done.exists())
+        with mock.patch("builtins.print"), merge_guard.locked():
+            self.assertTrue(done.exists())
+
+    def test_workers_do_not_start_from_an_unchecked_tip(self):
+        self.assertEqual(grind.verified_tip(), self.head(self.integ))
+        merge_guard.begin(self.integ, self.head(self.integ), "grind2")
+        for read in (grind.verified_tip, grind.build_queue):
+            with self.assertRaises(merge_guard.Unfinished):
+                read()
+
+    def test_edits_made_during_the_builds(self):
+        for run, wt in self.both():
+            before, builds = self.head(wt), []
+            def edit(cwd):
+                builds.append(1)
+                if len(builds) == at:
+                    (cwd / ".gitignore").write_text("mine")
+            self.fake, at = {"ninja": edit}, 1  # the baseline: nothing is merged, nothing touched
+            self.assertIn("local changes", run(WORSE))
+            self.assertEqual(((wt / ".gitignore").read_text(), self.head(wt), merge_guard.pending()), ("mine", before, None))
+            git(wt, "checkout", "-q", "--", ".")
+            builds.clear()
+            at = 2  # the merged tree: undone, but the edit can be had back
+            with mock.patch("builtins.print") as out:
+                self.assertIn("regressed", run())
+            self.restored(wt, before)
+            kept = next(w for w in out.call_args_list[0].args[0].split() if len(w) == 40)
+            self.assertEqual(git(wt, "show", f"{kept}:.gitignore"), "mine")
+
+    def test_a_merge_git_refuses_leaves_local_changes_alone(self):
+        self.fails("git merge -q --ff-only")
+        with mock.patch.object(grind, "local_changes", lambda _: ""):
+            self.commit(self.integ, MATCHED)
+            (self.main / ".gitignore").write_text("mine")
+            self.assertIn("not a fast-forward", grind.publish_once())
+        self.assertEqual((self.main / ".gitignore").read_text(), "mine")
+        self.assertIsNone(merge_guard.pending())
+
+    def test_symbols_rewritten_by_the_build(self):
+        def rewrite(cwd):
+            write(cwd / "build/G4SE01", *json.loads((cwd / "functions.json").read_text()))
+            (cwd / grind_symbols).write_text("normalized\n")
+            return self.done()
+        self.fake = {"ninja": rewrite}
+        self.assertEqual(self.integrate(MATCHED), "merged")
+        self.assertEqual(self.integrate([fn(pct=100, name="g")]), "merged")
+
+    def test_something_staged_after_the_checks_is_not_published(self):
+        def stage(cwd):
+            (cwd / grind_symbols).write_text("mine")
+            git(cwd, "add", grind_symbols)
+        self.fake = {"gate.py": stage}
+        self.assertIn("published", self.publish(MATCHED))
+        self.assertEqual(git(self.main, "show", "--name-only", "--format=", "HEAD"), "site.txt")
+        self.assertEqual(git(self.main, "diff", "--cached", "--name-only"), grind_symbols)
+
+    def test_another_branch_in_the_integration_checkout(self):
+        git(self.integ, "switch", "-q", "-c", "other")
+        self.assertIn("is not on grind2", self.integrate(MATCHED))
+        self.assertIn("is not on grind2", self.publish(MATCHED))
+        self.assertFalse(grind.catch_up(self.head(self.main)))
 
     # ---- the tree the change is compared with
 
@@ -326,13 +425,46 @@ class Merges(unittest.TestCase):
             raise subprocess.TimeoutExpired("git push", 300)
         for undelivered in (lambda _: self.done(code=1, stderr="rejected"), timeout):
             self.fake = {"git push": undelivered}
-            self.assertRegex(self.publish([fn(pct=100, name=str(id(undelivered)))]), "^FAILED: .* on matching, but not pushed")
+            self.assertRegex(self.publish([fn(pct=100, name=str(id(undelivered)))]), "^FAILED: published commit .*: not pushed")
             commit = self.head(self.main)
             self.assertRegex(self.publish(), "^FAILED")
             self.fake = {}
             self.assertRegex(self.publish(), f"^published {commit[:9]}")
             self.assertEqual(self.at_origin(), commit)
             self.assertEqual(self.publish(), "nothing new")
+
+    def stops(self, text):
+        """publish --every gives up at once."""
+        with mock.patch("time.sleep", side_effect=AssertionError("retried")), mock.patch("builtins.print") as out, \
+                self.assertRaises(SystemExit) as stop:
+            grind.cmd_publish(SimpleNamespace(every=5, accept_loss=None))
+        self.assertEqual(stop.exception.code, 1)
+        self.assertIn(text, out.call_args.args[1])
+
+    def test_a_published_commit_that_was_taken_back(self):
+        self.fails("git push")
+        before = self.head(self.main)
+        self.assertRegex(self.publish(MATCHED), "^FAILED")
+        self.fake = {}
+        git(self.main, "reset", "-q", "--hard", before)
+        self.stops("no longer on matching")
+        self.assertIn("does not have the last published commit", self.integrate())
+        self.assertEqual((self.at_origin(), self.head(self.main)), (before, before))
+        grind.UNSENT.unlink()
+        self.assertIn("published", self.publish())
+
+    def test_origin_moved_on_before_the_push(self):
+        other = self.tmp / "other"
+        git(self.tmp, "clone", "-q", str(self.origin), str(other))
+        theirs = self.commit(other, [], "x")
+        git(other, "push", "-q", "origin", "matching")
+        self.assertIn("origin/matching has other commits", self.publish(MATCHED))
+        self.assertEqual(self.at_origin(), theirs)
+        self.stops("origin/matching has other commits")
+        git(self.main, "merge", "-q", "--no-edit", "FETCH_HEAD")
+        git(self.main, "push", "-q", "origin", "matching")
+        self.assertRegex(self.publish(), "^published")
+        self.assertEqual(self.publish(), "nothing new")
 
     def test_a_push_that_arrived_after_all(self):
         def lost_answer(cwd):
@@ -376,6 +508,30 @@ class Merges(unittest.TestCase):
         self.assertFalse(self.ran("git merge"))
 
 
+class Coordinator(unittest.TestCase):
+    def test_a_push_that_fails_can_be_tried_again(self):
+        claims = {"u": {"state": "accept", "worktree": "w"}}
+        def with_claims(update=None):
+            if update:
+                update(claims)
+            return json.loads(json.dumps(claims))
+        run = mock.Mock(side_effect=SystemExit("push failed"))
+        args = SimpleNamespace(unit="u", message="m")
+        with mock.patch.multiple(coord, with_claims=with_claims, run=run), mock.patch.object(merge_unit, "merge") as merge, \
+                mock.patch("os.chdir"), mock.patch("builtins.print"):
+            with self.assertRaises(SystemExit):
+                coord.cmd_merge(args)
+            self.assertEqual(claims["u"]["state"], "merged")
+            run.side_effect = None
+            coord.cmd_merge(args)
+            merge.assert_called_once_with("u", "m")
+        self.assertEqual(claims, {})
+
+    def test_promotion_needs_a_clean_tree(self):  # a refused unit merge stays staged
+        with mock.patch.object(coord, "run", return_value="M  src/a.cpp"), self.assertRaisesRegex(SystemExit, "not clean"):
+            coord.promote(SimpleNamespace(apply=True))
+
+
 class MergeUnit(unittest.TestCase):
     def test_a_gain_does_not_hide_a_lost_match(self):
         before = {"0x1": (8, 100.0, 8, "f"), "0x2": (0, 90.0, 8, "g"), "0x3": (8, 100.0, 8, "h")}
@@ -385,6 +541,18 @@ class MergeUnit(unittest.TestCase):
 
 
 class OrderCheck(unittest.TestCase):
+    def test_nm_failing_for_a_worker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("symbols.txt", "splits.txt"):
+                path = Path(tmp, "config/G4SE01", name)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            nm = Path(tmp, "build/binutils/powerpc-eabi-nm")
+            nm.parent.mkdir(parents=True)
+            nm.write_text("#!/bin/sh\nexit 1\n")
+            nm.chmod(0o755)
+            self.assertIn("nm failed", grind.ST.order_problem(Path(tmp), "game/a.cpp", set()))
+
     def test_nm_failing(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(order_check, "ROOT", Path(tmp)), mock.patch("sys.stderr"):
             obj = Path(tmp, "build/G4SE01/src/game/a.o")

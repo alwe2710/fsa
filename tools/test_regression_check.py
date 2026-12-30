@@ -5,6 +5,7 @@
 """
 
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -145,6 +146,17 @@ class RegressionCheck(unittest.TestCase):
             self.assertEqual(self.run_main(form, form)[0], 2)
         with self.assertRaisesRegex(RC.ReportError, "older than report_honest.json"):
             RC.credit_map(reports)
+
+    def test_a_structural_report_that_names_its_honest_report(self):
+        write(self.a, fn())
+        honest, path = self.a / "report_honest.json", self.a / "structural.json"
+        named = {**json.loads(path.read_text()), "report_sha256": hashlib.sha256(honest.read_bytes()).hexdigest()}
+        path.write_text(json.dumps(named))
+        os.utime(path, ns=(0, 0))  # the name decides, not the time
+        RC.credit_map(self.a)
+        honest.write_text(honest.read_text() + " ")  # same numbers, another build
+        path.touch()
+        self.cannot_compare("made from another report_honest.json")
 
     def test_a_checkout_never_uses_reports_in_its_root(self):
         write(self.a, fn())
