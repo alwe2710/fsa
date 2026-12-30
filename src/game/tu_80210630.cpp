@@ -18,7 +18,7 @@ static const char* lbl_804A61A8[8] = {
 // Per direction (x, y) offsets in tiles, signed bytes.
 static const s8 lbl_8053FAB8[4][2] = {
     {0x13, -4},
-    {-0x14, -4},
+    {-0x13, -4},
     {0x04, 0x0A},
     {-4, -0x1C},
 };

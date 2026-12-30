@@ -1471,7 +1471,7 @@ config.libs = [
         Object(Matching, "game/act_force_gem_2.cpp"),
         Object(NonMatching, "game/act_cucco.cpp"),
         Object(Matching, "game/act_iron_ball_80333958.cpp"),
-        Object(NonMatching, "game/act_iron_ball_homing_80334318.cpp"),
+        Object(Matching, "game/act_iron_ball_homing_80334318.cpp"),
         Object(NonMatching, "game/act_iron_ball_manager.cpp"),
         Object(Matching, "game/act_two_sword_motion.cpp"),
         Object(Matching, "game/act_treasure_mark.cpp"),
