@@ -1768,7 +1768,6 @@ static inline void takeToken(PrincessZeldaGanonBattle_804A2944* self, ActorBase_
     deleteEmitter(&self->mEmitters[1]);
 }
 
-// FIXME(shotgun): 99.36 %, missing/extra; behaviour clean.
 void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
     switch (mState) {
     case 0x46:
@@ -1793,14 +1792,13 @@ void PrincessZeldaGanonBattle_804A2944::fn_80197EB0() {
             if (actor != NULL) {
                 f32 dx = actor->mPos.x - mPos.x;
                 f32 dy = actor->mPos.y - mPos.y;
-                f32 distSq = dx * dx + dy * dy;
-                if (std::sqrtf(distSq) <= 90.0f) {
+                if (std::sqrtf(dx * dx + dy * dy) <= 90.0f) {
                     field_0x274.z = 0.0f;
                     field_0x274.y = 0.0f;
                     field_0x274.x = 0.0f;
                     mVel_0x3c.zero();
                     field_0x248 = (s16)(JMath::atanTable_.atan2_(dx, dy) * (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180())) + 0x8000;
-                    field_0x24c = (s32)std::sqrtf(distSq);
+                    field_0x24c = (s32)std::sqrtf(dx * dx + dy * dy);
                     for (int i = 0; i < 13; i++) {
                         JPABaseEmitter* emitter = mEmitters[i];
                         if (emitter != NULL) {
