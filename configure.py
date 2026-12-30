@@ -1389,7 +1389,7 @@ config.libs = [
         Object(NonMatching, "game/act_panel_rewrite_npc.cpp"),
         Object(Matching, "game/act_focus_npc.cpp"),
         Object(Matching, "game/act_blindfold.cpp"),
-        Object(NonMatching, "game/act_rank_display.cpp"),
+        Object(Matching, "game/act_rank_display.cpp"),
         Object(Matching, "game/act_on_off_switch.cpp"),
         Object(Matching, "game/act_red_blue_switch.cpp"),
         Object(Matching, "game/act_falling_floor.cpp"),
