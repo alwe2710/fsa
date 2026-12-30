@@ -87,15 +87,11 @@ public:
     void fn_8039934C(s32 minutes, s32 seconds);
     // Inlined: the seconds' mark is a doubled apostrophe, one character twice as wide.
     void addSecondsMarkWidth(f32 ratio) {
-        field_0x4c[field_0x201] += 2.0f * getCharWidth(ratio, '\'');
+        JUTFont::TWidth width;
+        field_0x38->getWidthEntry('\'', &width);
+        field_0x4c[field_0x201] += 2.0f * (ratio * (field_0x44 * (s32)width.w1));
         field_0xf4[field_0x201] += 6.0f;
         field_0x22d[field_0x201]++;
-    }
-    // Inlined: the width of one character, scaled by `ratio`.
-    f32 getCharWidth(f32 ratio, int c) {
-        JUTFont::TWidth width;
-        field_0x38->getWidthEntry(c, &width);
-        return ratio * (field_0x44 * (s32)width.w1);
     }
     // Inlined: the width of one character, scaled by `ratio`, added to the current line.
     void addCharWidth(f32 ratio, int c) {

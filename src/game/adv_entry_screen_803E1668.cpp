@@ -949,9 +949,9 @@ void AdvEntryScreen_804B0B00::fn_803ECC64() {
         if (frame < 15) {
             f32 rate = easeOutRatio(frame, 0, 15);
             field_0x138 = field_0x14c = 400.0f * rate;
-            rate = fadeInRatio(field_0x254[0], 0, 15);
-            fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, rate);
-            fadeScreenPanes(this, lbl_80477C58, field_0x2b5, 22, rate);
+            f32 fade = fadeInRatio(field_0x254[0], 0, 15);
+            fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, fade);
+            fadeScreenPanes(this, lbl_80477C58, field_0x2b5, 22, fade);
         } else {
             field_0x138 = field_0x14c = 0.0f;
             fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, 1.0f);
@@ -1926,41 +1926,18 @@ void AdvEntryScreen_804B0B00::fn_803E6A2C() {
 
 void AdvEntryScreen_804B0B00::fn_803E6A28() {}
 
-// The pane of player count i + 1 in the count menu: the chosen one is raised by
-// `offset`, takes the cursor along and shows its lit version; the others stand still.
-static inline void updateCountPane(AdvEntryScreen_804B0B00* self, s32 i, f32 offset, f32 lit) {
-    const f32& rowY = self->field_0x110[i];
-    if (i == self->field_0x1bc) {
-        f32 x = self->mScreen->search(lbl_80478818[i])->getBounds()->i.x;
-        self->mScreen->search(lbl_80478818[i])->move(x, rowY + offset);
-        if (i == 0) {
-            f32 shadeX = self->mScreen->search('Pscuro02')->getBounds()->i.x;
-            self->mScreen->search('Pscuro02')->move(shadeX, self->field_0x1a0 + offset);
-        } else {
-            f32 top = self->mScreen->search(lbl_80478818[0])->getBounds()->i.y;
-            f32 y = self->field_0x1a0 + self->mScreen->search(lbl_80478818[i])->getBounds()->i.y - top;
-            f32 shadeX = self->mScreen->search('Pscuro02')->getBounds()->i.x;
-            self->mScreen->search('Pscuro02')->move(shadeX, y);
-        }
-        self->mScreen->search(lbl_80478838[i])->hide();
-        self->mScreen->search(lbl_80478858[i])->show();
-        self->mScreen->search(lbl_80478858[i])->setAlpha(lit);
-    } else {
-        f32 x = self->mScreen->search(lbl_80478818[i])->getBounds()->i.x;
-        self->mScreen->search(lbl_80478818[i])->move(x, rowY);
-        self->mScreen->search(lbl_80478838[i])->show();
-        self->mScreen->search(lbl_80478858[i])->hide();
-    }
-}
-
+// FIXME: 99.34 %, scheduling+regalloc; behaviour clean.
+// Registers only: the loop's table pointers / the lit alpha sit in other
+// registers.
 // Draws states 2-4 (the player-count menu, mScreen): the cursor
 // 'Pscuro01' / 'Pscuro02' fades with field_0x1e0[0] (in state 4 it fades to
 // 230 over 15 frames, then by (n - 15)^2 / 225), the chosen count's pane
 // (field_0x1bc) bounces with field_0x254[0] and shows its lit version at
 // 80 * the fade; the others show the plain one.
 void AdvEntryScreen_804B0B00::fn_803E64A0() {
-    f32 lit;
+    f32 offset;
     f32 alpha;
+    f32 lit;
     f32 t;
     if (field_0x1d4 != 4) {
         if (field_0x1e0[0] < 30) {
@@ -1990,9 +1967,29 @@ void AdvEntryScreen_804B0B00::fn_803E64A0() {
         bounce = 0;
     }
     lit = 80.0f * t;
-    f32 offset = 5.0f * (f32)(bounce * bounce) / 25.0f;
+    offset = 5.0f * (f32)(bounce * bounce) / 25.0f;
     for (s32 i = 0; i < 4; i++) {
-        updateCountPane(this, i, offset, lit);
+        if (i == field_0x1bc) {
+            f32 x = mScreen->search(lbl_80478818[i])->getBounds()->i.x;
+            mScreen->search(lbl_80478818[i])->move(x, field_0x110[i] + offset);
+            if (i == 0) {
+                f32 x = mScreen->search('Pscuro02')->getBounds()->i.x;
+                mScreen->search('Pscuro02')->move(x, field_0x1a0 + offset);
+            } else {
+                f32 top = mScreen->search(lbl_80478818[0])->getBounds()->i.y;
+                f32 y = field_0x1a0 + mScreen->search(lbl_80478818[i])->getBounds()->i.y - top;
+                f32 x = mScreen->search('Pscuro02')->getBounds()->i.x;
+                mScreen->search('Pscuro02')->move(x, y);
+            }
+            mScreen->search(lbl_80478838[i])->hide();
+            mScreen->search(lbl_80478858[i])->show();
+            mScreen->search(lbl_80478858[i])->setAlpha(lit);
+        } else {
+            f32 x = mScreen->search(lbl_80478818[i])->getBounds()->i.x;
+            mScreen->search(lbl_80478818[i])->move(x, field_0x110[i]);
+            mScreen->search(lbl_80478838[i])->show();
+            mScreen->search(lbl_80478858[i])->hide();
+        }
     }
     mScreen->search('Pscuro01')->setAlpha(alpha);
     mScreen->search('Pscuro02')->setAlpha(alpha);
