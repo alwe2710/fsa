@@ -796,10 +796,10 @@ void ConnectScreen_804B0F10::fn_803FC304() {
 }
 
 static inline void slideAndFade(ConnectScreen_804B0F10* self, int start, int duration, f32 dist, f32& out, const u64* tags, const u8* alphas, int count) {
-    if (self->field_0x240[0] > start) {
-        if (self->field_0x240[0] < start + duration) {
-            int rem = duration - (self->field_0x240[0] - start);
-            out = dist * ((f32)(rem * rem) / (f32)(duration * duration));
+    s32 frame = self->field_0x240[0];
+    if (frame > start) {
+        if (frame < start + duration) {
+            out = dist * easeOutRatio(frame, start, duration);
             f32 alpha = (f32)(self->field_0x240[0] - start) / (f32)duration;
             if (alpha < 0.0f) {
                 alpha = 0.0f;
@@ -819,10 +819,10 @@ static inline void slideAndFade(ConnectScreen_804B0F10* self, int start, int dur
 }
 
 static inline void slideAndFade2(ConnectScreen_804B0F10* self, int start, int duration, f32 dist, f32& out1, f32& out2, const u64* tags1, const u8* alphas1, int count1, const u64* tags2, const u8* alphas2, int count2) {
-    if (self->field_0x240[0] > start) {
-        if (self->field_0x240[0] < start + duration) {
-            int rem = duration - (self->field_0x240[0] - start);
-            out1 = out2 = dist * ((f32)(rem * rem) / (f32)(duration * duration));
+    s32 frame = self->field_0x240[0];
+    if (frame > start) {
+        if (frame < start + duration) {
+            out1 = out2 = dist * easeOutRatio(frame, start, duration);
             f32 alpha = (f32)(self->field_0x240[0] - start) / (f32)duration;
             if (alpha < 0.0f) {
                 alpha = 0.0f;
@@ -848,22 +848,22 @@ static inline void slideAndFade2(ConnectScreen_804B0F10* self, int start, int du
 }
 
 static inline void slideOnly(ConnectScreen_804B0F10* self, int start, int duration, f32 dist, f32& out) {
-    if (self->field_0x240[0] > start) {
-        if (self->field_0x240[0] < start + duration) {
-            int rem = duration - (self->field_0x240[0] - start);
-            out = dist * ((f32)(rem * rem) / (f32)(duration * duration));
+    s32 frame = self->field_0x240[0];
+    if (frame > start) {
+        if (frame < start + duration) {
+            out = dist * easeOutRatio(frame, start, duration);
         } else {
             out = 0.0f;
         }
     }
 }
 
-// The inner loops swap their counter and pointer registers; .sdata2 @NNN names.
 // Update state 0: slides the player-count screen mScreen in and fades it
 // up (field_0x240[0] counts the frames: the title from 0 to 25, the box
 // from 25 to 45, the three count rows 5 frames apart, the rest from 0 to
 // 15), then enters state 1 at 75.
-// FIXME: 98.90 %, missing/extra; behaviour near.
+// FIXME: 99.98 %, regalloc-only; behaviour clean.
+// Left: the last `y` sits in f31 in the original, f30 here.
 void ConnectScreen_804B0F10::fn_803FB9E4() {
     field_0x240[0]++;
     slideAndFade(this, 0, 25, -150.0f, field_0x110, lbl_80478B18, field_0x25f, 20);
@@ -872,21 +872,18 @@ void ConnectScreen_804B0F10::fn_803FB9E4() {
         if (field_0x240[0] > i * 5) {
             if (field_0x240[0] < i * 5 + 10) {
                 s32 d = 10 - (field_0x240[0] - rowStart(i, 5));
-                field_0x130[i] = -350.0f * ((f32)(d * d) / 100.0f);
-                f32 alpha = (f32)(field_0x240[0] - rowStart(i, 5)) / 10.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
+                f32 rate = (f32)(d * d) / 100.0f;
+                field_0x130[i] = -350.0f * rate;
+                rate = (f32)(field_0x240[0] - rowStart(i, 5)) / 10.0f;
+                if (rate < 0.0f) {
+                    rate = 0.0f;
+                } else if (rate > 1.0f) {
+                    rate = 1.0f;
                 }
-                for (int j = 0; j < 6; j++) {
-                    mScreen->search(lbl_80478BB8[i][j])->setAlpha(fadeAlpha(field_0x273[i][j], alpha));
-                }
+                fadeScreenPanes(this, lbl_80478BB8[i], field_0x273[i], 6, rate);
             } else {
                 field_0x130[i] = 0.0f;
-                for (int j = 0; j < 6; j++) {
-                    mScreen->search(lbl_80478BB8[i][j])->setAlpha(fadeAlpha(field_0x273[i][j], 1.0f));
-                }
+                fadeScreenPanes(this, lbl_80478BB8[i], field_0x273[i], 6, 1.0f);
             }
         }
     }
@@ -1447,8 +1444,8 @@ void ConnectScreen_804B0F10::fn_803F8AE4() {
     }
 }
 
-// FIXME: 98.82 %, missing/extra; behaviour near.
-// The inner loops swap their counter and pointer registers; .sdata2 @NNN names.
+// FIXME: 99.98 %, regalloc-only; behaviour clean.
+// Left: the last `y` sits in f31 in the original, f30 here.
 // Update state 7: slides mEntryConScreen_0xc's game-select panes in and fades them up
 // (field_0x240[0] counts the frames: the title from 0 to 25, the rows
 // 10 frames apart, the rule box from 0 to 15), then enters state 8 at 75.
@@ -1459,27 +1456,23 @@ void ConnectScreen_804B0F10::fn_803F8354() {
     if (frame > 0) {
         if (frame < 25) {
             s32 d = 25 - frame;
-            field_0x164 = -200.0f * ((f32)(d * d) / 625.0f);
-            f32 alpha = (f32)field_0x240[0] / 25.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
+            f32 rate = (f32)(d * d) / 625.0f;
+            field_0x164 = -200.0f * rate;
+            rate = (f32)field_0x240[0] / 25.0f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
             }
-            for (int i = 0; i < 20; i++) {
-                mEntryConScreen_0xc->search(lbl_80479050[i])->setAlpha(fadeAlpha(field_0x312[i], alpha));
-            }
+            fadeConPanes(this, lbl_80479050, field_0x312, 20, rate);
         } else {
             field_0x164 = 0.0f;
-            for (int i = 0; i < 20; i++) {
-                mEntryConScreen_0xc->search(lbl_80479050[i])->setAlpha(fadeAlpha(field_0x312[i], 1.0f));
-            }
+            fadeConPanes(this, lbl_80479050, field_0x312, 20, 1.0f);
         }
     }
     if (field_0x240[0] > 25) {
         if (field_0x240[0] < 45) {
-            s32 d = 20 - (field_0x240[0] - 25);
-            field_0x168 = -200.0f * ((f32)(d * d) / 400.0f);
+            field_0x168 = -200.0f * easeOutRatio(field_0x240[0], 25, 20);
         } else {
             field_0x168 = 0.0f;
         }
@@ -1488,21 +1481,18 @@ void ConnectScreen_804B0F10::fn_803F8354() {
         if (field_0x240[0] > i * 10) {
             if (field_0x240[0] < i * 10 + 15) {
                 s32 d = 15 - (field_0x240[0] - rowStart(i, 10));
-                field_0x184[i] = 300.0f * ((f32)(d * d) / 225.0f);
-                f32 alpha = (f32)(field_0x240[0] - rowStart(i, 10)) / 15.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
+                f32 rate = (f32)(d * d) / 225.0f;
+                field_0x184[i] = 300.0f * rate;
+                rate = (f32)(field_0x240[0] - rowStart(i, 10)) / 15.0f;
+                if (rate < 0.0f) {
+                    rate = 0.0f;
+                } else if (rate > 1.0f) {
+                    rate = 1.0f;
                 }
-                for (int j = 0; j < 5; j++) {
-                    mEntryConScreen_0xc->search(lbl_804790F0[i][j])->setAlpha(fadeAlpha(field_0x326[i][j], alpha));
-                }
+                fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, rate);
             } else {
                 field_0x184[i] = 0.0f;
-                for (int j = 0; j < 5; j++) {
-                    mEntryConScreen_0xc->search(lbl_804790F0[i][j])->setAlpha(fadeAlpha(field_0x326[i][j], 1.0f));
-                }
+                fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, 1.0f);
             }
         }
     }
@@ -1510,21 +1500,18 @@ void ConnectScreen_804B0F10::fn_803F8354() {
     if (frame > 0) {
         if (frame < 15) {
             s32 d = 15 - frame;
-            field_0x198 = -450.0f * ((f32)(d * d) / 225.0f);
-            f32 alpha = (f32)field_0x240[0] / 15.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
+            f32 rate = (f32)(d * d) / 225.0f;
+            field_0x198 = -450.0f * rate;
+            rate = (f32)field_0x240[0] / 15.0f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
             }
-            for (i = 0; i < 26; i++) {
-                mEntryConScreen_0xc->search(lbl_80479168[i])->setAlpha(fadeAlpha(field_0x335[i], alpha));
-            }
+            fadeConPanes(this, lbl_80479168, field_0x335, 26, rate);
         } else {
             field_0x198 = 0.0f;
-            for (int i = 0; i < 26; i++) {
-                mEntryConScreen_0xc->search(lbl_80479168[i])->setAlpha(fadeAlpha(field_0x335[i], 1.0f));
-            }
+            fadeConPanes(this, lbl_80479168, field_0x335, 26, 1.0f);
         }
     }
     if (field_0x240[0] >= 75) {
@@ -1572,7 +1559,7 @@ void ConnectScreen_804B0F10::fn_803F8050() {
     stepCursorTimer(this);
 }
 
-// FIXME(shotgun): 98.99 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.66 %, scheduling+regalloc; behaviour clean.
 void ConnectScreen_804B0F10::fn_803F726C() {
     if (field_0x1ac != 2) {
         if (field_0x210[0] < 100) {
@@ -1598,14 +1585,10 @@ void ConnectScreen_804B0F10::fn_803F726C() {
             } else if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
-            for (int i = 0; i < 20; i++) {
-                mEntryConScreen_0xc->search(lbl_80479050[i])->setAlpha(fadeAlpha(field_0x312[i], alpha));
-            }
+            fadeConPanes(this, lbl_80479050, field_0x312, 20, alpha);
         } else {
             field_0x164 = -200.0f;
-            for (int i = 0; i < 20; i++) {
-                mEntryConScreen_0xc->search(lbl_80479050[i])->setAlpha(fadeAlpha(field_0x312[i], 0.0f));
-            }
+            fadeConPanes(this, lbl_80479050, field_0x312, 20, 0.0f);
         }
     }
     s32 frame = field_0x240[0];
@@ -1635,14 +1618,10 @@ void ConnectScreen_804B0F10::fn_803F726C() {
                     } else if (alpha > 1.0f) {
                         alpha = 1.0f;
                     }
-                    for (int j = 0; j < 5; j++) {
-                        mEntryConScreen_0xc->search(lbl_804790F0[i][j])->setAlpha(fadeAlpha(field_0x326[i][j], alpha));
-                    }
+                    fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, alpha);
                 } else {
                     field_0x184[i] = 300.0f;
-                    for (int j = 0; j < 5; j++) {
-                        mEntryConScreen_0xc->search(lbl_804790F0[i][j])->setAlpha(fadeAlpha(field_0x326[i][j], 0.0f));
-                    }
+                    fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, 0.0f);
                 }
             }
         }
@@ -1658,15 +1637,11 @@ void ConnectScreen_804B0F10::fn_803F726C() {
                     } else if (alpha > 1.0f) {
                         alpha = 1.0f;
                     }
-                    for (int j = 0; j < 5; j++) {
-                        mEntryConScreen_0xc->search(lbl_804790F0[idx][j])->setAlpha(fadeAlpha(field_0x326[idx][j], alpha));
-                    }
+                    fadeConPanes(this, lbl_804790F0[idx], field_0x326[idx], 5, alpha);
                 } else {
                     s16 idx = *src;
                     field_0x184[idx] = 300.0f;
-                    for (int j = 0; j < 5; j++) {
-                        mEntryConScreen_0xc->search(lbl_804790F0[idx][j])->setAlpha(fadeAlpha(field_0x326[idx][j], 0.0f));
-                    }
+                    fadeConPanes(this, lbl_804790F0[idx], field_0x326[idx], 5, 0.0f);
                 }
             }
         }
@@ -1680,15 +1655,11 @@ void ConnectScreen_804B0F10::fn_803F726C() {
                 } else if (alpha > 1.0f) {
                     alpha = 1.0f;
                 }
-                for (int j = 0; j < 5; j++) {
-                    mEntryConScreen_0xc->search(lbl_804790F0[row][j])->setAlpha(fadeAlpha(field_0x326[row][j], alpha));
-                }
+                fadeConPanes(this, lbl_804790F0[row], field_0x326[row], 5, alpha);
             } else {
                 field_0x184[field_0x1a8] = 300.0f;
                 s32 row = field_0x1a8;
-                for (int j = 0; j < 5; j++) {
-                    mEntryConScreen_0xc->search(lbl_804790F0[row][j])->setAlpha(fadeAlpha(field_0x326[row][j], 0.0f));
-                }
+                fadeConPanes(this, lbl_804790F0[row], field_0x326[row], 5, 0.0f);
             }
         }
     }
@@ -1701,14 +1672,10 @@ void ConnectScreen_804B0F10::fn_803F726C() {
             } else if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
-            for (int i = 0; i < 26; i++) {
-                mEntryConScreen_0xc->search(lbl_80479168[i])->setAlpha(fadeAlpha(field_0x335[i], alpha));
-            }
+            fadeConPanes(this, lbl_80479168, field_0x335, 26, alpha);
         } else {
             field_0x198 = -450.0f;
-            for (int i = 0; i < 26; i++) {
-                mEntryConScreen_0xc->search(lbl_80479168[i])->setAlpha(fadeAlpha(field_0x335[i], 0.0f));
-            }
+            fadeConPanes(this, lbl_80479168, field_0x335, 26, 0.0f);
         }
     }
     if (field_0x240[0] >= 48) {
