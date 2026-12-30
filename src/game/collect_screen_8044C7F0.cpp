@@ -960,6 +960,15 @@ s32 fn_8044F664() {
     return 9;
 }
 
+// What is left of 2000 (at least 0).
+static inline s32 remaining(s32 total) {
+    s32 left = 2000 - total;
+    if (left < 0) {
+        left = 0;
+    }
+    return left;
+}
+
 // Hides the six digit panes of both rows, then shows the digits of value without leading zeros
 // (inlined twice by fn_8044D894).
 inline void CollectScreen_804B1D58::setDigits(s32 value) {
@@ -988,7 +997,6 @@ inline void CollectScreen_804B1D58::setDigits(s32 value) {
 
 // Refreshes the screen: recolours the three tabs, shows the rupee count, the players' rows and
 // emitters, the second list's rows, and the total (field_0x11c) or the digits of what is left.
-// FIXME: 99.39 %, missing/extra; behaviour clean.
 void CollectScreen_804B1D58::fn_8044D894() {
     for (s32 i = 0; i < 3; i++) {
         if (i == field_0xf8) {
@@ -1015,13 +1023,12 @@ void CollectScreen_804B1D58::fn_8044D894() {
     if (lbl_8050EC80.getCurrentFile().field_0x67 & 1) {
         field_0xc[8]->mPane->show();
         field_0xc[9]->mPane->show();
-        s32 rupees = lbl_80529DEC.field_0x24f;
-        s32 tens = rupees / 10;
-        rupees %= 10;
+        s32 tens = lbl_80529DEC.field_0x24f / 10;
+        s32 ones = lbl_80529DEC.field_0x24f % 10;
         const ResTIMG* image = static_cast<const ResTIMG*>(getMain2DResource_804030C4('TIMG', lbl_804B1D30[tens]));
         static_cast<J2DPicture*>(mScreen->search('Pfsk01'))->changeTexture(image, 0);
         static_cast<J2DPicture*>(mScreen->search('Pfs01'))->changeTexture(image, 0);
-        image = static_cast<const ResTIMG*>(getMain2DResource_804030C4('TIMG', lbl_804B1D30[rupees]));
+        image = static_cast<const ResTIMG*>(getMain2DResource_804030C4('TIMG', lbl_804B1D30[ones]));
         static_cast<J2DPicture*>(mScreen->search('Pfsk02'))->changeTexture(image, 0);
         static_cast<J2DPicture*>(mScreen->search('Pfs02'))->changeTexture(image, 0);
     } else {
@@ -1042,39 +1049,36 @@ void CollectScreen_804B1D58::fn_8044D894() {
     }
     if (row >= 0) {
         if (field_0xa4[0] == NULL) {
-            JGeometry::TVec3f pos(
+            field_0xa4[0] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                 mScreen->search(lbl_804911D8[row])->getWidth() / 2.0f +
                     (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[row])->getBounds()->i.x),
                 mScreen->search(lbl_804911D8[row])->getHeight() / 2.0f +
                     (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[row])->getBounds()->i.y),
-                0.0f);
-            field_0xa4[0] = spawnEmitter_8013CC50(0, &pos, lbl_804913D0[row], 0, 0, NULL, NULL, true, 1.0f);
+                0.0f), lbl_804913D0[row], 0, 0, NULL, NULL, true, 1.0f);
             field_0xa4[0]->setStatus(0x40);
             field_0xa4[0]->setStatus(1);
             field_0xa4[0]->setStatus(2);
             field_0xa4[0]->setStatus(4);
         }
         if (field_0xa4[1] == NULL) {
-            JGeometry::TVec3f pos(
+            field_0xa4[1] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                 mScreen->search(lbl_804911D8[row])->getWidth() / 2.0f +
                     (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[row])->getBounds()->i.x),
                 mScreen->search(lbl_804911D8[row])->getHeight() / 2.0f +
                     (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[row])->getBounds()->i.y),
-                0.0f);
-            field_0xa4[1] = spawnEmitter_8013CC50(0, &pos, lbl_804913E0[row], 0, 0, NULL, NULL, true, 1.0f);
+                0.0f), lbl_804913E0[row], 0, 0, NULL, NULL, true, 1.0f);
             field_0xa4[1]->setStatus(0x40);
             field_0xa4[1]->setStatus(1);
             field_0xa4[1]->setStatus(2);
             field_0xa4[1]->setStatus(4);
         }
         if (field_0xa4[2] == NULL) {
-            JGeometry::TVec3f pos(
+            field_0xa4[2] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                 mScreen->search(lbl_804911D8[row])->getWidth() / 2.0f +
                     (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[row])->getBounds()->i.x),
                 mScreen->search(lbl_804911D8[row])->getHeight() / 2.0f +
                     (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[row])->getBounds()->i.y),
-                0.0f);
-            field_0xa4[2] = spawnEmitter_8013CC50(0, &pos, lbl_804913F0[row], 0, 0, NULL, NULL, true, 1.0f);
+                0.0f), lbl_804913F0[row], 0, 0, NULL, NULL, true, 1.0f);
             field_0xa4[2]->setStatus(0x40);
             field_0xa4[2]->setStatus(1);
             field_0xa4[2]->setStatus(2);
@@ -1097,45 +1101,42 @@ void CollectScreen_804B1D58::fn_8044D894() {
     }
     if (row >= 0) {
         if (field_0xc0[0] == NULL) {
-            JGeometry::TVec3f pos(
+            field_0xc0[0] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                 mScreen->search(lbl_80491230[row])->getWidth() / 2.0f +
                     (mScreen->search(lbl_80491230[row])->getBounds()->i.x +
                      (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[row])->getBounds()->i.x)),
                 mScreen->search(lbl_80491230[row])->getHeight() / 2.0f +
                     (mScreen->search(lbl_80491230[row])->getBounds()->i.y +
                      (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[row])->getBounds()->i.y)),
-                0.0f);
-            field_0xc0[0] = spawnEmitter_8013CC50(0, &pos, lbl_80543DE0[row], 0, 0, NULL, NULL, true, 1.0f);
+                0.0f), lbl_80543DE0[row], 0, 0, NULL, NULL, true, 1.0f);
             field_0xc0[0]->setStatus(0x40);
             field_0xc0[0]->setStatus(1);
             field_0xc0[0]->setStatus(2);
             field_0xc0[0]->setStatus(4);
         }
         if (field_0xc0[1] == NULL) {
-            JGeometry::TVec3f pos(
+            field_0xc0[1] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                 mScreen->search(lbl_80491230[row])->getWidth() / 2.0f +
                     (mScreen->search(lbl_80491230[row])->getBounds()->i.x +
                      (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[row])->getBounds()->i.x)),
                 mScreen->search(lbl_80491230[row])->getHeight() / 2.0f +
                     (mScreen->search(lbl_80491230[row])->getBounds()->i.y +
                      (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[row])->getBounds()->i.y)),
-                0.0f);
-            field_0xc0[1] = spawnEmitter_8013CC50(0, &pos, lbl_80543DE8[row], 0, 0, NULL, NULL, true, 1.0f);
+                0.0f), lbl_80543DE8[row], 0, 0, NULL, NULL, true, 1.0f);
             field_0xc0[1]->setStatus(0x40);
             field_0xc0[1]->setStatus(1);
             field_0xc0[1]->setStatus(2);
             field_0xc0[1]->setStatus(4);
         }
         if (field_0xc0[2] == NULL) {
-            JGeometry::TVec3f pos(
+            field_0xc0[2] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                 mScreen->search(lbl_80491230[row])->getWidth() / 2.0f +
                     (mScreen->search(lbl_80491230[row])->getBounds()->i.x +
                      (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[row])->getBounds()->i.x)),
                 mScreen->search(lbl_80491230[row])->getHeight() / 2.0f +
                     (mScreen->search(lbl_80491230[row])->getBounds()->i.y +
                      (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[row])->getBounds()->i.y)),
-                0.0f);
-            field_0xc0[2] = spawnEmitter_8013CC50(0, &pos, lbl_80543DF0[row], 0, 0, NULL, NULL, true, 1.0f);
+                0.0f), lbl_80543DF0[row], 0, 0, NULL, NULL, true, 1.0f);
             field_0xc0[2]->setStatus(0x40);
             field_0xc0[2]->setStatus(1);
             field_0xc0[2]->setStatus(2);
@@ -1148,22 +1149,20 @@ void CollectScreen_804B1D58::fn_8044D894() {
             mScreen->search(lbl_80491130[i])->hide();
             mScreen->search(lbl_804911D8[i])->hide();
             if (field_0x6c[i] == NULL) {
-                JGeometry::TVec3f pos(
+                field_0x6c[i] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                     mScreen->search(lbl_804911D8[i])->getWidth() / 2.0f +
                         (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[i])->getBounds()->i.x),
                     mScreen->search(lbl_804911D8[i])->getHeight() / 2.0f +
                         (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[i])->getBounds()->i.y),
-                    0.0f);
-                field_0x6c[i] = spawnEmitter_8013CC50(0, &pos, lbl_804913B0[i], 0, 0, NULL, NULL, true, 1.0f);
+                    0.0f), lbl_804913B0[i], 0, 0, NULL, NULL, true, 1.0f);
             }
             if (field_0x88[i] == NULL) {
-                JGeometry::TVec3f pos(
+                field_0x88[i] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                     mScreen->search(lbl_804911D8[i])->getWidth() / 2.0f +
                         (mScreen->search('Ndata06')->getBounds()->i.x + mScreen->search(lbl_804911D8[i])->getBounds()->i.x),
                     mScreen->search(lbl_804911D8[i])->getHeight() / 2.0f +
                         (mScreen->search('Ndata06')->getBounds()->i.y + mScreen->search(lbl_804911D8[i])->getBounds()->i.y),
-                    0.0f);
-                field_0x88[i] = spawnEmitter_8013CC50(0, &pos, lbl_804913C0[i], 0, 0, NULL, NULL, true, 1.0f);
+                    0.0f), lbl_804913C0[i], 0, 0, NULL, NULL, true, 1.0f);
             }
         } else {
             mScreen->search(lbl_80491130[i])->show();
@@ -1176,15 +1175,14 @@ void CollectScreen_804B1D58::fn_8044D894() {
         if (set) {
             mScreen->search(lbl_80491210[i])->show();
             if (field_0xb0[i] == NULL) {
-                JGeometry::TVec3f pos(
+                field_0xb0[i] = spawnEmitter_8013CC50(0, &JGeometry::TVec3f(
                     mScreen->search(lbl_80491230[i])->getWidth() / 2.0f +
                         (mScreen->search(lbl_80491230[i])->getBounds()->i.x +
                          (mScreen->search('Ndataj01')->getBounds()->i.x + mScreen->search(lbl_80491210[i])->getBounds()->i.x)),
                     mScreen->search(lbl_80491230[i])->getHeight() / 2.0f +
                         (mScreen->search(lbl_80491230[i])->getBounds()->i.y +
                          (mScreen->search('Ndataj01')->getBounds()->i.y + mScreen->search(lbl_80491210[i])->getBounds()->i.y)),
-                    0.0f);
-                field_0xb0[i] = spawnEmitter_8013CC50(0, &pos, lbl_80543DD8[i], 0, 0, NULL, NULL, true, 1.0f);
+                    0.0f), lbl_80543DD8[i], 0, 0, NULL, NULL, true, 1.0f);
             }
         } else {
             mScreen->search(lbl_80491210[i])->hide();
@@ -1205,11 +1203,7 @@ void CollectScreen_804B1D58::fn_8044D894() {
         mAnm_0xd0->setFrame(1.0f);
         mScreen->search('Pswbli')->setAlpha(30);
     } else {
-        s32 value = 2000 - field_0x11c;
-        if (value < 0) {
-            value = 0;
-        }
-        setDigits(value);
+        setDigits(remaining(field_0x11c));
         field_0xc[6]->mPane->hide();
         if (fn_802DE814()) {
             field_0xc[10]->mPane->hide();
