@@ -66,7 +66,7 @@ def locked(recovering=False, shared=False):
             fcntl.flock(lock, mode)
         if _record().exists() and not recovering:
             raise Unfinished(f"an earlier merge was neither checked nor undone ({_record()}). `python3 tools/grind.py "
-                             "recover` undoes it; it drops uncommitted changes and later commits in that checkout")
+                             "recover` undoes it; it drops later commits in that checkout and sets uncommitted changes aside")
         held.append(lock.fileno())
         try:
             yield
