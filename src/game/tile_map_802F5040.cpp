@@ -2897,7 +2897,8 @@ void TileMap_804AA858::fn_802F6BBC(s32 src, s32 dst) {
     }
 }
 
-// FIXME: 57.44 %, missing/extra; behaviour near.
+// FIXME: 57.44 %, missing/extra; same loads/stores, but the original reuses the already loaded params bytes 0x1c/0x1d
+// (two fewer lbz), keeps six registers live (stmw r26) and schedules differently, which shifts every later row.
 u8 TileMap_804AA858::addFadeSprite_802F6800(const JGeometry::TVec3f* pos, void* res, s32 frame, void* image,
                                  void* res3, SpriteParams_801F5AE0* params) {
     static const GXColor lbl_80471060[18] = {
