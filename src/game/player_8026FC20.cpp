@@ -262,19 +262,6 @@ static inline void addStep(JGeometry::TVec3f& pos, const Vec& dir) {
     pos.add(step);
 }
 
-// BgRewrite fn_802A20F0 at the eight probe points (fn_8024B298) pushed twice as far from the
-// player (fn_8027A1E0, fn_8027AAD0).
-static inline void rewriteProbes(Player_804A6F38* player) {
-    for (s32 i = 0; i < 8; i++) {
-        JGeometry::TVec3f pos;
-        player->fn_8024B298(i, &pos);
-        pos.sub(player->mPos);
-        pos.scale(2.0f);
-        pos.add(player->mPos);
-        gBgRewrite_8053AC98->fn_802A20F0(&pos, player->mPlayerNo_0x4, player->mLayer_0x3b4, 0, 1);
-    }
-}
-
 // Group spin (fn_802486A0() == 3): walk 6 a frame toward this player's spot (getFollowTargetPos_8027FA08),
 // or onto it when closer (fn_8027B648, fn_8027AAD0).
 static inline void walkToGroupSpot(Player_804A6F38* player) {
@@ -1211,10 +1198,6 @@ void Player_804A6F38::fn_8027A908() {
 // sound 0x20010, a view shake, 0x344 = 2.5 against the facing, z 2) or, under fn_8022AF5C's
 // alternative, hands the facing on to the group (setPlayerFacing_80230BF4). Pose 2 falls with 0x344 until
 // it lands.
-// FIXME: 98.30 %, scheduling+regalloc; behaviour clean.
-// Scheduling and registers only: the original stores the three step floats to
-// the stack before scaling (ours scales z first), and keeps `this` in r30 / the old facing in
-// r31 (ours swaps them).
 void Player_804A6F38::fn_8027A1E0() {
     s32 dir = mFacing_0x3dc;
     fn_8027439C();
@@ -1222,13 +1205,9 @@ void Player_804A6F38::fn_8027A1E0() {
         updateFacing_8027EB04();
     }
     if (mSubPose_0x3fd == 1) {
-        f32 speed = field_0xbbc;
-        const Vec& dirStep = lbl_8046BC38[mMoveDir_0x3e8];
         JGeometry::TVec3f step;
-        step.x = dirStep.x;
-        step.y = dirStep.y;
-        step.z = dirStep.z;
-        step.scale(speed);
+        setVec(step, lbl_8046BC38[mMoveDir_0x3e8]);
+        step.scale(field_0xbbc);
         if (mPos.z > 0.0f) {
             step.scale(0.7f);
         }
@@ -1293,7 +1272,14 @@ void Player_804A6F38::fn_8027A1E0() {
     }
     fn_802685D4();
     if (mSubPose_0x3fd == 1) {
-        rewriteProbes(this);
+        for (s32 i = 0; i < 8; i++) {
+            JGeometry::TVec3f pos;
+            fn_8024B298(i, &pos);
+            pos.sub(mPos);
+            pos.scale(2.0f);
+            pos.add(mPos);
+            gBgRewrite_8053AC98->fn_802A20F0(&pos, mPlayerNo_0x4, mLayer_0x3b4, 0, 1);
+        }
         if (mPos.z <= 0.0f && fn_8025196C(mFacing_0x3dc)) {
             if (fn_8022AF5C()) {
                 mSubPose_0x3fd = 2;
