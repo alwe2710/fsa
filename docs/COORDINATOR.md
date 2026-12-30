@@ -32,6 +32,9 @@ python3 tools/coord.py promote --apply        # after merges: flag units that na
   reviewer, separate verdicts and review files). Tiny units (under ~300
   bytes unmatched) go 3-5 to one worker (`coord.py start a b c`), each still
   on its own branch and merged on its own.
+- Merges and pushes to `matching` wait for each other (`tools/merge_guard.py`).
+  When one stops with "neither checked nor undone", a `grind.py` merge was
+  cut off or its undo failed: `python3 tools/grind.py recover` undoes it.
 - Compiler flags: a worker may find its unit's donor-copied `extra_cflags`
   wrong (JKernel/JUtility units carry mkdd's `-O4,s`; the original's
   separate `stw`/`lwz` register saves show `-O4,p`). The reviewer judges it

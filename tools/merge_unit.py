@@ -19,6 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_python  # noqa: F401  (stops on a wrong Python)
+import merge_guard  # noqa: E402
 
 SYMBOLS = "config/G4SE01/symbols.txt"
 OBJECT = re.compile(r'Object\((Matching|NonMatching|Equivalent)(, "[^"]+")')
@@ -166,5 +167,13 @@ def main():
     print(run("git", "log", "--oneline", "-1").strip())
 
 
+def guarded():
+    try:
+        with merge_guard.locked():  # not on top of a merge that was never checked, nor during a publish
+            main()
+    except merge_guard.Unfinished as e:
+        sys.exit(f"not merged: {e}")
+
+
 if __name__ == "__main__":
-    main()
+    guarded()

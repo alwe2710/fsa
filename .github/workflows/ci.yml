@@ -49,8 +49,10 @@ jobs:
         run: |
           python3 -m compileall -q configure.py tools
           git ls-files -z '*.sh' | xargs -0 -n 1 bash -n
-      - name: Test the CI tools
-        run: python3 -m unittest discover -s tools/ci/tests
+      - name: Test the tools
+        run: |
+          python3 -m unittest discover -s tools/ci/tests
+          python3 -m unittest discover -s tools
       - name: Check configuration, sources and generated files
         env:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
