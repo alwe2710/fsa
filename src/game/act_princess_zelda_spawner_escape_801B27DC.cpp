@@ -246,7 +246,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         mVel_0x3c.x = mVel_0x3c.y = mVel_0x3c.z = 0.0f;
         field_0x304 = 0;
         field_0x2f8 = 4;
-    case 4: {
+    case 4:
         if (getField_0x310() < 0) {
             break;
         }
@@ -275,7 +275,6 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
             field_0x2f8 = 0;
         }
         break;
-    }
     case 5:
         field_0x334 = 0.0f;
         mVel_0x3c.x = mVel_0x3c.y = mVel_0x3c.z = 0.0f;
@@ -356,7 +355,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         }
         field_0x2f8 = 9;
     }
-    case 9: {
+    case 9:
         if (getField_0x310() < 0) {
             break;
         }
@@ -387,7 +386,6 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
             field_0x2f8 = 0xA;
         }
         break;
-    }
     case 0xA:
         if (getGameView_802D6A9C()->isInTransition_802DCD0C()) {
             fn_8022ADE4();
