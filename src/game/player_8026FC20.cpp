@@ -3620,10 +3620,6 @@ u8 Player_804A6F38::hitOwnGroup_80272160(s32 damage, const JGeometry::TVec2f* po
     return hitPlayerGroup_80238548(mPlayerNo_0x4, damage, pos, arg);
 }
 
-// FIXME: 99.72 %, regalloc-only; behaviour clean.
-// What differs is register allocation and stack slots
-// (damage r30 / kind r28 / pos r27 there, r27 / r29 / r28 here; the scale constants in f29,
-// here f31).
 bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVec2f* pos, s32 kind) {
     s32 amount = damage;
     if (fn_80240B5C()) {
@@ -3733,7 +3729,7 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
     if (kind == 0x18) {
         if (requestState_80251AEC(0x51)) {
             s16 angle = hitAngle(this, pos);
-            if (viewLayerFlag(mLayer_0x3b4)) {
+            if (viewLayerFlag(getLayer())) {
                 if (angle < -0x4000) {
                     mFacing_0x3dc = 1;
                     mMoveDir_0x3e8 = 1;
@@ -3786,43 +3782,43 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
     }
     JGeometry::TVec3f knockback(dir.x, dir.y, 0.0f);
     if (kind == 1 || kind == 0x19 || kind == 0x1c) {
-        knockback.scale(1.5f);
+        knockback *= 1.5f;
         if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 2 || kind == 0x17) {
-        knockback.scale(3.0f);
+        knockback *= 3.0f;
         if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 3) {
-        knockback.scale(6.0f);
+        knockback *= 6.0f;
         if (amount > 4) {
             knockback.z = 4.0f;
         } else {
             knockback.z = 3.0f;
         }
     } else if (kind == 4 || kind == 7) {
-        knockback.scale(0.75f);
+        knockback *= 0.75f;
         knockback.z = 4.0f;
     } else if (kind == 5 || kind == 8) {
-        knockback.scale(1.0f);
+        knockback *= 1.0f;
         knockback.z = 4.0f;
     } else if (kind == 6 || kind == 9 || kind == 0x13) {
-        knockback.scale(1.5f);
+        knockback *= 1.5f;
         knockback.z = 4.0f;
     } else if (kind == 0x14 || kind == 0x15) {
         knockback.set(0.0f, 0.0f, 0.0f);
     } else if (kind == 0x1b) {
-        knockback.scale(6.0f);
+        knockback *= 6.0f;
     } else if (kind == 0xb || kind == 0xc) {
         knockback.set(0.0f, 0.0f, 0.0f);
     } else if (kind == 0x1a) {
-        knockback.scale(0.5f);
+        knockback *= 0.5f;
         knockback.z = 2.0f;
     }
 
@@ -3870,7 +3866,7 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
             requestState_80251AEC(2);
         }
     } else if (kind == 0x10) {
-        knockback.scale(0.25f);
+        knockback *= 0.25f;
         requested = requestState_80251AEC(0x37);
     } else if (kind == 0x12) {
         field_0x464 = 0;
@@ -3918,7 +3914,7 @@ bool Player_804A6F38::fn_802710C8(s32 attacker, s32 damage, const JGeometry::TVe
         kind == 9 || kind == 0x13 || kind == 0x14 || kind == 0x15 || kind == 0x1a || kind == 0x1b || kind == 0x1c) {
         spawnEmitter_8013CC50(mLayer_0x3b4, &mPos, 0x24a, 1, 1, NULL, NULL, true, 1.0f);
         spawnEmitter_8013CC50(mLayer_0x3b4, &mPos, 0x24b, 1, 1, NULL, NULL, true, 1.0f);
-        s32 layer = mLayer_0x3b4;
+        s32 layer = getLayer();
         if (layer >= 8) {
             getActorManager_801F856C()->spawnActor_801F9484('PEFF', layer, &mPos, (mPlayerNo_0x4 & 3) | 0x28, -1, mPlayerNo_0x4);
         }
