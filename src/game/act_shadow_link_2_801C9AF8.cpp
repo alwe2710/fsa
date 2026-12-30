@@ -102,8 +102,7 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
             return false;
         }
     }
-    JGeometry::TVec2f min;
-    JGeometry::TVec2f max;
+    JGeometry::TBox2f box;
     switch (mState) {
     case 0xE:
     case 0xF:
@@ -119,45 +118,45 @@ u8 ShadowLink2_804A43E8::checkHitByPlayer_0x5C() {
     case 0x28:
         switch (mDir_0x98) {
         case 0:
-            min.x = 7.0f;
-            min.y = -8.0f;
-            max.x = 9.0f;
-            max.y = 8.0f;
+            box.i.x = 7.0f;
+            box.i.y = -8.0f;
+            box.f.x = 9.0f;
+            box.f.y = 8.0f;
             break;
         case 1:
-            min.x = -9.0f;
-            min.y = -8.0f;
-            max.x = -7.0f;
-            max.y = 8.0f;
+            box.i.x = -9.0f;
+            box.i.y = -8.0f;
+            box.f.x = -7.0f;
+            box.f.y = 8.0f;
             break;
         case 2:
-            min.x = -8.0f;
-            min.y = 7.0f;
-            max.x = 8.0f;
-            max.y = 9.0f;
+            box.i.x = -8.0f;
+            box.i.y = 7.0f;
+            box.f.x = 8.0f;
+            box.f.y = 9.0f;
             break;
         case 3:
-            min.x = -8.0f;
-            min.y = -9.0f;
-            max.x = 8.0f;
-            max.y = -7.0f;
+            box.i.x = -8.0f;
+            box.i.y = -9.0f;
+            box.f.x = 8.0f;
+            box.f.y = -7.0f;
             break;
         }
         break;
     default:
-        min.x = 1.0f;
-        max.x = -1.0f;
-        min.y = min.x;
-        max.y = max.x;
+        box.i.x = 1.0f;
+        box.f.x = -1.0f;
+        box.i.y = box.i.x;
+        box.f.y = box.f.x;
         break;
     }
-    if (max.x - min.x > 0.0f && max.y - min.y > 0.0f) {
+    if (box.f.x - box.i.x > 0.0f && box.f.y - box.i.y > 0.0f) {
         f32 savedX0 = mBox.i.x;
         f32 savedY0 = mBox.i.y;
         f32 savedX1 = mBox.f.x;
         f32 savedY1 = mBox.f.y;
         bool hit = false;
-        mBox.set(min.x, min.y, max.x, max.y);
+        mBox.set(box);
         for (p = 0; p < 4; p++) {
             if (p == findOverlappingPlayer_801F285C(&where, NULL, true, p)) {
                 s32 dir = fn_801D0020(&mPos, p, false);
