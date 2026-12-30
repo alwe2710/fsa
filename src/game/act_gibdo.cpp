@@ -52,7 +52,7 @@ void Gibdo_804A3BF8::init() {
     mAnim.setRandomFrame_801D1D60();
 }
 
-// FIXME: 99.71 %, missing/extra. The original keeps a dead `b` after the dir switch of
+// FIXME: 99.58 %, missing/extra. The original keeps a dead `b` after the dir switch of
 // kind 0 (case 2 breaks out; one instruction more than ours), which shifts the jump tables.
 // the original keeps fewer values live (saves r30-r31 only)
 // and its jump table is named jumptable_804A3D24.
@@ -171,7 +171,7 @@ void Gibdo_804A3BF8::fn_801B9DD4(s32 mode) {
         field_0xb0 = 0;
         mFlags |= 0x300;
         mLife = 1;
-        const JUtility::TColor color = gGameRoot2_8053AB10->field_0x2c->field_0x4;
+        JUtility::TColor color = gGameRoot2_8053AB10->field_0x2c->field_0x4;
         JPABaseEmitter* emitters[3];
         spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x329, 0, 0, NULL, NULL, true, 1.0f);
         emitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0x32A, 0, 0, NULL, NULL, true, 1.0f);
