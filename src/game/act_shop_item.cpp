@@ -84,8 +84,8 @@ void ShopItem_8049CDC0::update() {
     box.i.y += mPos.y;
     box.f.x += mPos.x;
     box.f.y += mPos.y;
-    // Matching-only: `slot` is declared above the switch, and the serial and layer are read into
-    // locals before the call.
+    // Matching-only: `slot` is declared above the switch, and the serial is read into a local
+    // before the call.
     s32 slot;
     switch (mState) {
     case 0: {
@@ -106,8 +106,7 @@ void ShopItem_8049CDC0::update() {
             break;
         }
         s32 serial = mSerial;
-        s32 layer = mLayer_0x4;
-        if (showMessage(player, lbl_8046403C[0], serial, layer, mMsgPos)) {
+        if (showMessage(player, lbl_8046403C[0], serial, mLayer_0x4, mMsgPos)) {
             mPlayer = player;
             mState = 1;
         }
