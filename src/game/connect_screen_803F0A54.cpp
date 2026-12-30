@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/PlayerBit.h"
 #include "game/GameState.h"
 #include "game/Effect.h"
@@ -963,7 +964,8 @@ static inline void slideOutOnly(ConnectScreen_804B0F10* self, int start, int dur
     }
 }
 
-// FIXME(shotgun): 97.50 %, missing/extra; behaviour near.
+// FIXME(shotgun): 97.56 %, missing/extra; behaviour near.
+// Ours uses a 0x70-byte frame instead of 0x80 and one fewer immediate 5.
 void ConnectScreen_804B0F10::fn_803FAA88() {
     s32 others[2];
     s32* dst = others;
@@ -1222,7 +1224,8 @@ void ConnectScreen_804B0F10::fn_803F9EA8() {
     mEntryScreen_0x8->search('Ppllbk32')->move(mEntryPpllbkX_0xbc[3], mEntryPpllbkY_0xcc[3] + field_0xdc[3]);
 }
 
-// FIXME(shotgun): 97.53 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 97.60 %, missing/extra; behaviour drift.
+// Ours omits two cmpwi against zero and combines loop counters.
 void ConnectScreen_804B0F10::fn_803F943C() {
     field_0x240[0]++;
     if (field_0x240[0] > 0) {
@@ -1582,7 +1585,8 @@ void ConnectScreen_804B0F10::fn_803F8050() {
     stepCursorTimer(this);
 }
 
-// FIXME(shotgun): 98.99 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 99.10 %, scheduling+regalloc; behaviour clean.
+// The pointer at offset 0x5F0 uses r24 instead of r21 and the counter uses r20 instead of r24.
 void ConnectScreen_804B0F10::fn_803F726C() {
     if (field_0x1ac != 2) {
         if (field_0x210[0] < 100) {

@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Message.h"
 #include "game/Player.h"
@@ -69,12 +70,6 @@ static inline s32 countHalfwayPlayers() {
         }
     }
     return count;
-}
-
-// A random value in [0, 1). The original has this extra inline level: the union slots of the draws
-// come after the locals of the last facePlayer. The name is ours.
-static inline f32 randomUnit() {
-    return randomFloat();
 }
 
 static inline void setCameraScriptBox(const JGeometry::TBox2f& box) {
@@ -343,7 +338,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
 
         if (mTimers[1] == 0) {
             s32 dir;
-            if (randomUnit() < 0.5f) {
+            if (randomFloat() < 0.5f) {
                 savedPos.x = 360.0f;
                 dir = 1;
             } else {
@@ -375,7 +370,7 @@ void ShootingGallery_804A2B18::fn_8019F3AC() {
             field_0x250++;
             if (field_0x250 >= 3) {
                 field_0x250 = 0;
-                mTimers[2] = (s32)(30.0f * randomUnit()) + 90;
+                mTimers[2] = (s32)(30.0f * randomFloat()) + 90;
             }
         }
 

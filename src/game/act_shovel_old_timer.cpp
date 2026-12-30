@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/BgRewrite.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Message.h"
@@ -48,7 +49,8 @@ inline void ShovelOldTimer_804AAB40::showHint(s32 player, s32 msg) {
 }
 
 // Stack slot order and volatile r4-r6 in the inlined findDigSpot still differ.
-// FIXME: 99.78 %, operands; behaviour clean.
+// FIXME: 99.95 %, operands; behaviour clean.
+// The float temporary is at sp+0x4C instead of sp+0x1C.
 void ShovelOldTimer_804AAB40::update() {
     JGeometry::TBox2f box = mBox;
     box.i.x += mPos.x;

@@ -2,6 +2,7 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/act/act_enemy_spawn_area.h"
 
 // Pairs of (actor ID, mSpawnParam_0x90). init indexes it by pair (mSpawnParam_0x90 & 0xFF);

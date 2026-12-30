@@ -3,6 +3,7 @@
 #include "game/Effect.h"
 #include "game/EmitterDelete.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/Map.h"
 #include "game/THPMovie.h"

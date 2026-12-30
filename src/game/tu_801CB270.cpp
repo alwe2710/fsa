@@ -12,6 +12,7 @@
 #include "game/EmitterDelete.h"
 #include "game/EnemyBase.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/Player.h"
 #include "game/act/act_bombchu.h"

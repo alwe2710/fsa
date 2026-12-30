@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/save_data_803B8C74.h"

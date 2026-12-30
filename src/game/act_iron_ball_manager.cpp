@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/act/act_iron_ball_manager.h"
 

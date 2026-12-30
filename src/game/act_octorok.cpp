@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "JSystem/JMath/JMath.h"
 

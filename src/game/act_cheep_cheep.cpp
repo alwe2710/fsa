@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/act/act_cheep_cheep.h"
@@ -70,8 +71,8 @@ bool CheepCheep_804A11B8::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos
     return false;
 }
 
-// FIXME: 99.83 %, operands; behaviour clean.
-// FIXME: operands: in case 1 the constant loads (0.3f, 1.0f, 16.0f, 96.0f) and the get_ufloat_1 temporaries use other float registers; the stack slots of the get_ufloat_1 conversion temporary (sp+0x8) and the std::sqrtf one (sp+0xC) are swapped.
+// FIXME: 99.84 %, regalloc-only; behaviour clean.
+// The case 1 constant loads use different floating-point registers (f2 and f1 instead of f1 and f4).
 void CheepCheep_804A11B8::update() {
     JGeometry::TVec3f hitVec;
     u8 turnAround = 0;

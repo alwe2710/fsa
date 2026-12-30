@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Effect.h"
 #include "game/EmitterDelete.h"
 #include "game/GameState.h"
@@ -190,7 +191,8 @@ static inline void startSwing(TennisShop_804A2BF4* self) {
     self->field_0x324[2] = 1.75f;
 }
 
-// FIXME(shotgun): 97.62 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 97.68 %, missing/extra + reloc-name-unverified; behaviour drift.
+// Ours computes addresses for the halfword stores at 0x34 and 0x36 separately.
 void TennisShop_804A2BF4::fn_801A17B8() {
     JGeometry::TVec3f talkPos = mPos;
     s32 i;

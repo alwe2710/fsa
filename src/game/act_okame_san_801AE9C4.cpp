@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/act/act_okame_san_801AE9C4.h"
 #include "std/math.h"

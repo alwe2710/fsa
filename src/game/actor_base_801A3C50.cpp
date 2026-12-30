@@ -7,6 +7,7 @@
 #include "game/ActorId.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
 #include "game/Player.h"

@@ -4,6 +4,7 @@
 #include "game/Effect.h"
 #include "game/EmitterDelete.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -284,7 +285,8 @@ Bomb_8049F784::~Bomb_8049F784() {
     }
 }
 
-// FIXME(shotgun): 99.71 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.75 %, scheduling+regalloc; behaviour near.
+// The fadds result uses f1 instead of f6 and is stored before the load at 0x114.
 void Bomb_8049F784::update() {
     JGeometry::TBox2f box(mBox);
     JGeometry::TVec2f pos(mPos.x, mPos.y);

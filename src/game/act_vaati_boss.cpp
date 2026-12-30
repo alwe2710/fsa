@@ -1,6 +1,7 @@
 #include "game/ActorManager.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Camera.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
@@ -170,8 +171,8 @@ void VaatiBoss_804A4958::onFirstUpdate_0x54() {
     gAudioMgr_8053AF80->stopBgm_80458F9C(60);
 }
 
-// FIXME: 97.99 %, regalloc-only; behaviour clean.
-// regalloc-only + reloc-name. Register allocation of the random-velocity arithmetic.
+// FIXME: 98.79 %, regalloc-only; behaviour clean.
+// The velocity constants load into f2 and f4 instead of f5 and f3.
 void VaatiBoss_804A4958::fn_801D63D0() {
     for (s32 i = 0; i < 5; i++) {
         s32 serial = getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &mPos, 2);

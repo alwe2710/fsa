@@ -3,6 +3,7 @@
 #include "game/act/act_hammer_bulge.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -36,7 +37,8 @@ void HammerBulge_804A88E8::init() {
     }
 }
 
-// FIXME: scheduling+regalloc + reloc-name (96.73 %). Our frame saves r29-r31 where the original saves r28-r31 (the original keeps one more local live across the loop, so every register from this/loop counter on is shifted by one); the startHeightGridEffect_802F601C argument loading is also scheduled differently.
+// FIXME: 97.10 %, scheduling+regalloc + reloc-name; behaviour clean.
+// The load from 0x248 is scheduled later and loop registers differ.
 void HammerBulge_804A88E8::update() {
     switch (field_0x230) {
     case 0: {

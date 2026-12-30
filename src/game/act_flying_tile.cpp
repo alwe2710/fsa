@@ -8,6 +8,7 @@
 #include "game/Effect.h"
 #include "game/Player.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/act/act_flying_tile.h"
 
 void FlyingTile_804AC100::init() {

@@ -3,6 +3,7 @@
 #include "game/Effect.h"
 #include "game/EmitterDelete.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/Camera.h"
 #include "game/GameView.h"
@@ -427,7 +428,8 @@ static inline BigMoldorm_8049F6C8* findDigdogger(s32 serial) {
     return static_cast<BigMoldorm_8049F6C8*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
 }
 
-// FIXME(shotgun): 99.40 %, missing/extra; behaviour drift.
+// FIXME(shotgun): 99.47 %, missing/extra; behaviour near.
+// Two fewer equality branches and an extra clrlwi remain in the state logic.
 void BigMoldorm_8049F6C8::update() {
     s32 i;
     // The copy of the velocity is never read, as in the original (0x8014827C).

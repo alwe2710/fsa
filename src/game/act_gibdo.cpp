@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 
 // Animation sequences of (cel, duration) pairs, ended by -1.

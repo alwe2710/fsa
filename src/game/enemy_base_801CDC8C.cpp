@@ -16,6 +16,7 @@
 #include "game/ActorManager.h"
 #include "game/Map.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/Vec2Ops.h"
 #include "game/GameView.h"

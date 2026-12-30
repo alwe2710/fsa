@@ -2,6 +2,7 @@
 #include "game/act/act_moving_house_802957CC.h"
 #include "game/BgRewrite.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/ActorId.h"

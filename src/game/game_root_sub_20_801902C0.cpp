@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMode.h"
 #include "game/GameRootSub20.h"
 #include "game/GameState.h"

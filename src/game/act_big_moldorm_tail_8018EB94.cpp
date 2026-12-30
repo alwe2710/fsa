@@ -2,6 +2,7 @@
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "game/act/act_big_moldorm_tail_8018EB94.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Effect.h"
 #include "game/RotMatrix.h"
 #include "game/SpriteParams.h"

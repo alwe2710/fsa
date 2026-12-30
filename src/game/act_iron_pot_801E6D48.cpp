@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/act/tu_801F9484.h"
@@ -56,7 +57,8 @@ void IronPot_804A5418::vfunc_0x10() {
 // Per group: the rupee kind and how many.
 const s32 lbl_80469C40[4][2] = {{4, 3}, {3, 2}, {2, 8}, {0, 20}};
 
-// FIXME(shotgun): 98.97 %, missing/extra; behaviour near.
+// FIXME(shotgun): 99.20 %, missing/extra; behaviour near.
+// Ours adds a clrlwi r3, r3, 16.
 void IronPot_804A5418::fn_801E728C(int state) {
     switch (state) {
     case 1:

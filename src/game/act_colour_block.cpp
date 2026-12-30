@@ -2,6 +2,7 @@
 #include "game/act/act_block.h"
 #include "game/act/act_colour_block.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/SpriteParams.h"
 #include "game/Player.h"

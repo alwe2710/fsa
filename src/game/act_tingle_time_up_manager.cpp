@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -75,8 +76,8 @@ static inline void removeForceGems() {
     }
 }
 
-// FIXME: 99.78 %, regalloc-only; behaviour drift.
-// FIXME: a few volatile float/int registers differ in the pos/vel expressions.
+// FIXME: 99.95 %, regalloc-only; behaviour drift.
+// The position and velocity calculations swap f3 and f5.
 void TingleTimeUpManager_804ACBF0::update() {
     if (mState != 0 && mState != 7) {
         cls_804A03A8* obj30 = gGameRoot2_8053AB10->field_0x30;

@@ -462,27 +462,10 @@ struct GameRoot_8049EF20 {
     // (2 in mode 9, else 1) and 0x237.
     void fn_8013665C(s32 a, s32 b);
     // A random value in [0, 1). Always inlined; the name is ours.
-    f32 getRandomF() { return mRandom.get_ufloat_1(); }
+    f32 getRandomF();
 }; // Size: 0x11C
 
 extern GameRoot_8049EF20* gGameRoot_8053AAF8;
-
-// A random value in [0, 1); the name is ours. randFloat_80154744 is an out-of-line function that
-// does the same. The two inline levels show in the original: the draw's union slot is allocated
-// after std::sqrtf's, and gGameRoot_8053AAF8 gets its register after the LCG constants.
-inline f32 randomFloat() {
-    return gGameRoot_8053AAF8->getRandomF();
-}
-
-// A random value in [0, max); the name is ours.
-inline f32 randomFloat(f32 max) {
-    return randomFloat() * max;
-}
-
-// A random value in (-max, max]; the name is ours.
-inline f32 getRandFX(f32 max) {
-    return max - 2.0f * max * randomFloat();
-}
 
 // Owner: game/tu_801E667C.cpp (.sdata). Read by player_window_select_80441318 and act_horse_race_man.
 extern s32 lbl_8053A160;

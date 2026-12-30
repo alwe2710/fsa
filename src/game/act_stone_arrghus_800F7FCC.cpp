@@ -5,6 +5,7 @@
 #include "game/Effect.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -1376,8 +1377,8 @@ void StoneArrghusChildPuff_8049C678::vfunc_0x40() {
     startSound_801F0E34(0x50084, 0);
 }
 
-// FIXME: 98.96 %, regalloc-only; behaviour clean.
-// FIXME(shotgun): scheduling+regalloc differs; behaviour matches.
+// FIXME(shotgun): 99.48 %, regalloc-only; behaviour clean.
+// The float constant loads swap f3 and f4.
 void StoneArrghusChildPuff_8049C678::die_0x24() {
     s32 count;
     if (mIndex == 0x14) {

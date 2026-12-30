@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/ViewLayer.h"

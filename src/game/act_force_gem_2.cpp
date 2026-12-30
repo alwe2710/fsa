@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/RotMatrix.h"

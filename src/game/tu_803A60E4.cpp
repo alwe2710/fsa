@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 void* getMain2DResource_804030C4(u32 type, const char* name);
 #include "game/Message.h"

@@ -2,6 +2,7 @@
 #include "game/act/act_thwomp_launch_npc_2.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/Message.h"

@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/DrawShadow.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/act/act_arrow.h"

@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorManager.h"
 #include "game/ViewLayer.h"
 #include "game/act/act_gohma.h"
@@ -189,9 +190,8 @@ void Gohma_804A307C::vfunc_0x44() {
     field_0x230 = 5;
 }
 
-// FIXME: 99.27 %, missing/extra; behaviour drift.
-// FIXME: emitter stops also store 1 at emitter+0x24 right after the status-bit store
-// (JPAEmitter.h has no field there, same as act_force_gem_wooden).
+// FIXME: 99.31 %, missing/extra; behaviour drift.
+// Ours omits two stores of 1 to emitter offset 0x24.
 void Gohma_804A307C::fn_801AB6A8() {
     JGeometry::TBox2f box(mBox);
     box.addPos(mPos.x, mPos.y);
@@ -405,8 +405,8 @@ void Gohma_804A307C::fn_801AB6A8() {
     }
 }
 
-// FIXME: 92.18 %, missing/extra + reloc-name; behaviour drift.
-// (missing/extra + reloc-name). Scheduling, ours has 2 fewer instructions: the 0.0f that zeroes
+// FIXME: 92.26 %, missing/extra + reloc-name-unverified; behaviour drift.
+// Ours has 2 fewer instructions: the 0.0f that zeroes
 // mVel_0x3c is loaded earlier in the original (before the case-8/9 speed and timer arithmetic), the `li` argument
 // setup of the findTargetPlayer_801EEC98 call and `li r30, 1` are ordered differently, and in case 11 the original stores
 // field_0x244 and reloads it for the `> 2` test.

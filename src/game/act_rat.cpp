@@ -5,6 +5,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorBase.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/act/act_rat.h"
 
 // The step of the walk cycle, per direction frame (x, y).

@@ -7,6 +7,7 @@
 #include "game/ActorBase.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/GameState.h"
 #include "game/GameView.h"

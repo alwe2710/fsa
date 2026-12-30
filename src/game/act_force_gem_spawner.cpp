@@ -2,6 +2,7 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "JSystem/JMath/JMath.h"
 #include "JSystem/JParticle/JPAEmitter.h"
 #include "game/Map.h"
@@ -63,7 +64,8 @@ void ForceGemSpawner_804AB660::init() {
     }
 }
 
-// FIXME(shotgun): 88.30 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 89.01 %, scheduling+regalloc + reloc-name; behaviour clean.
+// The position copy loads x/y into f0 instead of f1 and z into f4 instead of f0.
 // Drops a Force Gem ('RUPY') next to the actor with serial `serial` and throws it: along `angle`
 // (plus some random spread) when `flag` is set, otherwise in a random direction.
 void fn_8032A4FC(s32 serial, s32 angle, bool flag) {
@@ -109,9 +111,8 @@ static inline s32 findKind(s32 start, s32 amount) {
     return 0;
 }
 
-// FIXME(shotgun): 93.89 %, missing/extra + reloc-name; behaviour near.
-// Still differs: the original reuses the loop condition's field_0x238 for findKind (ours reloads it);
-// in the mode 6 branch the sin/cos table loads are scheduled after the speed.
+// FIXME(shotgun): 95.51 %, missing/extra + reloc-name; behaviour near.
+// Ours reloads field_0x238 for findKind and allocates a 0x140-byte frame instead of 0x130.
 void ForceGemSpawner_804AB660::update() {
     switch (field_0x230) {
     case 0: {

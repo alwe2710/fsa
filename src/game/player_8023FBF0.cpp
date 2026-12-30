@@ -5,6 +5,7 @@
 #include "game/ActorManager.h"
 #include "game/BoxTest.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/GameMode.h"
 #include "game/Map.h"

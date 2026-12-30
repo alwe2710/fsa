@@ -2,6 +2,7 @@
 #include "game/Camera.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Message.h"
 #include "game/Player.h"

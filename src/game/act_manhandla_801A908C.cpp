@@ -3,6 +3,7 @@
 #include "game/EmitterDelete.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/RotMatrix.h"
 #include "game/act/act_manhandla_801A908C.h"
@@ -99,7 +100,8 @@ void Manhandla_804A2FB0::fn_801AA8F4() {
     }
 }
 
-// FIXME(shotgun): 98.63 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.84 %, regalloc-only; behaviour clean.
+// The loop counter uses r27 instead of r26.
 void Manhandla_804A2FB0::init() {
     mBox.set(-7.0f, -7.0f, 7.0f, 7.0f);
     mMapBox_0x80.set(-8.0f, -8.0f, 8.0f, 8.0f);

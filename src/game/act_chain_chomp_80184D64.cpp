@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -53,7 +54,8 @@ void ChainChomp_804A18E0::init() {
 }
 
 // 0x80184FC0.
-// FIXME(shotgun): 99.41 %, scheduling+regalloc; behaviour near.
+// FIXME(shotgun): 99.45 %, scheduling+regalloc; behaviour near.
+// The position load uses f2 instead of f1 and the temporary starts at sp+0x74 instead of sp+0x6C.
 void ChainChomp_804A18E0::update() {
     f32 dx;
     f32 x0;

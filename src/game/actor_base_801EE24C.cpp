@@ -8,6 +8,7 @@
 #include "game/EnemyBase.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/GameState.h"
@@ -210,11 +211,8 @@ void ActorBase_804A5770::savePrevPos() {
 
 void ActorBase_804A5770::draw() {}
 
-// FIXME: 99.45 %, regalloc-only + reloc-name; behaviour drift.
-// Register allocation only (r4-r11 in the switch prologue, f28-f30 in the loop)
-// besides the data: the original's array initialisers are six separate
-// 4-byte objects (lbl_8053F728/72C 'NULL' at the very start of .sdata2,
-// lbl_80543F40-4C zero in .sbss2); MWCC makes one 8-byte @NNN per array here.
+// FIXME: 99.72 %, regalloc-only + reloc-name; behaviour drift.
+// The root pointer uses r5 instead of r7 and the array initialisers have different labels.
 // Drops items when the actor dies: with the chance lbl_80469D48[dasu]
 // (EnemyParam "dasu", mParamDasu_0x18c), one of the eight drops in row dasu of
 // lbl_80469D78 (0 none, 1-2 hearts, 3-13 rupees: count and kind), spawned
@@ -391,10 +389,8 @@ void ActorBase_804A5770::startBossDeath_0x28(s32 height, f32 x, f32 y) {
 // (ACTOR_GOLD) and five Force Gems (ACTOR_RUPY; Stone Arrghus' second form
 // three) thrown out at random, then the boss music ends (or GameRoot's
 // startStageMusic_80138B7C for Stone Arrghus' second form and the Helmaroc King).
-// FIXME: 98.99 %, regalloc-only; behaviour clean.
-// Register allocation only (the inlined random number
-// generator's scratch registers r5-r12); literals are @NNN until .sdata2 is
-// in order.
+// FIXME: 99.52 %, regalloc-only; behaviour clean.
+// The generator arithmetic uses different float registers for its constants.
 bool ActorBase_804A5770::updateBossDeath_0x2C(f32 x, f32 y, f32 scale) {
     if (mBossDeathTimer_0x188 == -1) {
         return false;
@@ -599,9 +595,8 @@ inline void ActorBase_804A5770::spawnDustTrail(const JGeometry::TVec3f& start) {
 // mDeathTimer_0xe0 runs: the death effect for mHitType_0xfc at 30, then die_0x24
 // at 0. mSparksLeft_0xe8 more hit sparks every 5 frames. Returns 0 (nothing to
 // do), 1, or -1 when the actor has no life left.
-// FIXME: 99.78 %, regalloc-only; behaviour clean.
-// Registers and the stack slots of the dust trail's vectors still differ.
-// Literals are @NNN until .sdata2 is in order.
+// FIXME: 99.90 %, regalloc-only; behaviour clean.
+// The loads from offsets 0xDC and 0xD8 use r3 and r0 instead of r4 and r3.
 s32 ActorBase_804A5770::updateHitReaction_801F3D94(u8 flag) {
     s32 result = 0;
     if (mHitTimer_0xd8 != 0) {
@@ -715,7 +710,7 @@ s32 ActorBase_804A5770::updateHitReaction_801F3D94(u8 flag) {
     return result;
 }
 
-// FIXME: 94.40 %, missing/extra; behaviour near.
+// FIXME: 94.66 %, missing/extra; behaviour near.
 // Two differences, both shared with siblings: MWCC keeps the
 // .rodata base in r31 for lbl_8046A00C / lbl_80469F38 / lbl_80469EF8 where
 // the original addresses each table on its own (as drawShadow_801EF830; with the

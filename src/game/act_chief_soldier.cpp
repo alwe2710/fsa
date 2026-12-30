@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/Map.h"
@@ -552,7 +553,8 @@ void ChiefSoldier_804A0B90::fn_80174220() {
     mPos.z = z;
 }
 
-// FIXME: 99.65 %, missing/extra + reloc-name; behaviour near.
+// FIXME: 99.76 %, missing/extra; behaviour near.
+// Ours reloads r0 from sp+0x2C after the copy.
 void ChiefSoldier_804A0B90::update() {
     s32 i;
     u16 angle = 0;

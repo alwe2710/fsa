@@ -2,6 +2,7 @@
 #include "JSystem/JMath/JMath.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/act/act_popo.h"
 
 void Popo_804A0868::init() {

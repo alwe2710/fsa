@@ -2,6 +2,7 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Map.h"
 #include "game/EnemyBase.h"
@@ -12,8 +13,8 @@
 #include "game/SpriteParams.h"
 #include "game/act/act_fish.h"
 
-// FIXME: 97.59 %, scheduling+regalloc + reloc-name; behaviour clean.
-// FIXME(shotgun): different + reloc-name (register order and literal placement in the spawn loop)
+// FIXME(shotgun): 97.84 %, scheduling+regalloc + reloc-name; behaviour clean.
+// The spawn loop uses r22 instead of r29 for the extracted byte and schedules loads differently.
 void Fish_804AC658::init() {
     u32 param = mSpawnParam_0x90;
     s32 y;
@@ -154,9 +155,8 @@ static inline void swimVelocity(Fish_804AC658* fish, f32 speed) {
     fish->mVel_0x3c.z = fish->field_0x25c;
 }
 
-// FIXME(shotgun): 99.46 %, regalloc-only; behaviour clean.
-// (states follow the asm's switch (0 falls into 1, 2 into 3); the hit-avoid branch of state 1 and the wall-bounce
-// heading draws of state 5 are the asm's, written with plain field stores; the original's vector-add temporaries are not matched)
+// FIXME(shotgun): 99.93 %, regalloc-only; behaviour clean.
+// The position pointer and zero use r29 and r27 instead of r27 and r29.
 void Fish_804AC658::update() {
     addCalc2_801F71A4(&mVel_0x3c.x, field_0x254, 0.1f, field_0x260);
     addCalc2_801F71A4(&mVel_0x3c.y, field_0x258, 0.1f, field_0x260);

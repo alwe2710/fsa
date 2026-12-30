@@ -4,6 +4,7 @@
 #include "game/GameAudio.h"
 #include "game/cls_80217374.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 
 void WanderTurnTimer_80217374::fn_80217484() {
     mState = 0;

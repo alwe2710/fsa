@@ -2,6 +2,7 @@
 #include "game/ActorManager.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/SpriteParams.h"
 #include "JSystem/JMath/JMath.h"
@@ -330,7 +331,8 @@ void ForceLike_8049C578::draw() {
     }
 }
 
-// FIXME(shotgun): 99.15 %, regalloc-only; behaviour clean.
+// FIXME(shotgun): 99.58 %, regalloc-only; behaviour clean.
+// The float constants use f2 and f3 in the opposite order.
 void ForceLike_8049C578::die_0x24() {
     int layer = mLayer_0x4;
     s32 pick;

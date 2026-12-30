@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/act/act_hinox.h"
@@ -126,7 +127,8 @@ inline s32 Hinox_8049F9B4::releasePlayer() {
     return 0;
 }
 
-// FIXME(shotgun): 99.72 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 99.83 %, regalloc-only; behaviour drift.
+// The word at 0x9C goes to r25 instead of r24 and the zero to r26 instead of r25.
 void Hinox_8049F9B4::update() {
     JGeometry::TVec3f pos = mPos;
     s32 playerDir = 0;

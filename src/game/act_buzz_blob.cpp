@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/RotMatrix.h"
 #include "game/SimpleMtx.h"
 #include "game/act/act_buzz_blob.h"

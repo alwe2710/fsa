@@ -1,6 +1,7 @@
 #include "game/BgRewrite.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/Map.h"
 #include "game/ViewLayer.h"
@@ -154,7 +155,8 @@ inline bool ShadowLink2_804A43E8::canDetour() {
     return ok;
 }
 
-// FIXME(shotgun): 99.01 %, missing/extra; includes the second rail index extension.
+// FIXME(shotgun): 99.16 %, missing/extra; behaviour near.
+// Ours omits both clrlwi instructions that narrow the rail indices to bytes.
 void ShadowLink2_804A43E8::fn_801C8C84(s32 arg1, s32 arg2) {
     if ((u8)arg1 == 0) {
         JGeometry::TVec3f railPos;

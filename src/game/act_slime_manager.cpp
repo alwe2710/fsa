@@ -2,6 +2,7 @@
 #include "game/GameAudio.h"
 #include "game/act/act_slime_manager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Map.h"
 #include "game/ActorManager.h"
 #include "game/act/act_slime_formation_80209C14.h"

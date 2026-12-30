@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/act/tu_801D8400.h"
 #include "game/ActorManager.h"
 #include "game/Camera.h"

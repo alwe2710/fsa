@@ -2,6 +2,7 @@
 #include <string.h>
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameState.h"
 #include "game/Message.h"
 #include "game/cls_804B1600.h"

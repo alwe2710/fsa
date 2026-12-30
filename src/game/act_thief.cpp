@@ -6,6 +6,7 @@
 #include "game/EnemyBase.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/GameView.h"
 #include "game/Player.h"
@@ -207,7 +208,7 @@ s32 Thief_804A5A30::fn_802063FC() {
     return result;
 }
 
-// FIXME: 98.85 %, regalloc-only + reloc-name; behaviour clean.
+// FIXME: 99.27 %, regalloc-only + reloc-name; behaviour clean.
 // (regalloc-only + reloc-name). Register allocation swap between r29 and r30; 1.0f pool slot (see updateState_0x90).
 void Thief_804A5A30::fn_80206168() {
     if (field_0x344 == 0) {
@@ -360,7 +361,7 @@ void Thief_804A5A30::setState_80205E0C(s32 newState) {
     mState = newState;
 }
 
-// FIXME: 96.73 %, missing/extra + reloc-name; behaviour drift.
+// FIXME: 96.86 %, missing/extra + reloc-name; behaviour drift.
 // Ours has four more instructions: mapHit is converted to bool for fn_8021B904 (the original
 // passes the register as it is), and the layer argument of isWayBlocked_801CF888 in states 0 and 6
 // is loaded into a saved register before getPlayerPos_8023E724 in the original. The rest is

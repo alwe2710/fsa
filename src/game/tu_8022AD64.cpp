@@ -9,6 +9,7 @@
 #include "game/cls_804AE9B0.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "game/GameState.h"
 #include "game/Message.h"

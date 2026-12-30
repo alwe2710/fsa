@@ -3,6 +3,7 @@
 #include "game/ActorManager.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ViewLayer.h"
 #include "JSystem/JMath/JMath.h"
 
@@ -41,9 +42,8 @@ void ForceGemRain_804A8010::init() {
     }
 }
 
-// FIXME: 98.48 %, different + reloc-name; behaviour near.
-// FIXME: the angle loop's setup (the original copies i's zero into a second register with mr) and
-// the order of the 32.0f circle's pos.set differ; also registers and literal names.
+// FIXME: 98.88 %, different + reloc-name; behaviour near.
+// The loop initialisation and the order of position stores around the circle differ.
 void ForceGemRain_804A8010::update() {
     f32 twoRange;
     s32 i;

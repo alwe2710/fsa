@@ -5,6 +5,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Unk_8045A080.h"
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"

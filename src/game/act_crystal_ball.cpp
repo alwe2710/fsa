@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/act/act_crystal_ball.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/Player.h"
 #include "game/Effect.h"

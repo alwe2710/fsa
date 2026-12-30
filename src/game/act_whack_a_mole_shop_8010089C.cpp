@@ -9,6 +9,7 @@
 #include "game/Effect.h"
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/act/act_whack_a_mole_shop_8010089C.h"
 

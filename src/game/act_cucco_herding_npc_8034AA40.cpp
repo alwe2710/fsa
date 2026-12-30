@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/PlayerBit.h"
 #include "game/Player.h"
 #include "game/ActorManager.h"
@@ -92,7 +93,7 @@ void CuccoHerdingNPC_804AC8C0::vfunc_0x10() {
 }
 
 // FIXME: 99.50 %, missing/extra; behaviour near.
-// FIXME(shotgun): missing/extra.
+// FIXME(shotgun): 99.50 %, missing/extra; behaviour near.
 // The original reuses the loaded c->field_0x25c for the field_0x284 store; ours loads it again.
 // Stack slots and some registers differ too.
 void CuccoHerdingNPC_804AC8C0::update() {

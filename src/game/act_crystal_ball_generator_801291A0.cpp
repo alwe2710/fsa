@@ -3,6 +3,7 @@
 #include "game/ActorId.h"
 #include "game/ActorManager.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/ViewLayer.h"
 #include "game/act/act_crystal_ball_generator_801291A0.h"
 

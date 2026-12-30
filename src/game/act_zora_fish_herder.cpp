@@ -4,6 +4,7 @@
 #include "game/Camera.h"
 #include "game/Effect.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Message.h"
 #include "game/Player.h"
 #include "game/mg_fishing_screen_8044998C.h"

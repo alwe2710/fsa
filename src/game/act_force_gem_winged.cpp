@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameView.h"
 #include "game/ViewLayer.h"
 #include "game/act/act_force_gem_winged.h"
@@ -54,7 +55,8 @@ static inline void showMessage(s32 who) {
     }
 }
 
-// FIXME(shotgun): 97.31 %, scheduling+regalloc; behaviour drift.
+// FIXME(shotgun): 97.53 %, scheduling+regalloc; behaviour drift.
+// The loads of the two float constants at the direction switch move later.
 void WingedForceGem_804AB098::init() {
     field_0x94 = (mSpawnParam_0x90 >> 16) & 0xFF;
     field_0x270 = mSpawnParam_0x90 & 7;

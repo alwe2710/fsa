@@ -4,6 +4,7 @@
 #include "game/Effect.h"
 #include "game/GameView.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameAudio.h"
 #include "game/Map.h"
 #include "game/Player.h"
@@ -32,7 +33,8 @@ Cucco_804AB8C0::~Cucco_804AB8C0() {
     releaseEmitter_801EE434(mEmitter300);
 }
 
-// FIXME(shotgun): 94.63 %, scheduling+regalloc; behaviour clean.
+// FIXME(shotgun): 94.94 %, scheduling; behaviour clean.
+// The addi for the generator multiplier precedes the li for 1000 here.
 void Cucco_804AB8C0::init() {
     u16 angle = 0;
     mBox.i.x = -7.0f;
@@ -712,7 +714,8 @@ bool Cucco_804AB8C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos) {
     return blocked;
 }
 
-// FIXME(shotgun): 99.67 %, missing/extra + reloc-name; behaviour drift.
+// FIXME(shotgun): 99.74 %, missing/extra + reloc-name-unverified; behaviour drift.
+// Ours uses signed compares in place of the unsigned range check and jump table.
 void Cucco_804AB8C0::update() {
     if (field_0x230 == 2) {
         if (fn_8022F9E4(field_0x25c, mSerial, false, false) == 1) {

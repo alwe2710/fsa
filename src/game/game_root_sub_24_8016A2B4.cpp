@@ -1,5 +1,6 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/cls_8016ED88.h"
 #include "game/ActorManager.h"
 #include "game/Effect.h"
@@ -501,7 +502,8 @@ void GameRootSub24_8016A3AC::fn_8016DA6C() {
     }
 }
 
-// FIXME: 99.52 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.82 %, scheduling+regalloc; behaviour clean.
+// The float constant loads use f7 and f5 instead of f5 and f4.
 void fn_8016D398(Mtx view, s32 frame, bool arg2, bool arg3, cls_8016ED88* entries, s32* timer1,
                  s32* timer2, u8* flag, J3DAnmTextureSRTKey** btk, J3DAnmTevRegKey** brk, f32 scale) {
     JGeometry::TVec3f offset(-view[0][3], -view[1][3], 0.0f);

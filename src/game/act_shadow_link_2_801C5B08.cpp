@@ -2,6 +2,7 @@
 #include "game/act/act_shadow_link_2.h"
 #include "game/ViewLayer.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/GameMath.h"
 #include "JSystem/JGeometry.h"
 #include "JSystem/JMath/JMath.h"
@@ -22,7 +23,8 @@ void ShadowLink2_804A43E8::fn_801C6784() {
     }
 }
 
-// FIXME(shotgun): 99.36 %, scheduling+regalloc + reloc-name; behaviour clean.
+// FIXME(shotgun): 99.69 %, scheduling+regalloc + reloc-name-unverified; behaviour clean.
+// The saved receiver uses r30 instead of r31 and the float literal labels differ.
 // Called by fn_801C5B08 once field_0x338 holds the nearest player: picks the
 // attack state (0x22, 0x25, 0x26) when close, or turns away and switches to 0x1C.
 void ShadowLink2_804A43E8::fn_801C6260() {
@@ -92,7 +94,7 @@ void ShadowLink2_804A43E8::fn_801C6260() {
     }
 }
 
-// FIXME: 99.31 %, missing/extra; behaviour clean.
+// FIXME: 99.55 %, missing/extra; behaviour clean.
 // Same instructions except the copy of the angle temporary
 // (the original keeps the (s16) result in r31 and copies it to r4 for
 // stepAngle_801CD930; ours computes it straight into r4) and the literal labels

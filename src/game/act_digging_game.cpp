@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/Camera.h"
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Message.h"
 #include "game/Player.h"
 #include "game/act/act_digging_game.h"

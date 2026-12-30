@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include <math.h>
 #include "game/GameGlobals.h"
+#include "game/GameRandom.h"
 #include "game/Player.h"
 #include "game/act/act_sand_crab.h"
 
