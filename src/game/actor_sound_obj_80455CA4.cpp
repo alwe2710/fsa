@@ -548,9 +548,9 @@ void ActorSoundObj_804578F4::fn_80456120() {
 }
 
 // A sound may stop unless its sound-table switch bits have 0x8000 set.
-// FIXME(shotgun): 89.00 %, scheduling+regalloc; behaviour clean.
 bool ActorSoundObj_804578F4::stopOK(JAISoundHandle& handle) {
-    u32 bits = gAudioMgr_8053AF80->field_0x40->getSwBit(handle->getID());
+    GameAudio::CustomSoundTable* table = gAudioMgr_8053AF80->field_0x40;
+    u32 bits = table->getSwBit(handle->getID());
     return !(bits & 0x8000);
 }
 
