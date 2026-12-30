@@ -144,8 +144,7 @@ void TowerAppearanceDemo_8049E770::draw() {
     mPos = savedPos;
 }
 
-// An inline of its own: its loop registers are handed out before the destructor's
-// (docs/REGALLOC.md, rule 4).
+// Deletes the emitters of one of the three arrays and clears its slots.
 static inline void deleteEmitters(JPABaseEmitter* (*emitters)[4]) {
     for (s32 i = 0; i < 4; i++) {
         if (emitters[0][i] != NULL) {
