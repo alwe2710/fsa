@@ -35,15 +35,16 @@ void ShadowLinkBowMinor_804A6B70::init() {
     mAnim.startAnim_801D22DC(2, 0, false);
 }
 
-// FIXME: 98.95 %, scheduling+regalloc + reloc-name; behaviour clean.
-// The box loads from offsets 4 and 12 are reversed and the float pool order differs.
+// FIXME: 99.17 %, scheduling+regalloc + reloc-name; behaviour clean.
+// Open: the loop-invariant float registers of bottom/reach/x are coloured in another
+// order, and the pool holds 7.0f before 15.0f (the original has 15.0f first).
 void ShadowLinkBowMinor_804A6B70::fn_80222730() {
     s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();
     const JGeometry::TBox2f& box = layer < 8 ? view->mVisibleBox : view->field_0xdc;
     f32 half = 0.5f * (box.f.x - box.i.x);
-    f32 bottom = box.i.y - 32.0f;
     f32 reach = 64.0f + (32.0f + (box.f.y - box.i.y));
+    f32 bottom = box.i.y - 32.0f;
     f32 x = mPos.x - 0.5f * half;
     for (s32 i = 0; i < (s32)(0.0625f * half) + 1; i++) {
         JGeometry::TVec3f pos(x + spread(7.0f), bottom + spread(15.0f), 0.0f);
