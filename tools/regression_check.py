@@ -53,13 +53,16 @@ def _check_age(folder):
 
 
 def credit_map(folder):
-    """{address: (credited bytes, match %, size, name)}, or (unit, name) as the key where the report has no
-    address: a 100 % function's credit is its size, a structurally matched one's its partial credit
-    (structural.json weighted_fns), else 0. For a checkout, pass built(checkout)."""
+    """The credits of the two reports in `folder`; see _credits(). For a checkout, pass built(checkout)."""
+    return load(folder)[0]
+
+
+def load(folder):
+    """(credits, report_honest.json, structural.json), each file read once, or ReportError."""
     _check_age(Path(folder))
     rep, st = (_read(Path(folder) / name) for name in REPORTS)
     try:
-        return _credits(rep, st)
+        return _credits(rep, st), rep, st
     except ReportError as e:
         raise ReportError(f"{folder}: {e}")
     except (AttributeError, KeyError, OverflowError, TypeError, ValueError) as e:
@@ -67,6 +70,9 @@ def credit_map(folder):
 
 
 def _credits(rep, st):
+    """{address: (credited bytes, match %, size, name)}, or (unit, name) as the key where the report has no
+    address: a 100 % function's credit is its size, a structurally matched one's its partial credit
+    (structural.json weighted_fns), else 0."""
     m, wf = rep["measures"], st["weighted_fns"]
     totals = (int(m.get("matched_functions", 0)), int(m.get("matched_code", 0)), int(m["total_functions"]), int(m["total_code"]))
     if totals != (st["honest"]["functions"], st["honest"]["code"], st["total_functions"], st["total_code"]):

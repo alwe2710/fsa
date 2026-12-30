@@ -376,6 +376,14 @@ class Merges(unittest.TestCase):
         self.assertFalse(self.ran("git merge"))
 
 
+class MergeUnit(unittest.TestCase):
+    def test_a_gain_does_not_hide_a_lost_match(self):
+        before = {"0x1": (8, 100.0, 8, "f"), "0x2": (0, 90.0, 8, "g"), "0x3": (8, 100.0, 8, "h")}
+        after = {"0x1": (0, 99.0, 8, "f"), "0x2": (8, 100.0, 8, "g"), "0x3": (8, 100.0, 8, "renamed")}
+        self.assertEqual(merge_unit.lost_matches(before, after), ["f 100 -> 99.00 %"])
+        self.assertEqual(merge_unit.lost_matches(before, before), [])
+
+
 class OrderCheck(unittest.TestCase):
     def test_nm_failing(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(order_check, "ROOT", Path(tmp)), mock.patch("sys.stderr"):

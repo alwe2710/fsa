@@ -7,7 +7,8 @@ Steps: squash-merge unit/<slug>; merge symbols.txt per address (three-way
 against the branch point, so independent renames on both sides combine);
 drop generated files; reconfigure, re-split and rebuild; run the full
 `ninja` (link + SHA-1 check against build.sha1) and refuse if it fails; run
-the gate; refuse if the honest progress total went down; commit; release the
+the gate; refuse if a matched function was lost or the honest progress
+total went down; commit; release the
 claim.
 Only run it after the unit's adversarial review says ACCEPT.
 """
@@ -20,6 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_python  # noqa: F401  (stops on a wrong Python)
 import merge_guard  # noqa: E402
+import regression_check  # noqa: E402
 
 SYMBOLS = "config/G4SE01/symbols.txt"
 OBJECT = re.compile(r'Object\((Matching|NonMatching|Equivalent)(, "[^"]+")')
@@ -109,6 +111,18 @@ def progress_total():
     return int(first.split()[1])
 
 
+def lost_matches(before, after):
+    """Functions at 100 % before and not after, by address. A gain elsewhere doesn't make up for one."""
+    return [f"{v[3]} 100 -> {after.get(k, (0, 0))[1]:.2f} %" for k, v in before.items() if v[1] >= 100 and after.get(k, (0, 0))[1] < 100]
+
+
+def credits():
+    try:
+        return regression_check.credit_map(regression_check.built("."))
+    except regression_check.ReportError as e:
+        sys.exit(f"can't read the reports: {e}")
+
+
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
@@ -118,8 +132,8 @@ def main():
     if run("git", "status", "--porcelain", "--untracked-files=no").strip():
         sys.exit("working tree not clean; commit or restore first")
     run("python3", "configure.py")
-    run("timeout", "1800", "ninja", "build/G4SE01/report_honest.json")
-    before = progress_total()
+    run("timeout", "1800", "ninja", "build/G4SE01/report_honest.json", "build/G4SE01/structural.json")
+    before, matched = progress_total(), credits()
     base = run("git", "merge-base", "HEAD", branch).strip()
     pinned = [f for f in PINNED if run("git", "diff", "--name-only", f"{base}...{branch}", "--", f).strip()]
     if pinned:
@@ -158,6 +172,11 @@ def main():
         sys.exit("gate failed; merge left staged for inspection")
     after = progress_total()
     print(f"progress: {before} -> {after} functions")
+    # the gate rebuilds the honest report alone; structural.json has to follow it
+    run("timeout", "1800", "ninja", "build/G4SE01/structural.json")
+    lost = lost_matches(matched, credits())
+    if lost:
+        sys.exit(f"{len(lost)} matched function(s) lost: {'; '.join(lost[:5])}; merge left staged for inspection")
     if after < before:
         sys.exit("progress went down; merge left staged for inspection")
     run("git", "add", SYMBOLS)  # dtk rewrites symbols.txt on every split; keep its form
