@@ -2053,15 +2053,19 @@ static inline void tingleHeal(Player_804A6F38* player) {
 // Update of state 0x34 (Tingle revives the player): from frame 60 his effects, at 420 the heal,
 // at 480 back to state 0. Outside GameRoot 0x7E it waits for a 'TNGL' actor's 0x251 first.
 // The second hasLeader_80240808() call is in the original (an inline's own test, source unknown).
-// FIXME: 99.77 %, missing/extra; behaviour near.
-// One instruction missing: after the actor's null test the original has a second,
-// dead `beq` to the function's end (cmplwi r3, 0 / beq / beq / lbz 0x251).
 void Player_804A6F38::fn_8027776C() {
     if (!gGameRoot_8053AAF8->field_0x7e) {
         s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08('TNGL');
-        Tingle_804B0478* tingle = static_cast<Tingle_804B0478*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
-        if (tingle != NULL && !tingle->field_0x251) {
-            return;
+        ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+        if (actor != NULL) {
+            Tingle_804B0478* tingle = static_cast<Tingle_804B0478*>(actor);
+            // The original tests the cast pointer again.
+            if (tingle == NULL) {
+                return;
+            }
+            if (!tingle->field_0x251) {
+                return;
+            }
         }
         if (field_0xd30 < 60) {
             field_0xd30 = 60;
