@@ -87,9 +87,7 @@ public:
     void fn_8039934C(s32 minutes, s32 seconds);
     // Inlined: the seconds' mark is a doubled apostrophe, one character twice as wide.
     void addSecondsMarkWidth(f32 ratio) {
-        JUTFont::TWidth width;
-        field_0x38->getWidthEntry('\'', &width);
-        field_0x4c[field_0x201] += 2.0f * (ratio * (field_0x44 * (s32)width.w1));
+        field_0x4c[field_0x201] += 2.0f * getCharWidth(ratio, '\'');
         field_0xf4[field_0x201] += 6.0f;
         field_0x22d[field_0x201]++;
     }
@@ -134,9 +132,9 @@ public:
     // Inlined by do_tag: sets bit `index` (0..63) of the two mask words.
     void setMasked(int index) {
         if (index < 32) {
-            field_0x3c |= (u64)(1 << index);
+            field_0x3c |= 1 << index;
         } else if (index < 64) {
-            field_0x40 |= (u64)(1 << (index - 32));
+            field_0x40 |= 1 << (index - 32);
         }
     }
     // Inlined by do_tag: clears it (the upper word without the 32 offset, as the original).

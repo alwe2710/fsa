@@ -256,6 +256,25 @@ static inline void fadeScreenPanes(ConnectScreen_804B0F10* self, const u64* tags
     }
 }
 
+// Linear opacity, clamped to the interval [0, 1].
+static inline f32 fadeRatio(s32 frames, s32 length) {
+    f32 rate = (f32)frames / length;
+    if (rate < 0.0f) {
+        rate = 0.0f;
+    } else if (rate > 1.0f) {
+        rate = 1.0f;
+    }
+    return rate;
+}
+
+static inline f32 fadeInRatio(s32 frame, s32 start, s32 length) {
+    return fadeRatio(frame - start, length);
+}
+
+static inline f32 fadeOutRatio(s32 frame, s32 start, s32 length) {
+    return fadeRatio(length - (frame - start), length);
+}
+
 // Sets the 2-bit field `player` of root->field_0x83 to `kind`.
 static inline void setPlayerKind(GameRoot_8049EF20* root, s32 player, u8 kind) {
     root->field_0x83 &= ~(u8)(3 << (2 * player));
@@ -795,69 +814,6 @@ void ConnectScreen_804B0F10::fn_803FC304() {
     }
 }
 
-static inline void slideAndFade(ConnectScreen_804B0F10* self, int start, int duration, f32 dist, f32& out, const u64* tags, const u8* alphas, int count) {
-    s32 frame = self->field_0x240[0];
-    if (frame > start) {
-        if (frame < start + duration) {
-            out = dist * easeOutRatio(frame, start, duration);
-            f32 alpha = (f32)(self->field_0x240[0] - start) / (f32)duration;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < count; i++) {
-                self->mScreen->search(tags[i])->setAlpha(fadeAlpha(alphas[i], alpha));
-            }
-        } else {
-            out = 0.0f;
-            for (int i = 0; i < count; i++) {
-                self->mScreen->search(tags[i])->setAlpha(fadeAlpha(alphas[i], 1.0f));
-            }
-        }
-    }
-}
-
-static inline void slideAndFade2(ConnectScreen_804B0F10* self, int start, int duration, f32 dist, f32& out1, f32& out2, const u64* tags1, const u8* alphas1, int count1, const u64* tags2, const u8* alphas2, int count2) {
-    s32 frame = self->field_0x240[0];
-    if (frame > start) {
-        if (frame < start + duration) {
-            out1 = out2 = dist * easeOutRatio(frame, start, duration);
-            f32 alpha = (f32)(self->field_0x240[0] - start) / (f32)duration;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < count1; i++) {
-                self->mScreen->search(tags1[i])->setAlpha(fadeAlpha(alphas1[i], alpha));
-            }
-            for (int i = 0; i < count2; i++) {
-                self->mScreen->search(tags2[i])->setAlpha(fadeAlpha(alphas2[i], alpha));
-            }
-        } else {
-            out1 = out2 = 0.0f;
-            for (int i = 0; i < count1; i++) {
-                self->mScreen->search(tags1[i])->setAlpha(fadeAlpha(alphas1[i], 1.0f));
-            }
-            for (int i = 0; i < count2; i++) {
-                self->mScreen->search(tags2[i])->setAlpha(fadeAlpha(alphas2[i], 1.0f));
-            }
-        }
-    }
-}
-
-static inline void slideOnly(ConnectScreen_804B0F10* self, int start, int duration, f32 dist, f32& out) {
-    s32 frame = self->field_0x240[0];
-    if (frame > start) {
-        if (frame < start + duration) {
-            out = dist * easeOutRatio(frame, start, duration);
-        } else {
-            out = 0.0f;
-        }
-    }
-}
-
 // Update state 0: slides the player-count screen mScreen in and fades it
 // up (field_0x240[0] counts the frames: the title from 0 to 25, the box
 // from 25 to 45, the three count rows 5 frames apart, the rest from 0 to
@@ -866,28 +822,50 @@ static inline void slideOnly(ConnectScreen_804B0F10* self, int start, int durati
 // Left: the last `y` sits in f31 in the original, f30 here.
 void ConnectScreen_804B0F10::fn_803FB9E4() {
     field_0x240[0]++;
-    slideAndFade(this, 0, 25, -150.0f, field_0x110, lbl_80478B18, field_0x25f, 20);
-    slideOnly(this, 25, 20, -100.0f, field_0x114);
+    s32 frame = field_0x240[0];
+    if (frame > 0) {
+        if (frame < 25) {
+            f32 rate = easeOutRatio(frame, 0, 25);
+            field_0x110 = -150.0f * rate;
+            fadeScreenPanes(this, lbl_80478B18, field_0x25f, 20, fadeInRatio(field_0x240[0], 0, 25));
+        } else {
+            field_0x110 = 0.0f;
+            fadeScreenPanes(this, lbl_80478B18, field_0x25f, 20, 1.0f);
+        }
+    }
+    if (field_0x240[0] > 25) {
+        if (field_0x240[0] < 45) {
+            field_0x114 = -100.0f * easeOutRatio(field_0x240[0], 25, 20);
+        } else {
+            field_0x114 = 0.0f;
+        }
+    }
     for (int i = 0; i < 3; i++) {
         if (field_0x240[0] > i * 5) {
             if (field_0x240[0] < i * 5 + 10) {
-                s32 d = 10 - (field_0x240[0] - rowStart(i, 5));
-                f32 rate = (f32)(d * d) / 100.0f;
+                f32 rate = easeOutRatio(field_0x240[0], rowStart(i, 5), 10);
                 field_0x130[i] = -350.0f * rate;
-                rate = (f32)(field_0x240[0] - rowStart(i, 5)) / 10.0f;
-                if (rate < 0.0f) {
-                    rate = 0.0f;
-                } else if (rate > 1.0f) {
-                    rate = 1.0f;
-                }
-                fadeScreenPanes(this, lbl_80478BB8[i], field_0x273[i], 6, rate);
+                fadeScreenPanes(this, lbl_80478BB8[i], field_0x273[i], 6, fadeInRatio(field_0x240[0], rowStart(i, 5), 10));
             } else {
                 field_0x130[i] = 0.0f;
                 fadeScreenPanes(this, lbl_80478BB8[i], field_0x273[i], 6, 1.0f);
             }
         }
     }
-    slideAndFade2(this, 0, 15, 400.0f, field_0x144, field_0x158, lbl_80478C48, field_0x285, 24, lbl_80478D08, field_0x29d, 18);
+    frame = field_0x240[0];
+    if (frame > 0) {
+        if (frame < 15) {
+            f32 rate = easeOutRatio(frame, 0, 15);
+            field_0x144 = field_0x158 = 400.0f * rate;
+            rate = fadeInRatio(field_0x240[0], 0, 15);
+            fadeScreenPanes(this, lbl_80478C48, field_0x285, 24, rate);
+            fadeScreenPanes(this, lbl_80478D08, field_0x29d, 18, rate);
+        } else {
+            field_0x144 = field_0x158 = 0.0f;
+            fadeScreenPanes(this, lbl_80478C48, field_0x285, 24, 1.0f);
+            fadeScreenPanes(this, lbl_80478D08, field_0x29d, 18, 1.0f);
+        }
+    }
     if (field_0x240[0] >= 75) {
         field_0x240[0] = 0;
         fn_803F3310();
@@ -1103,24 +1081,12 @@ void ConnectScreen_804B0F10::fn_803F9EA8() {
     s32 frame = field_0x240[0];
     if (frame > 0) {
         if (frame < 25) {
-            f32 rate = (f32)((25 - frame) * (25 - frame)) / 625.0f;
+            f32 rate = easeOutRatio(frame, 0, 25);
             field_0x9c = -300.0f * rate;
-            rate = (f32)((25 - field_0x240[0]) * (25 - field_0x240[0])) / 625.0f;
+            rate = easeOutRatio(field_0x240[0], 0, 25);
             field_0xa8 = -100.0f * rate;
-            rate = (f32)field_0x240[0] / 25.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
-            fadeEntryPanes(this, lbl_80478E20, field_0x2c4, 34, rate);
-            rate = (f32)field_0x240[0] / 25.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
-            fadeEntryPanes(this, lbl_80478D98, field_0x2af, 11, rate);
+            fadeEntryPanes(this, lbl_80478E20, field_0x2c4, 34, fadeInRatio(field_0x240[0], 0, 25));
+            fadeEntryPanes(this, lbl_80478D98, field_0x2af, 11, fadeInRatio(field_0x240[0], 0, 25));
         } else {
             field_0x9c = field_0xa8 = 0.0f;
             fadeEntryPanes(this, lbl_80478E20, field_0x2c4, 34, 1.0f);
@@ -1129,17 +1095,11 @@ void ConnectScreen_804B0F10::fn_803F9EA8() {
     }
     if (field_0x240[0] > 25) {
         if (field_0x240[0] < 45) {
-            f32 rate = (f32)((20 - (field_0x240[0] - 25)) * (20 - (field_0x240[0] - 25))) / 400.0f;
+            f32 rate = easeOutRatio(field_0x240[0], 25, 20);
             field_0xb4 = -200.0f * rate;
-            rate = (f32)((20 - (field_0x240[0] - 25)) * (20 - (field_0x240[0] - 25))) / 400.0f;
+            rate = easeOutRatio(field_0x240[0], 25, 20);
             field_0xb8 = -200.0f * rate;
-            rate = (f32)(field_0x240[0] - 25) / 20.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
-            fadeEntryPanes(this, lbl_80478DF0, field_0x2ba, 6, rate);
+            fadeEntryPanes(this, lbl_80478DF0, field_0x2ba, 6, fadeInRatio(field_0x240[0], 25, 20));
         } else {
             field_0xb4 = field_0xb8 = 0.0f;
             fadeEntryPanes(this, lbl_80478DF0, field_0x2ba, 6, 1.0f);
@@ -1148,15 +1108,9 @@ void ConnectScreen_804B0F10::fn_803F9EA8() {
     for (int i = 0; i < 4; i++) {
         if (field_0x240[0] > i * 5) {
             if (field_0x240[0] < i * 5 + 15) {
-                f32 rate = (f32)((15 - (field_0x240[0] - rowStart(i, 5))) * (15 - (field_0x240[0] - rowStart(i, 5)))) / 225.0f;
+                f32 rate = easeOutRatio(field_0x240[0], rowStart(i, 5), 15);
                 field_0xdc[i] = 200.0f * rate;
-                rate = (f32)(field_0x240[0] - rowStart(i, 5)) / 15.0f;
-                if (rate < 0.0f) {
-                    rate = 0.0f;
-                } else if (rate > 1.0f) {
-                    rate = 1.0f;
-                }
-                fadeEntryPanes(this, lbl_80478F30[i], field_0x2ee[i], 9, rate);
+                fadeEntryPanes(this, lbl_80478F30[i], field_0x2ee[i], 9, fadeInRatio(field_0x240[0], rowStart(i, 5), 15));
             } else {
                 field_0xdc[i] = 0.0f;
                 fadeEntryPanes(this, lbl_80478F30[i], field_0x2ee[i], 9, 1.0f);
@@ -1451,20 +1405,12 @@ void ConnectScreen_804B0F10::fn_803F8AE4() {
 // 10 frames apart, the rule box from 0 to 15), then enters state 8 at 75.
 void ConnectScreen_804B0F10::fn_803F8354() {
     field_0x240[0]++;
-    int i;
     s32 frame = field_0x240[0];
     if (frame > 0) {
         if (frame < 25) {
-            s32 d = 25 - frame;
-            f32 rate = (f32)(d * d) / 625.0f;
+            f32 rate = easeOutRatio(frame, 0, 25);
             field_0x164 = -200.0f * rate;
-            rate = (f32)field_0x240[0] / 25.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
-            fadeConPanes(this, lbl_80479050, field_0x312, 20, rate);
+            fadeConPanes(this, lbl_80479050, field_0x312, 20, fadeInRatio(field_0x240[0], 0, 25));
         } else {
             field_0x164 = 0.0f;
             fadeConPanes(this, lbl_80479050, field_0x312, 20, 1.0f);
@@ -1480,16 +1426,9 @@ void ConnectScreen_804B0F10::fn_803F8354() {
     for (int i = 0; i < 3; i++) {
         if (field_0x240[0] > i * 10) {
             if (field_0x240[0] < i * 10 + 15) {
-                s32 d = 15 - (field_0x240[0] - rowStart(i, 10));
-                f32 rate = (f32)(d * d) / 225.0f;
+                f32 rate = easeOutRatio(field_0x240[0], rowStart(i, 10), 15);
                 field_0x184[i] = 300.0f * rate;
-                rate = (f32)(field_0x240[0] - rowStart(i, 10)) / 15.0f;
-                if (rate < 0.0f) {
-                    rate = 0.0f;
-                } else if (rate > 1.0f) {
-                    rate = 1.0f;
-                }
-                fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, rate);
+                fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, fadeInRatio(field_0x240[0], rowStart(i, 10), 15));
             } else {
                 field_0x184[i] = 0.0f;
                 fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, 1.0f);
@@ -1499,16 +1438,9 @@ void ConnectScreen_804B0F10::fn_803F8354() {
     frame = field_0x240[0];
     if (frame > 0) {
         if (frame < 15) {
-            s32 d = 15 - frame;
-            f32 rate = (f32)(d * d) / 225.0f;
+            f32 rate = easeOutRatio(frame, 0, 15);
             field_0x198 = -450.0f * rate;
-            rate = (f32)field_0x240[0] / 15.0f;
-            if (rate < 0.0f) {
-                rate = 0.0f;
-            } else if (rate > 1.0f) {
-                rate = 1.0f;
-            }
-            fadeConPanes(this, lbl_80479168, field_0x335, 26, rate);
+            fadeConPanes(this, lbl_80479168, field_0x335, 26, fadeInRatio(field_0x240[0], 0, 15));
         } else {
             field_0x198 = 0.0f;
             fadeConPanes(this, lbl_80479168, field_0x335, 26, 1.0f);
@@ -1559,7 +1491,8 @@ void ConnectScreen_804B0F10::fn_803F8050() {
     stepCursorTimer(this);
 }
 
-// FIXME(shotgun): 99.66 %, scheduling+regalloc; behaviour clean.
+// FIXME: 99.66 %, scheduling+regalloc. Row start/end use r25/r26 instead of r26/r27.
+// The +30 fade counter and +2 row pointer advance in reverse order. The last y uses f30 instead of f31.
 void ConnectScreen_804B0F10::fn_803F726C() {
     if (field_0x1ac != 2) {
         if (field_0x210[0] < 100) {
@@ -1579,13 +1512,7 @@ void ConnectScreen_804B0F10::fn_803F726C() {
     if (field_0x240[0] > 20) {
         if (field_0x240[0] < 28) {
             field_0x164 = -200.0f * ((f32)((field_0x240[0] - 20) * (field_0x240[0] - 20)) / 64.0f);
-            f32 alpha = (f32)(8 - (field_0x240[0] - 20)) / 8.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            fadeConPanes(this, lbl_80479050, field_0x312, 20, alpha);
+            fadeConPanes(this, lbl_80479050, field_0x312, 20, fadeOutRatio(field_0x240[0], 20, 8));
         } else {
             field_0x164 = -200.0f;
             fadeConPanes(this, lbl_80479050, field_0x312, 20, 0.0f);
@@ -1612,13 +1539,7 @@ void ConnectScreen_804B0F10::fn_803F726C() {
             if (field_0x240[0] > i * 10) {
                 if (field_0x240[0] < i * 10 + 10) {
                     field_0x184[i] = 300.0f * ((f32)((field_0x240[0] - i * 10) * (field_0x240[0] - i * 10)) / 100.0f);
-                    f32 alpha = (f32)(10 - (field_0x240[0] - i * 30)) / 10.0f;
-                    if (alpha < 0.0f) {
-                        alpha = 0.0f;
-                    } else if (alpha > 1.0f) {
-                        alpha = 1.0f;
-                    }
-                    fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, alpha);
+                    fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, fadeOutRatio(field_0x240[0], i * 30, 10));
                 } else {
                     field_0x184[i] = 300.0f;
                     fadeConPanes(this, lbl_804790F0[i], field_0x326[i], 5, 0.0f);
@@ -1631,13 +1552,7 @@ void ConnectScreen_804B0F10::fn_803F726C() {
                 if (field_0x240[0] < i * 10 + 10) {
                     s16 idx = *src;
                     field_0x184[idx] = 300.0f * ((f32)((field_0x240[0] - i * 10) * (field_0x240[0] - i * 10)) / 100.0f);
-                    f32 alpha = (f32)(10 - (field_0x240[0] - i * 30)) / 10.0f;
-                    if (alpha < 0.0f) {
-                        alpha = 0.0f;
-                    } else if (alpha > 1.0f) {
-                        alpha = 1.0f;
-                    }
-                    fadeConPanes(this, lbl_804790F0[idx], field_0x326[idx], 5, alpha);
+                    fadeConPanes(this, lbl_804790F0[idx], field_0x326[idx], 5, fadeOutRatio(field_0x240[0], i * 30, 10));
                 } else {
                     s16 idx = *src;
                     field_0x184[idx] = 300.0f;
@@ -1649,13 +1564,7 @@ void ConnectScreen_804B0F10::fn_803F726C() {
             if (field_0x240[0] < 23) {
                 field_0x184[field_0x1a8] = 300.0f * ((f32)((field_0x240[0] - 15) * (field_0x240[0] - 15)) / 64.0f);
                 s32 row = field_0x1a8;
-                f32 alpha = (f32)(8 - (field_0x240[0] - 15)) / 8.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
-                }
-                fadeConPanes(this, lbl_804790F0[row], field_0x326[row], 5, alpha);
+                fadeConPanes(this, lbl_804790F0[row], field_0x326[row], 5, fadeOutRatio(field_0x240[0], 15, 8));
             } else {
                 field_0x184[field_0x1a8] = 300.0f;
                 s32 row = field_0x1a8;
@@ -1666,13 +1575,7 @@ void ConnectScreen_804B0F10::fn_803F726C() {
     if (field_0x240[0] > 15) {
         if (field_0x240[0] < 23) {
             field_0x198 = -450.0f * ((f32)((field_0x240[0] - 15) * (field_0x240[0] - 15)) / 64.0f);
-            f32 alpha = (f32)(8 - (field_0x240[0] - 15)) / 8.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            fadeConPanes(this, lbl_80479168, field_0x335, 26, alpha);
+            fadeConPanes(this, lbl_80479168, field_0x335, 26, fadeOutRatio(field_0x240[0], 15, 8));
         } else {
             field_0x198 = -450.0f;
             fadeConPanes(this, lbl_80479168, field_0x335, 26, 0.0f);
@@ -2211,8 +2114,7 @@ void ConnectScreen_804B0F10::fn_803F38A4() {
     mEntryConScreen_0xc->search('Pscuro01')->setAlpha(alpha);
     mEntryConScreen_0xc->search('Pscuro02')->setAlpha(alpha);
     mEntryConScreen_0xc->draw(0.0f, 0.0f, gGameRoot2_8053AB10->field_0x10);
-    JGeometry::TBox2f box(0.0f, 0.0f, 280.0f, 210.0f);
-    gGameRoot2_8053AB10->fn_8013B414(&box, true);
+    setLayerOrtho(280.0f, 210.0f);
     fn_803F0A54();
     lbl_8053AED8->draw_80440EE8();
 }
@@ -2581,12 +2483,8 @@ void ConnectScreen_804B0F10::fn_803F1C18() {
     mState_0x1c4 = 12;
 }
 
-// FIXME: 98.83 %, scheduling+regalloc; behaviour clean.
-// Same length. The rodata base offsets differ (.rodata not
-// split yet: the tables above sit at other offsets from the file's base), and
-// in the 112-212 and 212+ phases the i / 2 + (i % 2) * 2 index is scheduled
-// differently (the original computes i % 2 first, then i / 2). The twin
-// AdvEntryScreen_804B0B00::fn_803E1668 (rodata split) shows the same index scheduling.
+// FIXME: 98.84 %, scheduling+regalloc. The i / 2 + (i % 2) * 2 index
+// and the player table address are computed in a different order.
 void ConnectScreen_804B0F10::fn_803F0A54() {
     f32 ratio = (f32)mEntryConScreen_0xc->search(lbl_80479168[0])->getAlpha() / (f32)field_0x335[0];
     JGeometry::TVec3f pos;
@@ -2604,9 +2502,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.y = toSpriteY(y);
                 pos.z = 0.0f;
                 params.field_0x0[7] = i + 12;
-                s32 frame = lbl_80478AA0[field_0x210[0] % 30] + 0x10;
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, lbl_80478AA0[field_0x210[0] % 30] + 0x10, &params);
             }
         }
     } else if (field_0x210[0] < 112) {
@@ -2638,8 +2534,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0x10, &params);
         }
     } else if (field_0x210[0] < 212) {
         for (s32 i = 0; i < 4; i++) {
@@ -2658,9 +2553,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
             } else {
                 params.field_0x0[7] = i + 12;
             }
-            s32 frame = lbl_80478AA0[field_0x210[0] % 30] + 0x10;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, lbl_80478AA0[field_0x210[0] % 30] + 0x10, &params);
         }
     } else {
         // Slide back to the 2/3-player panes.
@@ -2691,8 +2584,7 @@ void ConnectScreen_804B0F10::fn_803F0A54() {
                 pos.y = toSpriteY(y);
             pos.z = 0.0f;
             params.field_0x0[7] = i + 12;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0x10, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0x10, &params);
         }
     }
 }

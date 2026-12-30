@@ -3007,6 +3007,8 @@ void cls_804AF6E4::do_character(int c) {
     }
 }
 
+// FIXME: 99.93 %, regalloc-only. In setMasked the index uses r4 instead of r3
+// and both slw results use r0 instead of r3.
 bool cls_804AF6E4::do_tag(u32 tag, const void* data, u32) {
     f32 ratio = field_0x48 / field_0x38->getCellWidth();
     switch (tag) {

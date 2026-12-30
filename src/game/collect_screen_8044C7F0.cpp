@@ -324,6 +324,8 @@ void CollectScreen_804B1D58::fn_804522C8() {
 // Steps the screen's states (field_0xfa): slides the tabs and data panes in and out, moves the
 // cursor between the three tabs, runs the yes/no window, plays the two row-clear sequences;
 // then blinks 'Pswbli' / 'Pcul01', runs the animations and keeps the emitters on their panes.
+// FIXME: 99.91 %, scheduling+regalloc. The row length uses r3 instead of r4.
+// The compiler adds 80 to the delay before adding length, rather than to their sum.
 s32 CollectScreen_804B1D58::fn_8044F680() {
     field_0x184 = 9;
     u8 done = 0;
@@ -605,11 +607,12 @@ s32 CollectScreen_804B1D58::fn_8044F680() {
                     }
                 }
                 u8 row = field_0x138;
-                if (field_0x134 == 80 + field_0xd8[field_0x138]->getFrameMax() * 2 + lbl_8050DB0C.field_0x4c[(0x2EA - 0x4C) / 2]) {
+                s32 length = field_0xd8[row]->getFrameMax() * 2;
+                if (field_0x134 == length + lbl_8050DB0C.field_0x4c[(0x2EA - 0x4C) / 2] + 80) {
                     getGameView_802D6A9C()->field_0x131f7 |= (u8)(1 << row);
                     field_0xfa = 12;
                     field_0x8->field_0x26 = 0;
-                } else if (field_0x134 == 80 + field_0xd8[row]->getFrameMax() * 2) {
+                } else if (field_0x134 == length + 80) {
                     field_0xb0[field_0x138]->clearStatus(1);
                     field_0xb0[field_0x138]->clearStatus(2);
                     field_0xb0[field_0x138]->clearStatus(4);
