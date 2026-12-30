@@ -1373,7 +1373,7 @@ config.libs = [
         Object(Matching, "game/act_switch_or.cpp"),
         Object(Matching, "game/act_reaper_shinigami_802B7C78.cpp"),
         Object(NonMatching, "game/act_hammer_bulge.cpp"),
-        Object(NonMatching, "game/act_thwomp_switch.cpp"),
+        Object(Matching, "game/act_thwomp_switch.cpp"),
         Object(Matching, "game/act_bg_rewrite_check_switch.cpp"),
         Object(NonMatching, "game/tu_802BA334.cpp"),
         Object(NonMatching, "game/act_fire_rod_fire.cpp"),
