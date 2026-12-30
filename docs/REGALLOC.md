@@ -40,8 +40,9 @@ inline accessor").
      free choice of the one coloured second. `leader` in r27 next to `self` in r28 need not mean
      they conflict: r27 existed by then and was lower.
    - A plain move between two compiler-made values merges them (`coalescenodes`,
-     InterferenceGraph.c) into the lower-numbered one, the one created later: `leader =
-     leaderOf(this)` is coloured where leaderOf's own local would be, not where `leader` was declared.
+     InterferenceGraph.c) into the lower-numbered one, the one created later: a local set
+     from an accessor that has a local of its own is coloured where the accessor's local would be, not
+     where it was declared.
 4. **Inlining goes level by level** (`CInline_Expand`): pass 0 expands the calls written in the
    function, pass 1 the calls inside the bodies just inserted, and so on (up to 8 levels). Within a
    pass, statement order; of two inline calls in one expression the right one came first in our
@@ -54,10 +55,16 @@ inline accessor").
    - Everything created in an earlier pass is coloured before a copy's locals, everything from a
      later pass after them. Nesting depth is therefore visible in the registers.
    - A value that comes out of a NESTED inline which has a local of its own is created one pass
-     later than the locals of the function that uses it, and coloured after them. An accessor that
-     only returns a member (`return mX;`) creates no object and changes nothing, but a wrapper
-     around another inline (`return leaderOf(p);`) delays that inner call, and its local, by one
-     more pass.
+     later than the locals of the function that uses it, and coloured after them. A wrapper around
+     another inline delays that inner call, and its local, by one more pass.
+   - An accessor that only returns a member (`return mX;`) creates no object while inlining: the call
+     becomes a forced load (`EFORCELOAD`, `CInline_ReturnCheck`), which the optimiser puts in a
+     temporary of its own (`GenerateForceLoadTempAssignment`, IroLinearForm.c) after inlining. In the
+     group loops below such a value is coloured after the inlined locals, in statement order, at every
+     depth tried. Depth can still matter: resetSlot_80254744 (player_8023FBF0) stays at 99.96 % with
+     `getGameView_802D6A9C()->getStage()` as an argument and matches with an inline around that call.
+     The value is also loaded where it is written:
+     `getIndex() == call()` loads before the call, `mIndex == call()` after it.
    - An inline call in the conditional part of `&&`, `||` or `?:` is split out into statements with
      a temporary of their own (`CInline_SerializeStatement`): one more object per split.
    - Deeper chains count against the inline size limit. One level too many can silently stop an
@@ -90,16 +97,14 @@ original and in ours. Then:
 `getGroupSize_80248970` counts a player's group; it keeps the leader (`field_0xd60`) and its own number in
 registers across calls. On its own it matched; its ~100 inlined copies did not: ours gave `leader`
 the register of `self`, the original the caller's lowest callee-saved register. By rule 3 that needs
-`leader` coloured after every loop counter of the caller, so by rules 1, 2 and 4 created after them:
-not with the loop's locals but one inlining pass later. Reading the field through an inline with a
-local of its own (`leaderOf(player)`), in `getGroupSize_80248970` and in `getFollowerIndex_80248778`, does exactly that.
+`leader` coloured after every loop counter of the caller, so created after all of them.
 
-A second step by the same reasoning: `self` through an inline of its own (`selfOf`) and the leader
-one level deeper (`groupLeader` wrapping `leaderOf`) matched six more. Still open (docs/PLAYER.md):
-in `fn_8024BDBC` the directly called copy's leader is in r28 where the original has r27, and the
-third loop's count and index are exchanged; the measurements say the original creates these values
-about two levels deeper still, which only fits under the inline size limit with a differently
-shaped chain.
+The first answer was inlines with a local of their own, nested one and two levels deep. Most callers
+matched, but no depth fitted all of them: `fn_8024BDBC` wanted the values about two levels deeper than
+the inline limits allow. "Later than any depth" is what a plain getter gives (rule 4). With the loops
+reading `leaderOf(this)` (`return player->mLeader_0xd60;`) and `getIndex()`, seven more functions match and
+none is lost. The same rule finished `viewLayerFlag(getLayer())` (two functions). When a value seems to
+need one more inline level each time you look, try the one-line getter.
 
 ## Worked example: the FileSelect pane loops
 
