@@ -1563,29 +1563,27 @@ void MapScreen_804B1288::fn_8040E278() {
     }
 }
 
-// FIXME(shotgun): 99.05 %, scheduling+regalloc; behaviour clean.
-// regalloc
 void MapScreen_804B1288::fn_8040D3D0() {
     if (lbl_8053AD30->fn_80309C4C(0x100, -1) || field_0x657) {
         mLevel_0x348 = 0;
         field_0x34c = 0;
-        mTestMapPane_0xc8->field_0x20 = 0;
-        mTestMapPane_0xc8->field_0x22 = 0;
-        mTestMapPane_0xc8->field_0x24 = 0;
-        mTestMapPane_0xc8->field_0x26 = 0;
-        mTowerPane_0xcc->field_0x20 = 0;
-        mTowerPane_0xcc->field_0x22 = 0;
-        mTowerPane_0xcc->field_0x24 = 0;
-        mTowerPane_0xcc->field_0x26 = 0;
-        field_0xd0->field_0x20 = 0;
-        field_0xd0->field_0x22 = 0;
-        field_0xd0->field_0x24 = 0;
-        field_0xd0->field_0x26 = 0;
+        mTestMapPane_0xc8->setField_0x20(0);
+        mTestMapPane_0xc8->setField_0x22(0);
+        mTestMapPane_0xc8->setField_0x24(0);
+        mTestMapPane_0xc8->setField_0x26(0);
+        mTowerPane_0xcc->setField_0x20(0);
+        mTowerPane_0xcc->setField_0x22(0);
+        mTowerPane_0xcc->setField_0x24(0);
+        mTowerPane_0xcc->setField_0x26(0);
+        field_0xd0->setField_0x20(0);
+        field_0xd0->setField_0x22(0);
+        field_0xd0->setField_0x24(0);
+        field_0xd0->setField_0x26(0);
         for (int i = 0; i < 18; i++) {
-            mRoutePanes_0xd4[i]->field_0x20 = 0;
-            mRoutePanes_0xd4[i]->field_0x22 = 0;
-            mRoutePanes_0xd4[i]->field_0x24 = 0;
-            mRoutePanes_0xd4[i]->field_0x26 = 0;
+            mRoutePanes_0xd4[i]->setField_0x20(0);
+            mRoutePanes_0xd4[i]->setField_0x22(0);
+            mRoutePanes_0xd4[i]->setField_0x24(0);
+            mRoutePanes_0xd4[i]->setField_0x26(0);
         }
         mLevelCursorPanes_0x228[0][0]->field_0x22 = 0;
         mLevelCursorPanes_0x228[0][1]->field_0x22 = 0;
