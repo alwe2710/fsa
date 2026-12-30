@@ -9,7 +9,7 @@
 <path d="M269.7 11L275.2 16.5L269.7 22L264.2 16.5Z" fill="#a96087"/>
 <text x="281.2" y="21" font-size="12.5" fill="#b4b9d8">NPCs 75.5 %</text>
 <path d="M377.3 11L382.8 16.5L377.3 22L371.8 16.5Z" fill="#508ae1"/>
-<text x="388.8" y="21" font-size="12.5" fill="#b4b9d8">Objects 73.4 %</text>
+<text x="388.8" y="21" font-size="12.5" fill="#b4b9d8">Objects 73.5 %</text>
 <path d="M504.7 11L510.2 16.5L504.7 22L499.2 16.5Z" fill="#00a8a1"/>
 <text x="516.2" y="21" font-size="12.5" fill="#b4b9d8">Stage &amp; world 41.6 %</text>
 <path d="M671.7 11L677.2 16.5L671.7 22L666.2 16.5Z" fill="#8c55b4"/>
@@ -17,7 +17,7 @@
 <path d="M21.5 31L27 36.5L21.5 42L16 36.5Z" fill="#269ac2"/>
 <text x="33" y="41" font-size="12.5" fill="#b4b9d8">Game core 84.9 %</text>
 <path d="M162.1 31L167.6 36.5L162.1 42L156.6 36.5Z" fill="#608c3d"/>
-<text x="173.6" y="41" font-size="12.5" fill="#b4b9d8">Media &amp; link 58.0 %</text>
+<text x="173.6" y="41" font-size="12.5" fill="#b4b9d8">Media &amp; link 58.1 %</text>
 <g fill="#d29a2e"><path d="M322.5 31L328 42L317 42Z"/></g>
 <text x="334" y="41" font-size="12.5" fill="#b4b9d8">Libraries 98.6 %</text>
 <text x="16" y="57" font-size="11.5" fill="#7c82a8">area = bytes of code · fill = matched code · top row the game code by category, bottom row the libraries · click a block to explore it on the site ↗</text>

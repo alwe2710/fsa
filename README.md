@@ -31,8 +31,8 @@
 
 <!-- treemap:start -->
 <p align="center">
-<a href="https://sh1ftmaker.github.io/fsa/#/game/game-player" title="Player: 90.7 % of 407,528 bytes matched, 1,038 / 1,054 functions. Open it on the progress site."><img src="site/badges/treemap/player.svg" width="11.4%" alt="Player: 90.7 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-enemies" title="Enemies &amp; bosses: 68.9 % of 679,252 bytes matched, 1,202 / 1,339 functions. Open it on the progress site."><img src="site/badges/treemap/enemies.svg" width="19%" alt="Enemies &amp; bosses: 68.9 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-npcs" title="NPCs: 75.5 % of 291,360 bytes matched, 547 / 594 functions. Open it on the progress site."><img src="site/badges/treemap/npcs.svg" width="8.15%" alt="NPCs: 75.5 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-objects" title="Objects &amp; gimmicks: 73.4 % of 900,452 bytes matched, 1,400 / 1,518 functions. Open it on the progress site."><img src="site/badges/treemap/objects.svg" width="25.02%" alt="Objects &amp; gimmicks: 73.4 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-stage" title="Stage &amp; world: 41.6 % of 182,272 bytes matched, 245 / 311 functions. Open it on the progress site."><img src="site/badges/treemap/stage.svg" width="5.1%" alt="Stage &amp; world: 41.6 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-menus" title="Menus &amp; screens: 76.7 % of 801,312 bytes matched, 786 / 863 functions. Open it on the progress site."><img src="site/badges/treemap/menus.svg" width="22.42%" alt="Menus &amp; screens: 76.7 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-core" title="Game core: 84.9 % of 198,580 bytes matched, 738 / 773 functions. Open it on the progress site."><img src="site/badges/treemap/core.svg" width="5.55%" alt="Game core: 84.9 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-media" title="Media &amp; link: 58.0 % of 113,028 bytes matched, 308 / 337 functions. Open it on the progress site."><img src="site/badges/treemap/media.svg" width="3.16%" alt="Media &amp; link: 58.0 % matched"></a><br>
-<a href="https://sh1ftmaker.github.io/fsa/#/jsystem" title="JSystem: 98.1 % of 630,852 bytes matched, 3,654 / 3,702 functions. Open it on the progress site."><img src="site/badges/treemap/jsystem.svg" width="72.47%" alt="JSystem: 98.1 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/sdk" title="Dolphin SDK: 100 % of 131,224 bytes matched, 610 / 610 functions. Open it on the progress site."><img src="site/badges/treemap/sdk.svg" width="15.11%" alt="Dolphin SDK: 100 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/runtime" title="MSL, Runtime, TRK: 100 % of 72,512 bytes matched, 284 / 284 functions. Open it on the progress site."><img src="site/badges/treemap/runtime.svg" width="8.35%" alt="MSL, Runtime, TRK: 100 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/gx" title="GX: 100 % of 33,660 bytes matched, 172 / 172 functions. Open it on the progress site."><img src="site/badges/treemap/gx.svg" width="3.87%" alt="GX: 100 % matched"></a><br>
+<a href="https://sh1ftmaker.github.io/fsa/#/game/game-player" title="Player: 90.7 % of 407,528 bytes matched, 1,038 / 1,054 functions. Open it on the progress site."><img src="site/badges/treemap/player.svg" width="11.4%" alt="Player: 90.7 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-enemies" title="Enemies &amp; bosses: 68.9 % of 679,252 bytes matched, 1,202 / 1,339 functions. Open it on the progress site."><img src="site/badges/treemap/enemies.svg" width="19%" alt="Enemies &amp; bosses: 68.9 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-npcs" title="NPCs: 75.5 % of 291,360 bytes matched, 547 / 594 functions. Open it on the progress site."><img src="site/badges/treemap/npcs.svg" width="8.15%" alt="NPCs: 75.5 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-objects" title="Objects &amp; gimmicks: 73.5 % of 900,452 bytes matched, 1,401 / 1,518 functions. Open it on the progress site."><img src="site/badges/treemap/objects.svg" width="25.02%" alt="Objects &amp; gimmicks: 73.5 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-stage" title="Stage &amp; world: 41.6 % of 182,272 bytes matched, 245 / 311 functions. Open it on the progress site."><img src="site/badges/treemap/stage.svg" width="5.1%" alt="Stage &amp; world: 41.6 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-menus" title="Menus &amp; screens: 76.7 % of 801,312 bytes matched, 786 / 863 functions. Open it on the progress site."><img src="site/badges/treemap/menus.svg" width="22.42%" alt="Menus &amp; screens: 76.7 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-core" title="Game core: 84.9 % of 198,580 bytes matched, 738 / 773 functions. Open it on the progress site."><img src="site/badges/treemap/core.svg" width="5.55%" alt="Game core: 84.9 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/game/game-media" title="Media &amp; link: 58.1 % of 113,028 bytes matched, 309 / 337 functions. Open it on the progress site."><img src="site/badges/treemap/media.svg" width="3.16%" alt="Media &amp; link: 58.1 % matched"></a><br>
+<a href="https://sh1ftmaker.github.io/fsa/#/jsystem" title="JSystem: 98.1 % of 630,852 bytes matched, 3,655 / 3,702 functions. Open it on the progress site."><img src="site/badges/treemap/jsystem.svg" width="72.47%" alt="JSystem: 98.1 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/sdk" title="Dolphin SDK: 100 % of 131,224 bytes matched, 610 / 610 functions. Open it on the progress site."><img src="site/badges/treemap/sdk.svg" width="15.11%" alt="Dolphin SDK: 100 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/runtime" title="MSL, Runtime, TRK: 100 % of 72,512 bytes matched, 284 / 284 functions. Open it on the progress site."><img src="site/badges/treemap/runtime.svg" width="8.35%" alt="MSL, Runtime, TRK: 100 % matched"></a><a href="https://sh1ftmaker.github.io/fsa/#/gx" title="GX: 100 % of 33,660 bytes matched, 172 / 172 functions. Open it on the progress site."><img src="site/badges/treemap/gx.svg" width="3.87%" alt="GX: 100 % matched"></a><br>
 <a href="https://sh1ftmaker.github.io/fsa/#treemap" title="Open the interactive treemap"><img src="site/badges/treemap/legend.svg" width="100%" alt="area = bytes of code, fill = matched"></a>
 </p>
 <!-- treemap:end -->
@@ -48,11 +48,11 @@ game code in its eight categories, the bottom row the libraries. Click a block t
 <!-- progress:start -->
 As of 2026-12-30:
 
-- **Structural progress: 95.20 %** (4,228,901 of 4,442,032 bytes): matched code plus, for each structurally matched or close function, its size times its match percent.
-- **All functions: 99.43 %** (4,416,664 of 4,442,032 bytes): the same over every written function, structurally matched or not.
-- **Matched code: 78.79 %** (3,499,816 of 4,442,032 bytes), **10,984 / 11,557** functions fully matched.
+- **Structural progress: 95.20 %** (4,228,929 of 4,442,032 bytes): matched code plus, for each structurally matched or close function, its size times its match percent.
+- **All functions: 99.43 %** (4,416,692 of 4,442,032 bytes): the same over every written function, structurally matched or not.
+- **Matched code: 78.80 %** (3,500,412 of 4,442,032 bytes), **10,987 / 11,557** functions fully matched.
 - **Structurally matched:** 11,329 / 11,557 functions (same instructions, register or order differences only), +144 close.
-- **629 of 904** split units are Matching, and `main.dol` built from them links byte-identically (SHA-1 OK).
+- **630 of 904** split units are Matching, and `main.dol` built from them links byte-identically (SHA-1 OK).
 <!-- progress:end -->
 
 <picture>
@@ -68,13 +68,13 @@ other decompilations and finished file by file. What is left is a few dozen
 holdouts.
 
 <!-- libraries:start -->
-Of 868,248 bytes of library code: **99.6 %** structural progress, **98.6 %** matched code; **4,720 / 4,768** functions fully matched.
+Of 868,248 bytes of library code: **99.6 %** structural progress, **98.6 %** matched code; **4,721 / 4,768** functions fully matched.
 
 | Library | Code matched | Functions | Left |
 |---|--:|--:|--:|
 | [Dolphin SDK](https://sh1ftmaker.github.io/fsa/#/sdk) | 100 % of 131,224 bytes | 610 / 610 | – |
 | [GX](https://sh1ftmaker.github.io/fsa/#/gx) | 100 % of 33,660 bytes | 172 / 172 | – |
-| [JSystem](https://sh1ftmaker.github.io/fsa/#/jsystem) | 98.1 % of 630,852 bytes | 3,654 / 3,702 | 48 |
+| [JSystem](https://sh1ftmaker.github.io/fsa/#/jsystem) | 98.1 % of 630,852 bytes | 3,655 / 3,702 | 47 |
 | [MSL, Runtime, TRK](https://sh1ftmaker.github.io/fsa/#/runtime) | 100 % of 72,512 bytes | 284 / 284 | – |
 
 <details><summary>Every library</summary>
@@ -111,7 +111,7 @@ Of 868,248 bytes of library code: **99.6 %** structural progress, **98.6 %** mat
 | [J3D](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-j3d) | 98.2 % of 173,328 bytes | 1,166 / 1,191 |
 | [J2DGraph](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-j2dgraph) | 97.1 % of 159,196 bytes | 879 / 887 |
 | [JAudio](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-jaudio) | 97.3 % of 120,700 bytes | 748 / 755 |
-| [JKernel](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-jkernel) | 99.3 % of 55,724 bytes | 325 / 327 |
+| [JKernel](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-jkernel) | 99.4 % of 55,724 bytes | 326 / 327 |
 | [JParticle](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-jparticle) | 98.7 % of 54,360 bytes | 200 / 202 |
 | [JUtility](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-jutility) | 100 % of 47,044 bytes | 190 / 190 |
 | [JMessage](https://sh1ftmaker.github.io/fsa/#/jsystem/jsystem-jmessage) | 100 % of 7,936 bytes | 79 / 79 |
@@ -147,18 +147,18 @@ Dolphin); the progress site's *Group by* switch shows the game code that way
 too.
 
 <!-- game:start -->
-Of 3,573,784 bytes of game code: **94.1 %** structural progress, **74.0 %** matched code; **6,264 / 6,789** functions fully matched.
+Of 3,573,784 bytes of game code: **94.1 %** structural progress, **74.0 %** matched code; **6,266 / 6,789** functions fully matched.
 
 | Category | Structural | Code matched | Functions | Files Matching | Unconfirmed |
 |---|--:|--:|--:|--:|--:|
 | [Player](https://sh1ftmaker.github.io/fsa/#/game/game-player) | 99.6 % | 90.7 % of 407,528 bytes | 1,038 / 1,054 | 4 / 10 | – |
 | [Enemies & bosses](https://sh1ftmaker.github.io/fsa/#/game/game-enemies) | 91.4 % | 68.9 % of 679,252 bytes | 1,202 / 1,339 | 69 / 139 | 54 |
 | [NPCs](https://sh1ftmaker.github.io/fsa/#/game/game-npcs) | 92.6 % | 75.5 % of 291,360 bytes | 547 / 594 | 24 / 54 | 17 |
-| [Objects & gimmicks](https://sh1ftmaker.github.io/fsa/#/game/game-objects) | 95.8 % | 73.4 % of 900,452 bytes | 1,400 / 1,518 | 140 / 229 | 56 |
+| [Objects & gimmicks](https://sh1ftmaker.github.io/fsa/#/game/game-objects) | 95.8 % | 73.5 % of 900,452 bytes | 1,401 / 1,518 | 141 / 229 | 56 |
 | [Stage & world](https://sh1ftmaker.github.io/fsa/#/game/game-stage) | 82.0 % | 41.6 % of 182,272 bytes | 245 / 311 | 2 / 10 | 2 |
 | [Menus & screens](https://sh1ftmaker.github.io/fsa/#/game/game-menus) | 95.9 % | 76.7 % of 801,312 bytes | 786 / 863 | 21 / 47 | 11 |
 | [Game core](https://sh1ftmaker.github.io/fsa/#/game/game-core) | 94.8 % | 84.9 % of 198,580 bytes | 738 / 773 | 8 / 24 | 7 |
-| [Media & link](https://sh1ftmaker.github.io/fsa/#/game/game-media) | 87.8 % | 58.0 % of 113,028 bytes | 308 / 337 | 8 / 15 | 2 |
+| [Media & link](https://sh1ftmaker.github.io/fsa/#/game/game-media) | 87.8 % | 58.1 % of 113,028 bytes | 309 / 337 | 8 / 15 | 2 |
 
 - **Player:** The four players and their manager: the ten Player units of docs/PLAYER.md (states, movement, drawing).
 - **Enemies & bosses:** Enemies and bosses: EnemyBase subclasses and actors docs/names/actors.tsv names as enemies, and their helpers.
