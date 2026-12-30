@@ -1498,7 +1498,7 @@ config.libs = [
         Object(NonMatching, "game/act_two_person_liftable_rock_8034C950.cpp"),
         Object(Matching, "game/act_four_person_switch_8034DFF0.cpp"),
         Object(NonMatching, "game/act_obj_lift.cpp"),
-        Object(NonMatching, "game/act_bandit_herding_npc.cpp"),
+        Object(Matching, "game/act_bandit_herding_npc.cpp"),
         Object(Matching, "game/act_side_view_gate_display_npc.cpp"),
         Object(NonMatching, "game/act_tingle_time_up_manager.cpp"),
         Object(Matching, "game/act_tingle_time_up_803536C4.cpp"),
