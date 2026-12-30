@@ -2820,9 +2820,12 @@ void MapScreen_804B1288::fn_80406634(s32 stage, bool raised) {
     gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
 }
 
-// FIXME: 99.98 %, regalloc-only; behaviour clean.
-// regalloc-only: the original keeps the render mode's fbWidth (read before
-// the first search) in r24, ours in r26.
+// Draws one frame of the player sprite sheet.
+static inline void drawPlayerSprite(const JGeometry::TVec3f* pos, s32 frame, SpriteParams_801F5AE0* params) {
+    void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
+    gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(pos, res, frame, params, 1.0f, 1.0f);
+}
+
 void MapScreen_804B1288::fn_80405FC0() {
     f32 offset = 384.0f * (0.5f * (mMapAreaScreen_0x10->search('Pli02')->getBounds()->i.x -
                                    mMapAreaScreen_0x10->search('Pli01')->getBounds()->i.x)) /
@@ -2855,8 +2858,7 @@ void MapScreen_804B1288::fn_80405FC0() {
         if (mState_0x350 == 0x14 || mState_0x350 == 0x16) {
             s32 frame = field_0x41e / 2;
             if (frame <= 13) {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame + 0xDB, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, frame + 0xDB, &params);
                 if (field_0x41e == 26) {
                     if (field_0x2cc[i] == NULL) {
                         JGeometry::TVec3f p(7.0f + pos.x, pos.y - 27.0f, pos.z);
@@ -2870,24 +2872,18 @@ void MapScreen_804B1288::fn_80405FC0() {
                     }
                 }
             } else {
-                void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-                gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
+                drawPlayerSprite(&pos, 0xE8, &params);
             }
         } else if (mState_0x350 == 2) {
-            s32 frame = lbl_8048CC0C[(field_0x358 / 5) % 4];
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, lbl_8048CC0C[(field_0x358 / 5) % 4], &params);
         } else if (mState_0x350 == 4) {
             params.field_0x10.a = field_0x665;
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, 0xE8, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, 0xE8, &params);
         } else {
             if (field_0x358 >= 30) {
                 field_0x358 = 0;
             }
-            s32 frame = field_0x360 + lbl_8048CB94[field_0x358];
-            void* res = gGameRoot_8053AAF8->field_0xa4->getResource('SOB ', "player_sob.bin");
-            gGameRoot2_8053AB10->field_0x20->drawSobSprite_802F86CC(&pos, res, frame, &params, 1.0f, 1.0f);
+            drawPlayerSprite(&pos, field_0x360 + lbl_8048CB94[field_0x358], &params);
         }
     }
 }
