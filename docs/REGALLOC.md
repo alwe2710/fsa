@@ -40,8 +40,9 @@ inline accessor").
      free choice of the one coloured second. `leader` in r27 next to `self` in r28 need not mean
      they conflict: r27 existed by then and was lower.
    - A plain move between two compiler-made values merges them (`coalescenodes`,
-     InterferenceGraph.c) into the lower-numbered one, the one created later: `leader =
-     leaderOf(this)` is coloured where leaderOf's own local would be, not where `leader` was declared.
+     InterferenceGraph.c) into the lower-numbered one, the one created later: a local set
+     from an accessor that has a local of its own is coloured where the accessor's local would be, not
+     where it was declared.
 4. **Inlining goes level by level** (`CInline_Expand`): pass 0 expands the calls written in the
    function, pass 1 the calls inside the bodies just inserted, and so on (up to 8 levels). Within a
    pass, statement order; of two inline calls in one expression the right one came first in our
@@ -58,9 +59,11 @@ inline accessor").
      another inline delays that inner call, and its local, by one more pass.
    - An accessor that only returns a member (`return mX;`) creates no object while inlining: the call
      becomes a forced load (`EFORCELOAD`, `CInline_ReturnCheck`), which the optimiser puts in a
-     temporary of its own (`GenerateForceLoadTempAssignment`, IroLinearForm.c) once ALL inlining is
-     done. So a value read through a plain getter is coloured after every inlined local of the
-     function, in statement order, however deep the reads sit. It is also loaded where it is written:
+     temporary of its own (`GenerateForceLoadTempAssignment`, IroLinearForm.c) after inlining. In the
+     group loops below such a value is coloured after the inlined locals, in statement order, at every
+     depth tried. Depth can still matter: resetSlot_80254744 (player_8023FBF0) stays at 99.96 % with
+     `getGameView_802D6A9C()->getStage()` as an argument and matches with an inline around that call.
+     The value is also loaded where it is written:
      `getIndex() == call()` loads before the call, `mIndex == call()` after it.
    - An inline call in the conditional part of `&&`, `||` or `?:` is split out into statements with
      a temporary of their own (`CInline_SerializeStatement`): one more object per split.
@@ -100,9 +103,8 @@ The first answer was inlines with a local of their own, nested one and two level
 matched, but no depth fitted all of them: `fn_8024BDBC` wanted the values about two levels deeper than
 the inline limits allow. "Later than any depth" is what a plain getter gives (rule 4). With the loops
 reading `leaderOf(this)` (`return player->mLeader_0xd60;`) and `getIndex()`, seven more functions match and
-none is lost. The same rule finished `viewLayerFlag(getLayer())` (two functions) and
-`isStageFlagSet(currentStage(), currentLevel())` (resetSlot_80254744). When a value seems to need one
-more inline level each time you look, try the one-line getter.
+none is lost. The same rule finished `viewLayerFlag(getLayer())` (two functions). When a value seems to
+need one more inline level each time you look, try the one-line getter.
 
 ## Worked example: the FileSelect pane loops
 

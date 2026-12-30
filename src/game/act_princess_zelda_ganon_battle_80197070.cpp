@@ -321,6 +321,7 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
     f32 dx;
     f32 dy;
     s32 i;
+    s16 heading;
     updateHitReaction_801F3D94(1);
     if (mTimers[2] == 0 && (mState == 0x1F || mState == 0x21)) {
         if (checkActorHit_801F2DB4('NULL', 'NULL', NULL) && mLife != 10000) {
@@ -1135,7 +1136,6 @@ void PrincessZeldaGanonBattle_804A2944::fn_80198828() {
             }
         }
         if (field_0x280[1].y + 96.0f > mPos.y || mTimers[1] == 1) {
-            s16 heading;
             s32 rndAngle = 8192.0f - 16384.0f * randFloat_80154744();
             heading = rndAngle;
             mTimers[1] = 10;

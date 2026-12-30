@@ -1381,7 +1381,7 @@ Evidence and fixes:
 - **fireSwordBeam** (shared by fn_8027B648 and fn_8027D5F0): the life test written as early
   returns branches straight into the spawn as in the original; the old bool `lifeFull` inline
   materialised li 0 / 1 (fn_8027B648 96.22 -> 99.89, stack offsets only now).
-- Shared inlines: updateStepEmitters (fn_80277220, fn_80279824), landFromHit, rewriteProbes
+- Shared inlines: updateStepEmitters (fn_80277220, fn_80279824), landFromHit
   (fn_8027A1E0, fn_8027AAD0), walkToGroupSpot (fn_8027B648, fn_8027AAD0), blockedAt.
 - .rodata 100 %: lbl_8046BB78 (= lbl_8046BB48's values, its own object), lbl_8046BBA8 (Vec[4]),
   lbl_8046BBD8 / lbl_8046BC38 (Vec[8]), lbl_8046BC98 (s32[4] yaw); lbl_8046BCA8's two later
@@ -1753,8 +1753,8 @@ SHARED-EDITS: Player.h startTransition_80290070 parameter names; extern "C" fn_8
   original adds +0x180 / +0x1A0 / +0x1D0 to the .rodata base like array starts) gives 96.37 %
   but still no hoisted base; scratch tests show MWCC hoists a shared .rodata base only in some
   functions (player_80256C74 fn_8025DACC does it in a loop), so the split was not kept.
-- fn_8027776C (the dead second `beq` after the 'TNGL' null test): the cast inside the test,
-  nested ifs and an `||` around the body change nothing.
+- fn_8027776C (the dead second `beq` after the 'TNGL' null test): an `||` around the
+  body changes nothing. Solved 2026-12-29: a second NULL test with its own return, inside the first.
 
 **player_8026FC20, second pass** (Opus 5.5, 2026-11-06):
 - fn_802729F0 81.51 -> 100 %: the loop covers all 0x50 serials (10 compares per trip, 8 trips;

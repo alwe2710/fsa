@@ -170,13 +170,9 @@ static inline void joinCue(Player_804A6F38* player, s32 at, s32 off) {
     }
 }
 
-// The stage and level being played. Provisional names (always inlined).
+// The stage being played. Provisional name (always inlined).
 static inline s32 currentStage() {
     return getGameView_802D6A9C()->getStage();
-}
-
-static inline s32 currentLevel() {
-    return getGameView_802D6A9C()->getLevel();
 }
 
 Player_804A6F38::Player_804A6F38(s32 index) {
@@ -202,7 +198,7 @@ Player_804A6F38::~Player_804A6F38() {
 // the pad owner mPadPlayer_0x11ec and the start state 0 or 1) from the game mode,
 // places the player and clears nearly every per-player field.
 void Player_804A6F38::resetSlot_80254744() {
-    if (field_0xd00 >= 2 && isStageFlagSet(currentStage(), currentLevel())) {
+    if (field_0xd00 >= 2 && isStageFlagSet(currentStage(), getGameView_802D6A9C()->mLevel_0x8)) {
         field_0xd00 = 0;
         field_0xcfe = false;
     }
@@ -676,7 +672,7 @@ void Player_804A6F38::resetSlot_80254744() {
     }
     mViewBox_0xbec->fn_8030BD3C(getIndex());
     if (field_0xcfe == true) {
-        if (!isStageFlagSet(currentStage(), currentLevel())) {
+        if (!isStageFlagSet(currentStage(), getGameView_802D6A9C()->mLevel_0x8)) {
             fn_8024DCD0();
             field_0x32c = mPos;
             field_0x450 = 0xc3;
@@ -3243,55 +3239,45 @@ bool Player_804A6F38::fn_80248A24() {
     return false;
 }
 
+// Counts player `i` if it belongs to `player`'s group. Provisional name (always inlined).
+static inline void countIfInGroup(const Player_804A6F38* player, s32 i, s32& count) {
+    if (i == player->mPlayerNo_0x4) {
+        count++;
+    } else if (hasPlayerLeader_8022F514(i)) {
+        if (leaderOf(player) >= 0) {
+            if (leaderOf(player) == getPlayerLeader_8022F3DC(i)) {
+                count++;
+            }
+        } else {
+            if (player->getIndex() == getPlayerLeader_8022F3DC(i)) {
+                count++;
+            }
+        }
+    } else if (i == player->mLeader_0xd60) {
+        count++;
+    }
+}
+
 // The size of this player's group: itself, its leader (mLeader_0xd60) and
 // every active follower (hasPlayerLeader_8022F514) whose leader (getPlayerLeader_8022F3DC) is that
 // leader, or this player when it leads.
 s32 Player_804A6F38::getGroupSize_80248970() const {
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (i == mPlayerNo_0x4) {
-            count++;
-        } else if (hasPlayerLeader_8022F514(i)) {
-            if (leaderOf(this) >= 0) {
-                if (leaderOf(this) == getPlayerLeader_8022F3DC(i)) {
-                    count++;
-                }
-            } else {
-                if (getIndex() == getPlayerLeader_8022F3DC(i)) {
-                    count++;
-                }
-            }
-        } else if (i == mLeader_0xd60) {
-            count++;
-        }
+        countIfInGroup(this, i, count);
     }
     return count;
 }
 
 // The number of group places in use: 1 in group mode 4 (turn-based), else
-// the group's size. The loop is getGroupSize_80248970's, written out: the original clears count and i
-// with two li, as for this function's own locals; every inlined copy of getGroupSize_80248970 has li / mr.
+// the group's size. The original has the loop here, not an inlined getGroupSize_80248970.
 s32 Player_804A6F38::fn_802487FC() const {
     if (fn_802486A0() == 4) {
         return 1;
     }
     s32 count = 0;
     for (s32 i = 0; i < 4; i++) {
-        if (i == mPlayerNo_0x4) {
-            count++;
-        } else if (hasPlayerLeader_8022F514(i)) {
-            if (leaderOf(this) >= 0) {
-                if (leaderOf(this) == getPlayerLeader_8022F3DC(i)) {
-                    count++;
-                }
-            } else {
-                if (getIndex() == getPlayerLeader_8022F3DC(i)) {
-                    count++;
-                }
-            }
-        } else if (i == mLeader_0xd60) {
-            count++;
-        }
+        countIfInGroup(this, i, count);
     }
     return count;
 }

@@ -2056,10 +2056,9 @@ static inline void tingleHeal(Player_804A6F38* player) {
 void Player_804A6F38::fn_8027776C() {
     if (!gGameRoot_8053AAF8->field_0x7e) {
         s32 serial = getActorManager_801F856C()->findSerialByActorId_801F7A08('TNGL');
-        ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
-        if (actor != NULL) {
-            Tingle_804B0478* tingle = static_cast<Tingle_804B0478*>(actor);
-            // The original tests the cast pointer again.
+        Tingle_804B0478* tingle = static_cast<Tingle_804B0478*>(getActorManager_801F856C()->findActorBySerial_801F666C(serial));
+        if (tingle != NULL) {
+            // The original tests the pointer again, as act_enemy_generator_2_802E2074 does.
             if (tingle == NULL) {
                 return;
             }
