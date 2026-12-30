@@ -170,6 +170,15 @@ static inline void joinCue(Player_804A6F38* player, s32 at, s32 off) {
     }
 }
 
+// The stage and level being played. Provisional names (always inlined).
+static inline s32 currentStage() {
+    return getGameView_802D6A9C()->getStage();
+}
+
+static inline s32 currentLevel() {
+    return getGameView_802D6A9C()->getLevel();
+}
+
 Player_804A6F38::Player_804A6F38(s32 index) {
     mPlayerNo_0x4 = index;
     mSoundPos_0x1258.set(0.0f, 0.0f, 0.0f);
@@ -188,15 +197,12 @@ Player_804A6F38::~Player_804A6F38() {
     delete mSoundObj_0x1250;
 }
 
-// FIXME: 99.96 %, regalloc only; behaviour clean.
-// The stage passed to the two isStageFlagSet calls sits in r29 (first call) and
-// r28 (second call) in the original, in r30 and r29 in ours.
 // The per-slot reset, run for every slot on scene enter and stage change
 // (fn_8023F78C). Picks the slot's part (field_0xcac, the partner mLeader_0xd60,
 // the pad owner mPadPlayer_0x11ec and the start state 0 or 1) from the game mode,
 // places the player and clears nearly every per-player field.
 void Player_804A6F38::resetSlot_80254744() {
-    if (field_0xd00 >= 2 && isStageFlagSet(getGameView_802D6A9C()->getStage(), getGameView_802D6A9C()->mLevel_0x8)) {
+    if (field_0xd00 >= 2 && isStageFlagSet(currentStage(), currentLevel())) {
         field_0xd00 = 0;
         field_0xcfe = false;
     }
@@ -670,7 +676,7 @@ void Player_804A6F38::resetSlot_80254744() {
     }
     mViewBox_0xbec->fn_8030BD3C(getIndex());
     if (field_0xcfe == true) {
-        if (!isStageFlagSet(getGameView_802D6A9C()->getStage(), getGameView_802D6A9C()->mLevel_0x8)) {
+        if (!isStageFlagSet(currentStage(), currentLevel())) {
             fn_8024DCD0();
             field_0x32c = mPos;
             field_0x450 = 0xc3;
