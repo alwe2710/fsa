@@ -19,6 +19,7 @@ public:
     s32 getField_0x234() const { return field_0x234; }
     s32 getField_0x238() const { return field_0x238; }
     s32 getField_0x254() const { return field_0x254; }
+    void setHomePos(JGeometry::TVec3f pos) { mHomePos.set(pos); }
 
     // mState indexes update()'s switch (0..10). init() sets it from mKind.
     /* 0x230 */ s32 mState;

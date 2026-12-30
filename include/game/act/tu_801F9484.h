@@ -482,6 +482,7 @@ public:
     /* 0x14 */ virtual void update();
     /* 0x20 */ virtual void draw();
     /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
+    s32 getField_0x310() const { return field_0x310; }
     /* 0x230 */ cls_800FE3EC mRail; // update steps it (stepAlongRail_800FDEA0) while field_0x2f8 != 0
     /* 0x2F8 */ s32 field_0x2f8; // state
     /* 0x2FC */ u8 field_0x2fc;

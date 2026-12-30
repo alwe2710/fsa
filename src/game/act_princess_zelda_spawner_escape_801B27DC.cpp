@@ -1,6 +1,7 @@
 #include "game/GameAudio.h"
 #include "game/GameGlobals.h"
 #include "game/GameView.h"
+#include "game/ViewLayer.h"
 #include "game/Map.h"
 #include "game/Player.h"
 #include "game/ActorId.h"
@@ -65,21 +66,11 @@ void PrincessZeldaSpawnerEscape_804A3698::init() {
 }
 
 // 0x801B29EC.
-// FIXME(shotgun): 99.89 %, different; behaviour near.
-// Still differs: the actor loop's second zero is a register copy (mr) in the original, and registers and stack slots.
 void PrincessZeldaSpawnerEscape_804A3698::update() {
     s32 i;
-    s32 layer = mLayer_0x4;
-    GameView_804A9950* view = getGameView_802D6A9C();
-    JGeometry::TBox2f* src;
-    if (layer < 8) {
-        src = &view->mVisibleBox;
-    } else {
-        src = &view->field_0xdc;
-    }
     JGeometry::TVec3f target;
     JGeometry::TBox2f box;
-    box = *src;
+    box = *layerBox(mLayer_0x4);
     JGeometry::TVec3f step(0.0f, 0.0f, 0.0f);
     JGeometry::TVec3f wall;
     s32 dir;
@@ -131,7 +122,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
                         if (findOverlappingActor_801F2718(actor->mActorId) < 0) {
                             continue;
                         }
-                        field_0x304 = (s32)(20.0f * gGameRoot_8053AAF8->mRandom.get_ufloat_1()) + 20;
+                        field_0x304 = (s32)randomFloat(20.0f) + 20;
                         if (field_0x2f8 != 6) {
                             startSound_801F0E34(0x400B5, 0);
                             target.set(mPos);
@@ -190,10 +181,7 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
                 getActorManager_801F856C()->findActorBySerial_801F666C(serial));
             if (obj != NULL && obj->field_0x94 == 0) {
                 obj->field_0x25c = 1;
-                JGeometry::TVec3f pos = mPos;
-                obj->mHomePos.x = pos.x;
-                obj->mHomePos.y = pos.y;
-                obj->mHomePos.z = pos.z;
+                obj->setHomePos(mPos);
                 field_0x310 = serial;
                 switch (obj->mKind) {
                 case 4:
@@ -259,12 +247,11 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         field_0x304 = 0;
         field_0x2f8 = 4;
     case 4: {
-        s32 serial = field_0x310;
-        if (serial < 0) {
+        if (getField_0x310() < 0) {
             break;
         }
         obj = static_cast<PrincessZeldaMotionObjectSpawner_804A375C*>(
-            getActorManager_801F856C()->findActorBySerial_801F666C(serial));
+            getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x310()));
         if (obj != NULL) {
             target.set(obj->mPos);
             target.x += 8.0f;
@@ -319,17 +306,14 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
             }
             break;
         }
-        {
-            s32 serial = field_0x310;
-            if (serial >= 0) {
-                obj = static_cast<PrincessZeldaMotionObjectSpawner_804A375C*>(
-                    getActorManager_801F856C()->findActorBySerial_801F666C(serial));
-                if (obj != NULL && obj->field_0x94 == 0) {
-                    break;
-                }
-                field_0x2f8 = 1;
+        if (getField_0x310() >= 0) {
+            obj = static_cast<PrincessZeldaMotionObjectSpawner_804A375C*>(
+                getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x310()));
+            if (obj != NULL && obj->field_0x94 == 0) {
                 break;
             }
+            field_0x2f8 = 1;
+            break;
         }
         if (dir >= 0 && dist < 24.0f && field_0x304 == 0) {
             field_0x2f8 = 1;
@@ -337,9 +321,8 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         break;
     case 7:
         if (field_0x304 == 0 && field_0x32c != 1) {
-            s32 serial = field_0x310;
-            if (serial >= 0) {
-                ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(serial);
+            if (getField_0x310() >= 0) {
+                ActorBase_804A5770* actor = getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x310());
                 if (actor != NULL) {
                     actor->mAlive = false;
                 }
@@ -374,12 +357,11 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         field_0x2f8 = 9;
     }
     case 9: {
-        s32 serial = field_0x310;
-        if (serial < 0) {
+        if (getField_0x310() < 0) {
             break;
         }
         obj = static_cast<PrincessZeldaMotionObjectSpawner_804A375C*>(
-            getActorManager_801F856C()->findActorBySerial_801F666C(serial));
+            getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x310()));
         if (obj == NULL) {
             break;
         }
@@ -429,10 +411,9 @@ void PrincessZeldaSpawnerEscape_804A3698::update() {
         field_0x328--;
         if (field_0x328 > 0) {
             field_0x308 = 300;
-            s32 serial = field_0x310;
-            if (serial >= 0) {
+            if (getField_0x310() >= 0) {
                 obj = static_cast<PrincessZeldaMotionObjectSpawner_804A375C*>(
-                    getActorManager_801F856C()->findActorBySerial_801F666C(serial));
+                    getActorManager_801F856C()->findActorBySerial_801F666C(getField_0x310()));
                 if (obj != NULL && obj->mKind == 2) {
                     field_0x32c = 1;
                     field_0x2f8 = 7;
