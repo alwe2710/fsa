@@ -35,22 +35,12 @@ static inline void setViewDigPos(JGeometry::TVec3f pos) {
     getGameView_802D6A9C()->setDigPos(pos);
 }
 
-inline void ShovelOldTimer_804AAB40::setDigPos(const JGeometry::TVec3f& pos) {
-    field_0x240.x = pos.x;
-    field_0x240.y = pos.y;
-    field_0x240.z = pos.z;
-    setViewDigPos(pos);
-}
-
 inline void ShovelOldTimer_804AAB40::showHint(s32 player, s32 msg) {
     if (player == field_0x250 || (arePlayersInSameGroup_8022E438(player, field_0x250) && fn_8022CAF8(player) == 4)) {
         lbl_8053AED0->requestMessage_8043D67C(msg, player, 0);
     }
 }
 
-// Stack slot order and volatile r4-r6 in the inlined findDigSpot still differ.
-// FIXME: 99.95 %, operands; behaviour clean.
-// The float temporary is at sp+0x4C instead of sp+0x1C.
 void ShovelOldTimer_804AAB40::update() {
     JGeometry::TBox2f box = mBox;
     box.i.x += mPos.x;
@@ -158,6 +148,13 @@ bool ShovelOldTimer_804AAB40::findDigSpot() {
     box.i.y += 32.0f;
     box.f.x -= 32.0f;
     box.f.y -= 32.0f;
+    return scanTiles(box);
+}
+
+// Matching-only: the scan is split out of findDigSpot into its own inline, and the dig spot is stored into
+// field_0x240 here instead of through a setDigPos helper. Together they put the vector locals in the original's
+// stack slots; as one function, or with the setDigPos helper, the inlined copy in update() lays them out differently.
+inline bool ShovelOldTimer_804AAB40::scanTiles(const JGeometry::TBox2f& box) {
     f32 x = box.i.x + randomFloat() * 416.0f;
     f32 y = box.i.y + randomFloat() * 320.0f;
     f32 z = 0.0f;
@@ -168,7 +165,10 @@ bool ShovelOldTimer_804AAB40::findDigSpot() {
             if (getRawTile_80226850(&pos, 0) == 0x1B0) {
                 pos.x = (f32)((u32)pos.x & ~0xF);
                 pos.y = (f32)((u32)pos.y & ~0xF);
-                setDigPos(pos);
+                field_0x240.x = pos.x;
+                field_0x240.y = pos.y;
+                field_0x240.z = pos.z;
+                setViewDigPos(pos);
                 return true;
             }
             x += step;
