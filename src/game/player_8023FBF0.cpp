@@ -2402,9 +2402,6 @@ bool Player_804A6F38::fn_8024D98C() {
 // fn_8027F1C8 also uses (beside the group by 8 a place in modes 0 / 1,
 // (8, 8) in mode 2, the spin centre 0x11B4 in states 9 / 0xA or 16 toward
 // the player's side in mode 3), on the ground.
-// FIXME: 99.15 %, regalloc-only; behaviour clean.
-// Registers only (the inlined group loop's count / index
-// temporaries).
 void Player_804A6F38::fn_8024D134() {
     if (gGameRoot_8053AAF8->field_0x7e) {
         return;
@@ -3272,15 +3269,31 @@ s32 Player_804A6F38::getGroupSize_80248970() const {
 }
 
 // The number of group places in use: 1 in group mode 4 (turn-based), else
-// the group's size (getGroupSize_80248970).
-// FIXME: 96.13 %, different; behaviour clean.
-// Registers only: the original zeroes the loop's count and
-// index with two li (r29, r30), ours with li / mr (r28, r29).
+// the group's size. The loop is getGroupSize_80248970's, written out: the original clears count and i
+// with two li, as for this function's own locals; every inlined copy of getGroupSize_80248970 has li / mr.
 s32 Player_804A6F38::fn_802487FC() const {
     if (fn_802486A0() == 4) {
         return 1;
     }
-    return getGroupSize_80248970();
+    s32 count = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (i == mPlayerNo_0x4) {
+            count++;
+        } else if (hasPlayerLeader_8022F514(i)) {
+            if (leaderOf(this) >= 0) {
+                if (leaderOf(this) == getPlayerLeader_8022F3DC(i)) {
+                    count++;
+                }
+            } else {
+                if (getIndex() == getPlayerLeader_8022F3DC(i)) {
+                    count++;
+                }
+            }
+        } else if (i == mLeader_0xd60) {
+            count++;
+        }
+    }
+    return count;
 }
 
 // The place of this player in its partner's line (1 for the first follower),
