@@ -182,7 +182,6 @@ static inline void setScaleMtx(Mtx mtx, f32 x, f32 y, f32 z) {
     mtx[2][2] = z;
 }
 
-// FIXME: 97.94 %, scheduling+regalloc; behaviour clean.
 void Tektite_8049FD50::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -197,7 +196,7 @@ void Tektite_8049FD50::draw() {
         params.field_0x1f = 0;
         params.mMtx = mtx;
     }
-    drawSprite_801F06F0("enemy_gc_sob.bin", mSpawnParam_0x90 * 3 + field_0x250 + 0x49, &params, 7, 1.0f, 1.0f);
+    drawSprite_801F06F0("enemy_gc_sob.bin", 0x49 + mSpawnParam_0x90 * 3 + field_0x250, &params, 7, 1.0f, 1.0f);
 }
 
 void Tektite_8049FD50::die_0x24() {

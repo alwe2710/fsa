@@ -98,6 +98,12 @@ void Hinox_8049F9B4::vfunc_0x44() {
     }
 }
 
+// Matching-only: the map sweep behind an inline wrapper. With the call written directly the result
+// is tested from its copy and takes another register; through an inlined function it matches.
+inline u8 Hinox_8049F9B4::sweepWall() {
+    return sweepMapBox_801F2618(NULL, false);
+}
+
 inline s32 Hinox_8049F9B4::releasePlayer() {
     JGeometry::TVec3f releaseDir;
     releaseDir.zero();
@@ -127,9 +133,11 @@ inline s32 Hinox_8049F9B4::releasePlayer() {
     return 0;
 }
 
-// FIXME(shotgun): 99.83 %, regalloc-only; behaviour drift.
-// The word at 0x9C goes to r25 instead of r24 and the zero to r26 instead of r25.
 void Hinox_8049F9B4::update() {
+    // Matching-only: these two are declared here (assigned further down) so they are coloured before
+    // the other locals; declared at their first use the registers of hitSerial and layer swap.
+    s32 layer;
+    s32 gemSerial;
     JGeometry::TVec3f pos = mPos;
     s32 playerDir = 0;
     f32 playerDist = 0.0f;
@@ -253,7 +261,7 @@ void Hinox_8049F9B4::update() {
         }
     }
 
-    u8 hitWall = sweepMapBox_801F2618(NULL, false);
+    u8 hitWall = sweepWall();
 
     switch (mState) {
     case 0:
@@ -420,7 +428,7 @@ void Hinox_8049F9B4::update() {
             if (getField_0x248() == 8) {
                 ActorBase_804A5770* rock = getActorManager_801F856C()->findActorBySerial_801F666C(field_0x250);
                 if (rock != NULL) {
-                    s32 throwAngle = (s16)dirToAngle_801F6874(mDir_0x98);
+                    s16 throwAngle = dirToAngle_801F6874(mDir_0x98);
                     f32 speed = 2.0f + 2.0f * randomFloat();
                     throwAngle += (s32)(8192.0f - 16384.0f * randomFloat());
                     vel.set(speed * JMath::sincosTable_.sinShort(throwAngle),
@@ -468,7 +476,7 @@ void Hinox_8049F9B4::update() {
         field_0x280 = 0.0f;
         field_0x27c = 0.0f;
         if (isOutsideView_801F6758(-130.0f, &mPos, mLayer_0x4)) {
-            s32 layer = mLayer_0x4;
+            layer = mLayer_0x4;
             GameView_804A9950* view = getGameView_802D6A9C();
             const JGeometry::TBox2f* boxp = layer < 8 ? &view->mVisibleBox : &view->field_0xdc;
             JGeometry::TBox2f box;
@@ -512,16 +520,16 @@ void Hinox_8049F9B4::update() {
             field_0x24c++;
             field_0x24c &= 1;
             if (field_0x25c < 10 && field_0x254 >= 0 && fn_80236228(field_0x254) > 0) {
-                s32 dropAngle = (s16)dirToAngle_801F6874(mDir_0x98);
+                s16 dropAngle = dirToAngle_801F6874(mDir_0x98);
                 s32 dropIdx = (s32)(7.99f * randomFloat());
                 dropAngle -= (s16)(0x1000 - (field_0x24c << 13));
-                dropAngle -= (s32)(1280.0f - 4096.0f * randomFloat());
+                dropAngle -= (s16)(1280.0f - 4096.0f * randomFloat());
                 vel.x = 1.0f + 1.99f * randomFloat();
                 vel.y = 1.0f + 1.99f * randomFloat();
                 vel.z = 2.0f;
                 for (s32 i = 0; i < 8; i++) {
                     if (field_0x254 >= 0 && fn_80236228(field_0x254) >= dropAmounts_8049F840[dropIdx]) {
-                        s32 gemSerial = getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &pos, dropIdx);
+                        gemSerial = getActorManager_801F856C()->spawnActorSimple_801F8544('RUPY', mLayer_0x4, &pos, dropIdx);
                         if (gemSerial >= 0) {
                             ActorBase_804A5770* gem = getActorManager_801F856C()->findActorBySerial_801F666C(gemSerial);
                             if (gem != NULL) {

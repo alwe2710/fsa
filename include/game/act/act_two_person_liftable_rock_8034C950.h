@@ -17,6 +17,7 @@ public:
     /* 0x20 */ virtual void draw();
     /* 0x24 */ virtual void die_0x24();
     /* 0x4C */ virtual bool isBlocked_0x4C(s32 layer, const JGeometry::TVec3f* pos);
+    inline void respawnCaptured();
     /* 0x230 */ s32 field_0x230;
     /* 0x234 */ s32 field_0x234[4]; // -1 after init
     /* 0x244 */ s32 field_0x244[4];

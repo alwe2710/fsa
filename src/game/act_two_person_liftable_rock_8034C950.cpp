@@ -107,7 +107,17 @@ void TwoPersonLiftableRock_804AC950::vfunc_0x10() {
     }
 }
 
-// FIXME(shotgun): 99.83 %, regalloc only; behaviour clean.
+// Spawns again the actors vfunc_0x10 stored (and removed) from under the rock.
+// Matching-only: written as an inline member; as a loop inside update() the counter and the pointer
+// of the loop swap registers.
+inline void TwoPersonLiftableRock_804AC950::respawnCaptured() {
+    for (s32 i = 0; i < field_0x374; i++) {
+        getActorManager_801F856C()->spawnActor_801F9484(field_0x260[i].field_0x0, getField_0x4(),
+                                                        &field_0x260[i].field_0x4, field_0x260[i].field_0x10,
+                                                        field_0x260[i].field_0x14, -1);
+    }
+}
+
 void TwoPersonLiftableRock_804AC950::update() {
     JGeometry::TBox2f box(mMapBox_0x80);
     f32 x0 = -16.0f;
@@ -134,6 +144,9 @@ void TwoPersonLiftableRock_804AC950::update() {
         field_0x244[1] = 0;
         field_0x244[2] = 0;
         field_0x244[3] = 0;
+        // Matching-only: declared before the first loop (assigned below); declared at its initializer the
+        // loop counter of the first loop gets another register.
+        s32 count;
         field_0x388 = -1;
         for (s32 i = 0; i < 4; i++) {
             if (!isPlayerActive_8023F264(i)) {
@@ -160,7 +173,7 @@ void TwoPersonLiftableRock_804AC950::update() {
         if (field_0x388 == -1) {
             break;
         }
-        s32 count = 0;
+        count = 0;
         if (field_0x244[field_0x388] >= 2) {
             f32 dist[4];
             for (s32 i = 0; i < 4; i++) {
@@ -305,13 +318,8 @@ void TwoPersonLiftableRock_804AC950::update() {
     }
     if ((field_0x230 == 1 && mPos.z > 0.0f) || field_0x230 == 2) {
         field_0x37c--;
-        // FIXME(shotgun): the original loads field_0x370 as a word (lwz) here; init stores a byte.
         if (field_0x37c <= 0 && field_0x380[4] == 1 && field_0x370 == 1) {
-            for (s32 i = 0; i < field_0x374; i++) {
-                getActorManager_801F856C()->spawnActor_801F9484(field_0x260[i].field_0x0, getField_0x4(),
-                                                                &field_0x260[i].field_0x4, field_0x260[i].field_0x10,
-                                                                field_0x260[i].field_0x14, -1);
-            }
+            respawnCaptured();
             field_0x380[4] = 0;
         }
         if (field_0x380[0] == 1) {
