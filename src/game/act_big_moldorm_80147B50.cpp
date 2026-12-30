@@ -846,7 +846,6 @@ void BigMoldorm_8049F6C8::update() {
     }
 }
 
-// FIXME(shotgun): 97.73 %, scheduling+regalloc + reloc-name; behaviour clean.
 void BigMoldorm_8049F6C8::draw() {
     SpriteParams_801F5AE0 params;
     Mtx mtx;
@@ -877,8 +876,9 @@ void BigMoldorm_8049F6C8::draw() {
         mtx[0][3] = 0.0f;
         mtx[1][3] = 0.0f;
         mtx[2][3] = 0.0f;
+        JGeometry::TVec3f rot(0.0f, field_0x2ac[i + 1] / -10430.219f, 0.0f);
         f32 scale = 1.0f - 0.08f * i;
-        setRotScaleMtx(mtx, scale, JGeometry::TVec3f(0.0f, field_0x2ac[i + 1] / -10430.219f, 0.0f));
+        setRotScaleMtx(mtx, scale, rot);
         params.mMtx = mtx;
         drawSpriteRes_801EFD34(getBossArchiveResource_804032E8('DEGT', lbl_8049F698[field_0x25c + 3]), &params, -1, 0.0f, 0.0f, 0.0f);
     }

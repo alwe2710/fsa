@@ -1371,7 +1371,7 @@ config.libs = [
         Object(Matching, "game/act_stone_disguised_npc.cpp"),
         Object(NonMatching, "game/act_liftable_wood.cpp"),
         Object(Matching, "game/act_switch_or.cpp"),
-        Object(NonMatching, "game/act_reaper_shinigami_802B7C78.cpp"),
+        Object(Matching, "game/act_reaper_shinigami_802B7C78.cpp"),
         Object(NonMatching, "game/act_hammer_bulge.cpp"),
         Object(NonMatching, "game/act_thwomp_switch.cpp"),
         Object(Matching, "game/act_bg_rewrite_check_switch.cpp"),
