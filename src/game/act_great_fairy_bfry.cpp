@@ -149,8 +149,6 @@ static inline s32 getFlagBit(const s32* flags, s32 player) {
     return flags[fn_8022F340(player)];
 }
 
-// FIXME(shotgun): 99.92 %, regalloc-only; behaviour near.
-// Still differs: `layer` is in r29 in the original, r28 in ours.
 void GreatFairy_804AF338::update() {
     if (field_0x248 != 1) {
         JGeometry::TVec3f pos;
@@ -227,10 +225,9 @@ void GreatFairy_804AF338::update() {
                 case 0:
                     if (fn_80388CAC(field_0x234, mSerial)) {
                         healPlayerGroup_80236554(fn_8022F340(field_0x234), getPlayerMaxLife_80237810(fn_8022F340(field_0x234)), false);
-                        s32 layer = mLayer_0x4;
-                        if (layer >= 8) {
+                        if (getField_0x4() >= 8) {
                             getActorManager_801F856C()->spawnActor_801F9484(
-                                'PEFF', layer, &mPos, (field_0x234 & 3) | 4, -1, -1);
+                                'PEFF', getField_0x4(), &mPos, (field_0x234 & 3) | 4, -1, -1);
                         }
                         startSound_801F0E34(0x40090, 0);
                         mState = 3;
@@ -268,10 +265,9 @@ void GreatFairy_804AF338::update() {
             fn_8022FEB8(&near, mLayer_0x4, mSerial, false, true);
             if (fn_80388CAC(field_0x234, mSerial)) {
                 healPlayerGroup_80236554(fn_8022F340(field_0x234), getPlayerMaxLife_80237810(fn_8022F340(field_0x234)), false);
-                s32 layer = mLayer_0x4;
-                if (layer >= 8) {
+                if (getField_0x4() >= 8) {
                     getActorManager_801F856C()->spawnActor_801F9484(
-                        'PEFF', layer, &mPos, (field_0x234 & 3) | 4, -1, -1);
+                        'PEFF', getField_0x4(), &mPos, (field_0x234 & 3) | 4, -1, -1);
                 }
                 startSound_801F0E34(0x40090, 0);
                 mState = 3;
@@ -361,13 +357,12 @@ void GreatFairy_804AF338::update() {
                 if (field_0x284.z <= 0.0f) {
                     field_0x284.z = 0.0f;
                     field_0x264 = 0;
-                    s32 layer = mLayer_0x4;
-                    if (layer < 8) {
+                    if (getField_0x4() < 8) {
                         spawnEmitter_8013CC50(
-                            layer, &field_0x284, 0x3D0, 0, 0, NULL, NULL, true, 1.0f);
+                            getField_0x4(), &field_0x284, 0x3D0, 0, 0, NULL, NULL, true, 1.0f);
                     } else {
                         getActorManager_801F856C()->spawnActor_801F9484(
-                            'PEFF', layer, &field_0x284, 0x2C, -1, -1);
+                            'PEFF', getField_0x4(), &field_0x284, 0x2C, -1, -1);
                     }
                     startSound_801F0E34(0x30022, 0);
                     field_0x284.set(mPos);
@@ -387,13 +382,12 @@ void GreatFairy_804AF338::update() {
             if (field_0x264 >= 0x78) {
                 field_0x264 = 0;
                 if (field_0x29c != 0xB) {
-                    s32 layer = mLayer_0x4;
-                    if (layer < 8) {
+                    if (getField_0x4() < 8) {
                         spawnEmitter_8013CC50(
-                            layer, &field_0x284, 0x3D0, 0, 0, NULL, NULL, true, 1.0f);
+                            getField_0x4(), &field_0x284, 0x3D0, 0, 0, NULL, NULL, true, 1.0f);
                     } else {
                         getActorManager_801F856C()->spawnActor_801F9484(
-                            'PEFF', layer, &field_0x284, 0x2C, -1, -1);
+                            'PEFF', getField_0x4(), &field_0x284, 0x2C, -1, -1);
                     }
                     mState = 10;
                 } else {
@@ -493,10 +487,9 @@ void GreatFairy_804AF338::update() {
                         mState = 13;
                         startSound_801F0E34(0x40090, 0);
                         healPlayerGroup_80236554(fn_8022F340(field_0x234), getPlayerMaxLife_80237810(fn_8022F340(field_0x234)), false);
-                        s32 layer = mLayer_0x4;
-                        if (layer >= 8) {
+                        if (getField_0x4() >= 8) {
                             getActorManager_801F856C()->spawnActor_801F9484(
-                                'PEFF', layer, &mPos, (field_0x234 & 3) | 4, -1, -1);
+                                'PEFF', getField_0x4(), &mPos, (field_0x234 & 3) | 4, -1, -1);
                         }
                     }
                 }
