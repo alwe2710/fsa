@@ -1179,81 +1179,68 @@ void AdvEntryScreen_804B0B00::fn_803EBAA8() {
     mScreen->search('Pscuro02')->move(field_0x19c + field_0x120[field_0x1bc], y);
 }
 
-// FIXME: 99.15 %, missing/extra; behaviour near.
-// The inner loops swap their counter and pointer registers.
 void AdvEntryScreen_804B0B00::fn_803EAEC8() {
     field_0x254[0]++;
     s32 frame = field_0x254[0];
     if (frame > 0) {
         if (frame < 25) {
-            field_0xa0 = -300.0f * ((f32)((25 - frame) * (25 - frame)) / 625.0f);
-            field_0xac = -100.0f * ((f32)((25 - field_0x254[0]) * (25 - field_0x254[0])) / 625.0f);
-            f32 alpha = (f32)field_0x254[0] / 25.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
+            f32 rate = (f32)((25 - frame) * (25 - frame)) / 625.0f;
+            field_0xa0 = -300.0f * rate;
+            rate = (f32)((25 - field_0x254[0]) * (25 - field_0x254[0])) / 625.0f;
+            field_0xac = -100.0f * rate;
+            rate = (f32)field_0x254[0] / 25.0f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
             }
-            for (int i = 0; i < 34; i++) {
-                field_0x8->search(lbl_80477D90[i])->setAlpha(fadeAlpha(field_0x2dc[i], alpha));
+            fadeEntryPanes(this, lbl_80477D90, field_0x2dc, 34, rate);
+            rate = (f32)field_0x254[0] / 25.0f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
             }
-            alpha = (f32)field_0x254[0] / 25.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
-            }
-            for (int i = 0; i < 11; i++) {
-                field_0x8->search(lbl_80477D08[i])->setAlpha(fadeAlpha(field_0x2cb[i], alpha));
-            }
+            fadeEntryPanes(this, lbl_80477D08, field_0x2cb, 11, rate);
         } else {
             field_0xa0 = field_0xac = 0.0f;
-            for (int i = 0; i < 34; i++) {
-                field_0x8->search(lbl_80477D90[i])->setAlpha(fadeAlpha(field_0x2dc[i], 1.0f));
-            }
-            for (int i = 0; i < 11; i++) {
-                field_0x8->search(lbl_80477D08[i])->setAlpha(fadeAlpha(field_0x2cb[i], 1.0f));
-            }
+            fadeEntryPanes(this, lbl_80477D90, field_0x2dc, 34, 1.0f);
+            fadeEntryPanes(this, lbl_80477D08, field_0x2cb, 11, 1.0f);
         }
     }
     if (field_0x254[0] > 25) {
         if (field_0x254[0] < 45) {
-            field_0xb8 = -200.0f * ((f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f);
-            field_0xbc = -200.0f * ((f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f);
-            f32 alpha = (f32)(field_0x254[0] - 25) / 20.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
+            f32 rate = (f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f;
+            field_0xb8 = -200.0f * rate;
+            rate = (f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f;
+            field_0xbc = -200.0f * rate;
+            rate = (f32)(field_0x254[0] - 25) / 20.0f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
             }
-            for (int i = 0; i < 6; i++) {
-                field_0x8->search(lbl_80477D60[i])->setAlpha(fadeAlpha(field_0x2d6[i], alpha));
-            }
+            fadeEntryPanes(this, lbl_80477D60, field_0x2d6, 6, rate);
         } else {
             field_0xb8 = field_0xbc = 0.0f;
-            for (int i = 0; i < 6; i++) {
-                field_0x8->search(lbl_80477D60[i])->setAlpha(fadeAlpha(field_0x2d6[i], 1.0f));
-            }
+            fadeEntryPanes(this, lbl_80477D60, field_0x2d6, 6, 1.0f);
         }
     }
     for (int i = 0; i < 4; i++) {
         if (field_0x254[0] > i * 5) {
             if (field_0x254[0] < i * 5 + 15) {
-                field_0xe0[i] = 200.0f * ((f32)((15 - (field_0x254[0] - rowStart(i, 5))) * (15 - (field_0x254[0] - rowStart(i, 5)))) / 225.0f);
-                f32 alpha = (f32)(field_0x254[0] - rowStart(i, 5)) / 15.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
+                f32 rate = (f32)((15 - (field_0x254[0] - rowStart(i, 5))) * (15 - (field_0x254[0] - rowStart(i, 5)))) / 225.0f;
+                field_0xe0[i] = 200.0f * rate;
+                rate = (f32)(field_0x254[0] - rowStart(i, 5)) / 15.0f;
+                if (rate < 0.0f) {
+                    rate = 0.0f;
+                } else if (rate > 1.0f) {
+                    rate = 1.0f;
                 }
-                for (int j = 0; j < 9; j++) {
-                    field_0x8->search(lbl_80477EA0[i][j])->setAlpha(fadeAlpha(field_0x2fe[i][j], alpha));
-                }
+                fadeEntryPanes(this, lbl_80477EA0[i], field_0x2fe[i], 9, rate);
             } else {
                 field_0xe0[i] = 0.0f;
-                for (int j = 0; j < 9; j++) {
-                    field_0x8->search(lbl_80477EA0[i][j])->setAlpha(fadeAlpha(field_0x2fe[i][j], 1.0f));
-                }
+                fadeEntryPanes(this, lbl_80477EA0[i], field_0x2fe[i], 9, 1.0f);
             }
         }
     }
