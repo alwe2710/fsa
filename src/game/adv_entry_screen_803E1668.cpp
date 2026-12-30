@@ -891,34 +891,31 @@ void AdvEntryScreen_804B0B00::fn_803ED5B4() {
     gAudioMgr_8053AF80->playSystemSound_80458880(11, -1);
 }
 
-// FIXME: 98.88 %, missing/extra; behaviour drift.
-// The inner loops swap their counter and pointer registers.
+// FIXME: 99.98 %, regalloc-only; behaviour clean.
+// Left: the last `y` sits in f31 in the original, f30 here.
 void AdvEntryScreen_804B0B00::fn_803ECC64() {
     field_0x254[0]++;
     int i;
     s32 frame = field_0x254[0];
     if (frame > 0) {
         if (frame < 25) {
-            field_0xf8 = -150.0f * ((f32)((25 - frame) * (25 - frame)) / 625.0f);
-            f32 alpha = (f32)field_0x254[0] / 25.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
+            f32 rate = (f32)((25 - frame) * (25 - frame)) / 625.0f;
+            field_0xf8 = -150.0f * rate;
+            rate = (f32)field_0x254[0] / 25.0f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
             }
-            for (int i = 0; i < 17; i++) {
-                mScreen->search(lbl_80477A28[i])->setAlpha(fadeAlpha(field_0x26f[i], alpha));
-            }
+            fadeScreenPanes(this, lbl_80477A28, field_0x26f, 17, rate);
         } else {
             field_0xf8 = 0.0f;
-            for (int i = 0; i < 17; i++) {
-                mScreen->search(lbl_80477A28[i])->setAlpha(fadeAlpha(field_0x26f[i], 1.0f));
-            }
+            fadeScreenPanes(this, lbl_80477A28, field_0x26f, 17, 1.0f);
         }
     }
     if (field_0x254[0] > 25) {
         if (field_0x254[0] < 45) {
-            field_0xfc = -200.0f * ((f32)((20 - (field_0x254[0] - 25)) * (20 - (field_0x254[0] - 25))) / 400.0f);
+            field_0xfc = -200.0f * easeOutRatio(field_0x254[0], 25, 20);
         } else {
             field_0xfc = 0.0f;
         }
@@ -926,48 +923,38 @@ void AdvEntryScreen_804B0B00::fn_803ECC64() {
     for (int i = 0; i < 4; i++) {
         if (field_0x254[0] > i * 5) {
             if (field_0x254[0] < i * 5 + 10) {
-                field_0x120[i] = -350.0f * ((f32)((10 - (field_0x254[0] - rowStart(i, 5))) * (10 - (field_0x254[0] - rowStart(i, 5)))) / 100.0f);
-                f32 alpha = (f32)(field_0x254[0] - rowStart(i, 5)) / 10.0f;
-                if (alpha < 0.0f) {
-                    alpha = 0.0f;
-                } else if (alpha > 1.0f) {
-                    alpha = 1.0f;
+                f32 rate = (f32)((10 - (field_0x254[0] - rowStart(i, 5))) * (10 - (field_0x254[0] - rowStart(i, 5)))) / 100.0f;
+                field_0x120[i] = -350.0f * rate;
+                rate = (f32)(field_0x254[0] - rowStart(i, 5)) / 10.0f;
+                if (rate < 0.0f) {
+                    rate = 0.0f;
+                } else if (rate > 1.0f) {
+                    rate = 1.0f;
                 }
-                for (int j = 0; j < 6; j++) {
-                    mScreen->search(lbl_80477AB0[i][j])->setAlpha(fadeAlpha(field_0x280[i][j], alpha));
-                }
+                fadeScreenPanes(this, lbl_80477AB0[i], field_0x280[i], 6, rate);
             } else {
                 field_0x120[i] = 0.0f;
-                for (int j = 0; j < 6; j++) {
-                    mScreen->search(lbl_80477AB0[i][j])->setAlpha(fadeAlpha(field_0x280[i][j], 1.0f));
-                }
+                fadeScreenPanes(this, lbl_80477AB0[i], field_0x280[i], 6, 1.0f);
             }
         }
     }
     frame = field_0x254[0];
     if (frame > 0) {
         if (frame < 15) {
-            field_0x138 = field_0x14c = 400.0f * ((f32)((15 - frame) * (15 - frame)) / 225.0f);
-            f32 alpha = (f32)field_0x254[0] / 15.0f;
-            if (alpha < 0.0f) {
-                alpha = 0.0f;
-            } else if (alpha > 1.0f) {
-                alpha = 1.0f;
+            f32 rate = (f32)((15 - frame) * (15 - frame)) / 225.0f;
+            field_0x138 = field_0x14c = 400.0f * rate;
+            rate = (f32)field_0x254[0] / 15.0f;
+            if (rate < 0.0f) {
+                rate = 0.0f;
+            } else if (rate > 1.0f) {
+                rate = 1.0f;
             }
-            for (i = 0; i < 29; i++) {
-                mScreen->search(lbl_80477B70[i])->setAlpha(fadeAlpha(field_0x298[i], alpha));
-            }
-            for (int i = 0; i < 22; i++) {
-                mScreen->search(lbl_80477C58[i])->setAlpha(fadeAlpha(field_0x2b5[i], alpha));
-            }
+            fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, rate);
+            fadeScreenPanes(this, lbl_80477C58, field_0x2b5, 22, rate);
         } else {
             field_0x138 = field_0x14c = 0.0f;
-            for (int i = 0; i < 29; i++) {
-                mScreen->search(lbl_80477B70[i])->setAlpha(fadeAlpha(field_0x298[i], 1.0f));
-            }
-            for (int i = 0; i < 22; i++) {
-                mScreen->search(lbl_80477C58[i])->setAlpha(fadeAlpha(field_0x2b5[i], 1.0f));
-            }
+            fadeScreenPanes(this, lbl_80477B70, field_0x298, 29, 1.0f);
+            fadeScreenPanes(this, lbl_80477C58, field_0x2b5, 22, 1.0f);
         }
     }
     if (field_0x254[0] >= 75) {
@@ -1650,7 +1637,7 @@ void AdvEntryScreen_804B0B00::fn_803E9034() {
 }
 
 // Callee-saved register rotation (r19/r20/r21) remains.
-// FIXME: 98.76 %, different; behaviour near.
+// FIXME: 99.47 %, different; behaviour near.
 void AdvEntryScreen_804B0B00::fn_803E831C() {
     if (field_0x1bc != 3) {
         if (field_0x220[0] < 100) {
@@ -1676,14 +1663,10 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
             } else if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
-            for (int i = 0; i < 17; i++) {
-                field_0xc->search(lbl_80477FC0[i])->setAlpha(fadeAlpha(field_0x322[i], alpha));
-            }
+            fadeConPanes(this, lbl_80477FC0, field_0x322, 17, alpha);
         } else {
             field_0x164 = -200.0f;
-            for (int i = 0; i < 17; i++) {
-                field_0xc->search(lbl_80477FC0[i])->setAlpha(fadeAlpha(field_0x322[i], 0.0f));
-            }
+            fadeConPanes(this, lbl_80477FC0, field_0x322, 17, 0.0f);
         }
     }
     int timer = field_0x254[0];
@@ -1712,14 +1695,10 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
                     } else if (alpha > 1.0f) {
                         alpha = 1.0f;
                     }
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[i][j])->setAlpha(fadeAlpha(field_0x333[i][j], alpha));
-                    }
+                    fadeConPanes(this, lbl_80478048[i], field_0x333[i], 5, alpha);
                 } else {
                     field_0x184[i] = 300.0f;
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[i][j])->setAlpha(fadeAlpha(field_0x333[i][j], 0.0f));
-                    }
+                    fadeConPanes(this, lbl_80478048[i], field_0x333[i], 5, 0.0f);
                 }
             }
         }
@@ -1735,15 +1714,11 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
                     } else if (alpha > 1.0f) {
                         alpha = 1.0f;
                     }
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[idx][j])->setAlpha(fadeAlpha(field_0x333[idx][j], alpha));
-                    }
+                    fadeConPanes(this, lbl_80478048[idx], field_0x333[idx], 5, alpha);
                 } else {
                     s16 idx = others[i];
                     field_0x184[idx] = 300.0f;
-                    for (int j = 0; j < 5; j++) {
-                        field_0xc->search(lbl_80478048[idx][j])->setAlpha(fadeAlpha(field_0x333[idx][j], 0.0f));
-                    }
+                    fadeConPanes(this, lbl_80478048[idx], field_0x333[idx], 5, 0.0f);
                 }
             }
         }
@@ -1757,15 +1732,11 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
                 } else if (alpha > 1.0f) {
                     alpha = 1.0f;
                 }
-                for (int j = 0; j < 5; j++) {
-                    field_0xc->search(lbl_80478048[row][j])->setAlpha(fadeAlpha(field_0x333[row][j], alpha));
-                }
+                fadeConPanes(this, lbl_80478048[row], field_0x333[row], 5, alpha);
             } else {
                 field_0x184[field_0x1b8] = 300.0f;
                 s32 row = field_0x1b8;
-                for (int j = 0; j < 5; j++) {
-                    field_0xc->search(lbl_80478048[row][j])->setAlpha(fadeAlpha(field_0x333[row][j], 0.0f));
-                }
+                fadeConPanes(this, lbl_80478048[row], field_0x333[row], 5, 0.0f);
             }
         }
     }
@@ -1778,14 +1749,10 @@ void AdvEntryScreen_804B0B00::fn_803E831C() {
             } else if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
-            for (int i = 0; i < 26; i++) {
-                field_0xc->search(lbl_804780C0[i])->setAlpha(fadeAlpha(field_0x342[i], alpha));
-            }
+            fadeConPanes(this, lbl_804780C0, field_0x342, 26, alpha);
         } else {
             field_0x198 = -450.0f;
-            for (int i = 0; i < 26; i++) {
-                field_0xc->search(lbl_804780C0[i])->setAlpha(fadeAlpha(field_0x342[i], 0.0f));
-            }
+            fadeConPanes(this, lbl_804780C0, field_0x342, 26, 0.0f);
         }
     }
     if (field_0x254[0] >= 48) {
