@@ -1174,7 +1174,7 @@ config.libs = [
         Object(Matching, "game/act_blade_trap.cpp"),
         Object(NonMatching, "game/act_arrow.cpp"),
         Object(Matching, "game/act_mojamoja_unidentified_enemy_80166BD0.cpp"),
-        Object(NonMatching, "game/act_hardhat_beetle.cpp"),
+        Object(Matching, "game/act_hardhat_beetle.cpp"),
         Object(NonMatching, "game/act_unknown_bome_801688AC.cpp"),
         Object(NonMatching, "game/game_root_sub_24_8016A2B4.cpp"),
         Object(NonMatching, "game/act_ball_and_chain_soldier_80170008.cpp"),
