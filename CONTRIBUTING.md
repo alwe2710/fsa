@@ -274,8 +274,8 @@ For a unit:
    `tools/pr_numbers.py` writes the numbers for you, losses first:
 
    ```sh
-   mkdir -p build/before && cp -p build/G4SE01/{report_honest,structural}.json objdiff.json build/before/   # on the parent, after ninja
-   python3 tools/pr_numbers.py build/before                                                                 # on your change, after ninja
+   python3 tools/regression_check.py --save build/before   # on the parent, after ninja
+   python3 tools/pr_numbers.py build/before                # on your change, after ninja
    ```
 
    The parent is the commit your branch starts from. If your branch is stacked on

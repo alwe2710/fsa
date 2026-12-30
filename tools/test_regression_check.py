@@ -195,7 +195,10 @@ class RegressionCheck(unittest.TestCase):
         self.addCleanup(os.chdir, os.getcwd())
         write(self.a / "build/G4SE01", fn())
         os.chdir(self.a)
+        self.assertEqual(self.run_main("--save", self.b)[0], 2)  # no objdiff.json: not configured
+        Path("objdiff.json").write_text("{}")
         self.assertEqual(self.run_main("--save", self.b)[0], 0)
+        self.assertTrue((self.b / "objdiff.json").exists())
         self.assertEqual(RC.credit_map(self.b), RC.credit_map(RC.built(self.a)))
         os.utime("build/G4SE01/structural.json", ns=(0, 0))
         self.assertEqual(self.run_main("--save", self.b / "stale")[0], 2)

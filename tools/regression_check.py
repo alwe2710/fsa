@@ -157,11 +157,12 @@ def main():
             args.save.mkdir(parents=True, exist_ok=True)
             for name in REPORTS:
                 shutil.copy2(folder / name, args.save)
+            shutil.copy2("objdiff.json", args.save)  # which units are Matching, for tools/pr_numbers.py
             print(f"regression check: saved the reports to {args.save}")
             return 0
         before, after = credit_map(located(args.before)), credit_map(located(args.after))
-    except ReportError as e:
-        print(f"regression check: can't compare: {e}", file=sys.stderr)
+    except (OSError, ReportError) as e:
+        print(f"regression check: can't {'save' if args.save else 'compare'}: {e}", file=sys.stderr)
         return 2
     if before == after:
         print("note: both sides have the same results; was the change built?")

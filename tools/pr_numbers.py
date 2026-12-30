@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The "Numbers" section of a pull request, as Markdown, from the reports before and after the change.
 
-    mkdir -p build/before && cp -p build/G4SE01/{report_honest,structural}.json objdiff.json build/before/   # on the parent, after ninja
+    python3 tools/regression_check.py --save build/before       # on the parent, after ninja
     python3 tools/pr_numbers.py build/before                    # on your change, after ninja
 
     python3 tools/pr_numbers.py BEFORE [AFTER]        # each a checkout or a folder with those files
