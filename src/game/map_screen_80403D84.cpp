@@ -1713,9 +1713,7 @@ void MapScreen_804B1288::fn_8040C950() {
     }
 }
 
-// FIXME: 99.82 %, scheduling+regalloc; behaviour clean.
-// scheduling+regalloc (+ pool literals of unwritten functions); the
-// "cleared" test after the stage branch is in both branches, as in fn_804096E8.
+// The "cleared" test after the stage branch is in both branches, as in fn_804096E8.
 void MapScreen_804B1288::fn_8040BC1C() {
     u8 faded = false;
     u8 moved = false;
@@ -1818,10 +1816,9 @@ void MapScreen_804B1288::fn_8040BC1C() {
     }
     if (faded && moved && cleared && listed) {
         if (mStage_0x340 <= 7) {
-            f32 x = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][0];
-            f32 y = lbl_8048C95C[mStage_0x340 * 4 + mLevel_0x348][1];
-            mCursorX_0x394 = x;
-            mCursorY_0x398 = y;
+            s32 idx = mStage_0x340 * 4 + mLevel_0x348;
+            mCursorX_0x394 = lbl_8048C95C[idx][0];
+            mCursorY_0x398 = lbl_8048C95C[idx][1];
         } else {
             mCursorX_0x394 = mCursorY_0x398 = 0.0f;
         }
