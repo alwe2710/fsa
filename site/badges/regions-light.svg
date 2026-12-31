@@ -1,23 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="724" viewBox="0 0 960 724" role="img" aria-label="Progress overview: Libraries 99.6 % structural, 98.6 % matched code, 4721 of 4768 functions; Player 99.6 % structural, 90.7 % matched code, 1038 of 1054 functions; Enemies &amp; bosses 91.4 % structural, 68.9 % matched code, 1202 of 1339 functions; NPCs 92.6 % structural, 75.5 % matched code, 547 of 594 functions; Objects &amp; gimmicks 96.2 % structural, 74.2 % matched code, 1405 of 1518 functions; Stage &amp; world 82.0 % structural, 41.6 % matched code, 245 of 311 functions; Menus &amp; screens 95.9 % structural, 76.9 % matched code, 788 of 863 functions; Game core 94.8 % structural, 84.9 % matched code, 738 of 773 functions; Media &amp; link 87.8 % structural, 58.1 % matched code, 309 of 337 functions">
-<title>Progress overview: Libraries 99.6 % structural, 98.6 % matched code, 4721 of 4768 functions; Player 99.6 % structural, 90.7 % matched code, 1038 of 1054 functions; Enemies &amp; bosses 91.4 % structural, 68.9 % matched code, 1202 of 1339 functions; NPCs 92.6 % structural, 75.5 % matched code, 547 of 594 functions; Objects &amp; gimmicks 96.2 % structural, 74.2 % matched code, 1405 of 1518 functions; Stage &amp; world 82.0 % structural, 41.6 % matched code, 245 of 311 functions; Menus &amp; screens 95.9 % structural, 76.9 % matched code, 788 of 863 functions; Game core 94.8 % structural, 84.9 % matched code, 738 of 773 functions; Media &amp; link 87.8 % structural, 58.1 % matched code, 309 of 337 functions</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="724" viewBox="0 0 960 724" role="img" aria-label="Progress overview: Libraries 99.6 % structural, 98.6 % matched code, 4721 of 4768 functions; Player 99.6 % structural, 90.7 % matched code, 1038 of 1054 functions; Enemies &amp; bosses 91.4 % structural, 68.9 % matched code, 1202 of 1339 functions; NPCs 92.6 % structural, 75.5 % matched code, 547 of 594 functions; Objects &amp; gimmicks 96.2 % structural, 74.5 % matched code, 1407 of 1518 functions; Stage &amp; world 82.0 % structural, 41.6 % matched code, 245 of 311 functions; Menus &amp; screens 95.9 % structural, 76.9 % matched code, 788 of 863 functions; Game core 94.8 % structural, 84.9 % matched code, 738 of 773 functions; Media &amp; link 87.8 % structural, 58.1 % matched code, 309 of 337 functions">
+<title>Progress overview: Libraries 99.6 % structural, 98.6 % matched code, 4721 of 4768 functions; Player 99.6 % structural, 90.7 % matched code, 1038 of 1054 functions; Enemies &amp; bosses 91.4 % structural, 68.9 % matched code, 1202 of 1339 functions; NPCs 92.6 % structural, 75.5 % matched code, 547 of 594 functions; Objects &amp; gimmicks 96.2 % structural, 74.5 % matched code, 1407 of 1518 functions; Stage &amp; world 82.0 % structural, 41.6 % matched code, 245 of 311 functions; Menus &amp; screens 95.9 % structural, 76.9 % matched code, 788 of 863 functions; Game core 94.8 % structural, 84.9 % matched code, 738 of 773 functions; Media &amp; link 87.8 % structural, 58.1 % matched code, 309 of 337 functions</title>
 <style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; } .mono { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; } .grow { transform-box: fill-box; transform-origin: 0 50%; animation: grow 1.4s cubic-bezier(.2,.8,.2,1) both; } @keyframes grow { from { transform: scaleX(0); } } @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }</style>
 <rect x="0.5" y="0.5" width="959" height="723" rx="14" fill="#f6f7fb" stroke="#dfe2ef"/>
 <text x="28" y="40" font-size="16" font-weight="700" fill="#1b1f3a">Remaining work</text>
 <text x="28" y="60" font-size="12" fill="#6b7096">code not matched yet, by category and the libraries</text>
 <clipPath id="rw"><rect x="330" y="28" width="440" height="16" rx="4"/></clipPath><g clip-path="url(#rw)">
-<rect class="grow" x="330.00" y="28" width="16.38" height="16" fill="#4aa75c"/>
-<rect class="grow" x="347.88" y="28" width="98.01" height="16" fill="#c52607"/>
-<rect class="grow" x="447.39" y="28" width="32.14" height="16" fill="#a96087"/>
-<rect class="grow" x="481.03" y="28" width="107.91" height="16" fill="#508ae1"/>
-<rect class="grow" x="590.43" y="28" width="48.72" height="16" fill="#00a8a1"/>
-<rect class="grow" x="640.65" y="28" width="85.68" height="16" fill="#8c55b4"/>
-<rect class="grow" x="727.83" y="28" width="12.65" height="16" fill="#269ac2"/>
-<rect class="grow" x="741.98" y="28" width="20.82" height="16" fill="#608c3d"/>
-<rect class="grow" x="764.30" y="28" width="4.20" height="16" fill="#d29a2e"/>
+<rect class="grow" x="330.00" y="28" width="16.43" height="16" fill="#4aa75c"/>
+<rect class="grow" x="347.93" y="28" width="98.31" height="16" fill="#c52607"/>
+<rect class="grow" x="447.74" y="28" width="32.23" height="16" fill="#a96087"/>
+<rect class="grow" x="481.47" y="28" width="106.93" height="16" fill="#508ae1"/>
+<rect class="grow" x="589.90" y="28" width="48.87" height="16" fill="#00a8a1"/>
+<rect class="grow" x="640.27" y="28" width="85.94" height="16" fill="#8c55b4"/>
+<rect class="grow" x="727.71" y="28" width="12.69" height="16" fill="#269ac2"/>
+<rect class="grow" x="741.90" y="28" width="20.89" height="16" fill="#608c3d"/>
+<rect class="grow" x="764.29" y="28" width="4.21" height="16" fill="#d29a2e"/>
 </g>
-<text x="330" y="62" class="mono" font-size="11.5" fill="#6b7096">933,112 bytes left · game code 98.7 % of it</text>
+<text x="330" y="62" class="mono" font-size="11.5" fill="#6b7096">930,372 bytes left · game code 98.7 % of it</text>
 <text x="932" y="42" text-anchor="end" class="mono" font-size="20" font-weight="700" fill="#1b1f3a">95.28 %</text>
-<text x="932" y="62" text-anchor="end" class="mono" font-size="11.5" fill="#a8761a">structural · 78.99 % matched</text>
+<text x="932" y="62" text-anchor="end" class="mono" font-size="11.5" fill="#a8761a">structural · 79.06 % matched</text>
 <line x1="20" x2="940" y1="84" y2="84" stroke="#dfe2ef"/>
 <g fill="#d29a2e"><path d="M34.5 107L41 120L28 120Z"/></g>
 <text x="50" y="119" font-size="16" font-weight="700" fill="#1b1f3a">Libraries</text>
@@ -28,7 +28,7 @@
 <text x="330" y="139" class="mono" font-size="11.5" fill="#6b7096">SDK 100 % · GX 100 % · JSystem 98.1 % · MSL/RT/TRK 100 %</text>
 <text x="932" y="120" text-anchor="end" class="mono" font-size="20" font-weight="700" fill="#d29a2e">99.6 %</text>
 <text x="932" y="140" text-anchor="end" class="mono" font-size="11.5" fill="#6b7096">4,721 / 4,768 fns</text>
-<text x="28" y="168" class="mono" font-size="10.5" letter-spacing="0.14em" fill="#6b7096">GAME CODE · 94.2 % STRUCTURAL · 74.2 % MATCHED</text>
+<text x="28" y="168" class="mono" font-size="10.5" letter-spacing="0.14em" fill="#6b7096">GAME CODE · 94.2 % STRUCTURAL · 74.3 % MATCHED</text>
 <g fill="#4aa75c"><path d="M34.5 185L41 191.5L34.5 198L28 191.5Z"/></g>
 <text x="50" y="197" font-size="16" font-weight="700" fill="#1b1f3a">Player</text>
 <text x="50" y="217" font-size="12" fill="#6b7096">10 files · 398 KiB · 4 Matching</text>
@@ -58,13 +58,13 @@
 <text x="932" y="350" text-anchor="end" class="mono" font-size="11.5" fill="#6b7096">547 / 594 fns</text>
 <g fill="#508ae1"><path d="M34.5 383L41 389.5L34.5 396L28 389.5Z"/></g>
 <text x="50" y="395" font-size="16" font-weight="700" fill="#1b1f3a">Objects &amp; gimmicks</text>
-<text x="50" y="415" font-size="12" fill="#6b7096">229 files · 879 KiB · 143 Matching · 56 unconfirmed</text>
+<text x="50" y="415" font-size="12" fill="#6b7096">229 files · 879 KiB · 144 Matching · 56 unconfirmed</text>
 <rect x="330" y="382" width="440" height="14" rx="4" fill="#e6e8f3"/>
-<rect class="grow" style="animation-delay:0.4s" x="330" y="382" width="423.12" height="14" rx="4" fill="#508ae1" fill-opacity="0.35"/>
-<rect class="grow" style="animation-delay:0.4s" x="330" y="382" width="326.62" height="14" rx="4" fill="#508ae1"/>
-<text x="330" y="415" class="mono" font-size="11.5" fill="#6b7096">structural 96.2 % · matched code 74.2 %</text>
+<rect class="grow" style="animation-delay:0.4s" x="330" y="382" width="423.13" height="14" rx="4" fill="#508ae1" fill-opacity="0.35"/>
+<rect class="grow" style="animation-delay:0.4s" x="330" y="382" width="327.96" height="14" rx="4" fill="#508ae1"/>
+<text x="330" y="415" class="mono" font-size="11.5" fill="#6b7096">structural 96.2 % · matched code 74.5 %</text>
 <text x="932" y="396" text-anchor="end" class="mono" font-size="20" font-weight="700" fill="#508ae1">96.2 %</text>
-<text x="932" y="416" text-anchor="end" class="mono" font-size="11.5" fill="#6b7096">1,405 / 1,518 fns</text>
+<text x="932" y="416" text-anchor="end" class="mono" font-size="11.5" fill="#6b7096">1,407 / 1,518 fns</text>
 <g fill="#00a8a1"><path d="M34.5 449L41 455.5L34.5 462L28 455.5Z"/></g>
 <text x="50" y="461" font-size="16" font-weight="700" fill="#1b1f3a">Stage &amp; world</text>
 <text x="50" y="481" font-size="12" fill="#6b7096">10 files · 178 KiB · 2 Matching · 2 unconfirmed</text>
