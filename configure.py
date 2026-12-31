@@ -1194,7 +1194,7 @@ config.libs = [
         Object(NonMatching, "game/act_phantom_ganon_2.cpp"),
         Object(NonMatching, "game/act_big_poe_2_8018A8D8.cpp"),
         Object(NonMatching, "game/act_big_moldorm_tail_8018EB94.cpp"),
-        Object(NonMatching, "game/game_root_sub_20_801902C0.cpp"),
+        Object(Matching, "game/game_root_sub_20_801902C0.cpp"),
         Object(NonMatching, "game/act_ganon.cpp"),
         Object(NonMatching, "game/act_princess_zelda_ganon_battle_80197070.cpp"),
         Object(Matching, "game/act_all_enemies_defeated.cpp"),
