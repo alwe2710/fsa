@@ -206,7 +206,7 @@ static inline bool bomeAtRest(UnknownBOME_804A0738* b) {
 
 static void updateSandHole(Warp_804A6DC8* self);
 
-// Copies fn_8022C76C's value for every player.
+// Reads each player's vertical stick input with fn_8022C76C.
 static inline void readPlayerSticks(Warp_804A6DC8* self) {
     for (s32 i = 0; i < 4; i++) {
         self->field_0x258[i] = fn_8022C76C(i);
@@ -226,7 +226,7 @@ static inline void checkPlayerNear(Warp_804A6DC8* self) {
     }
 }
 
-// Kind 0x24: sends every player who touches the box through the warp; the box follows a player below the warp.
+// Kind 0x24: sends eligible players who touch the box through the warp; the box follows a player below the warp.
 static inline void warpPlayers(Warp_804A6DC8* self, const JGeometry::TBox2f& box) {
     for (s32 i = 0; i < 4; i++) {
         if (gGameRoot_8053AAF8->field_0x7e && !fn_8022C8EC(i)) {
@@ -256,6 +256,8 @@ void Warp_804A6DC8::update() {
     static const u32 lbl_8046AC20[] = { 'HNRY', 'ESRY', 'NULL' };
     static const u32 lbl_8046AC2C[] = { 'HBMB', 'BOME', 'STON', 'GRAS', 'TUBO', 'YASI',
                                         'RUPY', 'HNRY', 'ESRY', 'SBAL', 'NULL' };
+    JGeometry::TVec3f offset;
+    JGeometry::TVec3f dest;
     readPlayerSticks(this);
     checkPlayerNear(this);
     if (field_0x256 == 1) {
@@ -296,11 +298,13 @@ void Warp_804A6DC8::update() {
     box.addPos(at);
     kind = mSpawnParam_0x90 & 0x7F;
     if (kind == 0x20) {
-        fn_80227530(&JGeometry::TBox2f(box));
+        JGeometry::TBox2f arg = box;
+        fn_80227530(&arg);
     } else if (kind == 0x24) {
         warpPlayers(this, box);
     } else {
-        fn_802278A8(&JGeometry::TBox2f(box));
+        JGeometry::TBox2f arg = box;
+        fn_802278A8(&arg);
     }
     s32 destTile = getRawTile_80226850(&field_0x238, warpLayer(mSpawnParam_0x90));
     if (destTile == 0x19C || destTile == 0x19D) {
@@ -365,8 +369,8 @@ void Warp_804A6DC8::update() {
                 return;
             }
         }
-        JGeometry::TVec3f offset = actor->mPos;
-        JGeometry::TVec3f dest = field_0x238;
+        offset = actor->mPos;
+        dest = field_0x238;
         offset.x -= mPos.x;
         offset.y -= mPos.y;
         dest += offset;
@@ -544,7 +548,8 @@ void Warp_804A6DC8::fn_802278A8(JGeometry::TBox2f* box) {
 
 // 0x80227530. Per player: runs fn_80226FC8, then marks the player on the warp and, for a player
 // that just stepped on and passes the checks, rewrites the four tiles around it and spawns the effect.
-// FIXME(shotgun): 87.51 %, missing/extra; behaviour near.
+// FIXME: 87.51 %, missing/extra; behaviour near.
+// The original keeps the four box coordinates in registers for the offset. Ours reloads them from the copy.
 void Warp_804A6DC8::fn_80227530(JGeometry::TBox2f* box) {
     for (s32 player = 0; player < 4; player++) {
         fn_80226FC8(player);
