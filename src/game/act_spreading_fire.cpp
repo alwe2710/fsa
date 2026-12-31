@@ -12,13 +12,13 @@
 #include "game/act/act_spreading_fire.h"
 
 // Offsets of the fire's spread steps, one table per axis (.rodata 0x8046D3B0 / 0x8046D3F0).
-static const f32 lbl_8046D3F0[16] = {
-    -16.0f, -16.0f, -16.0f, 0.0f, 0.0f, 16.0f, 16.0f, 16.0f,
-    -16.0f, -16.0f, -16.0f, 0.0f, 0.0f, 16.0f, 16.0f, 16.0f,
-};
 static const f32 lbl_8046D3B0[16] = {
     -16.0f, 0.0f, 16.0f, -16.0f, 16.0f, -16.0f, 0.0f, 16.0f,
     -16.0f, 0.0f, 16.0f, -16.0f, 16.0f, -16.0f, 0.0f, 16.0f,
+};
+static const f32 lbl_8046D3F0[16] = {
+    -16.0f, -16.0f, -16.0f, 0.0f, 0.0f, 16.0f, 16.0f, 16.0f,
+    -16.0f, -16.0f, -16.0f, 0.0f, 0.0f, 16.0f, 16.0f, 16.0f,
 };
 
 void SpreadingFire_804A8A50::init() {

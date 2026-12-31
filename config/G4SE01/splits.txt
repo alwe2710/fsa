@@ -3000,7 +3000,7 @@ game/game_root_sub_20_801902C0.cpp:
 	extabindex  start:0x80014518 end:0x80014560
 	.text       start:0x801902C0 end:0x80192038
 	.ctors      start:0x8045BFB8 end:0x8045BFBC
-	.rodata     start:0x80467508 end:0x80467F68
+	.rodata     start:0x80467508 end:0x80467780
 	.bss        start:0x804C1AC0 end:0x804C1BC0
 	.sdata2     start:0x8053E208 end:0x8053E278
 
@@ -3009,7 +3009,7 @@ game/act_ganon.cpp:
 	extabindex  start:0x80014560 end:0x800145F0
 	.text       start:0x80192038 end:0x80197070
 	.ctors      start:0x8045BFBC end:0x8045BFC0
-	.rodata     start:0x80467F68 end:0x80468428
+	.rodata     start:0x80467780 end:0x80468428
 	.data       start:0x804A1FF8 end:0x804A2700
 	.bss        start:0x804C1BC0 end:0x804C1D30
 	.sdata      start:0x80539FE8 end:0x8053A0E8
