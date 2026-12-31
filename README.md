@@ -52,11 +52,11 @@ game code in its eight categories, the bottom row the libraries. Click a block t
 <!-- progress:start -->
 As of 2026-12-31:
 
-- **Structural progress: 95.28 %** (4,232,352 of 4,442,032 bytes): matched code plus, for each structurally matched or close function, its size times its match percent.
-- **All functions: 99.51 %** (4,420,371 of 4,442,032 bytes): the same over every written function, structurally matched or not.
+- **Structural progress: 95.28 %** (4,232,353 of 4,442,032 bytes): matched code plus, for each structurally matched or close function, its size times its match percent.
+- **All functions: 99.51 %** (4,420,372 of 4,442,032 bytes): the same over every written function, structurally matched or not.
 - **Matched code: 79.26 %** (3,520,896 of 4,442,032 bytes), **10,999 / 11,557** functions fully matched.
 - **Structurally matched:** 11,333 / 11,557 functions (same instructions, register or order differences only), +141 close.
-- **634 of 904** split units are Matching, and `main.dol` built from them links byte-identically (SHA-1 OK).
+- **637 of 904** split units are Matching, and `main.dol` built from them links byte-identically (SHA-1 OK).
 <!-- progress:end -->
 
 <picture>
@@ -156,10 +156,10 @@ Of 3,573,784 bytes of game code: **94.2 %** structural progress, **74.6 %** matc
 | Category | Structural | Code matched | Functions | Files Matching | Unconfirmed |
 |---|--:|--:|--:|--:|--:|
 | [Player](https://sh1ftmaker.github.io/fsa/#/game/game-player) | 99.6 % | 90.7 % of 407,528 bytes | 1,038 / 1,054 | 4 / 10 | – |
-| [Enemies & bosses](https://sh1ftmaker.github.io/fsa/#/game/game-enemies) | 91.4 % | 69.5 % of 679,252 bytes | 1,204 / 1,339 | 69 / 139 | 54 |
+| [Enemies & bosses](https://sh1ftmaker.github.io/fsa/#/game/game-enemies) | 91.4 % | 69.5 % of 679,252 bytes | 1,204 / 1,339 | 70 / 139 | 54 |
 | [NPCs](https://sh1ftmaker.github.io/fsa/#/game/game-npcs) | 92.6 % | 75.5 % of 291,360 bytes | 547 / 594 | 24 / 54 | 17 |
-| [Objects & gimmicks](https://sh1ftmaker.github.io/fsa/#/game/game-objects) | 96.2 % | 75.2 % of 900,452 bytes | 1,409 / 1,518 | 144 / 229 | 56 |
-| [Stage & world](https://sh1ftmaker.github.io/fsa/#/game/game-stage) | 82.0 % | 41.6 % of 182,272 bytes | 245 / 311 | 2 / 10 | 2 |
+| [Objects & gimmicks](https://sh1ftmaker.github.io/fsa/#/game/game-objects) | 96.2 % | 75.2 % of 900,452 bytes | 1,409 / 1,518 | 145 / 229 | 56 |
+| [Stage & world](https://sh1ftmaker.github.io/fsa/#/game/game-stage) | 82.0 % | 41.6 % of 182,272 bytes | 245 / 311 | 3 / 10 | 2 |
 | [Menus & screens](https://sh1ftmaker.github.io/fsa/#/game/game-menus) | 95.9 % | 76.9 % of 801,312 bytes | 788 / 863 | 22 / 47 | 11 |
 | [Game core](https://sh1ftmaker.github.io/fsa/#/game/game-core) | 94.8 % | 84.9 % of 198,580 bytes | 738 / 773 | 8 / 24 | 7 |
 | [Media & link](https://sh1ftmaker.github.io/fsa/#/game/game-media) | 87.8 % | 58.1 % of 113,028 bytes | 309 / 337 | 8 / 15 | 2 |
