@@ -1129,7 +1129,7 @@ config.libs = [
         Object(Matching, "game/act_opening_narration_801286C0.cpp"),
         Object(NonMatching, "game/act_crystal_ball_generator_801291A0.cpp"),
         Object(NonMatching, "game/act_rainbow_bridge.cpp"),
-        Object(NonMatching, "game/act_tower_appearance_demo_8012A5EC.cpp"),
+        Object(Matching, "game/act_tower_appearance_demo_8012A5EC.cpp"),
         Object(NonMatching, "game/act_blizzard_battle.cpp"),
         Object(Matching, "game/act_coloured_floor_toggle_8012DAC0.cpp"),
         Object(NonMatching, "game/act_snow_wall.cpp"),
