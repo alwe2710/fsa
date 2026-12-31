@@ -63,14 +63,16 @@ void TreasureChest_804AA178::init() {
     field_0x24c[3] = -1;
 }
 
-// FIXME: 98.31 %, regalloc; behaviour clean.
-// The original keeps `this` in r28 (ours r31) and state 2's loop values in
-// r29-r31 (ours r28-r30), its second add for the spawn code has the
-// operands the other way round, and the literals are @NNN, not lbl_805413C0 onwards.
+// Spawns the 'IMUP' actor on a player's layer and returns its serial. param: the item's code with the
+// player numbers and flags in the top bits.
+static inline s32 spawnItem(s32 player, const JGeometry::TVec3f* pos, u32 param) {
+    s32 layer = getPlayerLayer_8023DE58(player);
+    return getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, pos, param, -1, -1);
+}
+
 void TreasureChest_804AA178::update() {
     JGeometry::TVec2f pos(mPos.x, mPos.y);
-    s32 layer = mLayer_0x4;
-    if (viewLayerFlag(layer)) {
+    if (viewLayerFlag(mLayer_0x4)) {
         mBox.i.x = -10.0f;
         mBox.i.y = 2.0f;
         mBox.f.x = 10.0f;
@@ -142,19 +144,13 @@ void TreasureChest_804AA178::update() {
             at.z = from.z;
             if (hasPlayerLeader_8022F514(i) == true) {
                 if (i == field_0x244) {
-                    s32 spawnLayer;
-                    u32 code = (i << 24) + field_0x234;
-                    code += (field_0x244 << 26) + 0x80000000;
-                    spawnLayer = getPlayerLayer_8023DE58(i);
-                    field_0x24c[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, spawnLayer, &at, code, -1, -1);
+                    u32 collectorBits = (field_0x244 << 26) + 0x80000000;
+                    field_0x24c[i] = spawnItem(i, &at, collectorBits + (i << 24) + field_0x234);
                 }
             } else {
                 if (i == field_0x244) {
-                    s32 spawnLayer;
-                    u32 code = (i << 24) + field_0x234;
-                    code += (field_0x244 << 26) + 0x80000000;
-                    spawnLayer = getPlayerLayer_8023DE58(i);
-                    field_0x24c[i] = getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, spawnLayer, &at, code, -1, -1);
+                    u32 collectorBits = (field_0x244 << 26) + 0x80000000;
+                    field_0x24c[i] = spawnItem(i, &at, collectorBits + (i << 24) + field_0x234);
                 }
             }
         }
@@ -182,12 +178,17 @@ void TreasureChest_804AA178::update() {
 
 void TreasureChest_804AA178::draw() {}
 
-// Differs only in register numbers.
-// FIXME: 99.42 %, scheduling+regalloc; behaviour clean.
+// Sets the screen mask bit of the chest's cell, if the view has one for it.
+static inline void setCellMaskBit(TreasureChest_804AA178* self) {
+    s32 bit = getGameView_802D6A9C()->fn_802D4C10(self->mLayer_0x4, (u16)self->mCell);
+    if (bit != -1) {
+        getGameView_802D6A9C()->setScreenMaskBit_802D7D00(self->mLayer_0x4, bit, true);
+    }
+}
+
 bool TreasureChest_804AA178::vfunc_0x54() {
-    s32 layer;
-    bool ok = false;
     bool result = false;
+    bool ok = false;
     if (gGameRoot_8053AAF8->field_0x7e == 1) {
         if (fn_802308E0(field_0x240) == true) {
             ok = true;
@@ -226,48 +227,32 @@ bool TreasureChest_804AA178::vfunc_0x54() {
                     if (hasPlayerLeader_8022F514(i) == true) {
                         if (field_0x248 == getPlayerLeader_8022F3DC(i)) {
                             if (i == field_0x240) {
-                                u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
-                                layer = getPlayerLayer_8023DE58(i);
-                                getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                                spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26));
                             } else {
-                                u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000;
-                                layer = getPlayerLayer_8023DE58(i);
-                                getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                                spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000);
                             }
                         }
                     } else if (i == field_0x248) {
                         if (i == field_0x240) {
-                            u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
-                            layer = getPlayerLayer_8023DE58(i);
-                            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                            spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26));
                         } else {
-                            u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000;
-                            layer = getPlayerLayer_8023DE58(i);
-                            getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                            spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000);
                         }
                     }
                 } else {
                     if (i == field_0x240) {
-                        u32 code = field_0x234 + (i << 24) + (field_0x240 << 26);
-                        layer = getPlayerLayer_8023DE58(i);
-                        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                        spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26));
                     } else {
-                        u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000;
-                        layer = getPlayerLayer_8023DE58(i);
-                        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                        spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26) + 0x10000000);
                     }
                 }
             } else {
                 if (hasPlayerLeader_8022F514(i) == true && getPlayerLeader_8022F3DC(i) == field_0x248) {
                     if (i == field_0x240) {
-                        u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000;
-                        layer = getPlayerLayer_8023DE58(i);
-                        getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                        spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000);
                     }
                 } else if (i == field_0x248 && i == field_0x240) {
-                    u32 code = field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000;
-                    layer = getPlayerLayer_8023DE58(i);
-                    getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, &at, code, -1, -1);
+                    spawnItem(i, &at, field_0x234 + (i << 24) + (field_0x240 << 26) + 0x00800000);
                 }
             }
         }
@@ -275,10 +260,7 @@ bool TreasureChest_804AA178::vfunc_0x54() {
         if (field_0x238 == 0) {
             fn_80230FD0(field_0x240, 0x20013);
             gBgRewrite_8053AC98->fn_802A3948(&field_0x25c, 0, mLayer_0x4, 0x10);
-            s32 bit = getGameView_802D6A9C()->fn_802D4C10(mLayer_0x4, (u16)mCell);
-            if (bit != -1) {
-                getGameView_802D6A9C()->setScreenMaskBit_802D7D00(mLayer_0x4, bit, true);
-            }
+            setCellMaskBit(this);
             JGeometry::TVec3f fxA(field_0x25c.x + 8.0f, field_0x25c.y + 8.0f, 0.0f);
             spawnEmitter_8013CC50(mLayer_0x4, &fxA, 0xD0, 0, 0, NULL, NULL, true, 1.0f);
             JGeometry::TVec3f fxB(field_0x25c.x + 8.0f, field_0x25c.y + 8.0f, 0.0f);

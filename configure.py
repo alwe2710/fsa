@@ -1422,7 +1422,7 @@ config.libs = [
         Object(Matching, "game/act_local_switch.cpp"),
         Object(Matching, "game/act_global_switch.cpp"),
         Object(NonMatching, "game/act_unknown_endm_802E9428.cpp"),
-        Object(NonMatching, "game/act_treasure_chest.cpp"),
+        Object(Matching, "game/act_treasure_chest.cpp"),
         Object(Matching, "game/act_enemy_generator_3.cpp"),
         Object(Matching, "game/act_zoom_out_npc.cpp"),
         Object(Matching, "game/act_sandstorm.cpp"),
