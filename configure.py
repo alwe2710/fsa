@@ -1151,7 +1151,7 @@ config.libs = [
         Object(NonMatching, "game/effect_system_8013C5C8.cpp"),
         Object(Matching, "game/act_octorok.cpp"),
         Object(Matching, "game/act_armos.cpp"),
-        Object(NonMatching, "game/act_poe.cpp"),
+        Object(Matching, "game/act_poe.cpp"),
         Object(Matching, "game/act_sand_crab.cpp"),
         Object(Matching, "game/act_buzz_blob.cpp"),
         Object(Matching, "game/act_deadrock.cpp"),
