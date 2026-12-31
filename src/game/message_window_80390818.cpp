@@ -109,12 +109,10 @@ void MessageWindow_804AF490::fn_803913E0() {
     }
 }
 
-// FIXME(shotgun): 96.51 %, missing/extra; behaviour drift.
-// (the two position copies and their stack slots)
 inline void cls_804AF5A0::setMessage_inl_80390EBC(u32 msg, JGeometry::TVec3f boxPos,
                                                   JGeometry::TVec3f speakerPos) {
     field_0x14c = msg;
-    field_0x8->setMessageCode(msg >> 16, msg & 0xFFFF);
+    field_0x8->setMessageCode(msg >> 16, msg);
     field_0x98 = boxPos;
     field_0xa4.set(speakerPos);
 }
@@ -263,12 +261,16 @@ bool MessageWindow_804AF490::fn_80390E40(s32 value, bool flag) {
     return false;
 }
 
-// FIXME(shotgun): 99.54 %, scheduling+regalloc; behaviour clean.
+// The byte at offset from the window's read cursor.
+static inline u8 getTextByte(const MessageWindow_804AF490* window, s32 offset) {
+    return window->field_0xc[offset];
+}
+
 u16 MessageWindow_804AF490::fn_80390C6C() {
     if (field_0x24 == 3) {
         switch (field_0x41) {
         case 0:
-            field_0x26 = (field_0xc[0] << 8) | field_0xc[1];
+            field_0x26 = (getTextByte(this, 0) << 8) | getTextByte(this, 1);
             field_0x41 = 1;
             field_0x10 = 2;
             field_0x14 = 0;
@@ -285,7 +287,7 @@ u16 MessageWindow_804AF490::fn_80390C6C() {
             }
             field_0x41 = 2;
         case 2:
-            field_0x26 = (field_0xc[0] << 8) | field_0xc[1];
+            field_0x26 = (getTextByte(this, 0) << 8) | getTextByte(this, 1);
             if (field_0x26 == 0xFFF0) {
                 field_0x10 += 2;
                 field_0x14++;
