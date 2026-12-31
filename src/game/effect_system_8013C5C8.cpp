@@ -172,9 +172,9 @@ void EffectSystem_8049F178::fn_8013DDEC() {
 // in the next tracked slot with `word`.
 // R2 pool helper (inlined at 25 call sites); was addTrackedEmitter.
 void EffectSystem_8049F178::inl_8013DDEC(u16 id, u8 group, s32 word) {
-    static cls_8049F15C callback;
+    static cls_8049F15C lbl_8053AB20;
     JPABaseEmitter*& emitter = mEmitters[mEmitterNum];
-    emitter = mEmitterManager->createSimpleEmitterID(JGeometry::TVec3f(0.0f, 0.0f, 0.0f), id, group, 0, &callback, NULL);
+    emitter = mEmitterManager->createSimpleEmitterID(JGeometry::TVec3f(0.0f, 0.0f, 0.0f), id, group, 0, &lbl_8053AB20, NULL);
     emitter->becomeContinuousParticle();
     emitter->stopCreateParticle();
     mEmitterIds[mEmitterNum] = id;
