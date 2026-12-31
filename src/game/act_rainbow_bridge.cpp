@@ -129,7 +129,7 @@ bool RainbowBridge_8049E610::isPlayerOn(s32 player) {
         v -= mPos;
         v.z = 0.0f;
         // At +pi the scaled angle is 32768. Convert to a wide integer before wrapping.
-        s16 angle = (s16)(s32)(JMath::atanTable_.atan2_(v.y, v.x) *
+        s16 angle = (s16)(JMath::atanTable_.atan2_(v.y, v.x) *
                                (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
         f32 len = JGeometry::TUtil<f32>::sqrt(v.x * v.x + v.y * v.y);
         v.set(len * JMACosShort(angle), len * JMASinShort(angle), 0.0f);
