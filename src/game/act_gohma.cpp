@@ -190,11 +190,10 @@ void Gohma_804A307C::vfunc_0x44() {
     field_0x230 = 5;
 }
 
-// FIXME: 99.31 %, missing/extra; behaviour drift.
-// Ours omits two stores of 1 to emitter offset 0x24.
 void Gohma_804A307C::fn_801AB6A8() {
+    JGeometry::TVec2f offset(mPos.x, mPos.y);
     JGeometry::TBox2f box(mBox);
-    box.addPos(mPos.x, mPos.y);
+    box.addPos(offset);
 
     if (updateHitReaction_801F3D94(1)) {
         sweepMapBox_801F2618(NULL, false);
@@ -219,11 +218,12 @@ void Gohma_804A307C::fn_801AB6A8() {
     mPos += mVel_0x3c;
 
     if (field_0x230 != 6) {
+        s32 hitPlayer;
         f32 centerX = box.f.x + 0.5f * (box.i.x - box.f.x);
         f32 centerY = box.f.y + 0.5f * (box.i.y - box.f.y);
 
         for (s32 i = 0; i < 4; i++) {
-            int hitPlayer = findOverlappingPlayer_801F285C(NULL, NULL, false, i);
+            hitPlayer = findOverlappingPlayer_801F285C(NULL, NULL, false, i);
             if (hitPlayer >= 0) {
                 u16 angle;
                 s32 dir;
@@ -259,7 +259,11 @@ void Gohma_804A307C::fn_801AB6A8() {
     if (mTimers[2] == 0) {
         damagePlayersInBox_801F2B7C(-100, -1, 1);
         if (mEmitters[0] == NULL && mEmitters[1] == NULL) {
-            if (findOverlappingActor_801F2718('FIRE') >= 0 || findOverlappingActor_801F2718('BLZE') >= 0) {
+            s32 flame = findOverlappingActor_801F2718('FIRE');
+            if (flame < 0) {
+                flame = findOverlappingActor_801F2718('BLZE');
+            }
+            if (flame >= 0) {
                 mEmitters[0] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xBB, 0, -1, NULL, NULL, true, 1.0f);
                 mEmitters[1] = spawnEmitter_8013CC50(mLayer_0x4, &mPos, 0xBC, 0, 1, NULL, NULL, true, 1.0f);
                 mTimers[2] = 200;
@@ -272,7 +276,7 @@ void Gohma_804A307C::fn_801AB6A8() {
         if (mTimers[2] == 1) {
             for (s32 i = 0; i < 2; i++) {
                 if (mEmitters[i] != NULL) {
-                    mEmitters[i]->stopCreateParticle();
+                    mEmitters[i]->becomeInvalidEmitter();
                     mEmitters[i] = NULL;
                 }
             }
@@ -281,7 +285,8 @@ void Gohma_804A307C::fn_801AB6A8() {
     }
 
     fn_801EF510();
-    JGeometry::TVec3f vec(0.0f, 0.0f, 0.0f);
+    JGeometry::TVec3f vec;
+    vec.zero();
     u8 r31 = sweepMapBox_801F2618(&vec, false);
 
     switch (field_0x230) {
