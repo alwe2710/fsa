@@ -109,9 +109,7 @@ void Frostare_804A4C58::init() {
         p.y += 16.0f;
     }
     field_0x2d0 = p.y;
-    f32 x;
-    f32 y0;
-    f32 x0;
+    f32 x, y0, x0;
     x0 = mSpawnPos.x - 120.0f;
     y0 = 32.0f + mSpawnPos.y;
     f32 step = 0.5f * (field_0x2d0 - 48.0f - y0);
