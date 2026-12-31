@@ -15,6 +15,21 @@
 #include "game/act/act_treasure_chest.h"
 #include "game/StageFlag.h"
 
+// Spawns the 'IMUP' actor on a player's layer and returns its serial. param: the item's code with the
+// player numbers and flags in the top bits.
+static inline s32 spawnItem(s32 player, const JGeometry::TVec3f* pos, u32 param) {
+    s32 layer = getPlayerLayer_8023DE58(player);
+    return getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, pos, param, -1, -1);
+}
+
+// Sets the screen mask bit of the chest's cell, if the view has one for it.
+static inline void setCellMaskBit(TreasureChest_804AA178* self) {
+    s32 bit = getGameView_802D6A9C()->fn_802D4C10(self->mLayer_0x4, (u16)self->mCell);
+    if (bit != -1) {
+        getGameView_802D6A9C()->setScreenMaskBit_802D7D00(self->mLayer_0x4, bit, true);
+    }
+}
+
 void TreasureChest_804AA178::init() {
     field_0x234 = mSpawnParam_0x90 & 0xFF;
     field_0x238 = (mSpawnParam_0x90 >> 8) & 0xF;
@@ -61,13 +76,6 @@ void TreasureChest_804AA178::init() {
     field_0x24c[1] = -1;
     field_0x24c[2] = -1;
     field_0x24c[3] = -1;
-}
-
-// Spawns the 'IMUP' actor on a player's layer and returns its serial. param: the item's code with the
-// player numbers and flags in the top bits.
-static inline s32 spawnItem(s32 player, const JGeometry::TVec3f* pos, u32 param) {
-    s32 layer = getPlayerLayer_8023DE58(player);
-    return getActorManager_801F856C()->spawnActor_801F9484(ACTOR_IMUP, layer, pos, param, -1, -1);
 }
 
 void TreasureChest_804AA178::update() {
@@ -142,15 +150,17 @@ void TreasureChest_804AA178::update() {
             at.x = from.x + 1.0f;
             at.y = from.y - 12.0f;
             at.z = from.z;
+            // IMUP reads the player from bits 26-27 and a separate flag from bit 31.
+            // Both paths pack these together first (802EBC84 and 802EBCDC).
             if (hasPlayerLeader_8022F514(i) == true) {
                 if (i == field_0x244) {
-                    u32 collectorBits = (field_0x244 << 26) + 0x80000000;
-                    field_0x24c[i] = spawnItem(i, &at, collectorBits + (i << 24) + field_0x234);
+                    u32 playerAndFlag = (field_0x244 << 26) + 0x80000000;
+                    field_0x24c[i] = spawnItem(i, &at, playerAndFlag + (i << 24) + field_0x234);
                 }
             } else {
                 if (i == field_0x244) {
-                    u32 collectorBits = (field_0x244 << 26) + 0x80000000;
-                    field_0x24c[i] = spawnItem(i, &at, collectorBits + (i << 24) + field_0x234);
+                    u32 playerAndFlag = (field_0x244 << 26) + 0x80000000;
+                    field_0x24c[i] = spawnItem(i, &at, playerAndFlag + (i << 24) + field_0x234);
                 }
             }
         }
@@ -177,14 +187,6 @@ void TreasureChest_804AA178::update() {
 }
 
 void TreasureChest_804AA178::draw() {}
-
-// Sets the screen mask bit of the chest's cell, if the view has one for it.
-static inline void setCellMaskBit(TreasureChest_804AA178* self) {
-    s32 bit = getGameView_802D6A9C()->fn_802D4C10(self->mLayer_0x4, (u16)self->mCell);
-    if (bit != -1) {
-        getGameView_802D6A9C()->setScreenMaskBit_802D7D00(self->mLayer_0x4, bit, true);
-    }
-}
 
 bool TreasureChest_804AA178::vfunc_0x54() {
     bool result = false;
