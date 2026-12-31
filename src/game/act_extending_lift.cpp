@@ -7,7 +7,10 @@
 
 static const char* lbl_8053A198[] = {"lift_00.bti", NULL};
 
-static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scaleX, f32 scaleY, f32 scaleZ) {
+// The columns are scaled by scale.x, scaleY and scale.y (the lift lies in the xz plane).
+static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, const JGeometry::TVec2f& scale, f32 scaleY) {
+    f32 scaleX = scale.x;
+    f32 scaleZ = scale.y;
     f32 sx = JMath::sincosTable_.sinShort(x);
     f32 sy = JMath::sincosTable_.sinShort(y);
     f32 sz = JMath::sincosTable_.sinShort(z);
@@ -28,8 +31,8 @@ static inline void setRotScaleMtxS16(Mtx m, s16 x, s16 y, s16 z, f32 scaleX, f32
     m[2][2] = scaleZ * (cx * cy);
 }
 
-static inline bool contains(f32 minX, f32 minY, f32 maxX, f32 maxY, const JGeometry::TVec3f& p) {
-    return p.x >= minX && p.y >= minY && p.x < maxX && p.y < maxY;
+static inline bool contains(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
+    return p.x >= box.i.x && p.y >= box.i.y && p.x < box.f.x && p.y < box.f.y;
 }
 
 inline bool ExtendingLift_804A78B0::isPlayerOn(s32 player) {
@@ -41,7 +44,8 @@ inline bool ExtendingLift_804A78B0::isPlayerOn(s32 player) {
         fn_8022E088(player, j, &pt);
         pt -= mPos;
         pt.z = 0.0f;
-        if (contains(mBox.i.x, mBox.i.y, mBox.f.x, mBox.f.y, pt)) {
+        JGeometry::TBox2f box(mBox);
+        if (contains(box, pt)) {
             fn_8022DF48(player);
             return true;
         }
@@ -83,8 +87,6 @@ void ExtendingLift_804A78B0::init() {
     field_0x244 = 0;
 }
 
-// FIXME: 95.97 %, scheduling+regalloc; behaviour clean.
-// Instruction order and float registers around the field_0x230 divides still differ.
 void ExtendingLift_804A78B0::update() {
     if (isScreenFlagSet_0x34()) {
         if (!field_0x244) {
@@ -146,12 +148,12 @@ void ExtendingLift_804A78B0::update() {
         break;
     }
 
-    field_0x230.set(field_0x238.x / field_0x240->mSizeX, field_0x238.y / field_0x240->mSizeY);
-
     JGeometry::TVec3f newCenter;
     newCenter.x = (mBox.i.x - mBox.f.x) * 0.5f + mBox.f.x;
     newCenter.y = (mBox.i.y - mBox.f.y) * 0.5f + mBox.f.y;
     newCenter.z = 0.0f;
+
+    field_0x230.set(field_0x238.x / field_0x240->mSizeX, field_0x238.y / field_0x240->mSizeY);
 
     for (s32 i = 0; i < 4; i++) {
         if (isPlayerOn(i)) {
@@ -162,8 +164,6 @@ void ExtendingLift_804A78B0::update() {
     }
 }
 
-// FIXME: 99.95 %, scheduling; behaviour clean.
-// The loads of field_0x230.x and field_0x230.y for setRotScaleMtxS16 are swapped.
 void ExtendingLift_804A78B0::draw() {
     SpriteParams_801F5AE0 params;
     params.field_0x1d = -1;
@@ -201,7 +201,7 @@ void ExtendingLift_804A78B0::draw() {
         break;
     }
 
-    setRotScaleMtxS16(mtx, 0, 0, 0, field_0x230.x, 1.0f, field_0x230.y);
+    setRotScaleMtxS16(mtx, 0, 0, 0, field_0x230, 1.0f);
 
     params.mMtx = mtx;
     params.field_0x21 = 1;
