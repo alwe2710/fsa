@@ -15,12 +15,8 @@
 
 // The layer the warp's spawn parameter selects (0 stays 0, else 7 + n).
 static inline s32 warpLayer(u32 param) {
-    u8 raw = (param >> 24) & 7;
-    s32 layer = raw + 7;
-    if (raw == 0) {
-        layer = raw;
-    }
-    return layer;
+    s32 layer = (param >> 24) & 7;
+    return layer == 0 ? layer : layer + 7;
 }
 
 // The warp's kind: the low 7 bits of its spawn parameter.
@@ -52,18 +48,13 @@ static inline s32 layerCode(s32 layer) {
 }
 
 static inline u32 pairParam(u32 param, s32 enc, s32 dx, s32 dy, u32 kind) {
-    u32 v = param & 0xF8000000;
-    v = ((enc << 24) & 0x07000000) | (v & ~0x07000000);
-    v = (((dx / 8) << 16) & 0x00FF0000) | (v & ~0x00FF0000);
-    v = (((dy / 8) << 8) & 0x0000FF00) | (v & ~0x0000FF00);
-    v = (param & 0x80) | (v & ~0x80);
-    return v | kind;
+    return ((enc << 24) & 0x07000000) | (param & 0xF8000000) | (((dx / 8) << 16) & 0x00FF0000) |
+           (((dy / 8) << 8) & 0x0000FF00) | (param & 0x80) | kind;
 }
 
 // 0x80228B60. Decodes the spawn parameter (mSpawnParam_0x90: kind in the low 7 bits, layer, a 6-bit cell
 // offset to the destination), sets the destination (field_0x238) and the trigger box, and for the
 // paired kinds 0x19-0x1C spawns the other warp and turns this one into the matching kind.
-// FIXME(shotgun): 99.59 %, scheduling+regalloc; behaviour clean.
 void Warp_804A6DC8::init() {
     field_0x256 = 0;
     field_0x278 = 0;
@@ -215,10 +206,48 @@ static inline bool bomeAtRest(UnknownBOME_804A0738* b) {
 
 static void updateSandHole(Warp_804A6DC8* self);
 
+// Reads each player's vertical stick input with fn_8022C76C.
+static inline void readPlayerSticks(Warp_804A6DC8* self) {
+    for (s32 i = 0; i < 4; i++) {
+        self->field_0x258[i] = fn_8022C76C(i);
+        self->field_0x268[i] = self->field_0x258[i];
+    }
+}
+
+// Sets field_0x256 while a player is within 32 units on both axes.
+static inline void checkPlayerNear(Warp_804A6DC8* self) {
+    self->field_0x256 = 0;
+    for (s32 i = 0; i < 4; i++) {
+        JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
+        if (__fabsf(self->mPos.x - pos.x) < 32.0f && __fabsf(self->mPos.y - pos.y) < 32.0f) {
+            self->field_0x256 = 1;
+            break;
+        }
+    }
+}
+
+// Kind 0x24: sends eligible players who touch the box through the warp; the box follows a player below the warp.
+static inline void warpPlayers(Warp_804A6DC8* self, const JGeometry::TBox2f& box) {
+    for (s32 i = 0; i < 4; i++) {
+        if (gGameRoot_8053AAF8->field_0x7e && !fn_8022C8EC(i)) {
+            if (getPlayerLayer_8023DE58(i) != warpLayer(self->mSpawnParam_0x90)) {
+                continue;
+            }
+        }
+        JGeometry::TBox2f playerBox = box;
+        if (getPlayerPos_8023E724(i)->y > self->mPos.y) {
+            f32 dy = getPlayerPos_8023E724(i)->y - self->mPos.y;
+            playerBox.addPos(JGeometry::TVec2f(0.0f, dy));
+        }
+        if (fn_8023B0F4(i, &playerBox, self->mLayer_0x4, false, 8.0f)) {
+            startPlayerTransition_802317F0(i, warpLayer(self->mSpawnParam_0x90), &self->mPos, &self->field_0x238, warpKind(self->mSpawnParam_0x90));
+        }
+    }
+}
+
 // 0x80227F50. Every frame: tracks whether a player is near (the sand shake), lets the kind-0x20 warp
 // swallow a player with a drawn box, then pushes the actors lying on the pad (per kind) to the
 // warp's destination (field_0x238) or nudges their velocity.
-// FIXME(shotgun): 98.17 %, missing/extra; behaviour clean.
 void Warp_804A6DC8::update() {
     // 'NULL'-ended actor id lists, addressed off one base (0x8046ABE8, +0x38, +0x44): the pushed
     // actors, then two lists chosen by kind.
@@ -227,19 +256,10 @@ void Warp_804A6DC8::update() {
     static const u32 lbl_8046AC20[] = { 'HNRY', 'ESRY', 'NULL' };
     static const u32 lbl_8046AC2C[] = { 'HBMB', 'BOME', 'STON', 'GRAS', 'TUBO', 'YASI',
                                         'RUPY', 'HNRY', 'ESRY', 'SBAL', 'NULL' };
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        field_0x258[i] = fn_8022C76C(i);
-        field_0x268[i] = field_0x258[i];
-    }
-    field_0x256 = 0;
-    for (i = 0; i < 4; i++) {
-        JGeometry::TVec3f pos = *getPlayerPos_8023E724(i);
-        if (__fabsf(mPos.x - pos.x) < 32.0f && __fabsf(mPos.y - pos.y) < 32.0f) {
-            field_0x256 = 1;
-            break;
-        }
-    }
+    JGeometry::TVec3f offset;
+    JGeometry::TVec3f dest;
+    readPlayerSticks(this);
+    checkPlayerNear(this);
     if (field_0x256 == 1) {
         if (field_0x278 < 0) {
             if (field_0x278 == -1) {
@@ -281,21 +301,7 @@ void Warp_804A6DC8::update() {
         JGeometry::TBox2f arg = box;
         fn_80227530(&arg);
     } else if (kind == 0x24) {
-        for (s32 i = 0; i < 4; i++) {
-            if (gGameRoot_8053AAF8->field_0x7e && !fn_8022C8EC(i)) {
-                if (getPlayerLayer_8023DE58(i) != warpLayer(mSpawnParam_0x90)) {
-                    continue;
-                }
-            }
-            JGeometry::TBox2f playerBox = box;
-            if (getPlayerPos_8023E724(i)->y > mPos.y) {
-                f32 dy = getPlayerPos_8023E724(i)->y - mPos.y;
-                playerBox.addPos(JGeometry::TVec2f(0.0f, dy));
-            }
-            if (fn_8023B0F4(i, &playerBox, mLayer_0x4, false, 8.0f)) {
-                startPlayerTransition_802317F0(i, warpLayer(mSpawnParam_0x90), &mPos, &field_0x238, mSpawnParam_0x90 & 0x7F);
-            }
-        }
+        warpPlayers(this, box);
     } else {
         JGeometry::TBox2f arg = box;
         fn_802278A8(&arg);
@@ -321,25 +327,11 @@ void Warp_804A6DC8::update() {
         return;
     }
     kind = mSpawnParam_0x90 & 0x7F;
-    if (kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) {
-        if (actor->mVel_0x3c.y >= 0.0f) {
-            return;
-        }
-    }
-    if (kind == 1 || kind == 2) {
-        if (actor->mVel_0x3c.y <= 0.0f) {
-            return;
-        }
-    }
-    if (kind == 0x17) {
-        if (actor->mVel_0x3c.x <= 0.0f) {
-            return;
-        }
-    }
-    if (kind == 0x18) {
-        if (actor->mVel_0x3c.x >= 0.0f) {
-            return;
-        }
+    if (((kind == 0 || kind == 3 || kind == 0x15 || kind == 0x23) && actor->mVel_0x3c.y >= 0.0f) ||
+        ((kind == 1 || kind == 2) && actor->mVel_0x3c.y <= 0.0f) || (kind == 0x17 && actor->mVel_0x3c.x <= 0.0f) ||
+        (kind == 0x18 && actor->mVel_0x3c.x >= 0.0f))
+    {
+        return;
     }
     if (actor->mActorId == 'BOME') {
         UnknownBOME_804A0738* bome = static_cast<UnknownBOME_804A0738*>(actor);
@@ -377,8 +369,8 @@ void Warp_804A6DC8::update() {
                 return;
             }
         }
-        JGeometry::TVec3f offset = actor->mPos;
-        JGeometry::TVec3f dest = field_0x238;
+        offset = actor->mPos;
+        dest = field_0x238;
         offset.x -= mPos.x;
         offset.y -= mPos.y;
         dest += offset;
@@ -464,7 +456,7 @@ static void updateSandHole(Warp_804A6DC8* self) {
 
 // 0x802278A8. Per player: the player's reaction to standing in the warp's box (by warp kind, the
 // low 7 bits of the spawn parameter): marks it, hurts it, or sends it through (startPlayerTransition_802317F0).
-// FIXME: 95.71 %, missing/extra; behaviour near.
+// FIXME: 96.50 %, missing/extra; behaviour near.
 // The box copy and offset keep their values in registers in the original (ours reloads them), and
 // the final grow's operand order differs.
 void Warp_804A6DC8::fn_802278A8(JGeometry::TBox2f* box) {
@@ -556,7 +548,8 @@ void Warp_804A6DC8::fn_802278A8(JGeometry::TBox2f* box) {
 
 // 0x80227530. Per player: runs fn_80226FC8, then marks the player on the warp and, for a player
 // that just stepped on and passes the checks, rewrites the four tiles around it and spawns the effect.
-// FIXME(shotgun): 85.93 %, missing/extra; behaviour near.
+// FIXME: 87.51 %, missing/extra; behaviour near.
+// The original keeps the four box coordinates in registers for the offset. Ours reloads them from the copy.
 void Warp_804A6DC8::fn_80227530(JGeometry::TBox2f* box) {
     for (s32 player = 0; player < 4; player++) {
         fn_80226FC8(player);
