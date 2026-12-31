@@ -12,8 +12,8 @@ static const char* lbl_8049CBB0[3][4] = {
     {"said_a.bti", "said_b.bti", "said_c.bti", "said_d.bti"},
 };
 
-// One animation: (cel, duration) pairs, ended by a cel of -1.
-static const s16 lbl_80463FA0[] = {0, 10, 1, 10, 2, 10, 3, 10, -1, 0};
+// One animation: (cel, duration) pairs; the last pair is (-1, -1), as in the original bytes (ff ff ff ff).
+static const s16 lbl_80463FA0[] = {0, 10, 1, 10, 2, 10, 3, 10, -1, -1};
 static const s16* lbl_80539EC0[] = {lbl_80463FA0, NULL};
 
 static inline bool contains(const JGeometry::TBox2f& box, const JGeometry::TVec3f& p) {
