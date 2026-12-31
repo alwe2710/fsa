@@ -1334,7 +1334,7 @@ config.libs = [
         Object(Matching, "game/player_8026FC20.cpp"),
         Object(NonMatching, "game/player_8027E5BC.cpp"),
         Object(NonMatching, "game/player_80285E58.cpp"),
-        Object(NonMatching, "game/act_extending_lift.cpp"),
+        Object(Matching, "game/act_extending_lift.cpp"),
         Object(Matching, "game/act_pull_switch.cpp"),
         Object(NonMatching, "game/act_magic_circle.cpp"),
         Object(NonMatching, "game/act_block.cpp"),
