@@ -288,27 +288,27 @@ bool WarpCannon_8049EAE0::recoil() {
 // the end.
 // FAKEMATCH(crack-pass): pool helper failing R2 (1 call site, 26-line definition): split out only where the .sdata2 order needs it.
 bool WarpCannon_8049EAE0::fireRecoil() {
-    static s32 counter = 0;
-    static f32 phase = 0.0f;
-    phase += 0.1f;
-    if (phase >= 1.0f) {
-        phase = 1.0f;
+    static s32 lbl_8053AAD0 = 0;
+    static f32 lbl_8053AAD8 = 0.0f;
+    lbl_8053AAD8 += 0.1f;
+    if (lbl_8053AAD8 >= 1.0f) {
+        lbl_8053AAD8 = 1.0f;
     }
-    counter++;
+    lbl_8053AAD0++;
     f32 t;
-    if (phase <= 0.2f) {
-        t = 12.0f * (0.5f - phase);
+    if (lbl_8053AAD8 <= 0.2f) {
+        t = 12.0f * (0.5f - lbl_8053AAD8);
     } else {
-        t = 4.0f * (0.2f - phase);
+        t = 4.0f * (0.2f - lbl_8053AAD8);
     }
     JGeometry::TVec3f step(0.0f, t, 0.0f);
     mPos.add(step);
     if (mPos.y < field_0x288) {
         mPos.y = field_0x288;
     }
-    if (phase >= 1.0f && counter >= 30) {
-        counter = 0;
-        phase = 0.0f;
+    if (lbl_8053AAD8 >= 1.0f && lbl_8053AAD0 >= 30) {
+        lbl_8053AAD0 = 0;
+        lbl_8053AAD8 = 0.0f;
         return true;
     }
     return false;

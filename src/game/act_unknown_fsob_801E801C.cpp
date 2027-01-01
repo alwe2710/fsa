@@ -285,7 +285,7 @@ void UnknownFSOB_804A5568::fn_801E8C74(s32 arg) {
 #pragma auto_inline off
 // FIXME(shotgun): 80.12 %, scheduling+regalloc; behaviour drift.
 void UnknownFSOB_804A5568::fn_801E8B1C(f32 a, f32 b, const JGeometry::TVec2f* center, u16 ang, u16 span) const {
-    static f32 sZ = -256.0f;
+    static f32 lbl_8053AC40 = -256.0f;
     f32 h = 0.5f * (f32)(s32)(ang + span);
     h += (h > 0.0f) ? 0.5f : -0.5f;
     f32 s0 = JMath::sincosTable_.mTable[ang >> 5].first;
@@ -299,11 +299,11 @@ void UnknownFSOB_804A5568::fn_801E8B1C(f32 a, f32 b, const JGeometry::TVec2f* ce
     off.y = (s0 * s2 + c0 * c2) * scale;
     off.x = (s0 * c2 - c0 * s2) * scale;
     f32 v = a * (1.0f / (4.0f * b));
-    GXPosition3f32(center->x + off.x, sZ + (center->y + off.y), sZ);
+    GXPosition3f32(center->x + off.x, lbl_8053AC40 + (center->y + off.y), lbl_8053AC40);
     GXTexCoord2f32(1.0f, v);
     off.x = -off.x;
     off.y = -off.y;
-    GXPosition3f32(center->x + off.x, sZ + (center->y + off.y), sZ);
+    GXPosition3f32(center->x + off.x, lbl_8053AC40 + (center->y + off.y), lbl_8053AC40);
     GXTexCoord2f32(0.0f, v);
 }
 #pragma auto_inline reset
@@ -424,9 +424,9 @@ void UnknownFSOB_804A5568::fn_801E8080() const {
 }
 
 void UnknownFSOB_804A5568::fn_801E801C() {
-    static f32 sZ = -256.0f;
+    static f32 lbl_8053AC48 = -256.0f;
     if (mState == 0) {
-        fn_801E9AFC()->fn_801EA108((const JGeometry::TVec2f*)&mPos, field_0x3bc, sZ);
+        fn_801E9AFC()->fn_801EA108((const JGeometry::TVec2f*)&mPos, field_0x3bc, lbl_8053AC48);
     }
 }
 
