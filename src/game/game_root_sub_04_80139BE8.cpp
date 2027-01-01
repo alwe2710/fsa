@@ -56,9 +56,9 @@ GameRootSub04_801F856C::GameRootSub04_801F856C(JKRHeap* heap) {
         (lbl_80529DEC.mStage_0x118 == 8 && lbl_80529DEC.mLevel_0x11c == 2)) {
         field_0x30 = JKRExpHeap::create(0x86470, heap, false);
         if (field_0x30 == NULL) {
-            static s32 reported = 0;
-            if (reported == 0) {
-                reported = 1;
+            static s32 lbl_8053AB04 = 0;
+            if (lbl_8053AB04 == 0) {
+                lbl_8053AB04 = 1;
                 f32 total = (s32)heap->getTotalFreeSize() / 1024.0f;
                 OSReport("Expヒープ%fKの確保失敗　連続空き容量　%fK 残り空き容量　%fK\n", 600000.0 / 1024.0, heap->getFreeSize() / 1024.0f, total);
             }
