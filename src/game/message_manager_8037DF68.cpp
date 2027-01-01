@@ -645,14 +645,16 @@ bool MessageManager_804AF070::fn_80389964(s32 exclude, u32 msg, u16 flags) {
     return false;
 }
 
-// FIXME: 99.30 %, missing/extra; behaviour clean.
+// Ends the text for the players held along with it (window state 9): `b` lets them go
+// (fn_8022FB1C), `a` ends their freeze (fn_8023061C).
+// FIXME: 99.28 %, missing/extra; behaviour clean.
 // One instruction fewer: the original copies player into r31 (mr r31, r26)
 // before the loop reuses r26 as the index; ours keeps player in place.
 void MessageManager_804AF070::fn_803895EC(s32 player, s32 arg, bool a, bool b) {
     s32 mapped = windowIndex(player);
     for (s32 i = 0; i < 4; i++) {
         if (getMessageWindowState_8037F1E4(i) == 9) {
-            if (a) {
+            if (b) {
                 if (i == mapped) {
                     fn_8022FB1C(player, arg);
                 } else if (fn_8022CAF8(i) == 4) {
@@ -661,7 +663,7 @@ void MessageManager_804AF070::fn_803895EC(s32 player, s32 arg, bool a, bool b) {
                     fn_8022FB1C(i, arg);
                 }
             }
-            if (b) {
+            if (a) {
                 fn_8023061C(i, false);
             }
             lbl_8053AD78->mWindows[windowIndex(i)]->field_0x24 = 0;
