@@ -116,11 +116,21 @@ void UnknownLNBM_804A4188::update() {
     }
 }
 
-// FIXME: 99.34 %, scheduling+regalloc; behaviour clean.
-// Same instructions as ActorBase_804A5770::isBlocked_0x4C (actor_base_801EE24C); only the saved
-// registers differ: the target keeps this in r31, the result in r30, layer in r29 and pos in r28
-// (this code: result r31, this r30, pos r29, layer r28), so the prologue stores and the argument
-// moves are ordered differently.
+// Matching-only: the body of ActorBase_804A5770::isBlocked_0x4C as a static inline taking the actor, layer
+// and position; as an inline callee it changes which saved registers hold this and layer.
+// Blocked by the tile at pos, or by another actor's collision box from the last frame.
+static inline bool isBlockedByTileOrBox(UnknownLNBM_804A4188* self, s32 layer, const JGeometry::TVec3f* pos) {
+    bool blocked = true;
+    if (!fn_802265DC(pos, layer, false)) {
+        int serial = self->getField_0x90();
+        CollisionBoxes_8020D58C* boxes = fn_8020D58C();
+        if (!boxes->mLists[boxes->field_0x1].containsPointOfOther_8020D6AC(layer, pos, serial, NULL)) {
+            blocked = false;
+        }
+    }
+    return blocked;
+}
+
 bool UnknownLNBM_804A4188::isBlocked_0x4C(const s32 layer, const JGeometry::TVec3f* pos) {
     switch (getTileCollisionCode_8022461C(pos, layer)) {
     case 3:
@@ -128,15 +138,7 @@ bool UnknownLNBM_804A4188::isBlocked_0x4C(const s32 layer, const JGeometry::TVec
     case 0xE:
         return false;
     }
-    bool blocked = true;
-    if (!fn_802265DC(pos, layer, false)) {
-        int serial = getField_0x90();
-        CollisionBoxes_8020D58C* boxes = fn_8020D58C();
-        if (!boxes->mLists[boxes->field_0x1].containsPointOfOther_8020D6AC(layer, pos, serial, NULL)) {
-            blocked = false;
-        }
-    }
-    return blocked;
+    return isBlockedByTileOrBox(this, layer, pos);
 }
 
 void UnknownLNBM_804A4188::fn_801BEDBC() {

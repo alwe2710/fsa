@@ -68,7 +68,6 @@ Frostare_804A4C58::~Frostare_804A4C58() {
     getGameView_802D6A9C()->fn_802D7440(true);
 }
 
-// FIXME(shotgun): 99.21 %, regalloc-only; behaviour clean.
 void Frostare_804A4C58::init() {
     EnemyBase_804A4808::init();
     mBox.i.x = 1.0f;
@@ -110,13 +109,13 @@ void Frostare_804A4C58::init() {
         p.y += 16.0f;
     }
     field_0x2d0 = p.y;
-    f32 x0 = mSpawnPos.x - 120.0f;
-    f32 y0 = 32.0f + mSpawnPos.y;
+    f32 x, y0, x0;
+    x0 = mSpawnPos.x - 120.0f;
+    y0 = 32.0f + mSpawnPos.y;
     f32 step = 0.5f * (field_0x2d0 - 48.0f - y0);
     f32 y = y0;
-    // Still differs: f4 and f6 are swapped in this loop.
     for (s32 row = 0; row < 3; row++, y += step) {
-        f32 x = x0;
+        x = x0;
         for (s32 col = 0; col < 4; col++, x += 80.0f) {
             JGeometry::TVec2f& point = field_0x2d4[row * 4 + col];
             point.set(x, y);

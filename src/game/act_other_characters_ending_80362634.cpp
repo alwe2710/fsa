@@ -1094,7 +1094,7 @@ void OtherCharactersEnding_804ADF28::fn_80363F7C() {
 
 static inline void findOwl(OtherCharactersEnding_804ADF28* self) {
     EndingOwl_804ADF28* actor;
-    s32 end = getActorManager_801F856C()->getActorEnd();
+    int end = getActorManager_801F856C()->getActorEnd();
     for (s32 i = 0; i < end; i++) {
         actor = static_cast<EndingOwl_804ADF28*>(getActorManager_801F856C()->getActor(i));
         if (actor != NULL && actor->mActorId == ACTOR_EOWL && actor->mAlive == true && actor->field_0x278 == 0) {
@@ -1104,7 +1104,6 @@ static inline void findOwl(OtherCharactersEnding_804ADF28* self) {
     }
 }
 
-// FIXME(shotgun): 99.87 %, regalloc-only; behaviour clean.
 void OtherCharactersEnding_804ADF28::fn_80363880() {
     s32 slot = field_0x24c;
     if (slot >= 0) {

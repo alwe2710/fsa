@@ -10,18 +10,18 @@
 #include "JSystem/JMath/JMath.h"
 #include "std/math.h"
 
-// The six "e_obake_N.bti" texture names drawn by draw().
-static const char* lbl_8049F318[6] = {
-    "e_obake_0.bti", "e_obake_1.bti", "e_obake_2.bti",
-    "e_obake_3.bti", "e_obake_4.bti", "e_obake_5.bti",
-};
-
 // Per state and whether the actor's angle runs negative: a frame index for
 // draw()'s sprite (lbl_8049F2B8[row * 8 + field_0x238[8]]).
 static s32 lbl_8049F2B8[16] = {0, 1, 2, 3, 4, 5, 2, 3, 6, 7, 8, 9, 10, 11, 8, 9};
 
 // Frames each sprite frame of lbl_8049F2B8 is held for, by field_0x238[8].
 static s32 lbl_8049F2F8[8] = {6, 6, 3, 3, 6, 6, 3, 3};
+
+// The six "e_obake_N.bti" texture names drawn by draw().
+static const char* lbl_8049F318[6] = {
+    "e_obake_0.bti", "e_obake_1.bti", "e_obake_2.bti",
+    "e_obake_3.bti", "e_obake_4.bti", "e_obake_5.bti",
+};
 
 void Poe_8049F330::init() {
     mBox.i.x = -8.0f;

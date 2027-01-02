@@ -36,7 +36,8 @@ void ShadowLinkBowMinor_804A6B70::init() {
 }
 
 // FIXME: 98.95 %, scheduling+regalloc + reloc-name; behaviour clean.
-// The box loads from offsets 4 and 12 are reversed and the float pool order differs.
+// Open: the loop-invariant float registers of bottom/reach/x are coloured in another
+// order, and the pool holds 7.0f before 15.0f (the original has 15.0f first).
 void ShadowLinkBowMinor_804A6B70::fn_80222730() {
     s32 layer = mLayer_0x4;
     GameView_804A9950* view = getGameView_802D6A9C();

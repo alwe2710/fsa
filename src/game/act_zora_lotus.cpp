@@ -253,27 +253,18 @@ void ZoraLotus_804AC3E0::updateState_0x90(u8 mapHit) {
     vfunc_0xAC();
 }
 
-// Not auto-inlined: ZoraLotus_804AC3E0::draw calls fn_8033FC4C out of line in the original (docs/INLINING.md, pragma rule 1).
-#pragma auto_inline off
-// FIXME: 99.50 %, regalloc-only; behaviour clean.
-// regalloc-only: the original keeps cos(rot.z) in f24, cx*sz in f26 and cx*cz in f25
-// (ours f26, f25, f24).
-void fn_8033FC4C(Mtx m, const JGeometry::TVec3f& scale, const JGeometry::TVec3f& rot, const JGeometry::TVec3f& trans) {
-    f32 sx = sin(rot.x);
-    f32 sy = sin(rot.y);
-    f32 sz = sin(rot.z);
-    f32 cx = cos(rot.x);
-    f32 cy = cos(rot.y);
-    f32 cz = cos(rot.z);
-
+// Matching-only: the matrix part of fn_8033FC4C as a static inline taking the six sin/cos values; as an
+// inline callee the values get different saved float registers than in a single body.
+// Matrix from scale, rotation (sin/cos of each axis) and translation.
+static inline void buildSRT(Mtx m, const JGeometry::TVec3f& scale, const JGeometry::TVec3f& trans, f32 sx, f32 sy, f32 sz, f32 cx, f32 cy, f32 cz) {
     // Products shared by several matrix elements.
     f32 cy_sz = cy * sz;
     f32 neg_sy = -sy;
     f32 cy_cz = cy * cz;
     f32 sx_cy = sx * cy;
     f32 sx_sy = sx * sy;
-    f32 cx_sz = cx * sz;
     f32 cx_cz = cx * cz;
+    f32 cx_sz = cx * sz;
     f32 sx_sz = sx * sz;
     f32 sx_cz = sx * cz;
     f32 cx_cy = cx * cy;
@@ -293,6 +284,19 @@ void fn_8033FC4C(Mtx m, const JGeometry::TVec3f& scale, const JGeometry::TVec3f&
     m[0][3] = trans.x;
     m[1][3] = trans.y;
     m[2][3] = trans.z;
+}
+
+// Not auto-inlined: ZoraLotus_804AC3E0::draw calls fn_8033FC4C out of line in the original (docs/INLINING.md, pragma rule 1).
+#pragma auto_inline off
+void fn_8033FC4C(Mtx m, const JGeometry::TVec3f& scale, const JGeometry::TVec3f& rot, const JGeometry::TVec3f& trans) {
+    f32 sx = sin(rot.x);
+    f32 sy = sin(rot.y);
+    f32 sz = sin(rot.z);
+    f32 cx = cos(rot.x);
+    f32 cy = cos(rot.y);
+    f32 cz = cos(rot.z);
+
+    buildSRT(m, scale, trans, sx, sy, sz, cx, cy, cz);
 }
 #pragma auto_inline reset
 

@@ -1196,16 +1196,15 @@ u8 BgRewrite_804A7C98::fn_8029E888(const JGeometry::TVec3f* pos, s32 player, s32
     return field_0x24 == 0x30;
 }
 
-// FIXME(shotgun): 99.44 %, regalloc-only; behaviour clean.
-// (the player-mask test: the original keeps the bool and compares it with 1)
-bool BgRewrite_804A7C98::fn_8029E508(const JGeometry::TVec3f* pos, s32 player, s32 layer) {
+bool BgRewrite_804A7C98::fn_8029E508(const JGeometry::TVec3f* pos, s32 player, const s32 layer) {
+    s32 blocked;
     s32 i;
     JGeometry::TVec2f p(pos->x, pos->y);
     field_0x20 = getCellIndex_80226BC4(&p, layer);
     field_0x24 = gGameRoot2_8053AB10->field_0x20->getTile_802F9908(layer, field_0x20);
     JGeometry::TVec3f playerPos = *getPlayerPos_8023E724(player);
     if (field_0x24 == 0x19C || field_0x24 == 0x19D) {
-        s32 blocked = false;
+        blocked = false;
         if (gGameRoot_8053AAF8->field_0x7e == 1) {
             for (i = 0; i < 4; i++) {
                 if (isPlayerBitSet(gGameRoot_8053AAF8, i) == true && isPlayerActive_8023F264(i) == true && fn_80303750(i) == 1 && fn_8022C8EC(i) == 1) {

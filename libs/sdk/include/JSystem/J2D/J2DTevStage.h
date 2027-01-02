@@ -8,6 +8,9 @@
 extern const J2DIndTevStageInfo j2dDefaultIndTevStageInfo;
 
 struct J2DTevStage {
+    // FIXME: both constructors, 88.08 % and 87.08 %. The original loads mRasSel from
+    // j2dDefaultTevSwapMode after the store to _07, ours before it. pikmin2 gets that order by
+    // declaring the object non-const and forcing it into .sdata2, not used here.
     J2DTevStage() { 
         setTevStageInfo(j2dDefaultTevStageInfo);
         setTevSwapModeInfo(j2dDefaultTevSwapMode);

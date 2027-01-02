@@ -11,35 +11,6 @@
 #include "JSystem/JMath/JMath.h"
 #include <float.h>
 
-// Breaks the 'SBAL' tiles `radius` ahead of the ball along `angle`.
-// FIXME(shotgun): the original adds a whole TVec3f offset whose z is never set: pos.z gets
-// the stack word at sp+0x18 added (psq_l / ps_add / psq_st, 4 instructions per call), and
-// nothing in update ever writes that word. Reading it would be undefined behaviour, so only
-// x and y are added here; that is the one intended deviation from the asm.
-static inline void breakTiles(IronBallHoming_804AB9C0* self, u16 angle, f32 radius) {
-    JGeometry::TVec3f pos(self->mPos);
-    pos.x += radius * JMath::sincosTable_.sinShort(angle);
-    pos.y += radius * JMath::sincosTable_.cosShort(angle);
-    gBgRewrite_8053AC98->fn_802A1688(&pos, self->mLayer_0x4, 'SBAL');
-}
-
-// States 1 and 2 turn toward the last player position seen (field_0x260), or away from
-// a wall (sweepMapBox_801F2618) for 10 frames.
-static inline void steer(IronBallHoming_804AB9C0* self, u8 hitWall, s32 player) {
-    if (self->field_0x254 == 0 && player >= 0) {
-        if (hitWall) {
-            self->field_0x26c += 0x2000;
-            self->field_0x254 = 10;
-        }
-    } else if (epsilonEquals(self->field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {
-        self->field_0x26c = 0;
-    } else {
-        self->field_0x26c = (s32)(JMath::atanTable_.atan2_(self->field_0x260.x - self->mPos.x,
-                                                           self->field_0x260.y - self->mPos.y) *
-                                  (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
-    }
-}
-
 // 0x8033571C.
 void IronBallHoming_804AB9C0::init() {
     mLife = 0x80;
@@ -94,19 +65,47 @@ bool IronBallHoming_804AB9C0::isBlocked_0x4C(s32 layer, const JGeometry::TVec3f*
 }
 
 // 0x80334A04.
-// FIXME(shotgun): 84.53 %, missing/extra + reloc-name; behaviour drift.
 void IronBallHoming_804AB9C0::update() {
     u16 angle = 0;
     s32 player;
+    JGeometry::TVec3f pos;
+    JGeometry::TVec3f offset;
     mPos.add(mVel_0x3c);
+    // Breaks the 'SBAL' tiles ahead of the ball along three angles. The original never sets
+    // offset.z: 0x80334A78 reads it (psq_l f0, 0x18(r1)) and nothing in update writes
+    // sp+0x18. Harmless, because fn_802A1688 only uses x and y.
     if (mSpawnParam_0x90 & 1) {
-        breakTiles(this, field_0x26c, 25.0f);
-        breakTiles(this, field_0x26c + 0x1500, 25.0f);
-        breakTiles(this, field_0x26c - 0x1500, 25.0f);
+        pos = mPos;
+        offset.x = 25.0f * JMath::sincosTable_.sinShort(field_0x26c);
+        offset.y = 25.0f * JMath::sincosTable_.cosShort(field_0x26c);
+        pos.add(offset);
+        gBgRewrite_8053AC98->fn_802A1688(&pos, mLayer_0x4, 'SBAL');
+        pos = mPos;
+        offset.x = 25.0f * JMath::sincosTable_.sinShort((u16)(field_0x26c + 0x1500));
+        offset.y = 25.0f * JMath::sincosTable_.cosShort((u16)(field_0x26c + 0x1500));
+        pos.add(offset);
+        gBgRewrite_8053AC98->fn_802A1688(&pos, mLayer_0x4, 'SBAL');
+        pos = mPos;
+        offset.x = 25.0f * JMath::sincosTable_.sinShort((u16)(field_0x26c - 0x1500));
+        offset.y = 25.0f * JMath::sincosTable_.cosShort((u16)(field_0x26c - 0x1500));
+        pos.add(offset);
+        gBgRewrite_8053AC98->fn_802A1688(&pos, mLayer_0x4, 'SBAL');
     } else {
-        breakTiles(this, field_0x26c, 13.0f);
-        breakTiles(this, field_0x26c + 0x1500, 13.0f);
-        breakTiles(this, field_0x26c - 0x1500, 13.0f);
+        pos = mPos;
+        offset.x = 13.0f * JMath::sincosTable_.sinShort(field_0x26c);
+        offset.y = 13.0f * JMath::sincosTable_.cosShort(field_0x26c);
+        pos.add(offset);
+        gBgRewrite_8053AC98->fn_802A1688(&pos, mLayer_0x4, 'SBAL');
+        pos = mPos;
+        offset.x = 13.0f * JMath::sincosTable_.sinShort((u16)(field_0x26c + 0x1500));
+        offset.y = 13.0f * JMath::sincosTable_.cosShort((u16)(field_0x26c + 0x1500));
+        pos.add(offset);
+        gBgRewrite_8053AC98->fn_802A1688(&pos, mLayer_0x4, 'SBAL');
+        pos = mPos;
+        offset.x = 13.0f * JMath::sincosTable_.sinShort((u16)(field_0x26c - 0x1500));
+        offset.y = 13.0f * JMath::sincosTable_.cosShort((u16)(field_0x26c - 0x1500));
+        pos.add(offset);
+        gBgRewrite_8053AC98->fn_802A1688(&pos, mLayer_0x4, 'SBAL');
     }
     u8 hitWall = sweepMapBox_801F2618(NULL, false);
     findTargetPlayer_801EEC98(mSerial, &angle, NULL, NULL, &player, 0, 1);
@@ -136,7 +135,18 @@ void IronBallHoming_804AB9C0::update() {
         break;
     case 1:
         angle = 0;
-        steer(this, hitWall, player);
+        // Turn toward the last player position seen, or away from a wall for 10 frames.
+        if (field_0x254 == 0 && player >= 0) {
+            if (hitWall) {
+                field_0x26c += 0x2000;
+                field_0x254 = 10;
+            }
+        } else if (epsilonEquals(field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {
+            field_0x26c = 0;
+        } else {
+            field_0x26c = (s32)(JMath::atanTable_.atan2_(field_0x260.x - mPos.x, field_0x260.y - mPos.y) *
+                                (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+        }
         field_0x254--;
         field_0x244++;
         field_0x23c = (f32)(field_0x244 * field_0x244) / 25.0f;
@@ -155,7 +165,17 @@ void IronBallHoming_804AB9C0::update() {
         break;
     case 2:
         angle = 0;
-        steer(this, hitWall, player);
+        if (field_0x254 == 0 && player >= 0) {
+            if (hitWall) {
+                field_0x26c += 0x2000;
+                field_0x254 = 10;
+            }
+        } else if (epsilonEquals(field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {
+            field_0x26c = 0;
+        } else {
+            field_0x26c = (s32)(JMath::atanTable_.atan2_(field_0x260.x - mPos.x, field_0x260.y - mPos.y) *
+                                (32768.0f / JMath::TAngleConstant_<f32>::RADIAN_DEG180()));
+        }
         field_0x254--;
         if (player >= 0 ||
             !epsilonEquals(field_0x260, JGeometry::TVec3f(0.0f, 0.0f, 0.0f), 32.0f * FLT_EPSILON)) {

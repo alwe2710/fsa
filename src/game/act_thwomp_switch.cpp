@@ -7,10 +7,11 @@
 
 void ThwompSwitch_804A8940::init() {}
 
-// FIXME: 97.06 %. Only the addi r4, r29, 0xc for &mPos differs: the
+// FIXME: 97.06 %, scheduling. Only the addi r4, r29, 0xc for &mPos differs: the
 // original computes it in the distance block (right after the first lfs) and
 // keeps it for the isOnScreen_8030C2A8(&mPos) call; ours computes it just before
-// that call.
+// that call. planarDistSq() or a pos pointer/reference used for dx and dy too gives
+// the same 97.06 %.
 void ThwompSwitch_804A8940::update() {
     for (s32 i = 0; i < 4; i++) {
         if (fn_8023A51C(i) == 1 && getField_0x4() == getPlayerLayer_8023DE58(i)) {

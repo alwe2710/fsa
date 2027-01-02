@@ -34,9 +34,6 @@ ShadowLinkGiantBomb_804AC4D0::~ShadowLinkGiantBomb_804AC4D0() {
     }
 }
 
-// FIXME: 99.88%. Only the two float literals differ: their relocations are
-// lbl_805422E0 and lbl_805422C4 in the original, unnamed (@NNN) in ours; the
-// literal split of this unit, not the code.
 void ShadowLinkGiantBomb_804AC4D0::init() {
     field_0x240 = (mSpawnParam_0x90 >> 12) & 0xFF;
     field_0x23c = 0;
@@ -270,9 +267,6 @@ void ShadowLinkGiantBomb_804AC4D0::update() {
     }
 }
 
-// FIXME: 99.74%. Only the float literals (1.0f, 2.0f, 3.0f, 0.0f) and the
-// "player_sob.bin" string differ: their relocations are lbl_ names in the
-// original and @NNN in ours; the literal split, not the code.
 void ShadowLinkGiantBomb_804AC4D0::draw() {
     if (mState == 8 || mState == 0xb) {
         SpriteParams_801F5AE0 params;
